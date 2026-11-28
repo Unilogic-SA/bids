@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { IconBookmark, IconArrowRight } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { workspaceLabel } from "@/lib/auth/account-state"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
@@ -96,6 +97,19 @@ export function TenderBookmarkButton({ ocid }: { ocid: string }) {
         }
       })
   }
+  // Until we know whether this tender is already saved, hold its place with a
+  // quiet skeleton rather than a pale, disabled "Save" that then turns into
+  // "View in workspace".
+  const resolving =
+    account.status === "loading" ||
+    (signedIn && !remote.ready && !remote.error && !remote.pending)
+  if (resolving)
+    return (
+      <Skeleton
+        aria-hidden="true"
+        className="h-8 w-18 rounded-md sm:h-7 sm:w-28"
+      />
+    )
   if (bookmarked && !remote.pending)
     return (
       <Button
