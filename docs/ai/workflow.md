@@ -4,7 +4,7 @@ This document defines how Issue-driven implementation work should move through `
 
 The standard workflow is:
 
-**Issue → branch → implementation → checks → pull request → Vercel Preview → owner review → merge**
+**Issue → branch → implementation → checks → pull request → preview → owner review → merge**
 
 GitHub Issues are the source of truth for requested work.
 
@@ -276,11 +276,16 @@ Do not enable auto-merge.
 
 The owner decides when work is ready to merge and proceed toward production.
 
-## 12. Vercel Preview
+## 12. Preview
 
-Vercel Preview is the primary owner-facing testing environment for pull requests.
+Production runs on Cloudflare Workers (`docs/cloudflare-deployment.md`). There is no
+automatic per-PR hosted preview. Verify pull requests with `npm run preview`, which
+runs the production Worker build locally in Cloudflare's runtime, and record what
+was tested in the PR. A hosted preview can be published on request with
+`npx wrangler versions upload`, which creates a preview URL without changing the
+live deployment.
 
-A successful Preview deployment means the application deployed successfully.
+A successful Preview means the application built and ran successfully.
 
 It does not mean:
 
@@ -418,7 +423,7 @@ An Issue implementation is ready for owner review when:
 - the branch has been pushed,
 - one pull request has been opened,
 - the PR contains the closing reference,
-- and the latest Preview is available when Vercel successfully deploys it.
+- and the latest commit has been checked with `npm run preview` where the change affects runtime behaviour.
 
 Do not merge.
 

@@ -1,0 +1,40 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openbid",
+  "main": "custom-worker.ts",
+  "compatibility_date": "2026-11-28",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "openbid"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "NEXT_INC_CACHE_KV",
+      "id": "874e1b8df96f4aeab39d2ddef935aa4f"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  },
+  // Production hostnames. Requires the openbid.co.za zone on Cloudflare DNS;
+  // Wrangler creates the DNS records and certificates on deploy.
+  "routes": [
+    { "pattern": "www.openbid.co.za", "custom_domain": true },
+    { "pattern": "openbid.co.za", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  // Non-secret runtime configuration. Secrets are set with `wrangler secret put`
+  // (see docs/cloudflare-deployment.md) and are never committed.
+  "vars": {
+    "CUSTOMER_AUTH_SITE_URL": "https://www.openbid.co.za",
+    "WORKSPACE_INVITATIONS_ENABLED": "false",
+    "WORKSPACE_INVITE_FROM": "OpenBids <no-reply@openbid.co.za>"
+  }
+}

@@ -5,7 +5,8 @@ import { getTenderSitemapItems } from "@/lib/tenders/query"
 import { TENDER_COLLECTIONS, collectionPath } from "@/lib/tenders/directory"
 import { GUIDES, guidePath } from "@/lib/tenders/guides"
 
-export const dynamic = "force-dynamic"
+// Rebuilt at most once an hour instead of on every crawler request.
+export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Fail visibly instead of returning a successful, almost-empty sitemap.

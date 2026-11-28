@@ -2,7 +2,8 @@ import { unstable_cache } from "next/cache"
 import { getTenderDetail } from "./query"
 
 // Only public notice data enters this cache. No cookies, accounts or workspaces.
-// A short TTL avoids an auth/proxy rewrite; closing state is evaluated at render time.
+// Matches the tender page ISR window (15 minutes). The catalogue is synced every
+// 30 minutes, and every regeneration is a Workers KV write (1,000/day on Free).
 export const getPublicTenderDetail = unstable_cache(
   async (ocid: string) => {
     const result = await getTenderDetail(ocid)
@@ -11,5 +12,5 @@ export const getPublicTenderDetail = unstable_cache(
     return result
   },
   ["public-tender-detail-v1"],
-  { revalidate: 60, tags: ["public-tender-catalog"] }
+  { revalidate: 900, tags: ["public-tender-catalog"] }
 )

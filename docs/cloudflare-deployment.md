@@ -1,0 +1,144 @@
+# Cloudflare deployment
+
+OpenBids runs on **Cloudflare Workers** through the
+[OpenNext Cloudflare adapter](https://opennext.js.org/cloudflare). The app is
+still the same Next.js App Router application. Supabase remains the database,
+authentication provider and tender-sync scheduler.
+
+This replaced Vercel hosting in November 2026. Vercel's Hobby plan includes
+4 hours of Fluid Active CPU per rolling 30 days. OpenBids exceeded it and Vercel
+paused every deployment, with no unblock available. A paused Hobby account
+cannot deploy a fix until the 30-day window clears.
+
+## Why Cloudflare Workers
+
+| | Vercel Hobby | Cloudflare Workers Free |
+| --- | --- | --- |
+| Included usage | 4 CPU-hours per rolling 30 days | 100,000 requests a day; 10 ms CPU per request |
+| When the limit is reached | Deployments paused, usually for the rest of the 30 days | Requests over the daily limit fail until 00:00 UTC, then service resumes |
+| Bandwidth | Metered | Not charged |
+| Cost | $0 | $0 |
+
+Netlify's free plan was also considered. It pauses projects for the rest of the
+billing cycle when its 300 monthly credits run out, and each production deploy
+costs 15 credits, so it has the same failure mode as Vercel.
+
+## What changed in the app to fit
+
+The Vercel outage was caused by the app re-rendering public pages on every
+request. These changes make public traffic cheap on any host:
+
+| Change | Where | Effect |
+| --- | --- | --- |
+| Tender detail pages are cached and refreshed every 15 minutes (ISR) | `src/app/tenders/[ocid]/page.tsx` | A repeat view is served from cache (about 20 ms locally) instead of a full render |
+| The tender data cache matches the page window (60 s to 15 min) | `src/lib/tenders/public-detail.ts` | Fewer regenerations and fewer Workers KV writes |
+| The "back to results" link is resolved in the browser | `src/components/tender-listing-return-link.tsx` | Tender pages no longer depend on `?from=`, so they can be cached |
+| Public routes removed from the proxy matcher | `src/proxy.ts` | `/` and `/tenders/*` no longer get `private, no-store`, and no longer run the proxy |
+| Sitemap rebuilt at most hourly | `src/app/sitemap.ts` | Crawlers no longer trigger a full catalogue read on every fetch |
+| Dynamic social image replaced with a static PNG | `public/opengraph-image.png` | Removes `@vercel/og` (about 1.5 MB of WebAssembly and fonts) from the Worker |
+| Apex domain redirects to `www` | `next.config.ts` | Previously done by Vercel |
+
+A regression test (`src/lib/auth/proxy.test.ts`) keeps public catalogue routes out
+of the proxy matcher.
+
+The home page (Discover) and the buyer, industry and province directory pages
+still render per request on a cache miss, because they depend on search and
+`?page=` query parameters. Measured on the live Worker, a render costs roughly
+15–40 ms of CPU, above the Free plan's 10 ms. `custom-worker.ts` (the Worker
+entry) therefore keeps a shared copy of each URL in the edge cache for 5 minutes
+(rules and tests in `src/lib/edge-cache.ts`), so repeat views cost about 1 ms.
+Responses that set cookies, client-side navigation payloads (`RSC`) and every
+private route bypass it. The Cache API does not work on `workers.dev` addresses,
+so this cache, and the regional page cache, only take effect on the custom domain.
+
+## How caching works on Workers
+
+- Cached pages are stored in Workers KV (`NEXT_INC_CACHE_KV`), with each data
+  centre's Cache API in front (`open-next.config.ts`).
+- Workers KV Free allows 100,000 reads and 1,000 writes a day. Every page
+  regeneration is one write. This is why the cache window is 15 minutes rather
+  than 60 seconds.
+- Static files (JavaScript, CSS, fonts, images, `opengraph-image.png`) are
+  Workers static assets. They are free, unlimited, and do not count as Worker
+  requests.
+
+## Limits to watch
+
+| Limit (Free) | What happens | Where to watch |
+| --- | --- | --- |
+| 100,000 Worker requests a day | Further requests fail until 00:00 UTC | Cloudflare dashboard → Workers → openbid → Metrics |
+| 10 ms CPU per request | That request fails with error 1102 | Workers → openbid → Observability (CPU time per request) |
+| 3 MiB compressed Worker size | Deploy is rejected | CI step `npm run cf:size` (budget 2,800 KiB) |
+| Workers KV 1,000 writes a day | Cache updates fail; pages still render | Workers → KV → openbid-next-inc-cache |
+
+## Configuration
+
+### Committed, non-secret
+
+- `wrangler.jsonc`: Worker name `openbid`, KV binding, custom domains,
+  `CUSTOMER_AUTH_SITE_URL`, `WORKSPACE_INVITE_FROM`, `WORKSPACE_INVITATIONS_ENABLED`.
+- `.env.production`: public build-time values (`NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, GA4 ID). The
+  publishable key is designed to be exposed to browsers.
+
+### Secrets (never committed)
+
+Set each one with `npx wrangler secret put <NAME>`. Wrangler prompts for the
+value, so it is never echoed or stored in shell history.
+
+| Secret | Required | Source |
+| --- | --- | --- |
+| `SUPABASE_SECRET_KEY` | Yes: auth callback, workspace bootstrap, admin | Supabase dashboard → Project Settings → API Keys → secret key |
+| `CUSTOMER_AUTH_RECOVERY_SECRET` | Yes: password recovery | Any random value of at least 32 bytes. Rotating it only invalidates recovery links in flight |
+| `RESEND_API_KEY` | Only for workspace invitations | Resend dashboard → API Keys (sending access, domain `openbid.co.za`) |
+| `ETENDERS_SYNC_SECRET` | Only for the manual `/api/sync` route | Same value as the Supabase vault secret, if used |
+
+Workspace invitations stay disabled (`WORKSPACE_INVITATIONS_ENABLED=false`) until
+`RESEND_API_KEY` is set. Then set the variable to `"true"` in `wrangler.jsonc`.
+
+### GitHub Actions secrets
+
+`.github/workflows/deploy-cloudflare.yml` deploys every push to `main` after
+tests, lint and typecheck pass. It needs:
+
+- `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the "Edit Cloudflare
+  Workers" template, scoped to this account and the `openbid.co.za` zone.
+- `CLOUDFLARE_ACCOUNT_ID`: shown by `npx wrangler whoami`.
+
+## DNS
+
+The `openbid.co.za` zone must be on Cloudflare DNS for the custom domains in
+`wrangler.jsonc`. When moving it from Vercel DNS, recreate these records first
+(DNS only, not proxied). They are needed for Resend email sending:
+
+| Type | Name | Value |
+| --- | --- | --- |
+| TXT | `resend._domainkey` | the DKIM key from Resend (Domains → openbid.co.za) |
+| MX | `send` | `feedback-smtp.eu-west-1.amazonses.com`, priority 10 |
+| TXT | `send` | `v=spf1 include:amazonses.com ~all` |
+
+Do not recreate the old Vercel `A` records for `openbid.co.za` and `www`.
+Wrangler creates the records for the custom domains on deploy.
+
+## Commands
+
+```sh
+npm run preview     # build and run the Worker locally in workerd (http://localhost:8787)
+npm run deploy      # build and deploy to production (CI does this on main)
+npm run cf:size     # check the compressed Worker size against the budget
+```
+
+`npm run dev` (Next.js dev server) still works for everyday development.
+
+## Ingestion is unchanged
+
+The tender sync runs in Supabase: two `pg_cron` jobs call the `sync-tenders`
+Edge Function (see the README). It never depended on Vercel, so the catalogue
+kept updating during the outage. The manual `/api/sync` route still exists, but
+a full backfill exceeds Workers Free CPU limits. Run backfills through the
+Supabase Edge Function instead.
+
+## Rollback
+
+`npx wrangler rollback` restores the previous Worker version. Every deploy is
+kept as a version under Workers → openbid → Deployments.

@@ -26,3 +26,16 @@ test("public proxy leaves guests/stale sessions browsing; admin keeps its redire
   assert.equal(publicResponse.headers.get("Location"), null)
   assert.match(publicResponse.headers.get("Cache-Control")!, /no-store/)
 })
+
+test("public catalogue routes stay out of the proxy so they can be cached", async () => {
+  const { config } = await import("@/proxy")
+  const matcher: string[] = config.matcher
+  // The proxy marks every matched response private/no-store, which would stop
+  // tender pages from being cached and send every view back to the server.
+  for (const publicPattern of ["/", "/tenders/:path*", "/tenders", "/sitemap.xml"]) {
+    assert.ok(!matcher.includes(publicPattern), `${publicPattern} must not be proxied`)
+  }
+  for (const privatePattern of ["/workspace", "/admin/:path*", "/account/:path*", "/api/account/session"]) {
+    assert.ok(matcher.includes(privatePattern), `${privatePattern} must stay proxied`)
+  }
+})

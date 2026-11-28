@@ -4,7 +4,6 @@ import { TenderListItem } from "@/components/tender-list-item"
 import { PROVINCE_COLLECTIONS, collectionPath } from "@/lib/tenders/directory"
 import { buildTenderPath } from "@/lib/tenders/format"
 import { getPublicTenderDetail } from "@/lib/tenders/public-detail"
-import Link from "next/link"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { cache, type ReactNode } from "react"
@@ -39,18 +38,23 @@ import {
   publicRobots,
   isTenderIndexable,
 } from "@/lib/seo"
-import { parseListingReturnHref } from "@/lib/tenders/navigation"
+import { TenderListingBackLink } from "@/components/tender-listing-return-link"
 import { getRelatedTenders } from "@/lib/tenders/query"
 import type { TenderDetail, TenderDocument } from "@/lib/tenders/types"
 import { formatClosingUrgency, normalizeTenderTitle } from "@/lib/tenders/presentation"
 import { formatTenderLocation } from "@/lib/tenders/location"
 import { isElapsedTenderTimestamp } from "@/lib/tenders/calendar"
 
-export const dynamic = "force-dynamic"
+// Cached and refreshed in the background every 15 minutes (ISR), instead of
+// rendering on every request. Pages are generated on first request, not at build.
+export const revalidate = 900
+
+export function generateStaticParams() {
+  return []
+}
 
 type TenderPageProps = {
   params: Promise<{ ocid: string }>
-  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
 const getCachedTenderDetail = cache((ocid: string) => getPublicTenderDetail(ocid))
@@ -89,21 +93,20 @@ export async function generateMetadata({ params }: TenderPageProps): Promise<Met
       type: "article",
       publishedTime: tender.published_at || undefined,
       modifiedTime: lastModified?.toISOString(),
-      images: [absoluteUrl("/opengraph-image")],
+      images: [absoluteUrl("/opengraph-image.png")],
     },
     robots: publicRobots(isTenderIndexable(tender)),
     twitter: {
       card: "summary_large_image",
-      images: [absoluteUrl("/opengraph-image")],
+      images: [absoluteUrl("/opengraph-image.png")],
       title,
       description,
     },
   }
 }
 
-export default async function TenderPage({ params, searchParams }: TenderPageProps) {
+export default async function TenderPage({ params }: TenderPageProps) {
   const { ocid } = await params
-  const listingHref = parseListingReturnHref((await searchParams).from)
   const { tender, documents, configMissing } = await getCachedTenderDetail(ocid)
 
   if (!tender && !configMissing) notFound()
@@ -112,10 +115,10 @@ export default async function TenderPage({ params, searchParams }: TenderPagePro
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-4 px-4 py-4 md:px-6">
         <Button asChild className="min-h-11 w-fit" variant="outline">
-          <Link href={listingHref}>
+          <TenderListingBackLink>
             <IconArrowLeft data-icon="inline-start" />
             Tenders
-          </Link>
+          </TenderListingBackLink>
         </Button>
         <Alert>
           <IconDatabaseOff />
@@ -163,10 +166,10 @@ export default async function TenderPage({ params, searchParams }: TenderPagePro
           />
           <div className="flex items-center justify-between gap-2">
             <Button asChild className="h-8 w-fit px-1 sm:h-7" size="sm" variant="ghost">
-              <Link href={listingHref}>
+              <TenderListingBackLink>
                 <IconArrowLeft data-icon="inline-start" />
                 Tenders
-              </Link>
+              </TenderListingBackLink>
             </Button>
             <div className="flex shrink-0 items-center gap-1.5">
               <TenderBookmarkButton ocid={tender.ocid} />

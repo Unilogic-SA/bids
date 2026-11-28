@@ -7,7 +7,7 @@ The primary backend stack is:
 - Next.js
 - Supabase
 - PostgreSQL
-- Vercel
+- Cloudflare Workers (OpenNext adapter); see `docs/cloudflare-deployment.md`
 
 Use the existing architecture before introducing new backend infrastructure.
 
@@ -23,7 +23,7 @@ Primary authorities include:
 - Supabase MCP capabilities for current documentation, project inspection, SQL execution, and advisor checks when appropriate,
 - Supabase/PostgreSQL best-practice guidance for schema design, SQL, indexing, RLS, and query performance,
 - the approved Next.js skill for App Router server behaviour, Server Components, Server Actions, Route Handlers, caching, rendering, and runtime patterns,
-- relevant Vercel skills for Functions, Cron, environment variables, observability, deployment behaviour, and end-to-end verification.
+- the Cloudflare `wrangler` and `workers-best-practices` skills for Worker configuration, bindings, secrets, observability and deployment behaviour.
 
 Do not search for or install additional skills as part of normal implementation.
 
@@ -212,7 +212,7 @@ As a general guide:
 - use Server Components for server-side reads used directly in rendering,
 - use Server Actions for application mutations initiated from the UI when that pattern fits the existing architecture,
 - use Route Handlers for HTTP/API boundaries, integrations, webhooks, and externally callable endpoints,
-- use Vercel Cron for scheduled HTTP invocation when appropriate,
+- use Supabase `pg_cron` (the existing tender-sync pattern) for scheduled work; Workers Free CPU limits make heavy scheduled jobs unsuitable for the Worker,
 - and introduce queues or durable workflows only when the workload actually requires them.
 
 Keep privileged operations on the server.
@@ -326,7 +326,7 @@ Implementation and execution are separate actions.
 
 ## 15. Scheduled jobs
 
-For Vercel Cron or similar scheduled execution:
+For Supabase `pg_cron` or similar scheduled execution:
 
 - use the existing project scheduling pattern,
 - protect scheduled endpoints from unauthorised invocation,
@@ -371,7 +371,7 @@ When repeated attempts fail, investigate the underlying state rather than increa
 
 Development, Preview, and Production are separate environments.
 
-Do not assume configuration present locally exists in Vercel.
+Do not assume configuration present locally exists in Cloudflare (`wrangler.jsonc` vars and `wrangler secret`).
 
 Keep secrets outside version control.
 
