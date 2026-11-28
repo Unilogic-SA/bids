@@ -29,7 +29,9 @@
     { "pattern": "www.openbid.co.za", "custom_domain": true },
     { "pattern": "openbid.co.za", "custom_domain": true }
   ],
-  "workers_dev": true,
+  // The workers.dev address was only needed before the domain moved; it would
+  // serve a duplicate of the site that bypasses the edge cache.
+  "workers_dev": false,
   // Non-secret runtime configuration. Secrets are set with `wrangler secret put`
   // (see docs/cloudflare-deployment.md) and are never committed.
   "vars": {

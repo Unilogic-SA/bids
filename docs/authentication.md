@@ -1,5 +1,10 @@
 # Customer authentication foundation (#49)
 
+> **Hosting note (29 November 2026):** production moved from Vercel to Cloudflare
+> Workers (see [cloudflare-deployment.md](cloudflare-deployment.md)). Vercel
+> references below record the earlier setup. Configuration now lives in
+> `wrangler.jsonc` (non-secret vars) and `wrangler secret put` (secrets).
+
 This implements steps 1–3 of [master #48](https://github.com/Unilogic-SA/bids/issues/48).
 Browsing, tender filters/details/documents/calendar actions and existing device
 bookmarks remain public. Profile/company completion is optional. Settings,
@@ -92,7 +97,8 @@ other tabs. No placeholder settings link targets an unimplemented route.
 3. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
    server-only `SUPABASE_SERVICE_ROLE_KEY`, exact `CUSTOMER_AUTH_SITE_URL`, and
    a fresh server-only `CUSTOMER_AUTH_RECOVERY_SECRET` (at least 32 bytes)
-   in the matching Vercel environment. Do not infer missing variable values
+   in the matching deployment environment (Cloudflare: `wrangler.jsonc` vars and
+   `wrangler secret put`; production uses `SUPABASE_SECRET_KEY`). Do not infer missing variable values
    from the connector permission error.
 4. Set the Auth Site URL to that exact origin. Add explicit `/auth/confirm`
    and `/auth/customer/callback` redirect patterns including the query strings
@@ -183,7 +189,7 @@ earlier phase made no hosted writes; the subsequent authorized activation and
 verified existing Vercel bindings are recorded at the top of this document.
 
 Complete this checklist in a **dedicated non-production Supabase project** and
-Vercel Preview configuration before provider/end-to-end verification. Do not
+preview configuration (for example a separate Wrangler environment) before provider/end-to-end verification. Do not
 copy privileged production credentials into development/Preview:
 
 - Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to that
@@ -229,7 +235,7 @@ Google OAuth client with the **Supabase** provider callback
 from the application's return route `/auth/customer/callback`.
 
 Use a stable non-production Preview origin, or a carefully scoped pattern for
-this Vercel project only; never accept arbitrary hosts. The owner-authorized
+this deployment only; never accept arbitrary hosts. The owner-authorized
 production origin/allowlist is recorded above. `CUSTOMER_AUTH_SITE_URL` must match the deployed
 origin, including scheme/port, and match the browser origin for session cookies.
 

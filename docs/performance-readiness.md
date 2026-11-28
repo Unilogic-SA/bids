@@ -1,5 +1,10 @@
 # Performance and loading readiness — 12 October 2026
 
+> **Superseded hosting details (29 November 2026):** this review describes the Vercel
+> deployment. Production now runs on Cloudflare Workers; current caching, limits and
+> measurements are in [cloudflare-deployment.md](cloudflare-deployment.md) and
+> [stack-audit-2026-11-29.md](stack-audit-2026-11-29.md).
+
 Scope: issue #65; based on main `3eec0df`. Existing Next.js 16.2.6 / React 19.2 / Supabase / shadcn stack. No framework upgrades or schema changes.
 
 ## Findings and implemented changes

@@ -10,7 +10,9 @@ GitHub Issues are the source of truth for requested work.
 
 The owner controls prioritisation, product approval, merge timing, and production release.
 
-Codex is responsible for implementing selected work safely, independently, and completely within repository conventions.
+The implementing agent (normally Claude Code) is responsible for implementing selected work safely, independently, and completely within repository conventions.
+
+Merging to `main` is a production release: the `Deploy to Cloudflare` workflow deploys every push to `main` to https://www.openbid.co.za (see `docs/cloudflare-deployment.md`).
 
 ## 1. Repository boundary
 
@@ -78,11 +80,13 @@ If the current branch contains uncommitted or unrelated work, preserve it safely
 
 Use:
 
-`codex/<issue-number>-<short-description>`
+`claude/<issue-number>-<short-description>`
 
 Example:
 
-`codex/12-sync-health-warning`
+`claude/12-sync-health-warning`
+
+Work that is not tied to an Issue uses `claude/<short-description>`. Another agent uses its own prefix (for example `codex/`); earlier branches in the history use `codex/`.
 
 Keep the description concise, readable, and relevant to the Issue.
 
@@ -125,7 +129,7 @@ Preserve behaviour outside the requested change.
 
 The owner selects what should be built.
 
-Codex owns routine technical implementation decisions.
+The implementing agent owns routine technical implementation decisions.
 
 Do not interrupt implementation for decisions that can reasonably be inferred from:
 
@@ -433,7 +437,7 @@ The owner decides whether the Issue is accepted.
 
 Keep the workflow predictable:
 
-**Issue → branch → implementation → checks → PR → Preview → owner review → merge**
+**Issue → branch → implementation → checks → PR → preview → owner review → merge (production deploy)**
 
 Avoid adding process that does not materially improve correctness, security, traceability, or reviewability.
 
@@ -441,4 +445,4 @@ GitHub Issues are the source of truth for requested work.
 
 The owner controls prioritisation and production approval.
 
-Codex should focus on implementing the selected Issue safely, independently, and completely.
+The implementing agent should focus on implementing the selected Issue safely, independently, and completely.
