@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton"
+import { cn } from "@/lib/utils"
 
 export function WorkspaceRowsSkeleton() {
   return (
@@ -17,16 +18,44 @@ export function WorkspaceRowsSkeleton() {
     </div>
   )
 }
+// Mirrors the board: a stage header with its count, then card outlines with
+// title, deadline and stage lines. Columns hold different numbers of cards so
+// the placeholder reads as a board rather than a grid of blocks.
+const BOARD_SKELETON_CARDS = [3, 2, 2, 1, 1]
+
 export function WorkspaceBoardSkeleton() {
   return (
-    <div className="flex gap-3 overflow-hidden" aria-label="Loading board" aria-busy="true">
+    <div className="min-w-0 space-y-3" aria-label="Loading board" aria-busy="true">
       <span className="sr-only" role="status">Loading board…</span>
-      {[1, 2, 3, 4, 5].map(value => (
-        <div key={value} className="w-full min-w-0 shrink-0 space-y-3 md:w-56 xl:flex-1" aria-hidden="true">
-          <Skeleton className="h-8 w-1/2" />
-          {[1, 2, 3].map(row => <Skeleton key={row} className="h-48 w-full" />)}
-        </div>
-      ))}
+      <Skeleton className="h-7 w-full md:hidden" aria-hidden="true" />
+      <div className="flex min-w-0 gap-3 overflow-hidden pb-3" aria-hidden="true">
+        {BOARD_SKELETON_CARDS.map((cards, column) => (
+          <div
+            key={column}
+            className={cn(
+              "w-full min-w-0 shrink-0 rounded-lg bg-muted/10 p-2 md:w-56 xl:flex-1",
+              column > 0 && "hidden md:block"
+            )}
+          >
+            <div className="mb-3 flex items-center justify-between gap-2 px-1 py-1.5">
+              <Skeleton className="h-3.5 w-20" />
+              <Skeleton className="h-3 w-4" />
+            </div>
+            <div className="min-h-32 space-y-2">
+              {Array.from({ length: cards }, (_, card) => (
+                <div key={card} className="space-y-3 rounded-lg border border-border/70 p-2.5">
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-3.5 w-full" />
+                    <Skeleton className={cn("h-3.5", card % 2 ? "w-1/2" : "w-3/4")} />
+                  </div>
+                  <Skeleton className="h-3 w-24" />
+                  <Skeleton className="h-6 w-20" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
