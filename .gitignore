@@ -50,3 +50,8 @@ next-env.d.ts
 .impeccable/cache/
 .impeccable/live/
 .impeccable/config.local.json
+
+# Cloudflare Workers (OpenNext) build output and local state
+/.open-next/
+/.wrangler/
+.dev.vars*

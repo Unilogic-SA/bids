@@ -20,7 +20,7 @@ Closes #<!-- originating Issue number in Unilogic-SA/bids -->
 <!-- Actual commands, results, and behaviour verified; disclose checks that could not run. -->
 
 ## Preview / screenshots
-<!-- Current commit's Vercel preview URL and relevant screenshots. -->
+<!-- How the current commit was previewed (npm run preview, or a wrangler versions preview URL) and relevant screenshots. -->
 
 ## Known limitations / follow-up work
 <!-- None, or follow-ups. -->

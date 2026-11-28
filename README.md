@@ -1,6 +1,15 @@
-# Public Tender Board
+# OpenBids
 
-Next.js MVP for public tender listing and tender detail pages. The UI is built with official `shadcn/ui` components and tender data is served from Supabase.
+OpenBids helps supplier bid teams discover South African public tenders, save
+opportunities and track bids through their lifecycle. This repository is the
+current Next.js application. The UI is built with official `shadcn/ui`
+components and tender data is served from Supabase.
+
+OpenBids runs on Cloudflare Workers through the OpenNext adapter, with Supabase
+for the database, authentication and tender sync. Hosting moved from Vercel in
+November 2026 after the Hobby plan's CPU allowance paused production. See
+[Cloudflare deployment](docs/cloudflare-deployment.md) for hosting, limits,
+secrets and DNS.
 
 ## Supabase Setup
 
@@ -58,3 +67,6 @@ npm run dev
 ```
 
 Open `http://localhost:3000`.
+
+To run the production Worker locally in Cloudflare's runtime, use `npm run preview`
+(http://localhost:8787). Production deploys run from `main` through GitHub Actions.

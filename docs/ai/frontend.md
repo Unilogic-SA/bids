@@ -453,7 +453,7 @@ Do not repeatedly redesign or polish the same interface.
 
 Perform one comprehensive inspection, fix identified issues together, then perform at most one confirmation pass unless a functional problem remains.
 
-If Vercel Preview is used for owner-facing verification, only describe the latest Preview as verified if the latest deployed commit was actually tested.
+If a preview (local `npm run preview` or a Cloudflare preview URL) is used for owner-facing verification, only describe the latest Preview as verified if the latest deployed commit was actually tested.
 
 ## 18. Frontend completion standard
 

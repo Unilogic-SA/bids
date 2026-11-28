@@ -149,7 +149,7 @@ export function pageMetadata(title: string, description: string, path: string, i
       type: "website" as const,
       images: [
         {
-          url: absoluteUrl("/opengraph-image"),
+          url: absoluteUrl("/opengraph-image.png"),
           width: 1200,
           height: 630,
           alt: "OpenBids — South African public tenders",
@@ -160,7 +160,7 @@ export function pageMetadata(title: string, description: string, path: string, i
       card: "summary_large_image" as const,
       title: `${title} | ${SITE_NAME}`,
       description,
-      images: [absoluteUrl("/opengraph-image")],
+      images: [absoluteUrl("/opengraph-image.png")],
     },
   }
 }

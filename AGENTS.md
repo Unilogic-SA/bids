@@ -18,7 +18,15 @@ OpenBids uses:
 - shadcn/ui
 - Supabase / PostgreSQL
 - npm
-- Vercel
+- Cloudflare Workers, through the OpenNext Cloudflare adapter (see `docs/cloudflare-deployment.md`)
+
+Production must stay within the free tiers of Cloudflare Workers and Supabase.
+Before adding server-side dependencies or per-request rendering, check the
+Worker size budget (`npm run cf:size`) and the CPU and request limits in
+`docs/cloudflare-deployment.md`.
+
+A full rewrite onto a different stack was considered and shelved in November 2026
+(`docs/rewrite/direction.md`). Do not start that migration without an approved plan.
 
 Prefer the existing architecture, components, utilities, and patterns.
 
@@ -38,7 +46,7 @@ For backend, database, API, authentication, ingestion, scheduled jobs, or infras
 
 `docs/ai/backend.md`
 
-For GitHub Issues, branches, checks, pull requests, Vercel Preview, and follow-up implementation work, follow:
+For GitHub Issues, branches, checks, pull requests, previews, and follow-up implementation work, follow:
 
 `docs/ai/workflow.md`
 
@@ -164,7 +172,7 @@ Prefer first-party guidance for:
 - Next.js
 - Supabase
 - PostgreSQL
-- Vercel
+- Cloudflare Workers and OpenNext
 
 Use skills and MCP capabilities to improve implementation accuracy, not to replace understanding of the existing repository.
 

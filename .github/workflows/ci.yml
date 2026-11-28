@@ -57,11 +57,15 @@
           "run": "npm run typecheck"
         },
         {
-          "name": "Production build",
-          "run": "npm run build",
+          "name": "Production build (Cloudflare Worker bundle)",
+          "run": "npm run cf:build",
           "env": {
             "NEXT_TELEMETRY_DISABLED": "1"
           }
+        },
+        {
+          "name": "Worker size within the Workers Free limit",
+          "run": "npm run cf:size"
         }
       ]
     }

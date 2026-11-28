@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Official vendored design tooling has its own runtime and lint conventions.
     ".agents/**",
+    // Cloudflare (OpenNext and Wrangler) build output and local state.
+    ".open-next/**",
+    ".wrangler/**",
   ]),
 ]);
 
