@@ -153,21 +153,13 @@ installed primitives and tokens are preserved. Generated pages were moved from
 `signup`/`login` to `/sign-up`/`/sign-in`, and generated forms into
 `src/components/account`. No duplicate template routes remain.
 
-Signup retains the responsive two-column form/cover page, `max-w-xs` form,
-FieldGroup hierarchy, password confirmation present in the official source,
-and social-auth separator. The sample full-name requirement was removed; only
-email/password and password confirmation are required. GitHub was replaced by
-Google. Following the owner's signup revision, signup is standalone: neither the
-app top bar nor its navigation sub-bar renders. The block's brand row links to
-OpenBids and its wrapper uses the full viewport height. The desktop cover uses
-the requested Unsplash office placeholder, downloaded into
-`public/auth-signup-cover.jpg` from
-[this image](https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1600&q=80).
-It is served locally without third-party browser image requests and remains
-hidden below `lg`. Login retains the centred `max-w-sm` Card,
-CardHeader/CardContent, email/password fields, recovery link and social action.
-Following the same owner revision, login is also standalone with no app top bar
-or navigation sub-bar and uses the full viewport height. Both use one shared provider, add
+Sign-in and sign-up share `AuthShell`: a brand row and one centred `max-w-xs`
+column, with no cover image (removed in the November 2026 minimal revision).
+Google sign-on leads each page as its own form, so pressing Enter in the email
+form always submits email sign-in; an "or" separator then introduces the email
+form. Signup keeps password confirmation and requires only email and password.
+Both pages are standalone with no app top bar or navigation sub-bar and use the
+full viewport height. Both use one shared provider, add
 accessible password visibility/autocomplete, inline feedback, pending controls
 and safe cross-links. Recovery and confirmation use installed shadcn primitives.
 
