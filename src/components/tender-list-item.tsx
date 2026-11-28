@@ -144,7 +144,8 @@ export function TenderListItem({
       </div>
 
       <div className="flex items-baseline gap-2 sm:flex-col sm:items-end sm:gap-0.5 sm:text-right">
-        <p className={cn("text-meta font-medium", closing.tone === "open" ? "text-foreground" : closing.className)}>
+        {/* Joined directly: tailwind-merge reads text-meta as a colour and would drop it. */}
+        <p className={`text-meta font-medium ${closing.tone === "open" ? "text-foreground" : closing.className}`}>
           {closing.label}
         </p>
         {showDate ? (
