@@ -9,7 +9,8 @@ OpenBids runs on Cloudflare Workers through the OpenNext adapter, with Supabase
 for the database, authentication and tender sync. Hosting moved from Vercel in
 November 2026 after the Hobby plan's CPU allowance paused production. See
 [Cloudflare deployment](docs/cloudflare-deployment.md) for hosting, limits,
-secrets and DNS.
+secrets and DNS, and the [stack audit](docs/stack-audit-2026-11-29.md) for what
+runs where, production measurements and open follow-ups.
 
 ## Supabase Setup
 

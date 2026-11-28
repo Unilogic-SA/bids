@@ -75,7 +75,7 @@ interpret this as an instruction to implement GitHub Issue #12 in `Unilogic-SA/b
 
 The owner controls prioritisation, product decisions, approval, merge timing, and production release.
 
-Codex determines how to implement selected work within the Issue requirements, repository conventions, and these instructions.
+The implementing agent (normally Claude Code) determines how to implement selected work within the Issue requirements, repository conventions, and these instructions.
 
 ## Engineering principles
 

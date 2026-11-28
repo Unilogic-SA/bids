@@ -163,7 +163,9 @@ The standards below remain the project-specific quality bar. Explicit scope,
 OpenBids identity, existing tokens and shadcn conventions override generic skill
 style suggestions. Document the incumbent system; do not invent a replacement.
 
-Installed using the official project installer: `npx impeccable install
+Claude Code: Impeccable is installed as a user-level skill (`~/.claude/skills/impeccable`); invoke it with `/impeccable <command> <target>`. The `$impeccable` commands above are the Codex form of the same commands.
+
+Codex (earlier setup): installed using the official project installer: `npx impeccable install
 --providers=codex --scope=project` (4.5.2). Reload Codex to discover `$impeccable`;
 `/skills` lists it. Codex's `/hooks` trust approval is separate from skill
 installation. Use the bundled `scripts/impeccable detect` manually when hooks

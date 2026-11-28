@@ -32,5 +32,5 @@ Closes #<!-- originating Issue number in Unilogic-SA/bids -->
 - [ ] Database/migration and security/auth impact documented
 - [ ] Latest Preview verified where runtime/UI behaviour requires it, or limitations disclosed
 - [ ] Ready for owner review
-- [ ] Codex has not merged or enabled auto-merge
+- [ ] The agent has not merged or enabled auto-merge (merging to `main` deploys to production)
 

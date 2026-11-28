@@ -17,7 +17,9 @@ checked in the full account after onboarding, before enabling delivery.
    This app sends page views itself; automatic history, outbound-link, download,
    form and site-search measurement can duplicate events or expose raw URLs.
 3. The actual public web-stream ID is set in tracked `.env.production` (no
-   secrets). `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` may override it in Vercel.
+   secrets). It is inlined at build time, so an override must be set in the build
+   environment (the `Deploy to Cloudflare` GitHub Actions workflow), not as a
+   Cloudflare runtime variable.
    Google collection is restricted to `openbid.co.za` and `www.openbid.co.za`;
    preview/local hosts never collect into the live property. No Ads tag ID or
    conversion label is fabricated. Google measurement is disabled without a

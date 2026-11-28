@@ -104,6 +104,11 @@ Security → WAF → Custom rules.
 | 3 MiB compressed Worker size | Deploy is rejected | CI step `npm run cf:size` (budget 2,800 KiB) |
 | Workers KV 1,000 writes a day | Cache updates fail; pages still render | Workers → KV → openbid-next-inc-cache |
 
+First production day (to 29 November 2026): about 6,580 requests, 77 failed on the CPU
+limit (mostly first renders of tender detail pages), and 722 KV writes. See
+[stack-audit-2026-11-29.md](stack-audit-2026-11-29.md) for the measurements and the
+follow-up to reduce tender-page CPU and KV writes.
+
 ## Configuration
 
 ### Committed, non-secret
@@ -140,9 +145,14 @@ tests, lint and typecheck pass. It needs:
 
 ## DNS
 
-The `openbid.co.za` zone must be on Cloudflare DNS for the custom domains in
-`wrangler.jsonc`. When moving it from Vercel DNS, recreate these records first
-(DNS only, not proxied). They are needed for Resend email sending:
+`openbid.co.za` is a Cloudflare zone (Free plan, nameservers
+`coen.ns.cloudflare.com` and `kia.ns.cloudflare.com`), active since
+29 November 2026. Both hostnames are Worker custom domains declared in
+`wrangler.jsonc`; Cloudflare manages their records and certificates. The
+`workers.dev` address is disabled, so the custom domain is the only public
+entry point.
+
+Records that must stay in the zone for Resend email sending (DNS only, not proxied):
 
 | Type | Name | Value |
 | --- | --- | --- |
@@ -150,8 +160,7 @@ The `openbid.co.za` zone must be on Cloudflare DNS for the custom domains in
 | MX | `send` | `feedback-smtp.eu-west-1.amazonses.com`, priority 10 |
 | TXT | `send` | `v=spf1 include:amazonses.com ~all` |
 
-Do not recreate the old Vercel `A` records for `openbid.co.za` and `www`.
-Wrangler creates the records for the custom domains on deploy.
+The domain's registrar is outside Cloudflare; only its nameservers point here.
 
 ## Commands
 
