@@ -32,11 +32,28 @@
   // The workers.dev address was only needed before the domain moved; it would
   // serve a duplicate of the site that bypasses the edge cache.
   "workers_dev": false,
+  // Pull request Previews (npx wrangler preview) are served on workers.dev.
+  // This turns on Preview URLs only; production stays off workers.dev.
+  "preview_urls": true,
   // Non-secret runtime configuration. Secrets are set with `wrangler secret put`
   // (see docs/cloudflare-deployment.md) and are never committed.
   "vars": {
     "CUSTOMER_AUTH_SITE_URL": "https://www.openbid.co.za",
     "WORKSPACE_INVITATIONS_ENABLED": "false",
     "WORKSPACE_INVITE_FROM": "OpenBids <no-reply@openbid.co.za>"
+  },
+  // Pull request Previews (see .github/workflows/preview-cloudflare.yml).
+  // Previews do not inherit production settings. They deliberately get:
+  // - no secrets, so no service-role key or other production credential;
+  // - no KV binding, so they never spend the account's Workers KV write quota
+  //   or touch the production page cache (OpenNext renders without it);
+  // - no self-reference service binding, which would call production.
+  // They read the public catalogue with the publishable key, like a browser.
+  "previews": {
+    "vars": {
+      "CUSTOMER_AUTH_SITE_URL": "https://www.openbid.co.za",
+      "WORKSPACE_INVITATIONS_ENABLED": "false",
+      "WORKSPACE_INVITE_FROM": "OpenBids <no-reply@openbid.co.za>"
+    }
   }
 }

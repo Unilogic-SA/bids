@@ -282,12 +282,14 @@ The owner decides when work is ready to merge and proceed toward production.
 
 ## 12. Preview
 
-Production runs on Cloudflare Workers (`docs/cloudflare-deployment.md`). There is no
-automatic per-PR hosted preview. Verify pull requests with `npm run preview`, which
-runs the production Worker build locally in Cloudflare's runtime, and record what
-was tested in the PR. A hosted preview can be published on request with
-`npx wrangler versions upload`, which creates a preview URL without changing the
-live deployment.
+Production runs on Cloudflare Workers (`docs/cloudflare-deployment.md`). Every
+pull request from this repository gets a hosted Cloudflare Worker Preview
+(`.github/workflows/preview-cloudflare.yml`); its URL is commented on the PR and
+updated on each push. Previews run with no secrets and no KV binding, so they
+cannot reach production credentials or the production page cache. Sign-in and
+workspace flows that need server secrets or Supabase redirect allowlisting may
+not work there. `npm run preview` still runs the Worker build locally in
+Cloudflare's runtime. Record what was tested in the PR.
 
 A successful Preview means the application built and ran successfully.
 

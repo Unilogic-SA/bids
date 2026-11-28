@@ -172,6 +172,33 @@ npm run cf:size     # check the compressed Worker size against the budget
 
 `npm run dev` (Next.js dev server) still works for everyday development.
 
+## Pull request previews
+
+`.github/workflows/preview-cloudflare.yml` deploys every same-repository pull
+request as a [Worker Preview](https://developers.cloudflare.com/workers/previews/)
+named `pr-<number>`, comments its URL on the PR, updates it on each push and
+deletes it when the PR closes. Forked PRs are skipped and never get credentials.
+
+- URL: `https://pr-<number>-openbid.<account-subdomain>.workers.dev`. Cloudflare
+  adds `X-Robots-Tag: noindex` to workers.dev Preview URLs.
+- `preview_urls: true` in `wrangler.jsonc` turns on workers.dev Preview URLs.
+  Production stays off workers.dev (`workers_dev: false`). The setting is applied
+  by the next production deploy, or immediately from the dashboard: Workers &
+  Pages, openbid, Domains, Worker URL, turn on Preview.
+- Previews get only the `previews` block in `wrangler.jsonc`: public vars, no
+  secrets, no KV binding (OpenNext renders without its page cache, so Previews
+  never use the account's 1,000 daily KV writes) and no self-reference service
+  binding (that would call production). They read the public catalogue with the
+  publishable key built from `.env.production`, as a browser does.
+- Free plan: up to 100 Previews per Worker; the oldest is removed automatically.
+  Preview requests count toward the account's 100,000 requests a day.
+- The workflow uses the same `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+  secrets as production deploys, as repository secrets. If they are scoped to the
+  `production` environment only, add them as repository secrets too.
+- Not available in Previews: password recovery and anything else that needs a
+  server secret, and Google sign-in unless the Preview URL is added to Supabase's
+  redirect allowlist.
+
 ## Ingestion is unchanged
 
 The tender sync runs in Supabase: two `pg_cron` jobs call the `sync-tenders`
