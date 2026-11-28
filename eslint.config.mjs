@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     // Cloudflare (OpenNext and Wrangler) build output and local state.
     ".open-next/**",
     ".wrangler/**",
+    // Local agent worktrees.
+    ".claude/**",
   ]),
 ]);
 

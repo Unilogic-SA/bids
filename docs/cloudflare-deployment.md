@@ -42,9 +42,14 @@ A regression test (`src/lib/auth/proxy.test.ts`) keeps public catalogue routes o
 of the proxy matcher.
 
 The home page (Discover) and the buyer, industry and province directory pages
-still render per request, because they depend on search and `?page=` query
-parameters. Measure their CPU time in Workers Observability after launch. If they
-approach 10 ms, cache their data queries or move pagination into the path.
+still render per request on a cache miss, because they depend on search and
+`?page=` query parameters. Measured on the live Worker, a render costs roughly
+15–40 ms of CPU, above the Free plan's 10 ms. `custom-worker.ts` (the Worker
+entry) therefore keeps a shared copy of each URL in the edge cache for 5 minutes
+(rules and tests in `src/lib/edge-cache.ts`), so repeat views cost about 1 ms.
+Responses that set cookies, client-side navigation payloads (`RSC`) and every
+private route bypass it. The Cache API does not work on `workers.dev` addresses,
+so this cache, and the regional page cache, only take effect on the custom domain.
 
 ## How caching works on Workers
 
