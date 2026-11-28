@@ -1,16 +1,15 @@
-import { unstable_cache } from "next/cache"
 import { getTenderDetail } from "./query"
 
-// Only public notice data enters this cache. No cookies, accounts or workspaces.
-// Matches the tender page ISR window (15 minutes). The catalogue is synced every
-// 30 minutes, and every regeneration is a Workers KV write (1,000/day on Free).
-export const getPublicTenderDetail = unstable_cache(
-  async (ocid: string) => {
-    const result = await getTenderDetail(ocid)
-    if (result.configMissing) throw new Error("Public tender catalog unavailable")
-    // Missing rows are retried after the same short TTL; errors are never returned as empty data.
-    return result
-  },
-  ["public-tender-detail-v1"],
-  { revalidate: 900, tags: ["public-tender-catalog"] }
-)
+// Public notice data for tender detail pages. No cookies, accounts or workspaces.
+//
+// There is deliberately no data cache (`unstable_cache`) here: the whole tender
+// page is already cached and regenerated every 15 minutes (ISR), so a second
+// cache layer only doubled the Workers KV writes per render (1,000/day on the
+// Free plan) and added serialisation CPU. See docs/cloudflare-deployment.md.
+export async function getPublicTenderDetail(ocid: string) {
+  const result = await getTenderDetail(ocid)
+  // Throw rather than render an empty page, so a configuration outage is never
+  // cached as a tender page. Missing rows render the not-found page.
+  if (result.configMissing) throw new Error("Public tender catalog unavailable")
+  return result
+}
