@@ -31,7 +31,7 @@ request. These changes make public traffic cheap on any host:
 | Change | Where | Effect |
 | --- | --- | --- |
 | Tender detail pages are cached and refreshed every 15 minutes (ISR) | `src/app/tenders/[ocid]/page.tsx` | A repeat view is served from cache (about 20 ms locally) instead of a full render |
-| The tender data cache matches the page window (60 s to 15 min) | `src/lib/tenders/public-detail.ts` | Fewer regenerations and fewer Workers KV writes |
+| No separate data cache for tender details (removed 29 November 2026) | `src/lib/tenders/public-detail.ts` | The page cache is enough; the extra `unstable_cache` layer doubled Workers KV writes per render |
 | The "back to results" link is resolved in the browser | `src/components/tender-listing-return-link.tsx` | Tender pages no longer depend on `?from=`, so they can be cached |
 | Public routes removed from the proxy matcher | `src/proxy.ts` | `/` and `/tenders/*` no longer get `private, no-store`, and no longer run the proxy |
 | Sitemap rebuilt at most hourly | `src/app/sitemap.ts` | Crawlers no longer trigger a full catalogue read on every fetch |
@@ -41,14 +41,31 @@ request. These changes make public traffic cheap on any host:
 A regression test (`src/lib/auth/proxy.test.ts`) keeps public catalogue routes out
 of the proxy matcher.
 
-The home page (Discover) and the buyer, industry and province directory pages
-still render per request on a cache miss, because they depend on search and
-`?page=` query parameters. Measured on the live Worker, a render costs roughly
-15–40 ms of CPU, above the Free plan's 10 ms. `custom-worker.ts` (the Worker
-entry) therefore keeps a shared copy of each URL in the edge cache for 5 minutes
-(rules and tests in `src/lib/edge-cache.ts`), so repeat views cost about 1 ms.
-Responses that set cookies, client-side navigation payloads (`RSC`) and every
-private route bypass it. The Cache API does not work on `workers.dev` addresses,
+### Edge cache in front of Next.js
+
+A Next.js render on the live Worker costs roughly 15–40 ms of CPU for Discover
+and directory pages and 40–60 ms for a first tender detail render, above the
+Free plan's 10 ms. Even serving an already-cached page through Next.js costs
+6–10 ms. Profiling shows most of that is Next.js's own rendering and cache
+serialisation, not app code, so it cannot be optimised away.
+
+`custom-worker.ts` (the Worker entry) therefore keeps a shared copy of public
+pages in the Cloudflare cache for 5 minutes, so repeat views cost about 1 ms and
+never reach Next.js. Rules and tests are in `src/lib/edge-cache.ts`:
+
+| Page | Cache key |
+| --- | --- |
+| Discover (`/`) and buyer, industry and province directories | Full URL, including the query (search, filters, `?page=`) |
+| Tender detail (`/tenders/<ocid>`) | Path only: the query (`?from=`, tracking parameters) does not change the HTML |
+
+Only `200` HTML responses without `Set-Cookie` are stored. Client-side
+navigation payloads (`RSC`), sub-routes such as `/tenders/<ocid>/calendar`,
+`404`s and every private route bypass it. A response carries
+`X-OpenBids-Edge-Cache: HIT` or `MISS`.
+
+The first view of each tender is still a full render. Crawlers visiting many
+different tenders are the main remaining source of CPU-limit failures; see
+[stack-audit-2026-11-29.md](stack-audit-2026-11-29.md). The Cache API does not work on `workers.dev` addresses,
 so this cache, and the regional page cache, only take effect on the custom domain.
 
 ## How caching works on Workers
@@ -61,6 +78,22 @@ so this cache, and the regional page cache, only take effect on the custom domai
 - Static files (JavaScript, CSS, fonts, images, `opengraph-image.png`) are
   Workers static assets. They are free, unlimited, and do not count as Worker
   requests.
+
+## Firewall rule for scanners
+
+On the first production day, about 70% of Worker requests were vulnerability
+scanners probing for paths like `laravel.log`, `.env`, `phpinfo`, `wp-admin`
+and `swagger.json`. A free Cloudflare WAF custom rule on the `openbid.co.za` zone
+("Block vulnerability-scanner paths before they reach the Worker", added
+29 November 2026) blocks request paths containing `.log`, `.php`, `.env`,
+`env.`, `/wp-`, `laravel`, `phpinfo`, `swagger`, `server-status`,
+`server-info`, `error_log` or `/cgi-bin`, paths starting `/env`, and dot-paths
+(`/.git`, `/.env`) except `/.well-known/`. Blocked requests get a `403` from
+Cloudflare and never count as Worker requests.
+
+No OpenBids route, slug or OCID matches these patterns. If a new route ever
+needs one (for example a `.php` path), update the rule first in
+Security → WAF → Custom rules.
 
 ## Limits to watch
 
