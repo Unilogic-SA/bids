@@ -1,6 +1,6 @@
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { PublicFooter } from "@/components/public-footer"
-import { TenderListItem } from "@/components/tender-list-item"
+import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
 import { PROVINCE_COLLECTIONS, collectionPath } from "@/lib/tenders/directory"
 import { buildTenderPath } from "@/lib/tenders/format"
 import { getPublicTenderDetail } from "@/lib/tenders/public-detail"
@@ -12,6 +12,7 @@ import { IconAlertTriangle, IconArrowLeft, IconClock, IconDatabaseOff } from "@t
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { TenderBookmarkButton } from "@/components/tender-bookmark-button"
 import { TenderCalendarAction } from "@/components/tender-calendar-action"
 import {
@@ -205,7 +206,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
       </header>
 
       <main className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-5 md:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10">
-        <Button asChild size="sm" variant="secondary" className="h-8 w-fit text-primary lg:hidden">
+        <Button asChild size="sm" variant="outline" className="w-fit lg:hidden">
           <a href="#tender-documents">Go to Documents</a>
         </Button>
 
@@ -261,6 +262,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
           className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 pb-6 md:px-6"
         >
           <h2 className="text-base font-semibold">More open tenders from {tender.buyer_name}</h2>
+          <TenderResultList>
           {related.map((item) => (
             <TenderListItem
               headingLevel="h3"
@@ -273,6 +275,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
               closingDate={item.closing_at}
             />
           ))}
+          </TenderResultList>
         </section>
       ) : null}
       <PublicFooter />
@@ -394,7 +397,7 @@ function TenderCriticalFacts({ tender }: { tender: TenderDetail }) {
   const opening = formatAvailableDate(tender.opening_at)
   const published = formatAvailableDate(tender.published_at)
   const urgency = formatClosingUrgency(tender.closing_at)
-  const isUrgent = !isClosed && urgency.className === "text-primary"
+  const isUrgent = !isClosed && (urgency.tone === "urgent" || urgency.tone === "soon")
 
   return (
     <section aria-label="Tender dates" className="flex flex-col gap-3">
@@ -407,7 +410,7 @@ function TenderCriticalFacts({ tender }: { tender: TenderDetail }) {
           <dd className="break-words text-sm font-semibold leading-6">
             {closing || "Not supplied"}
           </dd>
-          {isUrgent ? <p className="text-xs font-medium text-primary">{urgency.label}</p> : null}
+          {isUrgent ? <p className={cn("text-xs font-medium", urgency.className)}>{urgency.label}</p> : null}
         </div>
         {opening ? <DetailItem label="Opening date" value={opening} /> : null}
         {published ? <DetailItem label="Published" value={published} /> : null}

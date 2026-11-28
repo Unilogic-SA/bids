@@ -1,6 +1,6 @@
 "use client"
 
-// Generated from official shadcn signup-02, radix-nova; see docs/authentication.md.
+// Built from shadcn signup-02; shares AuthShell with sign-in. See docs/authentication.md.
 import Link from "next/link"
 import { useActionState, useState } from "react"
 import { IconBrandGoogle } from "@tabler/icons-react"
@@ -24,13 +24,13 @@ export function SignupForm({ next, configured }: { next: string; configured: boo
         <input type="hidden" name="next" value={next} />
         <FieldGroup>
           <div className="flex flex-col items-center gap-1 text-center">
-            <h1 className="text-2xl font-bold">Create your account</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">Create your account</h1>
             <p className="text-sm text-balance text-muted-foreground">Start with your email and password. Complete your profile later.</p>
           </div>
           {!configured ? <AuthNotice state={{ status: "unavailable", email: "", message: "Account creation is temporarily unavailable. You can continue browsing." }} /> : <><AuthNotice state={state} /><AuthNotice state={google} id="google-message" /></>}
           <Field data-invalid={state.status === "error"}>
             <FieldLabel htmlFor="signup-email">Email</FieldLabel>
-            <Input id="signup-email" name="email" type="email" placeholder="you@example.com" autoComplete="email" defaultValue={state.email} required disabled={busy || !configured} className="bg-background" aria-invalid={state.status === "error"} aria-describedby={state.message ? "auth-message" : undefined} />
+            <Input id="signup-email" name="email" type="email" placeholder="you@example.com" autoComplete="email" defaultValue={state.email} required disabled={busy || !configured} aria-invalid={state.status === "error"} aria-describedby={state.message ? "auth-message" : undefined} />
             <FieldDescription>We’ll send a link to confirm your email.</FieldDescription>
           </Field>
           <Field data-invalid={state.status === "error"}>

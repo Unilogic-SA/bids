@@ -6,7 +6,6 @@ import {
   IconInfoCircle
 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import {
   Popover,
   PopoverContent,
@@ -31,7 +30,7 @@ export function signalClass(kind: string) {
   return kind === "close" || kind === "briefing"
     ? "text-destructive"
     : kind === "deadline"
-      ? "text-primary dark:text-chart-1"
+      ? "text-warning"
       : "text-muted-foreground"
 }
 export function SignalIcon({ kind }: { kind: string }) {
@@ -105,9 +104,17 @@ export function BidDeadline({
   now: number
   mobile?: boolean
 }) {
+  // The attention signal already says how urgent the deadline is; the date
+  // only takes its colour so the two read together.
   const urgency = closingUrgency(bid, now)
+  const tone =
+    urgency === "Deadline passed" || urgency === "Today"
+      ? "font-medium text-destructive"
+      : urgency
+        ? "font-medium text-warning"
+        : undefined
   return (
-    <div className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed">
+    <div className={cn("flex flex-wrap items-center gap-1.5 text-xs leading-relaxed tabular-nums", tone)}>
       <Tooltip open={mobile ? false : undefined}>
         <TooltipTrigger asChild>
           <span
@@ -122,17 +129,6 @@ export function BidDeadline({
           {workspaceDate(bid.tender.closing_at)}
         </TooltipContent>
       </Tooltip>
-      {urgency ? (
-        <Badge
-          variant={urgency === "Deadline passed" ? "destructive" : "secondary"}
-          className={cn(
-            "text-xs",
-            urgency !== "Deadline passed" && "bg-primary/10 text-primary dark:text-chart-1"
-          )}
-        >
-          {urgency}
-        </Badge>
-      ) : null}
     </div>
   )
 }

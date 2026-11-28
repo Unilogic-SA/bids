@@ -1,29 +1,40 @@
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
+
+import { BrandLogo } from "@/components/brand-logo"
+import { Separator } from "@/components/ui/separator"
+
+const LINKS = [
+  ["/tenders", "Browse tenders"],
+  ["/guides", "Guides"],
+  ["/about", "About & sources"],
+  ["/privacy", "Privacy"],
+  ["/terms", "Terms"],
+] as const
 
 export function PublicFooter() {
   return (
-    <footer className="mx-auto mt-auto flex w-full max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-6 text-xs text-muted-foreground md:px-6">
-      <span>OpenBids · Independent public tender discovery</span>
-      <nav aria-label="Public resources" className="flex flex-wrap items-center gap-1">
-        {[
-          ["/tenders", "Browse tenders"],
-          ["/guides", "Guides"],
-          ["/about", "About & sources"],
-          ["/privacy", "Privacy"],
-          ["/terms", "Terms"],
-        ].map(([href, label]) => (
-          <Button
-            asChild
-            size="sm"
-            variant="link"
-            className="h-8 px-2 text-xs text-muted-foreground"
-            key={href}
-          >
-            <Link href={href}>{label}</Link>
-          </Button>
-        ))}
-      </nav>
+    <footer className="mt-auto w-full border-t">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-8 md:px-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <BrandLogo />
+          <nav aria-label="Public resources" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {LINKS.map(([href, label]) => (
+              <Link
+                key={href}
+                href={href}
+                className="text-xs text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <Separator />
+        <p className="text-xs text-muted-foreground">
+          Independent public tender discovery. Not affiliated with National Treasury or the issuing
+          buyers.
+        </p>
+      </div>
     </footer>
   )
 }

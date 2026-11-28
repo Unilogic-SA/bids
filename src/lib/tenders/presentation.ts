@@ -34,29 +34,30 @@ export function normalizeTenderTitle(value?: string | null) {
   )
 }
 
+// Deadline tone: red inside 24 hours, amber up to five days, otherwise quiet.
+// Primary (brand) colour is reserved for actions and never signals urgency.
+const URGENCY_CLASS = {
+  urgent: "text-destructive",
+  soon: "text-warning",
+  open: "text-muted-foreground",
+  closed: "text-muted-foreground",
+  none: "text-muted-foreground",
+} as const
+
+export type ClosingTone = keyof typeof URGENCY_CLASS
+
+function closing(tone: ClosingTone, label: string) {
+  return { tone, className: URGENCY_CLASS[tone], label }
+}
+
 export function formatClosingUrgency(value?: string | null, now = Date.now()) {
-  if (!value) {
-    return {
-      className: "text-muted-foreground",
-      label: "Closing date TBC",
-    }
-  }
+  if (!value) return closing("none", "Closing date TBC")
 
   const date = parseTenderTimestamp(value)
-  if (!date) {
-    return {
-      className: "text-muted-foreground",
-      label: "Closing date TBC",
-    }
-  }
+  if (!date) return closing("none", "Closing date TBC")
 
   const diffMs = date.getTime() - now
-  if (diffMs <= 0) {
-    return {
-      className: "text-muted-foreground",
-      label: "Closed",
-    }
-  }
+  if (diffMs <= 0) return closing("closed", "Closed")
 
   const dayMs = 24 * 60 * 60 * 1_000
   const hourMs = 60 * 60 * 1_000
@@ -64,44 +65,21 @@ export function formatClosingUrgency(value?: string | null, now = Date.now()) {
 
   if (diffMs < hourMs) {
     const minutesLeft = Math.max(1, Math.ceil(diffMs / minuteMs))
-    return {
-      className: "text-primary",
-      label: `Closing in ${minutesLeft} ${
-        minutesLeft === 1 ? "minute" : "minutes"
-      }`,
-    }
+    return closing("urgent", `Closing in ${minutesLeft} ${minutesLeft === 1 ? "minute" : "minutes"}`)
   }
 
   if (diffMs < dayMs) {
     const hoursLeft = Math.max(1, Math.ceil(diffMs / hourMs))
-    return {
-      className: "text-primary",
-      label: `Closing in ${hoursLeft} ${hoursLeft === 1 ? "hour" : "hours"}`,
-    }
+    return closing("urgent", `Closing in ${hoursLeft} ${hoursLeft === 1 ? "hour" : "hours"}`)
   }
 
   const calendarDaysLeft = differenceInSastCalendarDays(date, now)
 
-  if (calendarDaysLeft === 1) {
-    return {
-      className: "text-primary",
-      label: "Closes tomorrow",
-    }
+  if (calendarDaysLeft === 1) return closing("soon", "Closes tomorrow")
+
+  if (calendarDaysLeft !== null && calendarDaysLeft >= 2 && calendarDaysLeft <= 5) {
+    return closing("soon", `Closes in ${calendarDaysLeft} days`)
   }
 
-  if (
-    calendarDaysLeft !== null &&
-    calendarDaysLeft >= 2 &&
-    calendarDaysLeft <= 5
-  ) {
-    return {
-      className: "text-primary",
-      label: `Closes in ${calendarDaysLeft} days`,
-    }
-  }
-
-  return {
-    className: "text-muted-foreground",
-    label: `Closes ${dayFormatter.format(date)}`,
-  }
+  return closing("open", `Closes ${dayFormatter.format(date)}`)
 }

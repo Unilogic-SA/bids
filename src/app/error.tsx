@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 import Link from "next/link"
-import { AlertTriangleIcon } from "lucide-react"
+import { IconAlertTriangle } from "@tabler/icons-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -30,7 +30,7 @@ export default function Error({
       <Empty className="border">
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <AlertTriangleIcon />
+            <IconAlertTriangle />
           </EmptyMedia>
           <EmptyTitle>Something went wrong</EmptyTitle>
           <EmptyDescription>

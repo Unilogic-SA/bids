@@ -5,8 +5,7 @@ import { ListingSubmitButton } from "@/components/listing-submit-button"
 
 import { useRef } from "react"
 import Link from "next/link"
-import { IconChevronDown } from "@tabler/icons-react"
-import { RotateCcwIcon } from "lucide-react"
+import { IconAdjustmentsHorizontal, IconChevronDown, IconRotate } from "@tabler/icons-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -71,7 +70,7 @@ export function ListingFilterIsland({ filters }: ListingFilterIslandProps) {
                 trackUmamiEvent("tender_filter_reset", { surface: "desktop" })
               }
             >
-              <RotateCcwIcon data-icon="inline-start" />
+              <IconRotate data-icon="inline-start" />
               Reset
             </Link>
           </Button>
@@ -108,7 +107,8 @@ export function MobileListingControls({ filters }: ListingFilterIslandProps) {
             }
             variant="ghost"
           >
-            Search
+            <IconAdjustmentsHorizontal data-icon="inline-start" />
+            Filters
             {activeFilterCount > 0 ? (
               <Badge
                 aria-label={`${activeFilterCount} active ${activeFilterCount === 1 ? "filter" : "filters"}`}
@@ -131,7 +131,7 @@ export function MobileListingControls({ filters }: ListingFilterIslandProps) {
         >
           <SheetHeader className="shrink-0">
             <SheetTitle ref={searchTitleRef} tabIndex={-1}>
-              Search
+              Search and filters
             </SheetTitle>
             <SheetDescription className="sr-only">
               Choose search terms and filters, then apply them.
@@ -163,7 +163,7 @@ export function MobileListingControls({ filters }: ListingFilterIslandProps) {
                     })
                   }
                 >
-                  <RotateCcwIcon data-icon="inline-start" />
+                  <IconRotate data-icon="inline-start" />
                   Reset
                 </Link>
               </Button>
@@ -235,7 +235,7 @@ export function MobileListingControls({ filters }: ListingFilterIslandProps) {
                     })
                   }
                 >
-                  <RotateCcwIcon data-icon="inline-start" />
+                  <IconRotate data-icon="inline-start" />
                   Reset
                 </Link>
               </Button>
@@ -272,7 +272,6 @@ function SearchFilterFields({
             defaultValue={filters.region || ""}
             id={`${idPrefix}-region`}
             name="region"
-            size="sm"
           >
             <NativeSelectOption value="">All regions</NativeSelectOption>
             {REGION_OPTIONS.map((region) => (
@@ -302,7 +301,6 @@ function SearchFilterFields({
             defaultValue={filters.industry || ""}
             id={`${idPrefix}-industry`}
             name="industry"
-            size="sm"
           >
             <NativeSelectOption value="">All industries</NativeSelectOption>
             {INDUSTRY_FILTERS.map((industry) => (
@@ -320,7 +318,6 @@ function SearchFilterFields({
             defaultValue={filters.tenderType || ""}
             id={`${idPrefix}-type`}
             name="type"
-            size="sm"
           >
             <NativeSelectOption value="">All types</NativeSelectOption>
             {TENDER_TYPE_FILTERS.map((tenderType) => (
@@ -348,19 +345,23 @@ function SortField({
 }: ListingFilterIslandProps & {
   id: string
 }) {
+  // The empty value keeps canonical URLs; it is labelled with the order it
+  // produces, which is also hidden from the explicit list to avoid duplicates.
+  const defaultSort = filters.q ? "relevance" : DEFAULT_LISTING_SORT
+  const defaultLabel = SORT_OPTIONS.find((option) => option.value === defaultSort)?.label
+  const selected = filters.sortExplicit && filters.sort !== defaultSort ? filters.sort : ""
   return (
     <Field>
       <FieldLabel htmlFor={id}>Sort</FieldLabel>
       <NativeSelect
         className="w-full"
-        defaultValue={filters.sortExplicit ? filters.sort : ""}
+        defaultValue={selected}
         id={id}
-        key={filters.sortExplicit ? filters.sort : "default"}
+        key={selected || "default"}
         name="sort"
-        size="sm"
       >
-        <NativeSelectOption value="">Default order</NativeSelectOption>
-        {SORT_OPTIONS.map((sort) => (
+        <NativeSelectOption value="">{defaultLabel}</NativeSelectOption>
+        {SORT_OPTIONS.filter((sort) => sort.value !== defaultSort).map((sort) => (
           <NativeSelectOption key={sort.value} value={sort.value}>
             {sort.label}
           </NativeSelectOption>

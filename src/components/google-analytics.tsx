@@ -95,11 +95,11 @@ export function GoogleAnalytics() {
   return (
     <>
       {choice === null || preferencesOpen ? (
-        <div className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-lg">
-          <Alert role="region" aria-label="Optional Google analytics" className="p-4 shadow-lg">
+        <div className="fixed inset-x-3 bottom-3 z-50 sm:inset-x-auto sm:left-4 sm:bottom-4 sm:max-w-sm">
+          <Alert role="region" aria-label="Optional Google analytics" className="p-3 shadow-lg">
             <AlertTitle>Allow visit analytics?</AlertTitle>
             <AlertDescription>
-              We use optional Google Analytics cookies to understand visits and tender interactions.{" "}
+              Optional Google Analytics cookies help us understand visits and tender interactions.{" "}
               <a
                 href="https://policies.google.com/technologies/partner-sites"
                 target="_blank"
@@ -109,7 +109,7 @@ export function GoogleAnalytics() {
               </a>
               .
             </AlertDescription>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap gap-2">
               <Button
                 size="sm"
                 onClick={() => {
@@ -133,8 +133,13 @@ export function GoogleAnalytics() {
           </Alert>
         </div>
       ) : (
-        <div className="fixed right-2 bottom-2 z-40 rounded-md bg-background/95">
-          <Button variant="link" size="sm" onClick={() => setPreferencesOpen(true)}>
+        <div className="fixed right-2 bottom-2 z-40 rounded-md bg-background/90 backdrop-blur">
+          <Button
+            variant="ghost"
+            size="xs"
+            className="text-muted-foreground"
+            onClick={() => setPreferencesOpen(true)}
+          >
             Analytics preferences
           </Button>
         </div>

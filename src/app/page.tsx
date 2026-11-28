@@ -3,13 +3,13 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Suspense } from "react"
 import { DiscoverResultsSkeleton } from "@/components/discover-skeleton"
-import { FileSearchIcon } from "lucide-react"
+import { IconFileSearch, IconLayoutGrid } from "@tabler/icons-react"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
 import { ListingFilterIsland, MobileListingControls } from "@/components/listing-filter-island"
 import { ListingResultCount } from "@/components/listing-result-count"
-import { TenderListItem } from "@/components/tender-list-item"
+import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import {
   Pagination,
@@ -31,7 +31,6 @@ import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, stringifyJsonLd, pageMetadata
 import { TENDER_TYPE_FILTERS } from "@/lib/tenders/filters"
 import { buildTenderPath } from "@/lib/tenders/format"
 import type { TenderListingItem } from "@/lib/tenders/types"
-import { cn } from "@/lib/utils"
 
 export const dynamic = "force-dynamic"
 
@@ -82,22 +81,30 @@ export default async function Home({ searchParams }: HomeProps) {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 pt-4 md:px-6">
-        <div className="space-y-1">
-          <h1 className="text-xl font-semibold tracking-tight">South African public tenders</h1>
-          <p className="text-sm text-muted-foreground">
-            Find opportunities, check documents and prepare your response.
-          </p>
+      <header className="border-b">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 md:flex-row md:items-end md:justify-between md:px-6 md:py-8">
+          <div className="flex max-w-2xl flex-col gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+              South African public tenders
+            </h1>
+            <p className="text-sm leading-6 text-muted-foreground">
+              Open tenders from the National Treasury eTenders portal. Search, check the
+              documents and track your bid through to submission.
+            </p>
+          </div>
+          <Button asChild variant="outline" className="w-fit">
+            <Link href="/tenders">
+              <IconLayoutGrid data-icon="inline-start" />
+              Browse by province, industry or buyer
+            </Link>
+          </Button>
         </div>
-        <Button asChild size="sm" variant="ghost">
-          <Link href="/tenders">Browse by province, industry or buyer</Link>
-        </Button>
-      </div>
+      </header>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(websiteJsonLd) }}
       />
-      <main className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-4 md:px-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start">
+      <main className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-5 md:px-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-8 lg:py-6">
         <div className="sticky top-12 z-20 bg-background/95 py-1.5 backdrop-blur lg:hidden">
           <MobileListingControls key={buildListingHref(filters)} filters={filters} />
         </div>
@@ -132,9 +139,9 @@ async function TenderResults({
     <div className="flex min-w-0 flex-col gap-4">
       <ListingResultCount isFiltered={activeFilterCount > 0} totalCount={listing.totalCount} />
 
-      <section className="flex flex-col gap-3" aria-label="Tender results">
-        {listing.items.length > 0 ? (
-          listing.items.map((tender, index) => (
+      {listing.items.length > 0 ? (
+        <TenderResultList label="Tender results">
+          {listing.items.map((tender, index) => (
             <TenderListItem
               key={tender.ocid}
               analytics={{
@@ -159,19 +166,19 @@ async function TenderResults({
               tenderNumber={tender.tender_no}
               title={tender.bid_description || tender.title_snippet || tender.title}
             />
-          ))
-        ) : (
+          ))}
+        </TenderResultList>
+      ) : (
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">
-                <FileSearchIcon />
+                <IconFileSearch />
               </EmptyMedia>
               <EmptyTitle>No tenders found</EmptyTitle>
               <EmptyDescription>No open tenders match the current filters.</EmptyDescription>
             </EmptyHeader>
           </Empty>
-        )}
-      </section>
+      )}
 
       {listing.pageCount > 1 ? (
         <TenderPagination currentPage={page} filters={filters} pageCount={listing.pageCount} />
@@ -241,10 +248,6 @@ function TenderPagination({
         {pages.map((pageNumber) => (
           <PaginationItem key={pageNumber}>
             <PaginationLink
-              className={cn(
-                pageNumber === currentPage &&
-                  "border-primary/30 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
-              )}
               data-umami-event="tender_listing_page_change"
               data-umami-event-active-filters={String(activeFilterCount)}
               data-umami-event-direction={pageNumber > currentPage ? "forward" : "back"}

@@ -480,7 +480,7 @@ export function WorkspaceClient() {
     <TooltipProvider delayDuration={250}>
       <main inert={workspace.switching} className="mx-auto w-full min-w-0 max-w-7xl space-y-5 px-4 py-6 md:px-6 [&_button:not([data-workspace-control]):not([data-workspace-open]):not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed">
         <Toaster position="top-center" duration={2000} visibleToasts={1} />
-        <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="min-w-0 wrap-anywhere font-heading text-lg font-medium">{workspaceLabel(account.workspace.name)}</h1></div>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="min-w-0 wrap-anywhere text-2xl font-semibold tracking-tight">{workspaceLabel(account.workspace.name)}</h1></div>
         <GuestImportPrompt />
         <form
           className="flex flex-wrap items-center gap-x-3 gap-y-3"

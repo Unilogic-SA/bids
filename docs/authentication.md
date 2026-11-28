@@ -135,6 +135,10 @@ upgraded. These are implementation sources, not visual references:
 | `/sign-up` | [signup-02](https://ui.shadcn.com/r/styles/radix-nova/signup-02.json) | `d5dfe9593ee4c5dd53464357998b113753034c4bbf84fe58f5f2da0c55074ab4` |
 | `/sign-in` | [login-01](https://ui.shadcn.com/r/styles/radix-nova/login-01.json) | `0a831fa6211bd5807c41bfa8e366bc61816659ea90a87a5d89c98a1a9f56eb16` |
 
+On 29 November 2026 both pages moved to `radix-mira` (preset `b1Zzra9z6`) and
+now share one layout, `src/components/account/auth-shell.tsx`: brand row, form,
+desktop cover. Sign-in no longer uses the login-01 Card.
+
 Inspected current official source and CLI help, then ran:
 
 ```sh

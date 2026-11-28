@@ -2,7 +2,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { PublicFooter } from "@/components/public-footer"
-import { TenderListItem } from "@/components/tender-list-item"
+import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from "@/components/ui/empty"
 import {
@@ -114,9 +114,9 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
             </Button>
           </div>
         </header>
-        <section aria-label="Open tender notices" className="flex flex-col gap-3">
           {listing.items.length ? (
-            listing.items.map((tender, index) => (
+          <TenderResultList label="Open tender notices">
+            {listing.items.map((tender, index) => (
               <TenderListItem
                 key={tender.ocid}
                 detailUrl={tender.detail_path || buildTenderPath(tender.ocid)}
@@ -129,7 +129,8 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
                 documentsCount={tender.documents_count}
                 analytics={{ activeFilterCount: 1, page, position: index + 1 }}
               />
-            ))
+            ))}
+          </TenderResultList>
           ) : (
             <Empty>
               <EmptyHeader>
@@ -141,7 +142,6 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
               </EmptyHeader>
             </Empty>
           )}
-        </section>
         {listing.pageCount > 1 ? (
           <Pagination>
             <PaginationContent>

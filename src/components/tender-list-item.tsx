@@ -1,13 +1,48 @@
 "use client"
 
 import Link from "next/link"
+import type { ReactNode } from "react"
+import { IconBuildingFactory2, IconMapPin } from "@tabler/icons-react"
 
 import { Badge } from "@/components/ui/badge"
 import { trackUmamiEvent } from "@/lib/analytics"
+import { parseTenderTimestamp } from "@/lib/tenders/calendar"
 import { formatClosingUrgency, normalizeTenderTitle } from "@/lib/tenders/presentation"
+import { SAST_TIME_ZONE } from "@/lib/sast-date"
 import { cn } from "@/lib/utils"
 
 const NEW_BADGE_WINDOW_MS = 48 * 60 * 60 * 1_000
+
+const closingDateFormatter = new Intl.DateTimeFormat("en-ZA", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: SAST_TIME_ZONE,
+})
+
+// A bordered, divided list. Rows share one surface so a page of results reads
+// as a single table rather than a stack of separate cards.
+export function TenderResultList({
+  children,
+  className,
+  label,
+}: {
+  children: ReactNode
+  className?: string
+  label?: string
+}) {
+  return (
+    <section
+      aria-label={label}
+      className={cn("flex flex-col divide-y overflow-hidden rounded-lg border bg-card", className)}
+    >
+      {children}
+    </section>
+  )
+}
 
 type TenderListItemProps = {
   headingLevel?: "h2" | "h3"
@@ -51,14 +86,16 @@ export function TenderListItem({
   const displayBuyer = cleanText(buyer) || "Buyer not supplied"
   const displayProvince = cleanText(province)
   const displayIndustry = cleanText(industry)
-  const displayTenderNumber = cleanText(tenderNumber) || "Reference not supplied"
+  const displayTenderNumber = cleanText(tenderNumber)
   const closing = formatClosingUrgency(closingDate)
+  const closingAt = parseTenderTimestamp(closingDate)
+  const showDate = closingAt && (closing.tone === "urgent" || closing.tone === "soon")
   const showNewBadge = Boolean(isNew && isRecentlyPublished(publishedAt))
 
   return (
     <Link
       aria-label={`${displayTitle}. ${closing.label}.`}
-      className="group relative flex min-w-0 scroll-mt-32 flex-col gap-2.5 rounded-lg border bg-card px-3.5 py-2.5 text-card-foreground transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:scroll-mt-20"
+      className="group grid min-w-0 scroll-mt-32 gap-x-6 gap-y-2 px-4 py-3.5 text-card-foreground outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset sm:grid-cols-[minmax(0,1fr)_9.5rem] lg:scroll-mt-20"
       href={detailUrl}
       id={resultId}
       onClick={() =>
@@ -75,63 +112,54 @@ export function TenderListItem({
         })
       }
     >
-      {showNewBadge ? (
-        <Badge
-          className="absolute -top-3 left-4 isolate h-5 rounded-md border-primary/35 bg-background px-2 text-[0.68rem] font-medium text-primary shadow-sm ring-2 ring-background before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-primary/10 before:content-['']"
-          variant="outline"
-        >
-          New
-        </Badge>
-      ) : null}
-
       <div className="flex min-w-0 flex-col gap-1.5">
-        <div className="flex min-w-0 items-center gap-3">
-          <p className="min-w-0 flex-1 truncate text-xs font-medium text-muted-foreground">
-            {displayBuyer}
-          </p>
-          <p className="max-w-[42%] shrink-0 truncate text-xs font-medium text-muted-foreground">
-            {displayTenderNumber}
-          </p>
+        <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+          {showNewBadge ? <Badge>New</Badge> : null}
+          <p className="min-w-0 truncate font-medium text-foreground/80">{displayBuyer}</p>
+          {displayTenderNumber ? (
+            <p className="hidden max-w-[40%] shrink-0 truncate font-mono text-[0.7rem] md:block">
+              {displayTenderNumber}
+            </p>
+          ) : null}
         </div>
-        <Heading className="line-clamp-2 text-[0.95rem] font-semibold leading-snug tracking-normal text-foreground sm:text-base">
+        <Heading className="line-clamp-2 text-sm font-medium leading-snug text-foreground decoration-foreground/30 underline-offset-2 group-hover:underline">
           {displayTitle}
         </Heading>
-        <PillLine province={displayProvince} industry={displayIndustry} />
+        {displayProvince || displayIndustry ? (
+          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            {displayProvince ? (
+              <span className="inline-flex min-w-0 items-center gap-1">
+                <IconMapPin aria-hidden="true" className="size-3.5 shrink-0" />
+                <span className="truncate">{displayProvince}</span>
+              </span>
+            ) : null}
+            {displayIndustry ? (
+              <span className="inline-flex min-w-0 items-center gap-1">
+                <IconBuildingFactory2 aria-hidden="true" className="size-3.5 shrink-0" />
+                <span className="truncate">{displayIndustry}</span>
+              </span>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
-      <p className={cn("text-sm font-semibold", closing.className)}>{closing.label}</p>
+      <div className="flex items-baseline gap-2 sm:flex-col sm:items-end sm:gap-0.5 sm:text-right">
+        <p className={cn("text-xs font-medium", closing.tone === "open" ? "text-foreground" : closing.className)}>
+          {closing.label}
+        </p>
+        {showDate ? (
+          <p className="text-xs tabular-nums text-muted-foreground">
+            {closingDateFormatter.format(closingAt)}
+          </p>
+        ) : null}
+      </div>
     </Link>
-  )
-}
-
-function PillLine({ province, industry }: { province?: string | null; industry?: string | null }) {
-  const items = compact([province, industry])
-  if (!items.length) return null
-
-  return (
-    <div className="flex min-w-0 flex-wrap gap-2">
-      {items.map((item) => (
-        <Badge
-          className={cn(
-            "max-w-full rounded-md border-border bg-secondary/70 px-2 py-0.5 text-xs font-medium text-secondary-foreground"
-          )}
-          key={item}
-          variant="secondary"
-        >
-          <span className="truncate">{item}</span>
-        </Badge>
-      ))}
-    </div>
   )
 }
 
 function cleanText(value?: string | null) {
   const text = value?.trim()
   return text || null
-}
-
-function compact(values: Array<string | null | undefined>) {
-  return values.map((value) => cleanText(value)).filter((value): value is string => Boolean(value))
 }
 
 function isRecentlyPublished(value?: string | null) {
