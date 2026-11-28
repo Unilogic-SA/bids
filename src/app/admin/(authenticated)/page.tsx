@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { AlertTriangleIcon } from "lucide-react"
+import { IconAlertTriangle } from "@tabler/icons-react"
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
 
 import { CatalogQuality } from "@/components/admin/catalog-quality"
@@ -46,7 +46,7 @@ export default async function AdminPage() {
             dashboard.health.tone === "offline" ? (
               <div className="px-4 lg:px-6">
                 <Alert variant="destructive">
-                  <AlertTriangleIcon />
+                  <IconAlertTriangle />
                   <AlertTitle>{dashboard.health.title}</AlertTitle>
                   <AlertDescription>
                     {dashboard.health.description} Open counts decrease as

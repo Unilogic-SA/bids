@@ -9,11 +9,11 @@ emails. No new delivery logic, dependencies, auth flows or configuration changes
 Supabase templates and three synthetic HTML previews. Commit regenerated files
 with any future shell change. Do not send the preview files.
 
-The existing `globals.css` primary (`oklch(0.491 0.27 292.581)`) is represented
-by its email-safe sRGB equivalent `#6d28d9`. White background, dark text,
+The `globals.css` primary (`oklch(0.488 0.243 264.376)`) is represented
+by its email-safe sRGB equivalent `#1447e6`. White background, dark text,
 accessible neutral secondary copy, 552px container, 24px effective mobile inset,
 28px headings, 16px body, 14px secondary text, 12px footer, 7px button radius.
-Inter/Figtree are preferred when available; Arial/Helvetica/sans-serif are local
+Inter is preferred when available; Arial/Helvetica/sans-serif are local
 fallbacks. No remote fonts, tracking, images, Tailwind or application components.
 
 ## Code versus hosted configuration

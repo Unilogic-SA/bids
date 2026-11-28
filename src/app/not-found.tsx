@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { FileSearchIcon } from "lucide-react"
+import { IconFileSearch } from "@tabler/icons-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -13,11 +13,11 @@ import {
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-3xl items-center px-4 py-10 md:px-6">
+    <main className="mx-auto flex min-h-[calc(100svh-3.0625rem)] w-full max-w-3xl items-center px-4 py-10 md:px-6">
       <Empty className="border">
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <FileSearchIcon />
+            <IconFileSearch />
           </EmptyMedia>
           <EmptyTitle>Page not found</EmptyTitle>
           <EmptyDescription>

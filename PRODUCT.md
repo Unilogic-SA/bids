@@ -41,7 +41,9 @@ features. No pricing, adoption or performance claims are established here.
 
 ## Brand Commitments
 
-Preserve OpenBids’ name, branding, typography, colours, tokens and shadcn conventions.
+Preserve OpenBids’ name and shadcn conventions. The visual system (colour, type,
+radius, density) comes from the owner's shadcn preset `b1Zzra9z6`, applied on
+29 November 2026: Mira style, blue, Inter; see DESIGN.md.
 The owner requests restraint and precision inspired by Linear, Vercel and Notion,
 without copying their branding. Voice is concise, practical and professional.
 

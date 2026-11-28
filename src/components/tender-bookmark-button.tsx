@@ -126,7 +126,7 @@ export function TenderBookmarkButton({ ocid }: { ocid: string }) {
       disabled={disabled}
       size="sm"
       type="button"
-      variant="outline"
+      variant="default"
     >
       <IconBookmark data-icon="inline-start" />
       {remote.pending

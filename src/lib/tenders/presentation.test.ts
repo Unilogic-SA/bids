@@ -21,16 +21,17 @@ test("urgency emphasizes only near deadlines and uses SAST calendar days", () =>
     "Closes tomorrow"
   )
   assert.equal(
-    formatClosingUrgency("2026-10-10T10:00:00+02:00", now).className,
-    "text-primary"
+    formatClosingUrgency("2026-10-10T10:00:00+02:00", now).tone,
+    "soon"
   )
   assert.equal(
-    formatClosingUrgency("2026-12-10T10:00:00+02:00", now).className,
-    "text-muted-foreground"
+    formatClosingUrgency("2026-12-10T10:00:00+02:00", now).tone,
+    "open"
   )
   assert.equal(
     formatClosingUrgency("2026-10-05T10:00:00+02:00", now).label,
     "Closed"
   )
+  assert.equal(formatClosingUrgency("2026-10-06T08:00:00+02:00", now).tone, "urgent")
   assert.equal(formatClosingUrgency("invalid", now).label, "Closing date TBC")
 })

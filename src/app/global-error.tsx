@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
-import { AlertTriangleIcon } from "lucide-react"
+import { IconAlertTriangle } from "@tabler/icons-react"
 
 import { Button } from "@/components/ui/button"
 
@@ -22,7 +22,7 @@ export default function GlobalError({
         <main className="mx-auto flex min-h-screen w-full max-w-3xl items-center px-4 py-10 font-sans md:px-6">
           <section className="flex w-full flex-col items-center gap-4 rounded-xl border border-dashed p-6 text-center">
             <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-foreground">
-              <AlertTriangleIcon />
+              <IconAlertTriangle />
             </div>
             <div className="grid max-w-sm gap-2">
               <h1 className="font-heading text-base font-medium">

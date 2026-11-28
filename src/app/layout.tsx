@@ -9,13 +9,6 @@ import { WorkspaceProvider } from "@/components/workspace/workspace-provider"
 import { AccountProvider } from "@/components/account/account-provider"
 import { GoogleAnalytics } from "@/components/google-analytics"
 
-const figtreeHeading = localFont({
-  src: "./fonts/figtree.woff2",
-  weight: "300 900",
-  display: "swap",
-  variable: "--font-heading",
-})
-
 const inter = localFont({
   src: "./fonts/inter.woff2",
   weight: "100 900",
@@ -91,7 +84,6 @@ export default function RootLayout({
         "antialiased",
         "font-sans",
         inter.variable,
-        figtreeHeading.variable,
         geistMono.variable
       )}
     >
