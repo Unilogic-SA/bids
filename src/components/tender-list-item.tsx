@@ -113,20 +113,20 @@ export function TenderListItem({
       }
     >
       <div className="flex min-w-0 flex-col gap-1.5">
-        <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+        <div className="flex min-w-0 items-center gap-2 text-meta text-muted-foreground">
           {showNewBadge ? <Badge>New</Badge> : null}
           <p className="min-w-0 truncate font-medium text-foreground/80">{displayBuyer}</p>
           {displayTenderNumber ? (
-            <p className="hidden max-w-[40%] shrink-0 truncate font-mono text-[0.7rem] md:block">
+            <p className="hidden max-w-[40%] shrink-0 truncate font-mono text-xs md:block">
               {displayTenderNumber}
             </p>
           ) : null}
         </div>
-        <Heading className="line-clamp-2 text-sm font-medium leading-snug text-foreground decoration-foreground/30 underline-offset-2 group-hover:underline">
+        <Heading className="line-clamp-2 text-row-title font-semibold text-foreground decoration-foreground/30 underline-offset-2 group-hover:underline">
           {displayTitle}
         </Heading>
         {displayProvince || displayIndustry ? (
-          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-meta text-muted-foreground">
             {displayProvince ? (
               <span className="inline-flex min-w-0 items-center gap-1">
                 <IconMapPin aria-hidden="true" className="size-3.5 shrink-0" />
@@ -144,11 +144,11 @@ export function TenderListItem({
       </div>
 
       <div className="flex items-baseline gap-2 sm:flex-col sm:items-end sm:gap-0.5 sm:text-right">
-        <p className={cn("text-xs font-medium", closing.tone === "open" ? "text-foreground" : closing.className)}>
+        <p className={cn("text-meta font-medium", closing.tone === "open" ? "text-foreground" : closing.className)}>
           {closing.label}
         </p>
         {showDate ? (
-          <p className="text-xs tabular-nums text-muted-foreground">
+          <p className="text-meta tabular-nums text-muted-foreground">
             {closingDateFormatter.format(closingAt)}
           </p>
         ) : null}
