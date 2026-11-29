@@ -55,7 +55,7 @@ never reach Next.js. Rules and tests are in `src/lib/edge-cache.ts`:
 
 | Page | Cache key |
 | --- | --- |
-| Discover (`/`) and buyer, industry and province directories | Full URL, including the query (search, filters, `?page=`) |
+| Discover (`/`), Browse (`/tenders`) and buyer, industry and province directories | Full URL, including the query (search, filters, `?page=`) |
 | Tender detail (`/tenders/<ocid>`) | Path only: the query (`?from=`, tracking parameters) does not change the HTML |
 
 Only `200` HTML responses without `Set-Cookie` are stored. Client-side

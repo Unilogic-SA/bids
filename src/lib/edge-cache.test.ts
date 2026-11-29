@@ -9,6 +9,7 @@ const key = (path: string, init?: RequestInit) => getEdgeCacheKey(new Request(or
 test("public listing pages are shared per full URL, including the query", () => {
   for (const path of [
     "/",
+    "/tenders",
     "/?q=security&province=gauteng",
     "/tenders/buyer/eskom",
     "/tenders/industry/construction?page=2",
@@ -35,7 +36,6 @@ test("private, mutable, sub-route and client-navigation requests are never share
     "/sign-in",
     "/api/account/session",
     "/api/document-preview?url=x",
-    "/tenders",
     "/tenders/buyer",
     "/tenders/ocds-abc/calendar",
     "/tenders/buyer/eskom/extra",

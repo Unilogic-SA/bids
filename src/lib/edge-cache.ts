@@ -6,10 +6,11 @@
 
 export const EDGE_CACHE_SECONDS = 300
 
-// Discover ("/") and the buyer, industry and province directory pages. Their
+// Discover ("/"), Browse ("/tenders") and the buyer, industry and province
+// directory pages. Their
 // HTML depends on the query string (search, filters, ?page=), so it is part of
 // the cache key.
-const LISTING_PATH = /^\/(?:tenders\/(?:buyer|industry|province)\/[^/]+)?$/
+const LISTING_PATH = /^\/(?:tenders(?:\/(?:buyer|industry|province)\/[^/]+)?)?$/
 
 // Tender detail pages (`/tenders/<ocid>`), not their sub-routes such as
 // `/calendar`. Their HTML does not depend on the query string (the `?from=` back
