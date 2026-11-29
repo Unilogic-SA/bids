@@ -9,7 +9,6 @@ import { IconAdjustmentsHorizontal, IconChevronDown, IconRotate } from "@tabler/
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import {
   Field,
   FieldGroup,
@@ -21,7 +20,8 @@ import {
   InputGroup,
   InputGroupInput,
 } from "@/components/ui/input-group"
-import { TenderSearchInput } from "@/components/tender-search-input"
+import { Spinner } from "@/components/ui/spinner"
+import { useFormStatus } from "react-dom"
 import {
   NativeSelect,
   NativeSelectOption,
@@ -51,34 +51,65 @@ type ListingFilterIslandProps = {
   filters: ListingSearchParams
 }
 
+// Desktop filters apply as they change: a select submits on change, the buyer
+// field on Enter or when it loses focus with a new value. Search lives in the
+// Discover header, so the current query rides along as a hidden field.
 export function ListingFilterIsland({ filters }: ListingFilterIslandProps) {
+  const activeFilterCount = countActiveFilters({
+    buyer: filters.buyer,
+    industry: filters.industry,
+    region: filters.region,
+    tenderType: filters.tenderType,
+  })
   return (
-    <Card size="sm">
+    <div className="rounded-lg border bg-canvas p-4">
       <Form
         action="/"
-        onSubmit={(event) => trackFilterApply("desktop", event.currentTarget)}
+        onChange={(event) => {
+          const target = event.target as HTMLElement
+          if (target instanceof HTMLSelectElement) event.currentTarget.requestSubmit()
+        }}
+        onBlur={(event) => {
+          const target = event.target
+          if (target instanceof HTMLInputElement && target.name === "buyer" && target.value.trim() !== (filters.buyer || ""))
+            event.currentTarget.requestSubmit()
+        }}
+        onSubmit={(event) => {
+          trackFilterApply("desktop", event.currentTarget)
+          omitEmptyFields(event.currentTarget)
+        }}
       >
-        <CardContent>
-          <SearchFilterFields filters={filters} idPrefix="desktop" includeSort />
-        </CardContent>
-
-        <CardFooter className="mt-4 justify-between gap-2">
-          <Button asChild size="sm" variant="outline">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <p className="text-sm font-semibold">Filters</p>
+          <FilterPendingState />
+          {activeFilterCount > 0 ? (
             <Link
-              href="/"
-              onClick={() =>
-                trackUmamiEvent("tender_filter_reset", { surface: "desktop" })
-              }
+              className="text-xs font-medium text-link underline-offset-4 hover:underline"
+              href={buildListingHref({ q: filters.q, sort: filters.sort, sortExplicit: filters.sortExplicit, page: 1 })}
+              onClick={() => trackUmamiEvent("tender_filter_reset", { surface: "desktop" })}
             >
-              <IconRotate data-icon="inline-start" />
-              Reset
+              Clear filters
             </Link>
-          </Button>
-          <ListingSubmitButton size="sm" />
-        </CardFooter>
+          ) : null}
+        </div>
+        <HiddenInput name="q" value={filters.q} />
+        <SearchFilterFields filters={filters} idPrefix="desktop" includeSort />
+        <button type="submit" className="sr-only">
+          Apply filters
+        </button>
       </Form>
-    </Card>
+    </div>
   )
+}
+
+function FilterPendingState() {
+  const { pending } = useFormStatus()
+  return pending ? (
+    <span role="status" className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+      <Spinner className="size-3" />
+      Updating
+    </span>
+  ) : null
 }
 
 export function MobileListingControls({ filters }: ListingFilterIslandProps) {
@@ -87,7 +118,6 @@ export function MobileListingControls({ filters }: ListingFilterIslandProps) {
   const activeFilterCount = countActiveFilters({
     buyer: filters.buyer,
     industry: filters.industry,
-    q: filters.q,
     region: filters.region,
     tenderType: filters.tenderType,
   })
@@ -131,19 +161,21 @@ export function MobileListingControls({ filters }: ListingFilterIslandProps) {
         >
           <SheetHeader className="shrink-0">
             <SheetTitle ref={searchTitleRef} tabIndex={-1}>
-              Search and filters
+              Filters
             </SheetTitle>
             <SheetDescription className="sr-only">
-              Choose search terms and filters, then apply them.
+              Choose filters, then apply them.
             </SheetDescription>
           </SheetHeader>
           <Form
             className="flex min-h-0 flex-col"
             action="/"
-                onSubmit={(event) =>
+                onSubmit={(event) => {
               trackFilterApply("mobile_search", event.currentTarget)
-            }
+              omitEmptyFields(event.currentTarget)
+            }}
           >
+            <HiddenInput name="q" value={filters.q} />
             <HiddenInput
               name="sort"
               value={
@@ -209,9 +241,10 @@ export function MobileListingControls({ filters }: ListingFilterIslandProps) {
           <Form
             className="flex min-h-0 flex-col"
             action="/"
-                onSubmit={(event) =>
+                onSubmit={(event) => {
               trackFilterApply("mobile_sort", event.currentTarget)
-            }
+              omitEmptyFields(event.currentTarget)
+            }}
           >
             <PreservedFilterInputs filters={filters} />
             <div className="min-h-0 overflow-y-auto overscroll-contain px-4">
@@ -259,12 +292,7 @@ function SearchFilterFields({
   return (
     <FieldSet>
       <FieldLegend className="sr-only">Tender filters</FieldLegend>
-      <FieldGroup className="gap-3">
-        <Field>
-          <FieldLabel htmlFor={`${idPrefix}-q`}>Search</FieldLabel>
-          <TenderSearchInput id={`${idPrefix}-q`} defaultValue={filters.q} />
-        </Field>
-
+      <FieldGroup className="gap-3 [&_label]:text-[0.8125rem] [&_select]:h-8 [&_select]:bg-background [&_select]:text-[0.8125rem] [&_input]:h-8 [&_input]:text-[0.8125rem] [&_[data-slot=input-group]]:h-8 [&_[data-slot=input-group]]:bg-background">
         <Field>
           <FieldLabel htmlFor={`${idPrefix}-region`}>Region</FieldLabel>
           <NativeSelect
@@ -429,4 +457,20 @@ function countActiveFilters(filters: {
   tenderType?: string
 }) {
   return Object.values(filters).filter(Boolean).length
+}
+
+// Keeps applied-filter URLs clean (no "buyer=&industry="): empty fields are
+// left out of this submission, then re-enabled once it has been read.
+function omitEmptyFields(form: HTMLFormElement) {
+  const empty = Array.from(form.elements).filter(
+    (element): element is HTMLInputElement | HTMLSelectElement =>
+      (element instanceof HTMLInputElement || element instanceof HTMLSelectElement) &&
+      Boolean(element.name) &&
+      !element.disabled &&
+      element.value === ""
+  )
+  for (const element of empty) element.disabled = true
+  window.setTimeout(() => {
+    for (const element of empty) element.disabled = false
+  })
 }

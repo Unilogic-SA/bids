@@ -383,3 +383,23 @@ export async function getSimilarTenders(tender: TenderListingItem) {
   }
   return (data || []) as unknown as TenderListingItem[]
 }
+
+/** Open-catalogue size and notices published in the last 24 hours, for Discover. */
+export async function getCatalogPulse() {
+  if (!hasSupabasePublicConfig()) return null
+  const supabase = createPublicClient()
+  const cutoff = getAvailabilityCutoff()
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1_000).toISOString()
+  const open = () =>
+    supabase
+      .from("tenders")
+      .select("ocid", { count: "exact", head: true })
+      .in("derived_status", ["open", "closing_today"])
+      .gt("closing_at", cutoff)
+  const [all, recent] = await Promise.all([open(), open().gte("published_at", since)])
+  if (all.error || recent.error) {
+    console.error("catalog_pulse_failed", { code: all.error?.code || recent.error?.code })
+    return null
+  }
+  return { open: all.count ?? 0, publishedToday: recent.count ?? 0 }
+}
