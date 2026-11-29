@@ -102,12 +102,9 @@ stays 14px.
 | --- | --- |
 | Page title | `text-2xl md:text-3xl font-semibold tracking-tight` |
 | Section heading | `text-sm font-semibold` or `text-base font-semibold` |
-| Tender row title | `text-row-title font-semibold` (15px) |
-| Tender row metadata | `text-meta text-muted-foreground` (13px) |
-| Other list item title | `text-sm font-medium leading-snug` |
+| List item title | `text-sm font-medium leading-snug` |
 | Body | `text-sm leading-6` |
 | Metadata | `text-xs text-muted-foreground` |
-| Tender closing date (detail) | `text-lg sm:text-xl font-semibold tabular-nums`, countdown beside it |
 | Numbers, dates, references | `tabular-nums`; references in `font-mono` |
 
 Headings balance their lines (`text-wrap: balance` in the base layer). Use

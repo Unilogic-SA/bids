@@ -180,7 +180,7 @@ export function WorkspaceList(props: Props) {
                     ) : null}
                   </TableCell>
                   <TableCell className="flex min-w-0 items-center whitespace-normal px-0 py-1 text-xs md:table-cell md:px-3 md:py-2.5">
-                    <BidDeadline bid={bid} mobile={mobile} />
+                    <BidDeadline bid={bid} now={props.now} mobile={mobile} />
                   </TableCell>
                 </TableRow>
               )

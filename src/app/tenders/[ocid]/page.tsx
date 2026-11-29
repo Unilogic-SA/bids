@@ -45,7 +45,6 @@ import type { TenderDetail, TenderDocument } from "@/lib/tenders/types"
 import { formatClosingUrgency, normalizeTenderTitle } from "@/lib/tenders/presentation"
 import { formatTenderLocation } from "@/lib/tenders/location"
 import { isElapsedTenderTimestamp } from "@/lib/tenders/calendar"
-import { differenceInSastCalendarDays } from "@/lib/sast-date"
 
 // Cached and refreshed in the background every 15 minutes (ISR), instead of
 // rendering on every request. Pages are generated on first request, not at build.
@@ -397,33 +396,24 @@ function TenderCriticalFacts({ tender }: { tender: TenderDetail }) {
   const closing = formatAvailableDate(tender.closing_at, true)
   const opening = formatAvailableDate(tender.opening_at)
   const published = formatAvailableDate(tender.published_at)
-  const countdown = isClosed || !closing ? null : formatClosingCountdown(tender.closing_at)
+  const urgency = formatClosingUrgency(tender.closing_at)
+  const isUrgent = !isClosed && (urgency.tone === "urgent" || urgency.tone === "soon")
 
   return (
     <section aria-label="Tender dates" className="flex flex-col gap-3">
-      <dl className="flex flex-col gap-x-10 gap-y-3 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="flex min-w-0 flex-col gap-1">
+      <dl className="grid grid-cols-2 items-start gap-x-6 gap-y-3 sm:grid-cols-3">
+        <div className="col-span-2 flex min-w-0 flex-col gap-1 sm:col-span-1">
           <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <IconClock aria-hidden="true" className="size-3.5" />
             {isClosed ? "Closing date" : "Closing deadline"}
           </dt>
-          <dd className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="break-words text-lg font-semibold leading-tight tracking-tight tabular-nums sm:text-xl">
-              {closing || "Not supplied"}
-            </span>
-            {countdown ? (
-              <span className={cn("text-sm font-medium tabular-nums", countdown.className)}>
-                {countdown.label}
-              </span>
-            ) : null}
+          <dd className="break-words text-sm font-semibold leading-6">
+            {closing || "Not supplied"}
           </dd>
+          {isUrgent ? <p className={cn("text-xs font-medium", urgency.className)}>{urgency.label}</p> : null}
         </div>
-        {opening || published ? (
-          <div className="flex gap-x-8 gap-y-3">
-            {opening ? <DetailItem label="Opening date" value={opening} /> : null}
-            {published ? <DetailItem label="Published" value={published} /> : null}
-          </div>
-        ) : null}
+        {opening ? <DetailItem label="Opening date" value={opening} /> : null}
+        {published ? <DetailItem label="Published" value={published} /> : null}
       </dl>
       {isClosed ? (
         <p className="text-sm text-muted-foreground">
@@ -432,19 +422,6 @@ function TenderCriticalFacts({ tender }: { tender: TenderDetail }) {
       ) : null}
     </section>
   )
-}
-
-// The countdown sits beside the closing date. Urgent and soon deadlines keep
-// their shared tone; later ones say how many days remain, quietly, instead of
-// repeating the date.
-function formatClosingCountdown(value?: string | null) {
-  const urgency = formatClosingUrgency(value)
-  if (urgency.tone === "urgent" || urgency.tone === "soon") return urgency
-  if (urgency.tone !== "open" || !value) return null
-
-  const days = differenceInSastCalendarDays(value, Date.now())
-  if (days === null || days < 1) return null
-  return { className: "text-muted-foreground", label: `${days} days left` }
 }
 
 function TenderOverview({ tender }: { tender: TenderDetail }) {

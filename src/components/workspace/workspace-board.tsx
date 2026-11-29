@@ -34,6 +34,11 @@ import {
   type BidOutcome,
   type WorkspaceEntry
 } from "@/lib/workspace/types"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger
+} from "@/components/ui/tooltip"
 import { BidDeadline, BidSignals } from "./bid-summary"
 import { useWorkspace } from "./workspace-provider"
 import { preferredBoardStage } from "@/lib/workspace/client-state"
@@ -205,6 +210,20 @@ function Column({
         {items.map((bid) => (
           <BidCard key={bid.id} bid={bid} {...props} />
         ))}
+        {!items.length ? (
+          <p className="py-6 text-center text-xs text-muted-foreground">
+            {
+              {
+                saved: "Save a tender to start.",
+                reviewing:
+                  "Assess tender requirements here.",
+                preparing: "Prepare your response here.",
+                ready: "Ready for submission.",
+                submitted: "Track bids submitted outside OpenBids."
+              }[stage]
+            }
+          </p>
+        ) : null}
       </div>
       {items.length < props.counts[stage] ? (
         <Button
@@ -263,23 +282,35 @@ function BidCard({
     >
       <CardContent className="space-y-2.5 p-2.5">
         <div className="flex items-start gap-1">
-          <Button
-            type="button"
-            variant="link"
-            data-workspace-open
-            className={cn(
-              "h-auto min-w-0 cursor-pointer flex-1 justify-start whitespace-normal break-words p-0 py-0.5 text-left text-sm font-medium leading-snug text-foreground hover:text-primary dark:hover:text-chart-1",
-              isDragging && "cursor-grabbing"
-            )}
-            onClick={(event) => {
-              event.stopPropagation()
-              if (props.gesture.canOpen(event.detail)) props.onOpen(bid)
-            }}
-          >
-            <span className="min-w-0 break-words [overflow-wrap:anywhere]">
+          <Tooltip open={props.mobile ? false : undefined}>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="link"
+                data-workspace-open
+                className={cn(
+                  "h-auto min-w-0 cursor-pointer flex-1 justify-start whitespace-normal break-words p-0 text-left text-sm font-medium leading-snug text-foreground hover:text-primary dark:hover:text-chart-1",
+                  isDragging && "cursor-grabbing"
+                )}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  if (props.gesture.canOpen(event.detail)) props.onOpen(bid)
+                }}
+              >
+                <span
+                  className="line-clamp-2 min-w-0 break-words"
+                  title={
+                    bid.tender.title || bid.tender.tender_no || "Saved tender"
+                  }
+                >
+                  {bid.tender.title || bid.tender.tender_no || "Saved tender"}
+                </span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent sideOffset={6} className="pointer-events-none">
               {bid.tender.title || bid.tender.tender_no || "Saved tender"}
-            </span>
-          </Button>
+            </TooltipContent>
+          </Tooltip>
           <Button
             ref={setActivatorNodeRef}
             data-workspace-control
@@ -307,7 +338,7 @@ function BidCard({
             aria-hidden="true"
             className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
           />
-          <BidDeadline bid={bid} mobile={props.mobile} />
+          <BidDeadline bid={bid} now={props.now} mobile={props.mobile} />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           {bid.checklist.length ? (

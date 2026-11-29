@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useActionState, useEffect, useRef, useState } from "react"
-import { IconBrandGoogle, IconEye, IconEyeOff } from "@tabler/icons-react"
+import { IconEye, IconEyeOff } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError } from "@/components/ui/field"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
@@ -93,18 +93,4 @@ export function SessionControls({ next }: { next: string }) {
     <AuthNotice state={state} id="signout-message" />
     <Button variant="outline" disabled={pending}>{pending ? "Signing out…" : "Sign out on this device"}</Button>
   </form>
-}
-
-// Social sign-on leads the account pages. It is its own form so pressing Enter
-// in the email form still submits email sign-in, never Google.
-export function GoogleSignOn({ next, action, pending, disabled, label }: { next: string; action: (form: FormData) => void; pending: boolean; disabled?: boolean; label: string }) {
-  return (
-    <form action={action} aria-busy={pending}>
-      <input type="hidden" name="next" value={next} />
-      <Button className="h-9 w-full gap-2 text-sm" size="lg" variant="outline" type="submit" disabled={disabled}>
-        <IconBrandGoogle aria-hidden="true" />
-        {pending ? "Continuing to Google…" : label}
-      </Button>
-    </form>
-  )
 }

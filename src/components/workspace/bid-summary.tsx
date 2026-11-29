@@ -19,6 +19,7 @@ import {
 import {
   attentionSignals,
   compactWorkspaceDate,
+  closingUrgency,
   workspaceDate,
   type AttentionSignal
 } from "@/lib/workspace/presentation"
@@ -96,16 +97,24 @@ export function BidSignals({ bid, now }: { bid: WorkspaceEntry; now: number }) {
 }
 export function BidDeadline({
   bid,
+  now,
   mobile
 }: {
   bid: WorkspaceEntry
+  now: number
   mobile?: boolean
 }) {
-  // Urgency is said once, by the attention signal ("Closes tomorrow — not
-  // submitted"). The date stays neutral so the card does not stack an amber
-  // date on top of a red line.
+  // The attention signal already says how urgent the deadline is; the date
+  // only takes its colour so the two read together.
+  const urgency = closingUrgency(bid, now)
+  const tone =
+    urgency === "Deadline passed" || urgency === "Today"
+      ? "font-medium text-destructive"
+      : urgency
+        ? "font-medium text-warning"
+        : undefined
   return (
-    <div className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed tabular-nums">
+    <div className={cn("flex flex-wrap items-center gap-1.5 text-xs leading-relaxed tabular-nums", tone)}>
       <Tooltip open={mobile ? false : undefined}>
         <TooltipTrigger asChild>
           <span
