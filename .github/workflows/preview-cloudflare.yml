@@ -54,7 +54,13 @@ jobs:
           set -o pipefail
           output="$(npx wrangler preview --name "pr-${PR_NUMBER}" --json)"
           printf '%s\n' "$output"
-          preview_url="$(printf '%s' "$output" | jq -er '.preview.urls[0]')"
+          # Wrangler prints asset-upload progress before the JSON document.
+          json="$(printf '%s\n' "$output" | sed -n '/^{/,$p')"
+          preview_url="$(printf '%s' "$json" | jq -r '.preview.urls[0] // empty')"
+          if [ -z "$preview_url" ]; then
+            echo "::error::The Preview deployed but has no URL. Turn on Preview URLs for the openbid Worker (Workers & Pages > openbid > Domains > Worker URL > Preview), or merge to main so the production deploy applies preview_urls from wrangler.jsonc. Then re-run this job."
+            exit 1
+          fi
           echo "preview_url=$preview_url" >> "$GITHUB_OUTPUT"
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
