@@ -112,7 +112,7 @@ export function TenderDocuments({
       <Card className="gap-0 shadow-none">
         <CardHeader>
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-semibold">Documents</h2>
+            <h2 className="text-title">Documents</h2>
             <Badge variant="secondary">{documents.length}</Badge>
           </div>
           {documents.length > 0 ? (
@@ -128,7 +128,7 @@ export function TenderDocuments({
                 aria-label="Bid documents"
                 className={cn(
                   "[&_[data-slot=scroll-area-viewport]]:overscroll-contain",
-                  documents.length > 3 && "h-80 sm:h-96"
+                  documents.length > 5 && "h-96"
                 )}
                 type="always"
               >

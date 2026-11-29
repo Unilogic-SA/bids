@@ -7,7 +7,22 @@ import { getPublicTenderDetail } from "@/lib/tenders/public-detail"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { cache, type ReactNode } from "react"
-import { IconAlertTriangle, IconArrowLeft, IconClock, IconDatabaseOff } from "@tabler/icons-react"
+import Link from "next/link"
+import {
+  IconAlertTriangle,
+  IconArrowLeft,
+  IconBuildingCommunity,
+  IconCategory,
+  IconClock,
+  IconDatabaseOff,
+  IconFileText,
+  IconMapPin,
+} from "@tabler/icons-react"
+import { TenderStatusTag } from "@/components/tender-status-tag"
+import { TrackSignedOutNote } from "@/components/track-signed-out-note"
+import { buyerHref } from "@/lib/tenders/directory"
+import { getSastDateKey, SAST_TIME_ZONE } from "@/lib/sast-date"
+import { parseTenderTimestamp } from "@/lib/tenders/calendar"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -24,7 +39,6 @@ import {
   formatDate,
   formatDateTime,
   formatTenderStatus,
-  statusLabel,
   summarizeTender,
 } from "@/lib/tenders/format"
 import {
@@ -40,9 +54,9 @@ import {
   isTenderIndexable,
 } from "@/lib/seo"
 import { TenderListingBackLink } from "@/components/tender-listing-return-link"
-import { getRelatedTenders } from "@/lib/tenders/query"
-import type { TenderDetail, TenderDocument } from "@/lib/tenders/types"
-import { formatClosingUrgency, normalizeTenderTitle } from "@/lib/tenders/presentation"
+import { getRelatedTenders, getSimilarTenders } from "@/lib/tenders/query"
+import type { TenderDetail, TenderDocument, TenderListingItem } from "@/lib/tenders/types"
+import { formatTenderStatusTag, normalizeTenderTitle } from "@/lib/tenders/presentation"
 import { formatTenderLocation } from "@/lib/tenders/location"
 import { isElapsedTenderTimestamp } from "@/lib/tenders/calendar"
 
@@ -148,96 +162,84 @@ export default async function TenderPage({ params }: TenderPageProps) {
   const provinceCollection = PROVINCE_COLLECTIONS.find((item) => item.province === tender.province)
   const related = await getRelatedTenders(tender)
 
+  const similar = await getSimilarTenders(tender)
+  const calendarTender = {
+    ocid: tender.ocid,
+    tenderNumber: getMeaningfulText(tender.tender_no) || "Tender notice",
+    description,
+    buyer,
+    canonicalUrl,
+    closingAt: tender.closing_at,
+    briefingAt: hasBriefing ? tender.briefing_datetime : null,
+    briefingVenue: getMeaningfulText(tender.briefing_venue),
+    briefingCompulsory: tender.compulsory_briefing,
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
-      <header className="border-b bg-background">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:py-6 md:px-6">
-          <SeoBreadcrumbs
-            items={[
-              { name: "Discover", path: "/" },
-              ...(provinceCollection
-                ? [{ name: provinceCollection.name, path: collectionPath(provinceCollection) }]
-                : [{ name: "Browse tenders", path: "/tenders" }]),
-              { name: tender.tender_no || "Tender notice", path: canonicalPath },
-            ]}
-          />
-          <div className="flex items-center justify-between gap-2">
+      <header className="border-b bg-canvas">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-5 sm:py-8 md:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <SeoBreadcrumbs
+              items={[
+                { name: "Discover", path: "/" },
+                ...(provinceCollection
+                  ? [{ name: provinceCollection.name, path: collectionPath(provinceCollection) }]
+                  : [{ name: "Browse tenders", path: "/tenders" }]),
+                { name: tender.tender_no || "Tender notice", path: canonicalPath },
+              ]}
+            />
             <Button asChild className="h-8 w-fit px-1 sm:h-7" size="sm" variant="ghost">
               <TenderListingBackLink>
                 <IconArrowLeft data-icon="inline-start" />
-                Tenders
+                Back to results
               </TenderListingBackLink>
             </Button>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <TenderBookmarkButton ocid={tender.ocid} />
-              <TenderCalendarAction
-                tender={{
-                  ocid: tender.ocid,
-                  tenderNumber: getMeaningfulText(tender.tender_no) || "Tender notice",
-                  description,
-                  buyer,
-                  canonicalUrl,
-                  closingAt: tender.closing_at,
-                  briefingAt: hasBriefing ? tender.briefing_datetime : null,
-                  briefingVenue: getMeaningfulText(tender.briefing_venue),
-                  briefingCompulsory: tender.compulsory_briefing,
-                }}
-              />
-            </div>
           </div>
 
-          <div className="flex min-w-0 flex-col gap-2">
-            <div className="flex min-w-0 max-w-4xl flex-col gap-2">
-              <TenderReference tender={tender} />
-              <h1 className="break-words text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
-                {description}
-              </h1>
-              {buyer ? (
-                <p className="break-words text-sm leading-6 text-muted-foreground">{buyer}</p>
-              ) : null}
-            </div>
+          <div className="flex min-w-0 max-w-4xl flex-col gap-3">
+            <TenderReference tender={tender} />
+            <h1 className="text-headline break-words">{description}</h1>
+            <TenderHeaderMeta tender={tender} buyer={buyer} />
           </div>
-          <TenderCriticalFacts tender={tender} />
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-5 md:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10">
-        <Button asChild size="sm" variant="outline" className="w-fit lg:hidden">
-          <a href="#tender-documents">Go to Documents</a>
-        </Button>
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12 lg:py-8">
+        <div className="min-w-0 lg:sticky lg:top-16 lg:col-start-2 lg:row-start-1">
+          <TenderActionRail
+            tender={tender}
+            calendarTender={calendarTender}
+            documentsCount={documents.length}
+          />
+        </div>
 
-        <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-1">
+        <div className="flex min-w-0 flex-col gap-8 lg:col-start-1 lg:row-start-1">
+          <TenderTimeline tender={tender} />
+          <div
+            id="tender-documents"
+            tabIndex={-1}
+            className="min-w-0 scroll-mt-20 outline-none"
+          >
+            <TenderDocuments documents={documents} sourceUrl={originalTenderUrl} tender={tender} />
+          </div>
           <TenderOverview tender={tender} />
           {location ? (
-            <>
-              <section aria-labelledby="delivery-heading" className="flex min-w-0 flex-col gap-2">
-                <h2 id="delivery-heading" className="text-base font-semibold">
-                  Delivery location
-                </h2>
-                <p className="break-words text-sm leading-6">{location}</p>
-              </section>
-            </>
+            <section aria-labelledby="delivery-heading" className="flex min-w-0 flex-col gap-2">
+              <h2 id="delivery-heading" className="text-title">
+                Delivery location
+              </h2>
+              <p className="text-body break-words">{location}</p>
+            </section>
           ) : null}
-          {hasBriefing ? (
-            <>
-              <TenderBriefing tender={tender} />
-            </>
-          ) : null}
-          {conditionItems.length > 0 ? (
-            <>
-              <TenderConditions items={conditionItems} />
-            </>
-          ) : null}
-          {hasContact ? (
-            <>
-              <TenderContact tender={tender} />
-            </>
-          ) : null}
-          <footer className="text-xs text-muted-foreground">
+          {hasBriefing ? <TenderBriefing tender={tender} /> : null}
+          {conditionItems.length > 0 ? <TenderConditions items={conditionItems} /> : null}
+          {hasContact ? <TenderContact tender={tender} /> : null}
+          <footer className="border-t pt-4 text-xs text-muted-foreground">
             <div className="flex min-w-0 flex-col gap-0.5">
               <p>Source: {sourceLabel}</p>
               {formatAvailableDate(tender.modified_at) ? (
@@ -246,40 +248,254 @@ export default async function TenderPage({ params }: TenderPageProps) {
             </div>
           </footer>
         </div>
-
-        <aside
-          id="tender-documents"
-          tabIndex={-1}
-          aria-label="Tender documents"
-          className="min-w-0 scroll-mt-16 lg:sticky lg:top-16 lg:col-start-2 lg:row-start-1"
-        >
-          <TenderDocuments documents={documents} sourceUrl={originalTenderUrl} tender={tender} />
-        </aside>
       </main>
-      {related.length ? (
-        <section
-          aria-label="Related open tenders"
-          className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 pb-6 md:px-6"
-        >
-          <h2 className="text-base font-semibold">More open tenders from {tender.buyer_name}</h2>
-          <TenderResultList>
-          {related.map((item) => (
-            <TenderListItem
-              headingLevel="h3"
-              key={item.ocid}
-              detailUrl={item.detail_path || buildTenderPath(item.ocid)}
-              title={item.bid_description || item.title_snippet || item.title}
-              buyer={item.buyer_name}
-              tenderNumber={item.tender_no}
-              province={item.province}
-              closingDate={item.closing_at}
-            />
-          ))}
-          </TenderResultList>
-        </section>
+      {related.length || similar.length ? (
+        <div className="border-t bg-canvas">
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 md:px-6">
+            {related.length ? (
+              <RelatedSection
+                id="related-buyer"
+                title={`More open tenders from ${buyer || tender.buyer_name}`}
+                items={related}
+              />
+            ) : null}
+            {similar.length ? (
+              <RelatedSection
+                id="related-similar"
+                title="Similar open tenders"
+                description={[tender.industry, tender.province].filter(Boolean).join(" · ")}
+                items={similar}
+              />
+            ) : null}
+          </div>
+        </div>
       ) : null}
       <PublicFooter />
     </div>
+  )
+}
+
+function RelatedSection({
+  id,
+  title,
+  description,
+  items,
+}: {
+  id: string
+  title: string
+  description?: string
+  items: TenderListingItem[]
+}) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1">
+        <h2 id={id} className="text-title">
+          {title}
+        </h2>
+        {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+      </div>
+      <TenderResultList>
+        {items.map((item) => (
+          <TenderListItem
+            headingLevel="h3"
+            key={item.ocid}
+            detailUrl={item.detail_path || buildTenderPath(item.ocid)}
+            title={item.bid_description || item.title_snippet || item.title}
+            buyer={item.buyer_name}
+            tenderNumber={item.tender_no}
+            province={item.province}
+            industry={item.industry}
+            documentsCount={item.documents_count}
+            publishedAt={item.published_at}
+            closingDate={item.closing_at}
+          />
+        ))}
+      </TenderResultList>
+    </section>
+  )
+}
+
+function TenderHeaderMeta({ tender, buyer }: { tender: TenderDetail; buyer: string }) {
+  const buyerName = getMeaningfulText(tender.buyer_name)
+  const province = getMeaningfulText(tender.province)
+  const industry = getMeaningfulText(tender.industry)
+  return (
+    <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
+      {buyer ? (
+        <li className="inline-flex min-w-0 items-center gap-1.5">
+          <IconBuildingCommunity aria-hidden="true" className="size-4 shrink-0 opacity-70" />
+          <Link
+            href={buyerHref(buyerName || buyer)}
+            className="min-w-0 break-words font-medium text-foreground underline decoration-border underline-offset-[3px] hover:decoration-foreground/50"
+          >
+            {buyer}
+          </Link>
+        </li>
+      ) : null}
+      {province ? (
+        <li className="inline-flex items-center gap-1.5">
+          <IconMapPin aria-hidden="true" className="size-4 shrink-0 opacity-70" />
+          {province}
+        </li>
+      ) : null}
+      {industry ? (
+        <li className="inline-flex min-w-0 items-center gap-1.5">
+          <IconCategory aria-hidden="true" className="size-4 shrink-0 opacity-70" />
+          <span className="min-w-0 break-words">{industry}</span>
+        </li>
+      ) : null}
+    </ul>
+  )
+}
+
+const railDayFormatter = new Intl.DateTimeFormat("en-ZA", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: SAST_TIME_ZONE,
+})
+const railTimeFormatter = new Intl.DateTimeFormat("en-ZA", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: SAST_TIME_ZONE,
+})
+
+// The right rail: deadline in large type, one status tag, one primary action
+// (track the bid), the calendar, and a quiet note for signed-out visitors.
+function TenderActionRail({
+  tender,
+  calendarTender,
+  documentsCount,
+}: {
+  tender: TenderDetail
+  calendarTender: React.ComponentProps<typeof TenderCalendarAction>["tender"]
+  documentsCount: number
+}) {
+  const closingAt = parseTenderTimestamp(tender.closing_at)
+  const isClosed = formatTenderStatus(tender) === "closed"
+  const status = formatTenderStatusTag(tender.closing_at)
+  return (
+    <section
+      aria-label="Deadline and actions"
+      className="flex flex-col gap-4 rounded-lg border bg-card p-4 shadow-xs sm:p-5"
+    >
+      <div className="flex flex-col gap-1">
+        <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <IconClock aria-hidden="true" className="size-3.5" />
+          {isClosed ? "Closed" : "Closing deadline"}
+        </p>
+        {closingAt ? (
+          <p className="flex flex-col">
+            <span className="text-title tabular-nums">{railDayFormatter.format(closingAt)}</span>
+            <span className="text-sm text-muted-foreground tabular-nums">
+              {railTimeFormatter.format(closingAt)} SAST
+            </span>
+          </p>
+        ) : (
+          <p className="text-title">Not supplied</p>
+        )}
+      </div>
+      <TenderStatusTag tone={status.tone} label={status.label} />
+      {isClosed ? (
+        <p className="text-sm text-muted-foreground">
+          This tender has closed. Details and documents are available for reference.
+        </p>
+      ) : null}
+      <div className="flex flex-col gap-2">
+        <TenderBookmarkButton ocid={tender.ocid} rail />
+        <TenderCalendarAction tender={calendarTender} block />
+        {documentsCount ? (
+          <a
+            href="#tender-documents"
+            className="inline-flex items-center justify-center gap-1.5 py-1 text-sm font-medium text-link underline-offset-4 hover:underline"
+          >
+            <IconFileText aria-hidden="true" className="size-4" />
+            {documentsCount} tender {documentsCount === 1 ? "document" : "documents"}
+          </a>
+        ) : null}
+      </div>
+      <TrackSignedOutNote />
+    </section>
+  )
+}
+
+// The page is cached for up to 15 minutes, so "past" and "next" are as of the
+// render, like the status tag.
+function orderTimeline(events: TimelineEvent[], now = Date.now()) {
+  events.sort((left, right) => left.at.getTime() - right.at.getTime())
+  return { now, nextIndex: events.findIndex((event) => event.at.getTime() > now) }
+}
+
+type TimelineEvent = { label: string; detail?: string; at: Date; withTime: boolean }
+
+// Published, briefing and closing as a short vertical timeline. Past steps are
+// muted; the next upcoming step is marked.
+function TenderTimeline({ tender }: { tender: TenderDetail }) {
+  const events: TimelineEvent[] = []
+  const published = parseTenderTimestamp(tender.published_at)
+  if (published) events.push({ label: "Published", at: published, withTime: false })
+  const briefing = parseTenderTimestamp(tender.briefing_datetime)
+  if (briefing)
+    events.push({
+      label: tender.compulsory_briefing ? "Compulsory briefing" : "Briefing",
+      detail: getMeaningfulText(tender.briefing_venue) && !getHttpUrl(getMeaningfulText(tender.briefing_venue))
+        ? getMeaningfulText(tender.briefing_venue)
+        : undefined,
+      at: briefing,
+      withTime: true,
+    })
+  const closing = parseTenderTimestamp(tender.closing_at)
+  if (closing) events.push({ label: "Closing deadline", at: closing, withTime: true })
+  const opening = parseTenderTimestamp(tender.opening_at)
+  if (opening && closing && getSastDateKey(opening) !== getSastDateKey(closing))
+    events.push({ label: "Bid opening", at: opening, withTime: false })
+  if (events.length < 2) return null
+  const { now, nextIndex } = orderTimeline(events)
+
+  return (
+    <section aria-labelledby="timeline-heading" className="flex min-w-0 flex-col gap-3">
+      <h2 id="timeline-heading" className="text-title">
+        Key dates
+      </h2>
+      <ol className="flex flex-col">
+        {events.map((event, index) => {
+          const past = event.at.getTime() <= now
+          const next = index === nextIndex
+          return (
+            <li key={event.label} className="relative grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 pb-4 last:pb-0">
+              {index < events.length - 1 ? (
+                <span aria-hidden="true" className="absolute top-4 bottom-0 left-[0.5625rem] w-px bg-border" />
+              ) : null}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "relative mt-1 size-3 justify-self-center rounded-full border-2",
+                  past
+                    ? "border-muted-foreground/40 bg-muted-foreground/40"
+                    : next
+                      ? "border-primary bg-background ring-4 ring-primary/15"
+                      : "border-muted-foreground/50 bg-background"
+                )}
+              />
+              <div className="flex min-w-0 flex-col">
+                <p className={cn("text-sm font-medium", past && "text-muted-foreground")}>
+                  {event.label}
+                  {next ? <span className="sr-only"> (next)</span> : null}
+                </p>
+                <p className={cn("text-body tabular-nums", past ? "text-muted-foreground" : "text-foreground")}>
+                  {event.withTime ? formatDateTime(event.at.toISOString()) : formatDate(event.at.toISOString())}
+                </p>
+                {event.detail ? (
+                  <p className="text-sm break-words text-muted-foreground">{event.detail}</p>
+                ) : null}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
   )
 }
 
@@ -368,59 +584,13 @@ function buildTenderJsonLd(tender: TenderDetail, documents: TenderDocument[]) {
 
 function TenderReference({ tender }: { tender: TenderDetail }) {
   const reference = getMeaningfulText(tender.tender_no)
-  const status = formatTenderStatus(tender)
-  const hasKnownStatus = Boolean(
-    formatAvailableDate(tender.closing_at) ||
-      getMeaningfulText(tender.derived_status) ||
-      getMeaningfulText(tender.status)
-  )
-
+  const type = getMeaningfulText(tender.procurement_method_details) || getMeaningfulText(tender.tender_type)
+  if (!reference && !type) return null
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <Badge
-        variant={
-          status === "closing_today" ? "default" : status === "closed" ? "destructive" : "secondary"
-        }
-      >
-        {hasKnownStatus ? statusLabel(status) : "Status not supplied"}
-      </Badge>
-      {reference ? (
-        <p className="min-w-0 break-all font-mono text-xs text-muted-foreground">{reference}</p>
-      ) : null}
-    </div>
-  )
-}
-
-function TenderCriticalFacts({ tender }: { tender: TenderDetail }) {
-  const isClosed = formatTenderStatus(tender) === "closed"
-  const closing = formatAvailableDate(tender.closing_at, true)
-  const opening = formatAvailableDate(tender.opening_at)
-  const published = formatAvailableDate(tender.published_at)
-  const urgency = formatClosingUrgency(tender.closing_at)
-  const isUrgent = !isClosed && (urgency.tone === "urgent" || urgency.tone === "soon")
-
-  return (
-    <section aria-label="Tender dates" className="flex flex-col gap-3">
-      <dl className="grid grid-cols-2 items-start gap-x-6 gap-y-3 sm:grid-cols-3">
-        <div className="col-span-2 flex min-w-0 flex-col gap-1 sm:col-span-1">
-          <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <IconClock aria-hidden="true" className="size-3.5" />
-            {isClosed ? "Closing date" : "Closing deadline"}
-          </dt>
-          <dd className="break-words text-sm font-semibold leading-6">
-            {closing || "Not supplied"}
-          </dd>
-          {isUrgent ? <p className={cn("text-xs font-medium", urgency.className)}>{urgency.label}</p> : null}
-        </div>
-        {opening ? <DetailItem label="Opening date" value={opening} /> : null}
-        {published ? <DetailItem label="Published" value={published} /> : null}
-      </dl>
-      {isClosed ? (
-        <p className="text-sm text-muted-foreground">
-          This tender has closed. Details and documents are available for reference.
-        </p>
-      ) : null}
-    </section>
+    <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+      {type ? <span className="font-medium uppercase tracking-[0.06em]">{type}</span> : null}
+      {reference ? <span className="min-w-0 break-all font-mono">{reference}</span> : null}
+    </p>
   )
 }
 
@@ -443,7 +613,7 @@ function TenderOverview({ tender }: { tender: TenderDetail }) {
 
   return (
     <section aria-labelledby="overview-heading" className="flex min-w-0 flex-col gap-2">
-      <h2 id="overview-heading" className="text-base font-semibold">
+      <h2 id="overview-heading" className="text-title">
         Tender details
       </h2>
       {facts.length ? (
@@ -515,7 +685,7 @@ function TenderBriefing({ tender }: { tender: TenderDetail }) {
   return (
     <section className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-base font-semibold">{ended ? "Briefing — ended" : "Briefing"}</h2>
+        <h2 className="text-title">{ended ? "Briefing — ended" : "Briefing"}</h2>
         {tender.compulsory_briefing === false ? (
           <Badge variant="outline">Non-compulsory</Badge>
         ) : null}
@@ -532,7 +702,7 @@ function TenderConditions({ items }: { items: TenderConditionItem[] }) {
 
   return (
     <section className="flex min-w-0 flex-col gap-2">
-      <h2 className="text-base font-semibold">Conditions</h2>
+      <h2 className="text-title">Conditions</h2>
       {isLong ? <TenderConditionsDisclosure items={items} /> : <ConditionItems items={items} />}
     </section>
   )
@@ -561,7 +731,7 @@ function TenderContact({ tender }: { tender: TenderDetail }) {
 
   return (
     <section className="flex min-w-0 flex-col gap-2">
-      <h2 className="text-base font-semibold">Contact</h2>
+      <h2 className="text-title">Contact</h2>
       <dl className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
         {person ? <DetailItem label="Contact person" value={person} /> : null}
         {role && !areEquivalent(role, person) ? <DetailItem label="Role" value={role} /> : null}
@@ -606,7 +776,7 @@ function DetailItem({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="break-words text-sm leading-6">{value}</dd>
+      <dd className="text-body break-words">{value}</dd>
     </div>
   )
 }

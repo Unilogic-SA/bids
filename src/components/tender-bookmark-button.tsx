@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { IconBookmark, IconArrowRight } from "@tabler/icons-react"
+import { IconBookmark, IconBookmarkFilled, IconArrowRight } from "@tabler/icons-react"
+import { STAGE_LABELS } from "@/lib/workspace/types"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { workspaceLabel } from "@/lib/auth/account-state"
@@ -15,7 +16,9 @@ import {
 } from "@/lib/workspace/import"
 import { trackUmamiEvent } from "@/lib/analytics"
 
-export function TenderBookmarkButton({ ocid }: { ocid: string }) {
+// `rail` renders the tender page's single primary action: "Track this bid",
+// then the bid's current stage once it is in the workspace.
+export function TenderBookmarkButton({ ocid, rail = false }: { ocid: string; rail?: boolean }) {
   const { account } = useAccount()
   const workspace = useWorkspace()
   const router = useRouter()
@@ -96,6 +99,28 @@ export function TenderBookmarkButton({ ocid }: { ocid: string }) {
         }
       })
   }
+  const stage = remote.bid && !remote.bid.archived_at ? STAGE_LABELS[remote.bid.stage] : null
+  if (bookmarked && !remote.pending && rail)
+    return (
+      <Button asChild variant="outline" className="h-10 w-full justify-between text-sm">
+        <Link
+          href={
+            signedIn && remote.bid
+              ? `/workspace?bid=${remote.bid.id}`
+              : "/workspace"
+          }
+        >
+          <span className="inline-flex items-center gap-2">
+            <IconBookmarkFilled aria-hidden="true" className="size-4 text-primary" />
+            {signedIn && stage ? `Tracking · ${stage}` : "Saved on this device"}
+          </span>
+          <span className="inline-flex items-center gap-1 text-muted-foreground">
+            View
+            <IconArrowRight data-icon="inline-end" />
+          </span>
+        </Link>
+      </Button>
+    )
   if (bookmarked && !remote.pending)
     return (
       <Button
@@ -119,9 +144,17 @@ export function TenderBookmarkButton({ ocid }: { ocid: string }) {
   return (
     <Button
       aria-label={
-        remote.bid?.archived_at ? `Restore to ${destination}` : `Save to ${destination}`
+        remote.bid?.archived_at
+          ? `Restore to ${destination}`
+          : rail
+            ? `Track this bid in ${destination}`
+            : `Save to ${destination}`
       }
-      className="h-8 min-w-18 cursor-pointer disabled:cursor-not-allowed sm:h-7 sm:min-w-28"
+      className={
+        rail
+          ? "h-10 w-full cursor-pointer text-sm disabled:cursor-not-allowed"
+          : "h-8 min-w-18 cursor-pointer disabled:cursor-not-allowed sm:h-7 sm:min-w-28"
+      }
       onClick={() => void save()}
       disabled={disabled}
       size="sm"
@@ -135,7 +168,9 @@ export function TenderBookmarkButton({ ocid }: { ocid: string }) {
           ? "Retry save status"
           : remote.bid?.archived_at
             ? "Restore"
-            : "Save"}
+            : rail
+              ? "Track this bid"
+              : "Save"}
     </Button>
   )
 }

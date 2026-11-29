@@ -26,8 +26,11 @@ const labels = { closing: "Closing date", briefing: "Briefing date" }
 
 export function TenderCalendarAction({
   tender,
+  block = false,
 }: {
   tender: TenderCalendarDetails
+  /** Full-width, labelled trigger for the tender page action rail. */
+  block?: boolean
 }) {
   const [now, setNow] = useState<Date | null>(null)
   const compact = useSyncExternalStore(subscribeCompact, getCompact, () => false)
@@ -45,7 +48,12 @@ export function TenderCalendarAction({
 
   const events = now ? getUpcomingTenderEvents(tender, now) : []
   if (!now)
-    return <Skeleton aria-hidden="true" className="h-8 w-24 sm:h-7 sm:w-36" />
+    return (
+      <Skeleton
+        aria-hidden="true"
+        className={block ? "h-9 w-full" : "h-8 w-24 sm:h-7 sm:w-36"}
+      />
+    )
   if (!events.length) return null
 
   function openEvent(
@@ -69,15 +77,15 @@ export function TenderCalendarAction({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          className="h-8 sm:h-7"
+          className={block ? "h-9 w-full text-sm" : "h-8 sm:h-7"}
           size="sm"
           type="button"
           aria-label="Add to calendar"
           variant="outline"
         >
           <IconCalendarEvent data-icon="inline-start" />
-          <span className="sm:hidden">Calendar</span>
-          <span className="hidden sm:inline">Add to calendar</span>
+          <span className={block ? "hidden" : "sm:hidden"}>Calendar</span>
+          <span className={block ? "" : "hidden sm:inline"}>Add to calendar</span>
           <IconChevronDown data-icon="inline-end" />
         </Button>
       </DropdownMenuTrigger>

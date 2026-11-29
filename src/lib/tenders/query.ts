@@ -360,3 +360,26 @@ export async function getRelatedTenders(tender: TenderListingItem) {
   }
   return (data || []) as unknown as TenderListingItem[]
 }
+
+/** Open tenders in the same category and province from other buyers. */
+export async function getSimilarTenders(tender: TenderListingItem) {
+  if (!hasSupabasePublicConfig() || !tender.industry) return [] as TenderListingItem[]
+  let query = createPublicClient()
+    .from("tenders")
+    .select(LISTING_COLUMNS)
+    .eq("industry", tender.industry)
+    .neq("ocid", tender.ocid)
+    .in("derived_status", ["open", "closing_today"])
+    .gt("closing_at", getAvailabilityCutoff())
+  if (tender.buyer_name) query = query.neq("buyer_name", tender.buyer_name)
+  if (tender.province) query = query.eq("province", tender.province)
+  const { data, error } = await query
+    .order("closing_at", { ascending: true })
+    .order("ocid", { ascending: true })
+    .limit(3)
+  if (error) {
+    console.error("similar_tenders_read_failed", { code: error.code })
+    return [] as TenderListingItem[]
+  }
+  return (data || []) as unknown as TenderListingItem[]
+}
