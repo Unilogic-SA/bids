@@ -44,9 +44,10 @@ features. No pricing, adoption or performance claims are established here.
 Preserve OpenBids’ name and shadcn conventions. The visual system (colour, type,
 radius, density) comes from the owner's shadcn preset `b1Zzra9z6`, applied on
 29 November 2026: Mira style, blue, Inter; see DESIGN.md.
-On 29 November 2026 the owner chose Stotles as the north star for look, feel and
-behaviour, within OpenBids' existing features and data and without copying its
-branding; see DESIGN.md. Voice is concise, practical and professional.
+The owner requests restraint and precision inspired by Linear, Vercel and Notion,
+without copying their branding. Stotles is the reference for page structure and
+behaviour, within existing features and data; the look stays stock shadcn
+(owner, 29 November 2026; see DESIGN.md). Voice is concise, practical and professional.
 
 ## Evidence on Hand
 

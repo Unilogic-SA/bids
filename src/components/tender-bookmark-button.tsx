@@ -102,7 +102,7 @@ export function TenderBookmarkButton({ ocid, rail = false }: { ocid: string; rai
   const stage = remote.bid && !remote.bid.archived_at ? STAGE_LABELS[remote.bid.stage] : null
   if (bookmarked && !remote.pending && rail)
     return (
-      <Button asChild variant="outline" className="h-10 w-full justify-between text-sm">
+      <Button asChild variant="outline" className="w-full justify-between">
         <Link
           href={
             signedIn && remote.bid
@@ -152,7 +152,7 @@ export function TenderBookmarkButton({ ocid, rail = false }: { ocid: string; rai
       }
       className={
         rail
-          ? "h-10 w-full cursor-pointer text-sm disabled:cursor-not-allowed"
+          ? "w-full cursor-pointer disabled:cursor-not-allowed"
           : "h-8 min-w-18 cursor-pointer disabled:cursor-not-allowed sm:h-7 sm:min-w-28"
       }
       onClick={() => void save()}

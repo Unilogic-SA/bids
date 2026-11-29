@@ -51,7 +51,7 @@ export function TenderCalendarAction({
     return (
       <Skeleton
         aria-hidden="true"
-        className={block ? "h-9 w-full" : "h-8 w-24 sm:h-7 sm:w-36"}
+        className={block ? "h-7 w-full" : "h-8 w-24 sm:h-7 sm:w-36"}
       />
     )
   if (!events.length) return null
@@ -77,7 +77,7 @@ export function TenderCalendarAction({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          className={block ? "h-9 w-full text-sm" : "h-8 sm:h-7"}
+          className={block ? "w-full" : "h-8 sm:h-7"}
           size="sm"
           type="button"
           aria-label="Add to calendar"

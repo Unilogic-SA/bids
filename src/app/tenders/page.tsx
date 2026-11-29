@@ -35,8 +35,8 @@ export default async function BrowseTenders() {
 
   return (
     <>
-      <header className="border-b bg-canvas">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-6 md:px-6 md:py-10">
+      <header className="border-b">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
           <SeoBreadcrumbs
             items={[
               { name: "Discover", path: "/" },
@@ -44,14 +44,14 @@ export default async function BrowseTenders() {
             ]}
           />
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="flex max-w-2xl flex-col gap-3">
-              <h1 className="text-display">Browse tenders</h1>
-              <p className="text-body text-muted-foreground">
+            <div className="flex max-w-2xl flex-col gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Browse tenders</h1>
+              <p className="text-sm leading-6 text-muted-foreground">
                 Where South Africa’s open public tenders are, by province, category and buyer. Open a
                 row to see its current notices.
               </p>
             </div>
-            <Button asChild variant="outline" className="w-fit bg-background">
+            <Button asChild variant="outline" className="w-fit">
               <Link href="/">
                 <IconSearch data-icon="inline-start" />
                 Search all tenders
@@ -69,7 +69,7 @@ export default async function BrowseTenders() {
           ) : null}
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-8 md:px-6 md:py-10">
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-6 md:px-6 md:py-8">
         {market ? <MarketSections market={market} /> : <FallbackLinks />}
         <SignedOutPrompt
           surface="browse"
@@ -77,7 +77,7 @@ export default async function BrowseTenders() {
           description="Save tenders to a free workspace and move each bid from reviewing to submitted, with its deadline and checklist alongside."
         />
         <section aria-labelledby="browse-collections" className="flex flex-col gap-3">
-          <h2 id="browse-collections" className="text-title">
+          <h2 id="browse-collections" className="text-base font-semibold">
             Collections
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -154,7 +154,7 @@ function MarketSection({
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <h2 id={id} className="text-title">
+        <h2 id={id} className="text-base font-semibold">
           {title}
         </h2>
         {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
@@ -168,7 +168,7 @@ function MarketSection({
 function FallbackLinks() {
   return (
     <section aria-labelledby="browse-provinces" className="flex flex-col gap-3">
-      <h2 id="browse-provinces" className="text-title">
+      <h2 id="browse-provinces" className="text-base font-semibold">
         By province
       </h2>
       <p className="text-sm text-muted-foreground">Open tender counts are unavailable right now.</p>

@@ -65,6 +65,8 @@ type TenderListItemProps = {
   headingLevel?: "h2" | "h3"
   title?: string | null
   buyer?: string | null
+  /** The feed's buyer name, when `buyer` shows it; only then is the buyer linked. */
+  buyerName?: string | null
   province?: string | null
   industry?: string | null
   procurementType?: string | null
@@ -88,6 +90,7 @@ export function TenderListItem({
   headingLevel = "h2",
   title,
   buyer,
+  buyerName,
   province,
   industry,
   procurementType,
@@ -103,6 +106,7 @@ export function TenderListItem({
   const Heading = headingLevel
   const displayTitle = normalizeTenderTitle(cleanText(title)) || "Tender title not supplied"
   const displayBuyer = cleanText(buyer)
+  const linkedBuyer = cleanText(buyerName)
   const displayProvince = cleanText(province)
   const displayIndustry = cleanText(industry)
   const displayTenderNumber = cleanText(tenderNumber)
@@ -114,18 +118,18 @@ export function TenderListItem({
 
   return (
     <article
-      className="group/row relative grid min-w-0 scroll-mt-32 gap-x-8 gap-y-3 px-4 py-4 text-card-foreground transition-colors focus-within:bg-muted/50 hover:bg-muted/40 sm:grid-cols-[minmax(0,1fr)_9.5rem] sm:px-5 lg:scroll-mt-20"
+      className="group/row relative grid min-w-0 scroll-mt-32 gap-x-6 gap-y-2 px-4 py-3.5 text-card-foreground transition-colors focus-within:bg-muted/50 hover:bg-muted/50 sm:grid-cols-[minmax(0,1fr)_9.5rem] lg:scroll-mt-20"
       id={resultId}
     >
-      <div className="flex min-w-0 flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <TenderStatusTag tone={status.tone} label={status.label} />
           {showNewBadge ? <Badge>New</Badge> : null}
         </div>
-        <Heading className="text-base leading-snug font-semibold tracking-[-0.006em]">
+        <Heading className="text-sm leading-snug font-medium">
           <Link
             aria-label={`${displayTitle}. ${status.label}.`}
-            className="line-clamp-2 text-link decoration-link/40 underline-offset-[3px] outline-none group-hover/row:underline after:absolute after:inset-0 after:content-[''] focus-visible:underline"
+            className="line-clamp-2 text-foreground decoration-foreground/30 underline-offset-2 outline-none group-hover/row:underline after:absolute after:inset-0 after:content-[''] focus-visible:underline"
             href={detailUrl}
             onClick={() =>
               trackUmamiEvent("tender_result_open", {
@@ -144,17 +148,17 @@ export function TenderListItem({
             {displayTitle}
           </Link>
         </Heading>
-        <ul className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem] text-muted-foreground">
+        <ul className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <MetaItem icon={IconBuildingCommunity}>
-            {displayBuyer ? (
+            {displayBuyer && linkedBuyer ? (
               <Link
-                className="relative z-10 truncate font-medium text-foreground/85 underline decoration-border decoration-1 underline-offset-[3px] hover:text-foreground hover:decoration-foreground/50"
-                href={buyerHref(displayBuyer)}
+                className="relative z-10 truncate font-medium text-foreground/80 underline-offset-2 hover:text-foreground hover:underline"
+                href={buyerHref(linkedBuyer)}
               >
                 {displayBuyer}
               </Link>
             ) : (
-              <span>Buyer not supplied</span>
+              <span>{displayBuyer || "Buyer not supplied"}</span>
             )}
           </MetaItem>
           {displayProvince ? <MetaItem icon={IconMapPin}>{displayProvince}</MetaItem> : null}
@@ -172,12 +176,12 @@ export function TenderListItem({
         </ul>
       </div>
 
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[0.8125rem] sm:flex-col sm:items-end sm:text-right">
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs sm:flex-col sm:items-end sm:text-right">
         {closingAt ? (
-          <p className="font-semibold text-foreground tabular-nums sm:text-[0.9375rem]">
+          <p className="font-medium text-foreground tabular-nums sm:text-sm">
             <span className="sm:hidden">Closes </span>
             {closingDayFormatter.format(closingAt)}
-            <span className="font-normal text-muted-foreground sm:block sm:text-[0.8125rem]">
+            <span className="font-normal text-muted-foreground sm:block sm:text-xs">
               <span className="sm:hidden">, </span>
               {closingTimeFormatter.format(closingAt)}
             </span>
@@ -205,7 +209,7 @@ function MetaItem({
 }) {
   return (
     <li className="inline-flex min-w-0 max-w-full items-center gap-1.5">
-      <Icon aria-hidden="true" className="size-3.5 shrink-0 opacity-70" />
+      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       <span className="flex min-w-0 truncate">{children}</span>
     </li>
   )

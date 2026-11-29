@@ -8,6 +8,7 @@ import Link from "next/link"
 import { IconAdjustmentsHorizontal, IconChevronDown, IconRotate } from "@tabler/icons-react"
 
 import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
   Field,
@@ -55,14 +56,8 @@ type ListingFilterIslandProps = {
 // field on Enter or when it loses focus with a new value. Search lives in the
 // Discover header, so the current query rides along as a hidden field.
 export function ListingFilterIsland({ filters }: ListingFilterIslandProps) {
-  const activeFilterCount = countActiveFilters({
-    buyer: filters.buyer,
-    industry: filters.industry,
-    region: filters.region,
-    tenderType: filters.tenderType,
-  })
   return (
-    <div className="rounded-lg border bg-canvas p-4">
+    <Card size="sm">
       <Form
         action="/"
         onChange={(event) => {
@@ -79,37 +74,40 @@ export function ListingFilterIsland({ filters }: ListingFilterIslandProps) {
           omitEmptyFields(event.currentTarget)
         }}
       >
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <p className="text-sm font-semibold">Filters</p>
-          <FilterPendingState />
-          {activeFilterCount > 0 ? (
+        <CardContent>
+          <HiddenInput name="q" value={filters.q} />
+          <SearchFilterFields filters={filters} idPrefix="desktop" includeSort />
+          <button type="submit" className="sr-only">
+            Apply filters
+          </button>
+        </CardContent>
+        <CardFooter className="mt-4 justify-between gap-2">
+          <Button asChild size="sm" variant="outline">
             <Link
-              className="text-xs font-medium text-link underline-offset-4 hover:underline"
               href={buildListingHref({ q: filters.q, sort: filters.sort, sortExplicit: filters.sortExplicit, page: 1 })}
               onClick={() => trackUmamiEvent("tender_filter_reset", { surface: "desktop" })}
             >
-              Clear filters
+              <IconRotate data-icon="inline-start" />
+              Reset
             </Link>
-          ) : null}
-        </div>
-        <HiddenInput name="q" value={filters.q} />
-        <SearchFilterFields filters={filters} idPrefix="desktop" includeSort />
-        <button type="submit" className="sr-only">
-          Apply filters
-        </button>
+          </Button>
+          <FilterPendingState />
+        </CardFooter>
       </Form>
-    </div>
+    </Card>
   )
 }
 
 function FilterPendingState() {
   const { pending } = useFormStatus()
   return pending ? (
-    <span role="status" className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-      <Spinner className="size-3" />
-      Updating
+    <span role="status" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+      <Spinner />
+      Updating…
     </span>
-  ) : null
+  ) : (
+    <span className="text-xs text-muted-foreground">Applies as you change</span>
+  )
 }
 
 export function MobileListingControls({ filters }: ListingFilterIslandProps) {
@@ -292,7 +290,7 @@ function SearchFilterFields({
   return (
     <FieldSet>
       <FieldLegend className="sr-only">Tender filters</FieldLegend>
-      <FieldGroup className="gap-3 [&_label]:text-[0.8125rem] [&_select]:h-8 [&_select]:bg-background [&_select]:text-[0.8125rem] [&_input]:h-8 [&_input]:text-[0.8125rem] [&_[data-slot=input-group]]:h-8 [&_[data-slot=input-group]]:bg-background">
+      <FieldGroup className="gap-3">
         <Field>
           <FieldLabel htmlFor={`${idPrefix}-region`}>Region</FieldLabel>
           <NativeSelect

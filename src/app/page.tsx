@@ -10,6 +10,7 @@ import { IconX } from "@tabler/icons-react"
 import { DiscoverSearch } from "@/components/discover-search"
 import { SignedOutPrompt } from "@/components/signed-out-prompt"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Badge } from "@/components/ui/badge"
 import { INDUSTRY_FILTERS, SORT_OPTIONS } from "@/lib/tenders/filters"
 import { getCatalogPulse } from "@/lib/tenders/query"
 
@@ -87,17 +88,17 @@ export default async function Home({ searchParams }: HomeProps) {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-canvas">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 pt-7 pb-6 md:px-6 md:pt-12 md:pb-8">
+      <header className="border-b">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="flex max-w-2xl flex-col gap-3">
-              <h1 className="text-display">South African public tenders</h1>
-              <p className="text-body text-muted-foreground">
+            <div className="flex max-w-2xl flex-col gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">South African public tenders</h1>
+              <p className="text-sm leading-6 text-muted-foreground">
                 Every open tender from the National Treasury eTenders portal. Search, read the
                 documents and track your bid through to submission.
               </p>
             </div>
-            <Button asChild variant="outline" className="hidden w-fit bg-background md:inline-flex">
+            <Button asChild variant="outline" className="hidden w-fit md:inline-flex">
               <Link href="/tenders">
                 <IconLayoutGrid data-icon="inline-start" />
                 Browse by province, category or buyer
@@ -105,27 +106,20 @@ export default async function Home({ searchParams }: HomeProps) {
             </Button>
           </div>
           <DiscoverSearch key={buildListingHref(filters)} filters={filters} />
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2">
             <Suspense fallback={<Skeleton className="h-5 w-72" />}>
               <CatalogPulse />
             </Suspense>
             <nav aria-label="Popular searches" className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-medium text-muted-foreground">Popular</span>
+              <span className="mr-1 text-xs text-muted-foreground">Popular:</span>
               {POPULAR_SEARCHES.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="inline-flex h-7 items-center rounded-full border bg-background px-3 text-[0.8125rem] transition-colors hover:border-foreground/20 hover:bg-muted"
-                >
-                  {item.label}
-                </Link>
+                <Badge key={item.href} asChild variant="outline">
+                  <Link href={item.href}>{item.label}</Link>
+                </Badge>
               ))}
-              <Link
-                href="/tenders"
-                className="inline-flex h-7 items-center px-2 text-[0.8125rem] font-medium text-link underline-offset-4 hover:underline md:hidden"
-              >
-                Browse all
-              </Link>
+              <Badge asChild variant="ghost" className="md:hidden">
+                <Link href="/tenders">Browse all</Link>
+              </Badge>
             </nav>
           </div>
         </div>
@@ -183,6 +177,7 @@ async function TenderResults({
                 position: index + 1,
               }}
               buyer={tender.buyer_name || tender.department}
+              buyerName={tender.buyer_name}
               closingDate={tender.closing_at}
               detailUrl={buildTenderDetailHref(
                 tender.detail_path || buildTenderPath(tender.ocid),
@@ -370,17 +365,14 @@ async function CatalogPulse() {
   if (!pulse) return null
   return (
     <p className="text-sm text-muted-foreground">
-      <span className="font-semibold text-foreground tabular-nums">
+      <span className="font-medium text-foreground tabular-nums">
         {pulse.open.toLocaleString("en-ZA")}
       </span>{" "}
       open tenders
       {pulse.publishedToday > 0 ? (
         <>
           {" · "}
-          <Link
-            className="font-medium text-foreground underline decoration-border underline-offset-[3px] hover:decoration-foreground/50"
-            href="/?sort=published_at_desc"
-          >
+          <Link className="underline underline-offset-4 hover:text-foreground" href="/?sort=published_at_desc">
             <span className="tabular-nums">{pulse.publishedToday.toLocaleString("en-ZA")}</span>{" "}
             published in the last 24 hours
           </Link>
@@ -421,21 +413,19 @@ function ActiveFilters({ filters }: { filters: ReturnType<typeof parseListingSea
     <ul aria-label="Applied filters" className="-mt-1 flex flex-wrap items-center gap-1.5">
       {chips.map((chip) => (
         <li key={chip.href + chip.label}>
-          <Link
-            href={chip.href}
-            aria-label={`Remove ${chip.label}`}
-            className="inline-flex h-7 max-w-72 items-center gap-1 rounded-full border bg-card pr-2 pl-3 text-[0.8125rem] font-medium transition-colors hover:border-foreground/20 hover:bg-muted"
-          >
-            <span className="truncate">{chip.label}</span>
-            <IconX aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-          </Link>
+          <Badge asChild variant="secondary" className="max-w-72">
+            <Link href={chip.href} aria-label={`Remove ${chip.label}`}>
+              <span className="truncate">{chip.label}</span>
+              <IconX data-icon="inline-end" aria-hidden="true" />
+            </Link>
+          </Badge>
         </li>
       ))}
       {chips.length > 1 ? (
         <li>
-          <Link href="/" className="px-2 text-[0.8125rem] font-medium text-link underline-offset-4 hover:underline">
-            Clear all
-          </Link>
+          <Badge asChild variant="ghost">
+            <Link href="/">Clear all</Link>
+          </Badge>
         </li>
       ) : null}
     </ul>

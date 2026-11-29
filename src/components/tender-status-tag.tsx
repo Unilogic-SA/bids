@@ -1,16 +1,9 @@
+import { Badge } from "@/components/ui/badge"
 import type { ClosingTone } from "@/lib/tenders/presentation"
 import { cn } from "@/lib/utils"
 
-// One tinted tag per tender that says its status and time left, with a coloured
-// leading edge. Tone comes from formatTenderStatusTag, so colour is decided once.
-const TONE_CLASS: Record<ClosingTone, string> = {
-  open: "border-success bg-success-subtle text-success",
-  soon: "border-warning bg-warning-subtle text-warning",
-  urgent: "border-destructive bg-destructive/10 text-destructive dark:bg-destructive/20",
-  closed: "border-muted-foreground/50 bg-muted text-muted-foreground",
-  none: "border-muted-foreground/50 bg-muted text-muted-foreground",
-}
-
+// One status-and-time badge per tender. Tone comes from formatTenderStatusTag,
+// so urgency colour is decided once.
 export function TenderStatusTag({
   tone,
   label,
@@ -20,16 +13,14 @@ export function TenderStatusTag({
   label: string
   className?: string
 }) {
+  const variant = tone === "urgent" ? "destructive" : tone === "open" ? "outline" : "secondary"
   return (
-    <span
+    <Badge
       data-tone={tone}
-      className={cn(
-        "inline-flex h-6 w-fit shrink-0 items-center rounded-[0.3rem] border-l-[3px] px-2 text-xs font-medium whitespace-nowrap",
-        TONE_CLASS[tone],
-        className
-      )}
+      variant={variant}
+      className={cn(tone === "soon" && "bg-warning-subtle text-warning", className)}
     >
       {label}
-    </span>
+    </Badge>
   )
 }

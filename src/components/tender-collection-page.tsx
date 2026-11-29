@@ -4,6 +4,7 @@ import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { PublicFooter } from "@/components/public-footer"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from "@/components/ui/empty"
 import {
   Pagination,
@@ -96,8 +97,8 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
-      <header className="border-b bg-canvas">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-6 md:px-6 md:py-10">
+      <header className="border-b">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
           <SeoBreadcrumbs
             items={[
               { name: "Discover", path: "/" },
@@ -106,11 +107,11 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
             ]}
           />
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="flex max-w-2xl flex-col gap-3">
-              <h1 className="text-display">{collection.title}</h1>
-              <p className="text-body text-muted-foreground">{collection.description}</p>
+            <div className="flex max-w-2xl flex-col gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{collection.title}</h1>
+              <p className="text-sm leading-6 text-muted-foreground">{collection.description}</p>
             </div>
-            <Button asChild variant="outline" className="w-fit bg-background">
+            <Button asChild variant="outline" className="w-fit">
               <Link href={searchHref}>
                 <IconAdjustmentsHorizontal data-icon="inline-start" />
                 Search and filter these
@@ -127,7 +128,7 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
       </header>
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 md:px-6 md:py-8">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-title">Open tenders</h2>
+          <h2 className="text-base font-semibold">Open tenders</h2>
           <p className="text-sm text-muted-foreground">Closing soonest first</p>
         </div>
           {listing.items.length ? (
@@ -138,6 +139,7 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
                 detailUrl={tender.detail_path || buildTenderPath(tender.ocid)}
                 title={tender.bid_description || tender.title_snippet || tender.title}
                 buyer={tender.buyer_name || tender.department}
+                buyerName={tender.buyer_name}
                 province={tender.province}
                 industry={tender.industry}
                 tenderNumber={tender.tender_no}
@@ -194,8 +196,8 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
           title={`Keep ${collection.name} tenders you find in one place`}
           description="Save tenders to a free workspace and move each bid from reviewing to submitted, with its deadline and checklist alongside."
         />
-        <section className="max-w-prose space-y-2 text-body">
-          <h2 className="text-title">Before you respond</h2>
+        <section className="max-w-prose space-y-2 text-sm leading-6">
+          <h2 className="text-base font-semibold">Before you respond</h2>
           <p>{collection.guidance}</p>
           <p className="text-muted-foreground">
             OpenBids is independent of the buyer. The official tender documents and amendments
@@ -271,7 +273,7 @@ function CollectionFacts({
     <div className="flex flex-col gap-5">
       <StatFigures items={figures} />
       {summary && (summary.topCategories.length || (collection.kind === "province" && summary.topBuyers.length)) ? (
-        <dl className="grid gap-4 border-t pt-4 text-sm sm:grid-cols-2">
+        <dl className="grid gap-4 text-sm sm:grid-cols-2">
           {summary.topCategories.length ? (
             <FactLinks
               label="Most common categories"
@@ -307,18 +309,17 @@ function FactLinks({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd>
         <ul className="flex flex-wrap gap-1.5">
           {items.map((item) => (
             <li key={item.href} className="min-w-0">
-              <Link
-                href={item.href}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-md border bg-background px-2 py-1 text-[0.8125rem] transition-colors hover:border-foreground/20 hover:bg-muted/60"
-              >
-                <span className="truncate">{item.name}</span>
-                <span className="text-muted-foreground tabular-nums">{number(item.count)}</span>
-              </Link>
+              <Badge asChild variant="outline" className="max-w-full">
+                <Link href={item.href}>
+                  <span className="truncate">{item.name}</span>
+                  <span className="text-muted-foreground tabular-nums">{number(item.count)}</span>
+                </Link>
+              </Badge>
             </li>
           ))}
         </ul>

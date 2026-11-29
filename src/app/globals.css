@@ -47,8 +47,6 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --color-canvas: var(--canvas);
-  --color-link: var(--link);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -59,21 +57,18 @@
 }
 
 :root {
-  /* Ink and greys are tinted toward the brand blue (hue 262) so text reads as
-     slate navy rather than black. Owner-chosen Stotles-inspired direction,
-     29 November 2026; see DESIGN.md. */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.255 0.035 262);
+  --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.255 0.035 262);
+  --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.488 0.243 264.376);
   --primary-foreground: oklch(0.97 0.014 254.604);
-  --secondary: oklch(0.962 0.008 262);
-  --secondary-foreground: oklch(0.255 0.035 262);
-  --muted: oklch(0.962 0.008 262);
-  --muted-foreground: oklch(0.49 0.03 262);
-  --accent: oklch(0.955 0.012 262);
-  --accent-foreground: oklch(0.255 0.035 262);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --critical-background: #fef2f2;
   --critical-foreground: #b91c1c;
@@ -84,47 +79,42 @@
   --success-subtle: oklch(0.97 0.03 160);
   --info: oklch(0.52 0.09 200);
   --info-subtle: oklch(0.97 0.022 205);
-  --border: oklch(0.912 0.012 262);
-  --input: oklch(0.89 0.014 262);
-  --ring: oklch(0.62 0.12 262);
-  /* Tinted band behind page headers, breadcrumbs and filters. Panels people
-     read stay on --background / --card. */
-  --canvas: oklch(0.974 0.008 262);
-  /* Record titles that open a tender. */
-  --link: oklch(0.45 0.17 264);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
   --radius: 0.625rem;
-  --sidebar: oklch(0.974 0.008 262);
-  --sidebar-foreground: oklch(0.255 0.035 262);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.546 0.245 262.881);
   --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
-  --sidebar-accent: oklch(0.955 0.012 262);
-  --sidebar-accent-foreground: oklch(0.255 0.035 262);
-  --sidebar-border: oklch(0.912 0.012 262);
-  --sidebar-ring: oklch(0.62 0.12 262);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
   --background: oklch(1 0 0);
-  --foreground: oklch(0.255 0.035 262);
+  --foreground: oklch(0.145 0 0);
 }
 
 .dark {
-  --background: oklch(0.17 0.014 262);
-  --foreground: oklch(0.96 0.008 262);
-  --card: oklch(0.205 0.018 262);
-  --card-foreground: oklch(0.96 0.008 262);
-  --popover: oklch(0.215 0.018 262);
-  --popover-foreground: oklch(0.96 0.008 262);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.424 0.199 265.638);
   --primary-foreground: oklch(0.97 0.014 254.604);
-  --secondary: oklch(0.27 0.02 262);
-  --secondary-foreground: oklch(0.96 0.008 262);
-  --muted: oklch(0.26 0.018 262);
-  --muted-foreground: oklch(0.73 0.022 262);
-  --accent: oklch(0.27 0.02 262);
-  --accent-foreground: oklch(0.96 0.008 262);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --critical-background: #450a0a;
   --critical-foreground: #fca5a5;
@@ -136,50 +126,20 @@
   --info-subtle: oklch(0.3 0.04 210);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.6 0.12 262);
-  --canvas: oklch(0.195 0.016 262);
-  --link: oklch(0.8 0.1 258);
+  --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
-  --sidebar: oklch(0.205 0.018 262);
-  --sidebar-foreground: oklch(0.96 0.008 262);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.623 0.214 259.815);
   --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
-  --sidebar-accent: oklch(0.27 0.02 262);
-  --sidebar-accent-foreground: oklch(0.96 0.008 262);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.6 0.12 262);
-}
-
-/* Type tiers. Inter throughout: hierarchy comes from size, weight and tight
-   tracking on display text, not from a second typeface. */
-@utility text-display {
-  font-size: clamp(2rem, 1.55rem + 1.6vw, 2.625rem);
-  line-height: 1.08;
-  font-weight: 700;
-  letter-spacing: -0.028em;
-}
-
-@utility text-headline {
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
-  line-height: 1.18;
-  font-weight: 700;
-  letter-spacing: -0.022em;
-}
-
-@utility text-title {
-  font-size: 1.25rem;
-  line-height: 1.3;
-  font-weight: 650;
-  letter-spacing: -0.014em;
-}
-
-@utility text-body {
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  --sidebar-ring: oklch(0.556 0 0);
 }
 
 @layer base {
@@ -191,7 +151,6 @@
   }
   html {
     @apply font-sans;
-    font-feature-settings: "cv11";
   }
   h1,
   h2,

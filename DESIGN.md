@@ -1,22 +1,20 @@
 ---
 name: OpenBids
-description: Confident, data-forward South African procurement interface
+description: Restrained South African procurement productivity interface
 preset: b1Zzra9z6
 colors:
   background: "oklch(1 0 0)"
-  foreground: "oklch(0.255 0.035 262)"
-  canvas: "oklch(0.974 0.008 262)"
-  link: "oklch(0.45 0.17 264)"
+  foreground: "oklch(0.145 0 0)"
   primary: "oklch(0.488 0.243 264.376)"
   primary-foreground: "oklch(0.97 0.014 254.604)"
   chart-1: "oklch(0.809 0.105 251.813)"
   secondary: "oklch(0.967 0.001 286.375)"
   secondary-foreground: "oklch(0.21 0.006 285.885)"
   muted: "oklch(0.97 0 0)"
-  muted-foreground: "oklch(0.49 0.03 262)"
-  border: "oklch(0.912 0.012 262)"
-  input: "oklch(0.89 0.014 262)"
-  ring: "oklch(0.62 0.12 262)"
+  muted-foreground: "oklch(0.556 0 0)"
+  border: "oklch(0.922 0 0)"
+  input: "oklch(0.922 0 0)"
+  ring: "oklch(0.708 0 0)"
   destructive: "oklch(0.577 0.245 27.325)"
   warning: "oklch(0.555 0.135 58)"
   warning-subtle: "oklch(0.97 0.035 85)"
@@ -26,19 +24,14 @@ colors:
   info-subtle: "oklch(0.97 0.022 205)"
   card: "oklch(1 0 0)"
   popover: "oklch(1 0 0)"
-  dark-background: "oklch(0.17 0.014 262)"
-  dark-foreground: "oklch(0.96 0.008 262)"
+  dark-background: "oklch(0.145 0 0)"
+  dark-foreground: "oklch(0.985 0 0)"
   dark-primary: "oklch(0.424 0.199 265.638)"
   dark-primary-foreground: "oklch(0.97 0.014 254.604)"
-  dark-muted-foreground: "oklch(0.73 0.022 262)"
+  dark-muted-foreground: "oklch(0.708 0 0)"
   dark-border: "oklch(1 0 0 / 10%)"
   dark-destructive: "oklch(0.704 0.191 22.216)"
 typography:
-  display:
-    fontFamily: Inter
-    fontSize: "clamp(2rem, 1.55rem + 1.6vw, 2.625rem)"
-    fontWeight: 700
-    letterSpacing: "-0.028em"
   heading:
     fontFamily: Inter
   body:
@@ -71,107 +64,102 @@ components:
 
 ## Overview
 
-OpenBids is a procurement interface where every record says, at a glance,
-what it is, how long is left and who is behind it, and where provinces,
-categories and buyers are places you can walk between.
+OpenBids is a compact, professional procurement interface. The owner-selected
+shadcn preset **`b1Zzra9z6`** is the source of truth for the visual system:
+style **Mira** (dense, compact controls), neutral base, **blue** theme and chart
+colours, **Inter** for body and headings, **medium** radius, Tabler icons and
+subtle menu accents. Inspect it with `npx shadcn@latest preset decode b1Zzra9z6`.
 
-**Direction (owner decision, 29 November 2026).** The owner chose
-[Stotles](https://www.stotles.com) as the north star for look, feel and
-behaviour, within the features and data OpenBids already has. This replaces
-the earlier "restraint in the spirit of Linear, Vercel and Notion" brief
-where the two conflict: a real display type tier, slate-navy ink, tinted
-bands, status-and-time tags, data as texture (counts, bars, big figures) and
-in-context prompts for signed-out visitors. Do not copy Stotles' branding,
-typeface, illustrations or assets, and never invent data the feed lacks
-(contract values, suppliers, award history, alerts).
+Maturity comes from hierarchy, alignment and dependable feedback rather than
+decoration. Restraint and precision in the spirit of Linear, Vercel and Notion,
+without copying them.
 
-The shadcn preset **`b1Zzra9z6`** (Mira, blue, Inter, medium radius, Tabler
-icons) remains the component foundation. Where this file and the preset
-differ, this file wins: ink and greys are tinted, public pages use larger
-type than Mira's defaults, and filters on Discover are set at 13px.
+**Stotles as the reference for structure (owner decision, 29 November 2026).**
+The owner uses Stotles as the reference for what the product shows and how
+pages are organised: status and time left on every tender, linked buyers,
+Browse as tables with counts, fact panels on directory pages, a tender page
+with a deadline rail and key dates, live filters and in-context prompts for
+signed-out visitors. The owner then asked for the look to stay stock shadcn:
+the preset's neutral colours, type scale and components are unchanged. Take
+structure from Stotles, never its colours, type, branding or assets, and never
+show data the feed lacks (contract values, suppliers, alerts).
 
 ## Colors
 
 Normative source: `src/app/globals.css`. Edit tokens there, never in components.
-Ink, greys and borders are tinted toward the brand blue (hue 262), so text reads
-as slate navy, not black.
 
 | Role | Token | Use |
 | --- | --- | --- |
-| Brand and action | `primary` | Primary buttons, the logo mark, the next step on a timeline, the preparing stage. Never urgency. |
-| Record titles | `link` | Tender titles and table rows that open a record |
-| Bands | `canvas` | Page header bands, filter panels, table headers, signed-out prompts. Panels people read stay on `background`/`card`. |
-| Open | `success`, `success-subtle` | The "Open · closes in …" tag; submitted and won stages |
-| Soon | `warning`, `warning-subtle` | Deadlines within two calendar days, the reviewing stage |
+| Brand and action | `primary` | Primary buttons, the logo mark, the preparing stage. Never urgency. |
 | Urgent | `destructive` | Deadlines inside 24 hours, passed deadlines, destructive actions |
+| Soon | `warning`, `warning-subtle` | Deadlines up to two calendar days away, the reviewing stage |
 | Ready | `info`, `info-subtle` | The ready-to-submit stage |
-| Data bars | `chart-2` | Inline count bars in Browse tables |
-| Everything else | `foreground`, `muted-foreground`, `border` | Text, metadata, structure |
+| Done | `success`, `success-subtle` | Submitted and won |
+| Everything else | `foreground`, `muted-foreground`, `border` | Text, metadata, structure, links |
 
-Deadline tone is computed once in `formatClosingUrgency` and the row tag in
-`formatTenderStatusTag` (`src/lib/tenders/presentation.ts`); stage colour once in
-`src/components/workspace/stage-presentation.tsx`. Amber starts two calendar
-days out so a list sorted by closing date is not all amber. Colour always
-accompanies a label. Do not use raw Tailwind palette classes for meaning; add a
-token instead.
-
-The app ships a light theme only (no theme switch). `.dark` tokens are kept in
-step so a future switch needs no component changes.
+Deadline tone is computed once in `formatClosingUrgency` and the per-tender
+badge label in `formatTenderStatusTag` (`src/lib/tenders/presentation.ts`)
+and stage colour once in `src/components/workspace/stage-presentation.tsx`. Colour
+always accompanies a label. Do not use raw Tailwind palette classes
+(`amber-500`, `sky-50`, …) for meaning; add a token instead.
 
 ## Typography
 
-Inter only (`--font-sans`, also `--font-heading`), with the single-storey `a`
-(`cv11`), and Geist Mono for references. Hierarchy comes from size, weight and
-tight tracking, not a second face. Utilities live in `globals.css`.
+Inter (`--font-sans`, also mapped to `--font-heading`) and Geist Mono, both
+self-hosted in `src/app/fonts`. Mira sets control text at 12px; page body copy
+stays 14px.
 
 | Role | Classes |
 | --- | --- |
-| Public page title (Discover, Browse, directories) | `text-display` (about 40px, 700, -0.028em) |
-| Record or app title (tender page, workspace, guides) | `text-headline` (about 32px, 700) |
-| Section heading, big figures | `text-title` (20px, 650) or `text-headline` for figures |
-| Tender title in a row | `text-base font-semibold text-link` |
-| Reading copy, lead paragraphs | `text-body` (15px, 1.6) |
-| Row metadata | `text-[0.8125rem] text-muted-foreground` with a Tabler icon |
-| Labels, timestamps | `text-xs text-muted-foreground` |
+| Page title | `text-2xl md:text-3xl font-semibold tracking-tight` |
+| Section heading | `text-sm font-semibold` or `text-base font-semibold` |
+| List item title | `text-sm font-medium leading-snug` |
+| Body | `text-sm leading-6` |
+| Metadata | `text-xs text-muted-foreground` |
 | Numbers, dates, references | `tabular-nums`; references in `font-mono` |
+
+Headings balance their lines (`text-wrap: balance` in the base layer). Use
+weight and position before colour to create hierarchy.
 
 ## Layout
 
-Containers are `max-w-7xl` for Discover and app surfaces, `max-w-6xl` for
-tender detail, `max-w-5xl` for Browse and directories and `max-w-3xl` for
-reading pages, with 16px mobile and 24px desktop padding.
+Containers are `max-w-7xl` for app surfaces, `max-w-6xl` for tender detail,
+`max-w-5xl` for browse and `max-w-3xl` for reading pages, with 16px mobile and
+24px desktop padding. Page headers sit in their own band (`border-b`, 24–32px
+vertical padding) with a title, one sentence and at most one secondary action.
 
-Public pages open with a **tinted header band** (`bg-canvas border-b`):
-breadcrumbs, a display title, one sentence, then the page's numbers (the
-Discover search and pulse line, Browse figures, a directory fact panel). The
-content below sits on white.
-
-The app header is a single 48px row: logo, primary navigation, account controls.
-Only routes in `HEADERLESS_PREFIXES` (`src/components/public-app-header.tsx`)
-opt out.
-
-- **Discover**: hero search with active filters carried along, popular searches
-  as chips, a tinted filter panel that applies on change, applied filters as
-  removable chips, then rows.
-- **Browse**: three `MarketTable`s (province, category, busiest buyers) with
-  open counts, an inline bar and closing-in-7-days, under headline figures.
-- **Directory pages**: fact panel (open, closing in 7 days, published in 7
-  days, buyers or typical days to respond, top categories and buyers as links).
-- **Tender page**: reading column (Key dates timeline, Documents, details,
-  briefing, conditions, contact) and a sticky right rail with the deadline, one
-  status tag and one primary action.
+The header is a single 48px row: logo, primary navigation, account controls.
+Pages get it by default; only routes in `HEADERLESS_PREFIXES`
+(`src/components/public-app-header.tsx`) opt out.
 
 Collections are **rows, not cards**: `TenderResultList` renders one bordered,
-divided surface. Each row: status tag, title link, one meta line (buyer link,
-province, category, documents, reference), and closing day and time bold in a
-fixed right column with the published date beneath.
+divided surface with a fixed deadline column at `sm` and above. Each row: one
+status badge ("Open · closes in 12 days"), the title, one meta line (buyer
+linked to its directory page or a buyer-filtered search, province, category,
+documents, reference), and the closing day and time with the published date on
+the right. Use cards only for things acted on as a unit.
+
+Page anatomy, all from stock shadcn components:
+
+- **Discover**: header with title, `InputGroup` search that keeps active
+  filters, an open/published-today line and popular searches as outline
+  `Badge` links. The filter `Card` applies on change (selects on change, buyer
+  on Enter or blur); applied filters show as secondary `Badge`s to remove.
+- **Browse** (`/tenders`): `StatFigures` cards and `MarketTable` (`Table`) by
+  province, category and busiest buyers, with open and closing-in-7-days counts.
+- **Province and buyer pages**: the same figures plus top categories and
+  buyers as outline `Badge` links.
+- **Tender page**: reading column (Key dates, Documents, details, briefing,
+  conditions, contact) and a sticky `Card` rail with the deadline, the status
+  badge, the one primary action "Track this bid", and Add to calendar.
+- `SignedOutPrompt` (a small `Card`) and `TrackSignedOutNote` appear only for
+  signed-out visitors and describe only what an account already does.
 
 ## Elevation and shape
 
-Borders, tinted bands and quiet surface changes for ordinary content; `shadow-xs`
-on the tender action rail. Stronger shadows only on genuine overlays (menus,
-dialogs, the consent card, the bulk toolbar). `--radius: 0.625rem`. Status tags
-use a 3px coloured leading edge. No gradients or decorative glow.
+Borders and quiet surface changes for ordinary content. Shadows only on genuine
+overlays (menus, dialogs, the consent card, the bulk toolbar). `--radius:
+0.625rem`; derived radii come from the preset. No gradients or decorative glow.
 
 ## Components
 
@@ -181,11 +169,9 @@ shadcn/ui `radix-mira` with Radix primitives (`components.json`). Reuse
 - `BrandLogo` / `BrandMark`: the briefcase mark in theme tokens plus wordmark.
 - `AuthShell`: the shared sign-in and sign-up layout.
 - `TenderResultList` / `TenderListItem`: tender collections.
-- `TenderStatusTag`: the one status-and-time tag per tender.
-- `MarketTable` / `StatFigures`: Browse tables and big figures.
-- `DiscoverSearch`: the hero search.
-- `SignedOutPrompt` / `TrackSignedOutNote`: in-context prompts, signed-out only,
-  describing what an account already does.
+- `TenderStatusTag`: the one status badge per tender (shadcn `Badge`).
+- `MarketTable` / `StatFigures`: Browse tables and figure cards.
+- `DiscoverSearch`, `SignedOutPrompt`, `TrackSignedOutNote`.
 - `Item` (shadcn) for navigational lists such as guides.
 
 Local changes to shadcn files that must survive a preset re-apply:
@@ -193,22 +179,17 @@ Local changes to shadcn files that must survive a preset re-apply:
 `useIsMobile` uses `useSyncExternalStore`. Re-check these after any
 `shadcn apply`.
 
-Buttons: one `default` (primary) action per view ("Track this bid" on a
-tender); `outline` for secondary, `ghost` for navigation and toolbars. Icon-only
-actions need an accessible name and a tooltip. Sonner confirms mutations only
-after they succeed.
+Buttons: one `default` (primary) action per view; `outline` for secondary,
+`ghost` for navigation and toolbars. Icon-only actions need an accessible name
+and a tooltip. Sonner confirms mutations only after they succeed.
 
 ## Do and don't
 
 - Do keep every colour on a token and every icon from Tabler.
-- Do lead with status and time left, the title, the buyer and the closing date.
-- Do say urgency once per item: the status tag, not a tag and a coloured line.
-- Do let real counts carry the visual weight (figures, bars, chips with numbers).
-- Do link buyers: to their directory page, or Discover filtered by buyer.
+- Do lead with status and time left, tender title, buyer and closing time.
+- Do say urgency once per item: one coloured line or date, not a badge and a line.
 - Do preserve keyboard, touch, focus, confirmation and error-recovery behaviour.
 - Don't use primary blue for warnings or deadlines.
-- Don't show fields the feed does not supply reliably (contract value, supplier).
-- Don't use pop-ups, locked teasers or fake features to sell sign-up.
 - Don't replace shadcn primitives or introduce another UI framework.
 - Don't add decorative motion, gradients or exaggerated shadows.
 - Don't remove procurement information to make a view sparse.

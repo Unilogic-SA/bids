@@ -26,10 +26,10 @@ export function PublicArticle({
           ]}
         />
         <header className="space-y-2">
-          <h1 className="text-headline">{title}</h1>
-          <p className="text-body text-muted-foreground">{description}</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <p className="text-sm leading-6 text-muted-foreground">{description}</p>
         </header>
-        <div className="space-y-6 text-body leading-7 [&_h2]:mb-2 [&_h2]:text-title [&_p+p]:mt-3 [&_a]:underline [&_a]:underline-offset-4 [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5">
+        <div className="space-y-6 text-sm leading-7 [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-semibold [&_p+p]:mt-3 [&_a]:underline [&_a]:underline-offset-4 [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5">
           {children}
         </div>
       </main>
