@@ -9,14 +9,14 @@ export function DiscoverResultsSkeleton() {
       <Skeleton className="h-5 w-40" />
       <div className="flex flex-col divide-y overflow-hidden rounded-lg border bg-card" aria-hidden="true">
         {Array.from({ length: LISTING_PAGE_SIZE }, (_, index) => (
-          <div key={index} className="grid gap-x-6 gap-y-2 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_9.5rem]">
-            <div className="flex flex-col gap-2">
-              <Skeleton className="h-3 w-2/5" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-3 w-1/3" />
+          <div key={index} className="grid gap-x-8 gap-y-3 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_9.5rem] sm:px-5">
+            <div className="flex flex-col gap-2.5">
+              <Skeleton className="h-6 w-40" />
+              <Skeleton className="h-5 w-full" />
+              <Skeleton className="h-3.5 w-1/2" />
             </div>
             <div className="flex flex-col gap-1.5 sm:items-end">
-              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-4 w-24" />
               <Skeleton className="h-3 w-20" />
             </div>
           </div>

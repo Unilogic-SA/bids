@@ -2,24 +2,41 @@
 
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { IconBuildingFactory2, IconMapPin } from "@tabler/icons-react"
+import {
+  IconBuildingCommunity,
+  IconCategory,
+  IconFileText,
+  IconMapPin,
+} from "@tabler/icons-react"
 
 import { Badge } from "@/components/ui/badge"
+import { TenderStatusTag } from "@/components/tender-status-tag"
 import { trackUmamiEvent } from "@/lib/analytics"
 import { parseTenderTimestamp } from "@/lib/tenders/calendar"
-import { formatClosingUrgency, normalizeTenderTitle } from "@/lib/tenders/presentation"
+import { buyerHref } from "@/lib/tenders/directory"
+import { formatTenderStatusTag, normalizeTenderTitle } from "@/lib/tenders/presentation"
 import { SAST_TIME_ZONE } from "@/lib/sast-date"
 import { cn } from "@/lib/utils"
 
 const NEW_BADGE_WINDOW_MS = 48 * 60 * 60 * 1_000
 
-const closingDateFormatter = new Intl.DateTimeFormat("en-ZA", {
+const closingDayFormatter = new Intl.DateTimeFormat("en-ZA", {
   weekday: "short",
   day: "numeric",
   month: "short",
+  timeZone: SAST_TIME_ZONE,
+})
+
+const closingTimeFormatter = new Intl.DateTimeFormat("en-ZA", {
   hour: "2-digit",
   minute: "2-digit",
   hourCycle: "h23",
+  timeZone: SAST_TIME_ZONE,
+})
+
+const publishedFormatter = new Intl.DateTimeFormat("en-ZA", {
+  day: "numeric",
+  month: "short",
   timeZone: SAST_TIME_ZONE,
 })
 
@@ -65,6 +82,8 @@ type TenderListItemProps = {
   }
 }
 
+// Row anatomy: status-and-time tag, title (the link), one meta line with a
+// linked buyer, and the closing date and time in a fixed right column.
 export function TenderListItem({
   headingLevel = "h2",
   title,
@@ -83,77 +102,112 @@ export function TenderListItem({
 }: TenderListItemProps) {
   const Heading = headingLevel
   const displayTitle = normalizeTenderTitle(cleanText(title)) || "Tender title not supplied"
-  const displayBuyer = cleanText(buyer) || "Buyer not supplied"
+  const displayBuyer = cleanText(buyer)
   const displayProvince = cleanText(province)
   const displayIndustry = cleanText(industry)
   const displayTenderNumber = cleanText(tenderNumber)
-  const closing = formatClosingUrgency(closingDate)
+  const status = formatTenderStatusTag(closingDate)
   const closingAt = parseTenderTimestamp(closingDate)
-  const showDate = closingAt && (closing.tone === "urgent" || closing.tone === "soon")
+  const published = parseTenderTimestamp(publishedAt)
   const showNewBadge = Boolean(isNew && isRecentlyPublished(publishedAt))
+  const documents = documentsCount && documentsCount > 0 ? documentsCount : 0
 
   return (
-    <Link
-      aria-label={`${displayTitle}. ${closing.label}.`}
-      className="group grid min-w-0 scroll-mt-32 gap-x-6 gap-y-2 px-4 py-3.5 text-card-foreground outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset sm:grid-cols-[minmax(0,1fr)_9.5rem] lg:scroll-mt-20"
-      href={detailUrl}
+    <article
+      className="group/row relative grid min-w-0 scroll-mt-32 gap-x-8 gap-y-3 px-4 py-4 text-card-foreground transition-colors focus-within:bg-muted/50 hover:bg-muted/40 sm:grid-cols-[minmax(0,1fr)_9.5rem] sm:px-5 lg:scroll-mt-20"
       id={resultId}
-      onClick={() =>
-        trackUmamiEvent("tender_result_open", {
-          active_filters: analytics?.activeFilterCount,
-          documents_count: documentsCount || 0,
-          has_closing_date: Boolean(closingDate),
-          industry: cleanText(industry) || "unknown",
-          is_new: Boolean(isNew),
-          page: analytics?.page,
-          position: analytics?.position,
-          procurement_type: cleanText(procurementType) || "unknown",
-          province: cleanText(province) || "unknown",
-        })
-      }
     >
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+      <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <TenderStatusTag tone={status.tone} label={status.label} />
           {showNewBadge ? <Badge>New</Badge> : null}
-          <p className="min-w-0 truncate font-medium text-foreground/80">{displayBuyer}</p>
-          {displayTenderNumber ? (
-            <p className="hidden max-w-[40%] shrink-0 truncate font-mono text-[0.7rem] md:block">
-              {displayTenderNumber}
-            </p>
-          ) : null}
         </div>
-        <Heading className="line-clamp-2 text-sm font-medium leading-snug text-foreground decoration-foreground/30 underline-offset-2 group-hover:underline">
-          {displayTitle}
+        <Heading className="text-base leading-snug font-semibold tracking-[-0.006em]">
+          <Link
+            aria-label={`${displayTitle}. ${status.label}.`}
+            className="line-clamp-2 text-link decoration-link/40 underline-offset-[3px] outline-none group-hover/row:underline after:absolute after:inset-0 after:content-[''] focus-visible:underline"
+            href={detailUrl}
+            onClick={() =>
+              trackUmamiEvent("tender_result_open", {
+                active_filters: analytics?.activeFilterCount,
+                documents_count: documentsCount || 0,
+                has_closing_date: Boolean(closingDate),
+                industry: displayIndustry || "unknown",
+                is_new: Boolean(isNew),
+                page: analytics?.page,
+                position: analytics?.position,
+                procurement_type: cleanText(procurementType) || "unknown",
+                province: displayProvince || "unknown",
+              })
+            }
+          >
+            {displayTitle}
+          </Link>
         </Heading>
-        {displayProvince || displayIndustry ? (
-          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            {displayProvince ? (
-              <span className="inline-flex min-w-0 items-center gap-1">
-                <IconMapPin aria-hidden="true" className="size-3.5 shrink-0" />
-                <span className="truncate">{displayProvince}</span>
-              </span>
-            ) : null}
-            {displayIndustry ? (
-              <span className="inline-flex min-w-0 items-center gap-1">
-                <IconBuildingFactory2 aria-hidden="true" className="size-3.5 shrink-0" />
-                <span className="truncate">{displayIndustry}</span>
-              </span>
-            ) : null}
-          </div>
-        ) : null}
+        <ul className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem] text-muted-foreground">
+          <MetaItem icon={IconBuildingCommunity}>
+            {displayBuyer ? (
+              <Link
+                className="relative z-10 truncate font-medium text-foreground/85 underline decoration-border decoration-1 underline-offset-[3px] hover:text-foreground hover:decoration-foreground/50"
+                href={buyerHref(displayBuyer)}
+              >
+                {displayBuyer}
+              </Link>
+            ) : (
+              <span>Buyer not supplied</span>
+            )}
+          </MetaItem>
+          {displayProvince ? <MetaItem icon={IconMapPin}>{displayProvince}</MetaItem> : null}
+          {displayIndustry ? <MetaItem icon={IconCategory}>{displayIndustry}</MetaItem> : null}
+          {documents ? (
+            <MetaItem icon={IconFileText}>
+              {documents} {documents === 1 ? "document" : "documents"}
+            </MetaItem>
+          ) : null}
+          {displayTenderNumber ? (
+            <li className="hidden max-w-56 truncate font-mono text-[0.7rem] md:block">
+              {displayTenderNumber}
+            </li>
+          ) : null}
+        </ul>
       </div>
 
-      <div className="flex items-baseline gap-2 sm:flex-col sm:items-end sm:gap-0.5 sm:text-right">
-        <p className={cn("text-xs font-medium", closing.tone === "open" ? "text-foreground" : closing.className)}>
-          {closing.label}
-        </p>
-        {showDate ? (
-          <p className="text-xs tabular-nums text-muted-foreground">
-            {closingDateFormatter.format(closingAt)}
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[0.8125rem] sm:flex-col sm:items-end sm:text-right">
+        {closingAt ? (
+          <p className="font-semibold text-foreground tabular-nums sm:text-[0.9375rem]">
+            <span className="sm:hidden">Closes </span>
+            {closingDayFormatter.format(closingAt)}
+            <span className="font-normal text-muted-foreground sm:block sm:text-[0.8125rem]">
+              <span className="sm:hidden">, </span>
+              {closingTimeFormatter.format(closingAt)}
+            </span>
+          </p>
+        ) : (
+          <p className="font-medium text-muted-foreground">Closing date TBC</p>
+        )}
+        {published ? (
+          <p className="text-xs text-muted-foreground tabular-nums">
+            <span aria-hidden="true" className="sm:hidden">· </span>
+            Published {publishedFormatter.format(published)}
           </p>
         ) : null}
       </div>
-    </Link>
+    </article>
+  )
+}
+
+function MetaItem({
+  icon: Icon,
+  children,
+}: {
+  icon: typeof IconMapPin
+  children: ReactNode
+}) {
+  return (
+    <li className="inline-flex min-w-0 max-w-full items-center gap-1.5">
+      <Icon aria-hidden="true" className="size-3.5 shrink-0 opacity-70" />
+      <span className="flex min-w-0 truncate">{children}</span>
+    </li>
   )
 }
 

@@ -146,3 +146,14 @@ export function findCollection(kind: string, slug: string) {
 export function collectionPageHref(collection: TenderCollection, page: number) {
   return `${collectionPath(collection)}${page > 1 ? `?page=${page}` : ""}`
 }
+
+/**
+ * Where a buyer name links: its curated directory page when there is one,
+ * otherwise Discover filtered to that buyer.
+ */
+export function buyerHref(name: string) {
+  const collection = BUYER_COLLECTIONS.find((item) =>
+    item.buyers?.some((buyer) => buyer.toLocaleLowerCase("en-ZA") === name.toLocaleLowerCase("en-ZA"))
+  )
+  return collection ? collectionPath(collection) : `/?buyer=${encodeURIComponent(name)}`
+}

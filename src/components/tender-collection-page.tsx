@@ -127,6 +127,8 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
                 tenderNumber={tender.tender_no}
                 closingDate={tender.closing_at}
                 documentsCount={tender.documents_count}
+                isNew={tender.is_new}
+                publishedAt={tender.published_at}
                 analytics={{ activeFilterCount: 1, page, position: index + 1 }}
               />
             ))}

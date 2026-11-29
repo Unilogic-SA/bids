@@ -34,7 +34,9 @@ export function normalizeTenderTitle(value?: string | null) {
   )
 }
 
-// Deadline tone: red inside 24 hours, amber up to five days, otherwise quiet.
+// Deadline tone: red inside 24 hours, amber up to two calendar days, otherwise
+// quiet. Amber is kept for genuinely close deadlines so it still means something
+// on a list sorted by closing date.
 // Primary (brand) colour is reserved for actions and never signals urgency.
 const URGENCY_CLASS = {
   urgent: "text-destructive",
@@ -77,9 +79,33 @@ export function formatClosingUrgency(value?: string | null, now = Date.now()) {
 
   if (calendarDaysLeft === 1) return closing("soon", "Closes tomorrow")
 
-  if (calendarDaysLeft !== null && calendarDaysLeft >= 2 && calendarDaysLeft <= 5) {
-    return closing("soon", `Closes in ${calendarDaysLeft} days`)
-  }
+  if (calendarDaysLeft === 2) return closing("soon", "Closes in 2 days")
 
   return closing("open", `Closes ${dayFormatter.format(date)}`)
+}
+
+const shortDayFormatter = new Intl.DateTimeFormat("en-ZA", {
+  day: "numeric",
+  month: "short",
+  timeZone: SAST_TIME_ZONE,
+})
+
+/**
+ * One status-and-time tag per tender ("Open · closes in 12 days"). The tone
+ * matches formatClosingUrgency, so urgency colour is decided in one place.
+ */
+export function formatTenderStatusTag(value?: string | null, now = Date.now()) {
+  const urgency = formatClosingUrgency(value, now)
+  if (urgency.tone !== "open") {
+    return { tone: urgency.tone, label: urgency.tone === "none" ? "Open · closing date TBC" : urgency.label }
+  }
+
+  const date = parseTenderTimestamp(value!)!
+  const days = differenceInSastCalendarDays(date, now) ?? 0
+  if (days <= 13) return { tone: urgency.tone, label: `Open · closes in ${days} days` }
+  if (days <= 62) {
+    const weeks = Math.round(days / 7)
+    return { tone: urgency.tone, label: `Open · closes in ${weeks} weeks` }
+  }
+  return { tone: urgency.tone, label: `Open · closes ${shortDayFormatter.format(date)}` }
 }
