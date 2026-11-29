@@ -5,13 +5,18 @@ import { Button } from "@/components/ui/button"
 import { Item, ItemActions, ItemContent, ItemTitle } from "@/components/ui/item"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { PublicFooter } from "@/components/public-footer"
+import { TenderCatalogStatsStrip } from "@/components/tender-catalog-stats"
 import {
   INDUSTRY_COLLECTIONS,
   PROVINCE_COLLECTIONS,
   BUYER_COLLECTIONS,
   collectionPath,
 } from "@/lib/tenders/directory"
+import { getTenderCatalogStats } from "@/lib/tenders/query"
 import { pageMetadata } from "@/lib/seo"
+
+// The catalogue summary is a cached page refreshed hourly: one KV write an hour.
+export const revalidate = 3600
 
 export const metadata = pageMetadata(
   "Browse South African government tenders",
@@ -25,7 +30,8 @@ const GROUPS = [
   { label: "By buyer", icon: IconBuildingCommunity, items: BUYER_COLLECTIONS },
 ]
 
-export default function BrowseTenders() {
+export default async function BrowseTenders() {
+  const stats = await getTenderCatalogStats()
   return (
     <>
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-6 md:px-6 md:py-8">
@@ -49,6 +55,7 @@ export default function BrowseTenders() {
             </Button>
           </header>
         </div>
+        {stats ? <TenderCatalogStatsStrip stats={stats} /> : null}
         {GROUPS.map((group) => (
           <section key={group.label} aria-labelledby={`browse-${group.label}`} className="flex flex-col gap-3">
             <h2

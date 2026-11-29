@@ -360,3 +360,38 @@ export async function getRelatedTenders(tender: TenderListingItem) {
   }
   return (data || []) as unknown as TenderListingItem[]
 }
+
+export type TenderCatalogStats = {
+  open: number
+  closingWithinDay: number
+  closingWithinWeek: number
+  publishedThisWeek: number
+}
+
+/** Count-only reads (no rows) for the browse page's catalogue summary. */
+export async function getTenderCatalogStats(): Promise<TenderCatalogStats | null> {
+  if (!hasSupabasePublicConfig()) return null
+
+  const supabase = createPublicClient()
+  const now = Date.now()
+  const hours = (count: number) => new Date(now + count * 60 * 60 * 1_000).toISOString()
+  const openTenders = () =>
+    supabase
+      .from("tenders")
+      .select("ocid", { count: "exact", head: true })
+      .in("derived_status", ["open", "closing_today"])
+      .gte("closing_at", hours(0))
+
+  const results = await Promise.all([
+    openTenders(),
+    openTenders().lt("closing_at", hours(24)),
+    openTenders().lt("closing_at", hours(24 * 7)),
+    openTenders().gte("published_at", hours(-24 * 7)),
+  ])
+  if (results.some((result) => result.error)) return null
+
+  const [open, closingWithinDay, closingWithinWeek, publishedThisWeek] = results.map(
+    (result) => result.count ?? 0
+  )
+  return { open, closingWithinDay, closingWithinWeek, publishedThisWeek }
+}
