@@ -70,11 +70,14 @@ so this cache, and the regional page cache, only take effect on the custom domai
 
 ## How caching works on Workers
 
-- Cached pages are stored in Workers KV (`NEXT_INC_CACHE_KV`), with each data
-  centre's Cache API in front (`open-next.config.ts`).
-- Workers KV Free allows 100,000 reads and 1,000 writes a day. Every page
-  regeneration is one write. This is why the cache window is 15 minutes rather
-  than 60 seconds.
+- Cached pages are stored in R2 (bucket `openbid-next-inc-cache`, binding
+  `NEXT_INC_CACHE_R2_BUCKET`), with each data centre's Cache API in front
+  (`open-next.config.ts`). Every page render or regeneration is one R2 write.
+- Until December 2026 the page cache was Workers KV, whose Free plan allows only
+  1,000 writes a day. Crawlers requesting many different tender pages pushed it
+  to the limit, so it moved to R2: the free tier allows 1 million writes
+  (Class A) and 10 million reads (Class B) a month, and 10 GB of storage. The
+  KV namespace `openbid-next-inc-cache` is kept, unbound, as a rollback target.
 - Static files (JavaScript, CSS, fonts, images, `opengraph-image.png`) are
   Workers static assets. They are free, unlimited, and do not count as Worker
   requests.
@@ -102,7 +105,7 @@ Security → WAF → Custom rules.
 | 100,000 Worker requests a day | Further requests fail until 00:00 UTC | Cloudflare dashboard → Workers → openbid → Metrics |
 | 10 ms CPU per request | That request fails with error 1102 | Workers → openbid → Observability (CPU time per request) |
 | 3 MiB compressed Worker size | Deploy is rejected | CI step `npm run cf:size` (budget 2,800 KiB) |
-| Workers KV 1,000 writes a day | Cache updates fail; pages still render | Workers → KV → openbid-next-inc-cache |
+| R2 1M writes and 10M reads a month, 10 GB | Cache operations are billed beyond the free tier | R2 → openbid-next-inc-cache → Metrics |
 
 First production day (to 29 November 2026): about 6,580 requests, 77 failed on the CPU
 limit (mostly first renders of tender detail pages), and 722 KV writes. See
@@ -113,7 +116,7 @@ follow-up to reduce tender-page CPU and KV writes.
 
 ### Committed, non-secret
 
-- `wrangler.jsonc`: Worker name `openbid`, KV binding, custom domains,
+- `wrangler.jsonc`: Worker name `openbid`, R2 page-cache binding, custom domains,
   `CUSTOMER_AUTH_SITE_URL`, `WORKSPACE_INVITE_FROM`, `WORKSPACE_INVITATIONS_ENABLED`.
 - `.env.production`: public build-time values (`NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, GA4 ID). The
@@ -185,8 +188,8 @@ deletes it when the PR closes. Forked PRs are skipped and never get credentials.
   by the next production deploy, or immediately from the dashboard: Workers &
   Pages, openbid, Domains, Worker URL, turn on Preview.
 - Previews get only the `previews` block in `wrangler.jsonc`: public vars, no
-  secrets, no KV binding (OpenNext renders without its page cache, so Previews
-  never use the account's 1,000 daily KV writes) and no self-reference service
+  secrets, no page-cache binding (OpenNext renders without its page cache, so
+  Previews never write to the production cache) and no self-reference service
   binding (that would call production). They read the public catalogue with the
   publishable key built from `.env.production`, as a browser does.
 - Free plan: up to 100 Previews per Worker; the oldest is removed automatically.

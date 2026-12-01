@@ -121,6 +121,9 @@ type DocumentUpsert = Record<string, unknown>
 
 const supabaseUrl = mustGetEnv("SUPABASE_URL")
 const anonKey = mustGetEnv("SUPABASE_ANON_KEY")
+// Provided to every Edge Function by Supabase. Writes use the service role so
+// the public (anon) role needs no write access to the catalogue.
+const serviceRoleKey = mustGetEnv("SUPABASE_SERVICE_ROLE_KEY")
 
 Deno.serve(async (request) => {
   if (request.method !== "POST") {
@@ -129,7 +132,8 @@ Deno.serve(async (request) => {
 
   try {
     const syncSecret = readSyncSecret(request)
-    const supabase = createSyncClient(syncSecret)
+    await assertSyncSecret(syncSecret)
+    const supabase = createSyncClient()
     const body = await readJsonBody(request)
     const result = await runTenderSync(supabase, body)
     return json(result)
@@ -147,8 +151,10 @@ function readSyncSecret(request: Request) {
   return secret
 }
 
-function createSyncClient(syncSecret: string) {
-  return createClient(supabaseUrl, anonKey, {
+// The secret is still checked by the database (app_private.sync_settings), so
+// the cron jobs and the vault secret are unchanged.
+async function assertSyncSecret(syncSecret: string) {
+  const verifier = createClient(supabaseUrl, anonKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
@@ -157,6 +163,17 @@ function createSyncClient(syncSecret: string) {
       headers: {
         "x-sync-secret": syncSecret,
       },
+    },
+  })
+  const { data, error } = await verifier.rpc("is_sync_request_authorized")
+  if (error || data !== true) throw new Error("Unauthorized")
+}
+
+function createSyncClient() {
+  return createClient(supabaseUrl, serviceRoleKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
     },
   })
 }

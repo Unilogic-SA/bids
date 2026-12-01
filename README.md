@@ -22,7 +22,6 @@ runs where, production measurements and open follow-ups.
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
-ETENDERS_SYNC_SECRET=
 ```
 
 The migration enables RLS on all public tables and grants public read-only access to tender listings, documents, and sync status.

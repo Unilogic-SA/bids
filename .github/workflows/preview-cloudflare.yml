@@ -1,7 +1,7 @@
 name: Preview on Cloudflare
 
 # One Cloudflare Worker Preview per pull request, commented on the PR.
-# Previews run the PR's code with no secrets and no KV binding (see the
+# Previews run the PR's code with no secrets and no page-cache binding (see the
 # "previews" block in wrangler.jsonc), so they cannot touch production data
 # or the production page cache. Production deploys stay in deploy-cloudflare.yml.
 # Requires repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
@@ -71,7 +71,7 @@ jobs:
         run: |
           body="**Cloudflare Preview** for ${HEAD_SHA:0:7}: ${PREVIEW_URL}
 
-          Runs this PR's code with no secrets and no KV cache. Public pages are edge-cached for up to 5 minutes, so allow a moment after a push."
+          Runs this PR's code with no secrets and no page cache. Public pages are edge-cached for up to 5 minutes, so allow a moment after a push."
           gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body "$body" --edit-last --create-if-none
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

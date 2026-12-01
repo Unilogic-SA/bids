@@ -2,7 +2,8 @@ name: Deploy to Cloudflare
 
 # Production deploys run only from main, after the same quality checks as CI.
 # Requires two repository secrets: CLOUDFLARE_API_TOKEN (Workers Scripts:Edit,
-# Workers KV Storage:Edit, Account Settings:Read) and CLOUDFLARE_ACCOUNT_ID.
+# Workers R2 Storage:Edit, Account Settings:Read) and CLOUDFLARE_ACCOUNT_ID. R2 is
+# needed because the deploy uploads prerendered pages to the R2 page cache.
 # See docs/cloudflare-deployment.md.
 
 on:

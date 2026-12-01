@@ -285,7 +285,7 @@ The owner decides when work is ready to merge and proceed toward production.
 Production runs on Cloudflare Workers (`docs/cloudflare-deployment.md`). Every
 pull request from this repository gets a hosted Cloudflare Worker Preview
 (`.github/workflows/preview-cloudflare.yml`); its URL is commented on the PR and
-updated on each push. Previews run with no secrets and no KV binding, so they
+updated on each push. Previews run with no secrets and no page-cache binding, so they
 cannot reach production credentials or the production page cache. Sign-in and
 workspace flows that need server secrets or Supabase redirect allowlisting may
 not work there. `npm run preview` still runs the Worker build locally in
