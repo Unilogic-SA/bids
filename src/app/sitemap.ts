@@ -19,11 +19,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/about",
     "/privacy",
     "/terms",
-    ...GUIDES.map((guide) => guidePath(guide.slug)),
     ...TENDER_COLLECTIONS.map(collectionPath),
   ]
   return [
     ...staticPaths.map((path) => ({ url: absoluteUrl(path) })),
+    ...GUIDES.map((guide) => ({
+      url: absoluteUrl(guidePath(guide.slug)),
+      lastModified: new Date(guide.updated),
+    })),
     ...tenders.filter(isTenderIndexable).map((tender) => ({
       url: absoluteUrl(tender.detail_path || buildTenderPath(tender.ocid)),
       lastModified: getTenderLastModified(tender),
