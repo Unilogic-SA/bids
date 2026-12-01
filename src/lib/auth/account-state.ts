@@ -1,5 +1,5 @@
 export type AccountIdentity = { id: string; email: string }
-export type AccountWorkspace = { id: string; name: string | null; role: "owner" | "member" }
+export type AccountWorkspace = { id: string; name: string | null; role: "owner" | "member"; quotesEnabled?: boolean }
 export type AccountSnapshot =
   | { status: "signed-out" }
   | { status: "unavailable"; message: string; user?: AccountIdentity }
