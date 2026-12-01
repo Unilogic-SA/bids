@@ -19,7 +19,7 @@ test("workspace quotes are gated, member-scoped, numbered atomically and totalle
     insert into auth.users(id,email,email_confirmed_at) values('${A}','a@example.test',now()),('${B}','b@example.test',now()),('${C}','c@example.test',now());
     create table public.tenders(ocid text primary key,tender_no text,title text,title_snippet text,bid_description text,buyer_name text,department text,closing_at timestamptz,briefing_datetime timestamptz,compulsory_briefing boolean,detail_path text,original_source_url text,detail_url text,source_listing_url text,derived_status text);
     grant select on public.tenders to authenticated;`)
-  for (const file of ["20261008153243_customer_accounts.sql", "20261012112923_bid_workspace.sql", "20261015124223_shared_workspaces.sql", "20261201120000_workspace_quotes.sql"])
+  for (const file of ["20261008153243_customer_accounts.sql", "20261012112923_bid_workspace.sql", "20261015124223_shared_workspaces.sql", "20261201120000_workspace_quotes.sql", "20261201170000_stop_conflict_retry_loop.sql"])
     await db.exec(await readFile(`supabase/migrations/${file}`, "utf8"))
   const login = (id: string) => db.exec(`reset role;set role authenticated;set request.jwt.claim.sub='${id}'`)
   const service = () => db.exec("reset role;set role service_role")
@@ -93,7 +93,9 @@ test("workspace quotes are gated, member-scoped, numbered atomically and totalle
 
   await t.test("stale versions conflict and sending records when it was sent", async () => {
     await login(A)
-    await assert.rejects(update(companyA, quote.id, 1, { subject: "stale" }), /Quote changed/)
+    // PT409, never 40001: PostgREST retries 40001 without limit (1 Dec 2026 outage).
+    await assert.rejects(update(companyA, quote.id, 1, { subject: "stale" }), (error: { code?: string; message: string }) =>
+      error.code === "PT409" && /Quote changed/.test(error.message))
     quote = await update(companyA, quote.id, quote.version, { status: "sent" })
     assert.ok(quote.sent_at)
     const sentAt = quote.sent_at
@@ -149,5 +151,13 @@ test("workspace quotes are gated, member-scoped, numbered atomically and totalle
     await assert.rejects(db.query("select public.delete_workspace_quote($1::uuid,$2::uuid,$3::int)", [companyA, quote.id, quote.version]), /Quote changed/)
     await db.exec("reset role")
     assert.equal((await db.query("select * from workspace_quotes where company_id=$1", [companyA])).rows.length, 4)
+  })
+
+  await t.test("no workspace function raises the retryable serialization code", async () => {
+    const rows = (await db.query<{ name: string; retryable: boolean; conflict: boolean }>(`select proname as name,
+      prosrc like '%40001%' as retryable, prosrc like '%PT409%' as conflict from pg_proc
+      where prosrc like '%changed or unavailable%'`)).rows
+    assert.ok(rows.length >= 4)
+    for (const row of rows) assert.deepEqual([row.name, row.retryable, row.conflict], [row.name, false, true])
   })
 })
