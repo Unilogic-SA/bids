@@ -1,5 +1,6 @@
 "use server"
 import { z } from "zod"
+import { VERSION_CONFLICT } from "@/lib/supabase/errors"
 import { workspaceClient } from "./query"
 import { importSchema, mutationSchema, ocidSchema } from "./validation"
 import type {
@@ -60,7 +61,7 @@ export async function updateBid(
       p_version: version,
       p_patch: parsed.data.patch
     })
-    if (error?.code === "40001") {
+    if (error?.code === VERSION_CONFLICT) {
       const { data: current } = await client.supabase
         .from("workspace_bids")
         .select("*")
@@ -104,7 +105,7 @@ export async function deleteBid(
       p_id: id,
       p_version: version
     })
-    if (error?.code === "40001")
+    if (error?.code === VERSION_CONFLICT)
       return {
         ok: false,
         code: "conflict",

@@ -1,5 +1,6 @@
 "use server"
 import { z } from "zod"
+import { VERSION_CONFLICT } from "@/lib/supabase/errors"
 import { normalizeProfile, normalizeQuote, quotesClient } from "./query"
 import { quotePatchSchema, quoteProfileSchema } from "./validation"
 import type { ProfileResult, QuotePatch, QuoteProfileInput, QuoteResult } from "./types"
@@ -50,7 +51,7 @@ export async function updateQuote(
       p_version: version,
       p_patch: parsed.data
     })
-    if (error?.code === "40001") {
+    if (error?.code === VERSION_CONFLICT) {
       const { data: current } = await client.supabase
         .from("workspace_quotes")
         .select("*")
@@ -84,7 +85,7 @@ export async function deleteQuote(companyId: string, id: string, version: number
       p_id: id,
       p_version: version
     })
-    if (error?.code === "40001")
+    if (error?.code === VERSION_CONFLICT)
       return { ok: false, code: "conflict", message: "This quote changed. Reload it before deleting." }
     return error ? unavailable("The quote could not be deleted. Please retry.") : { ok: true, quote: null }
   } catch {
