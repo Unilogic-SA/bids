@@ -20,7 +20,7 @@ export async function getCustomerAccount(): Promise<AccountSnapshot> {
     }
     if (!isVerifiedCustomer(user)) return { status: "signed-out" }
     const identity = { id: user.id, email: user.email! }
-    const [profile, memberships] = await Promise.all([
+    const [profile, memberships, quoteWorkspaces] = await Promise.all([
       supabase.from("profiles").select("display_name").eq("user_id", user.id).maybeSingle(),
       (async () => {
         const rows = []
@@ -31,13 +31,14 @@ export async function getCustomerAccount(): Promise<AccountSnapshot> {
           if (result.data.length < 100) return { data: rows, error: null }
         }
       })(),
+      readQuoteWorkspaceIds(supabase),
     ])
     if (profile.error || memberships.error || !profile.data || !memberships.data?.length) {
       return { status: "unavailable", user: identity, message: "Your workspace could not be loaded. Retry account setup or continue browsing." }
     }
     const workspaces: AccountWorkspace[] = memberships.data.flatMap(membership => {
       const company = membership.companies as unknown as { id: string; name: string | null } | null
-      return company && ["owner", "member"].includes(membership.role) ? [{ ...company, role: membership.role as "owner" | "member" }] : []
+      return company && ["owner", "member"].includes(membership.role) ? [{ ...company, role: membership.role as "owner" | "member", quotesEnabled: quoteWorkspaces.has(company.id) }] : []
     })
     const workspace = resolveWorkspace(workspaces, (await cookies()).get(SELECTED_WORKSPACE_COOKIE)?.value)
     if (!workspace) return { status: "unavailable", user: identity, message: "Your workspace could not be loaded. Please retry." }
@@ -45,6 +46,19 @@ export async function getCustomerAccount(): Promise<AccountSnapshot> {
 
   } catch {
     return { status: "unavailable", message: "Your account is temporarily unavailable. Try again." }
+  }
+}
+
+/**
+ * Workspaces with quotes switched on. Optional: any failure (including the
+ * quotes migration not being applied yet) hides Quotes rather than the account.
+ */
+async function readQuoteWorkspaceIds(supabase: Awaited<ReturnType<typeof createServerAuthClient>>) {
+  try {
+    const { data, error } = await supabase.from("companies").select("id").eq("quotes_enabled", true).limit(100)
+    return new Set(error || !data ? [] : data.map(company => company.id as string))
+  } catch {
+    return new Set<string>()
   }
 }
 

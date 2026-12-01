@@ -1,0 +1,120 @@
+export const QUOTE_STATUSES = ["draft", "sent", "accepted", "declined"] as const
+export type QuoteStatus = (typeof QUOTE_STATUSES)[number]
+export const QUOTE_STATUS_LABELS: Record<QuoteStatus, string> = {
+  draft: "Draft",
+  sent: "Sent",
+  accepted: "Accepted",
+  declined: "Declined"
+}
+
+/** Ascending exclusive upper bounds in cents; the last tier is open (null). */
+export type MarkupTier = { up_to: number | null; percent: number }
+
+/**
+ * How a line's sell price was set: from the tier table, from a typed markup %,
+ * or from a typed unit sell price (markup then follows from the price).
+ */
+export type LinePricing = "tier" | "markup" | "price"
+
+export type QuoteLine = {
+  id: string
+  item: string
+  description: string
+  quantity: number
+  unit_cost_cents: number
+  unit_price_cents: number
+  markup_percent: number | null
+  pricing: LinePricing
+  supplier?: string
+}
+
+export type QuoteProfile = {
+  company_id: string
+  business_name: string
+  registration_number: string
+  vat_number: string
+  email: string
+  phone: string
+  address: string
+  logo_data_url: string | null
+  next_number: number
+  validity_days: number
+  vat_registered: boolean
+  vat_rate: number
+  markup_tiers: MarkupTier[]
+  tier_floor: boolean
+  round_to_rand: boolean
+  low_margin_percent: number
+  payment_details: string
+  default_notes: string
+}
+export type QuoteProfileInput = Omit<QuoteProfile, "company_id">
+
+export type Quote = {
+  id: string
+  company_id: string
+  number: number
+  status: QuoteStatus
+  issue_date: string
+  valid_until: string | null
+  subject: string
+  client_name: string
+  client_email: string
+  client_address: string
+  notes: string
+  vat_rate: number | null
+  lines: QuoteLine[]
+  cost_cents: number
+  subtotal_cents: number
+  vat_cents: number
+  total_cents: number
+  sent_at: string | null
+  version: number
+  created_at: string
+  updated_at: string
+}
+
+export type QuotePatch = Partial<
+  Pick<
+    Quote,
+    | "status"
+    | "issue_date"
+    | "valid_until"
+    | "subject"
+    | "client_name"
+    | "client_email"
+    | "client_address"
+    | "notes"
+    | "vat_rate"
+    | "lines"
+  >
+>
+
+export type QuoteSummary = Pick<
+  Quote,
+  | "id"
+  | "number"
+  | "status"
+  | "issue_date"
+  | "valid_until"
+  | "subject"
+  | "client_name"
+  | "cost_cents"
+  | "subtotal_cents"
+  | "total_cents"
+  | "version"
+  | "updated_at"
+>
+export type QuoteListPage = { items: QuoteSummary[]; total: number }
+
+export type QuoteResult =
+  | { ok: true; quote: Quote }
+  | {
+      ok: false
+      code: "invalid" | "unauthorized" | "conflict" | "unavailable"
+      message: string
+      quote?: Quote
+    }
+export type ProfileResult =
+  | { ok: true; profile: QuoteProfile }
+  | { ok: false; code: "invalid" | "unauthorized" | "unavailable"; message: string }
