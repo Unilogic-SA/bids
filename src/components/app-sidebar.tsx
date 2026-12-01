@@ -10,6 +10,7 @@ import {
 } from "@tabler/icons-react"
 import Link from "next/link"
 
+import { BrandMark } from "@/components/brand-logo"
 import { NavDocuments } from "@/components/nav-documents"
 import { NavMain } from "@/components/nav-main"
 import { NavSecondary } from "@/components/nav-secondary"
@@ -78,7 +79,7 @@ export function AppSidebar({
               className="data-[slot=sidebar-menu-button]:p-1.5!"
             >
               <Link href="/admin" aria-label="OpenBids Admin">
-                <IconGavel />
+                <BrandMark />
                 <span className="text-sm font-semibold">OpenBids Admin</span>
               </Link>
             </SidebarMenuButton>
