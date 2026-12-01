@@ -7,7 +7,6 @@ import {
   IconLayoutKanban,
   IconList,
   IconSearch,
-  IconBookmark,
   IconRefresh
 } from "@tabler/icons-react"
 import { toast } from "sonner"
@@ -28,7 +27,7 @@ import {
   EmptyHeader,
   EmptyTitle,
   EmptyDescription,
-  EmptyMedia
+  EmptyContent
 } from "@/components/ui/empty"
 import {
   Dialog,
@@ -456,23 +455,22 @@ export function WorkspaceClient() {
   if (account.status === "signed-out")
     return (
       <main className="mx-auto w-full max-w-7xl px-4 py-8 md:px-6">
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <IconBookmark />
-            </EmptyMedia>
-            <EmptyTitle>Your bid workspace</EmptyTitle>
-            <EmptyDescription>
+        <Empty className="items-start justify-start gap-3 px-0 text-left">
+          <EmptyHeader className="max-w-xl items-start gap-2">
+            <EmptyTitle className="text-2xl font-semibold">Your bid workspace</EmptyTitle>
+            <EmptyDescription className="text-sm leading-6">
               Sign in to save tenders, prepare responses and track your bids
               across devices.
             </EmptyDescription>
           </EmptyHeader>
-          <Button asChild>
-            <Link href="/sign-in?next=%2Fworkspace">Sign in</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/">Discover tenders</Link>
-          </Button>
+          <EmptyContent className="flex-row flex-wrap items-start">
+            <Button asChild>
+              <Link href="/sign-in?next=%2Fworkspace">Sign in</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/">Discover tenders</Link>
+            </Button>
+          </EmptyContent>
         </Empty>
       </main>
     )
@@ -679,11 +677,8 @@ export function WorkspaceClient() {
           )
         ) : error && loadedQuery !== listQuery ? null : !error &&
           !items.length ? (
-          <Empty className="py-12">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <IconBookmark />
-              </EmptyMedia>
+          <Empty className="items-start justify-start gap-3 px-0 py-8 text-left">
+            <EmptyHeader className="max-w-md items-start">
               <EmptyTitle>
                 {filters.q || filters.stage !== "all" || filters.week
                   ? "No matching bids"

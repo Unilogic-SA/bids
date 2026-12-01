@@ -170,6 +170,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
   const jsonLd = buildTenderJsonLd(tender, documents)
   const provinceCollection = PROVINCE_COLLECTIONS.find((item) => item.province === tender.province)
   const related = await getRelatedTenders(tender)
+  const closed = formatTenderStatus(tender) === "closed"
 
   const similar = await getSimilarTenders(tender)
   const calendarTender = {
@@ -234,7 +235,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
             tabIndex={-1}
             className="min-w-0 scroll-mt-20 outline-none"
           >
-            <TenderDocuments documents={documents} sourceUrl={originalTenderUrl} tender={tender} />
+            <TenderDocuments documents={documents} sourceUrl={originalTenderUrl} tender={tender} closed={closed} />
           </div>
           <TenderOverview tender={tender} />
           {location ? (
@@ -412,7 +413,7 @@ function TenderActionRail({
             This tender has closed. Details and documents are available for reference.
           </p>
         ) : null}
-        <TenderBookmarkButton ocid={tender.ocid} rail />
+        <TenderBookmarkButton ocid={tender.ocid} rail secondary={isClosed} />
         <TenderCalendarAction tender={calendarTender} block />
         {documentsCount ? (
           <Button asChild variant="ghost" size="sm" className="w-full">

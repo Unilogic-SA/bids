@@ -38,3 +38,40 @@ export function isShareableResponse(response: Response) {
   const contentType = response.headers.get("content-type") ?? ""
   return response.status === 200 && !response.headers.has("set-cookie") && contentType.includes("text/html")
 }
+
+// Every OCID in the catalogue looks like `ocds-9t57fa-178145` (OCDS publisher
+// prefix, then the release number). Anything else under /tenders/<x> is a
+// scanner or a mistyped link, and rendering it would cost a full Next.js render
+// and possibly a page-cache write for a page that can only be a 404.
+const TENDER_OCID = /^ocds-[a-z0-9]+-[A-Za-z0-9._-]{1,64}$/
+
+/**
+ * True when the request is for a tender detail page whose OCID cannot exist,
+ * so the Worker can answer 404 without running Next.js.
+ */
+export function isImpossibleTenderPath(request: Request) {
+  if (request.method !== "GET" && request.method !== "HEAD") return false
+  const { pathname } = new URL(request.url)
+  if (!TENDER_DETAIL_PATH.test(pathname)) return false
+  let ocid: string
+  try {
+    ocid = decodeURIComponent(pathname.slice("/tenders/".length))
+  } catch {
+    return true
+  }
+  return !TENDER_OCID.test(ocid)
+}
+
+export function tenderNotFoundResponse() {
+  return new Response(
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tender not found | OpenBids</title></head><body><main><h1>Tender not found</h1><p>This tender link is not valid.</p><p><a href="/">Browse open tenders</a></p></main></body></html>',
+    {
+      status: 404,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "public, max-age=300",
+        "X-Content-Type-Options": "nosniff",
+      },
+    }
+  )
+}

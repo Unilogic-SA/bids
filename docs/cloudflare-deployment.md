@@ -129,7 +129,6 @@ value, so it is never echoed or stored in shell history.
 | `SUPABASE_SECRET_KEY` | Yes: auth callback, workspace bootstrap, admin | Supabase dashboard → Project Settings → API Keys → secret key |
 | `CUSTOMER_AUTH_RECOVERY_SECRET` | Yes: password recovery | Any random value of at least 32 bytes. Rotating it only invalidates recovery links in flight |
 | `RESEND_API_KEY` | Only for workspace invitations | Resend dashboard → API Keys (sending access, domain `openbid.co.za`) |
-| `ETENDERS_SYNC_SECRET` | Only for the manual `/api/sync` route | Same value as the Supabase vault secret, if used |
 
 Workspace invitations stay disabled (`WORKSPACE_INVITATIONS_ENABLED=false`) until
 `RESEND_API_KEY` is set. Then set the variable to `"true"` in `wrangler.jsonc`.
@@ -203,9 +202,9 @@ deletes it when the PR closes. Forked PRs are skipped and never get credentials.
 
 The tender sync runs in Supabase: two `pg_cron` jobs call the `sync-tenders`
 Edge Function (see the README). It never depended on Vercel, so the catalogue
-kept updating during the outage. The manual `/api/sync` route still exists, but
-a full backfill exceeds Workers Free CPU limits. Run backfills through the
-Supabase Edge Function instead.
+kept updating during the outage. The manual `/api/sync` route was removed in
+December 2026 (a backfill exceeded Workers Free CPU limits); run backfills through
+the Supabase Edge Function.
 
 ## Rollback
 

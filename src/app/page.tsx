@@ -98,7 +98,7 @@ export default async function Home({ searchParams }: HomeProps) {
                 documents and track your bid through to submission.
               </p>
             </div>
-            <Button asChild variant="outline" className="hidden w-fit md:inline-flex">
+            <Button asChild variant="link" className="h-auto w-fit px-0 text-sm has-data-[icon=inline-start]:pl-0">
               <Link href="/tenders">
                 <IconLayoutGrid data-icon="inline-start" />
                 Browse by province, category or buyer
@@ -117,9 +117,6 @@ export default async function Home({ searchParams }: HomeProps) {
                   <Link href={item.href}>{item.label}</Link>
                 </Badge>
               ))}
-              <Badge asChild variant="ghost" className="md:hidden">
-                <Link href="/tenders">Browse all</Link>
-              </Badge>
             </nav>
           </div>
         </div>

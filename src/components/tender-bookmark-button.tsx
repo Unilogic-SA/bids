@@ -17,8 +17,17 @@ import {
 import { trackUmamiEvent } from "@/lib/analytics"
 
 // `rail` renders the tender page's single primary action: "Track this bid",
-// then the bid's current stage once it is in the workspace.
-export function TenderBookmarkButton({ ocid, rail = false }: { ocid: string; rail?: boolean }) {
+// then the bid's current stage once it is in the workspace. `secondary` demotes
+// it on closed tenders, where saving is for reference only.
+export function TenderBookmarkButton({
+  ocid,
+  rail = false,
+  secondary = false,
+}: {
+  ocid: string
+  rail?: boolean
+  secondary?: boolean
+}) {
   const { account } = useAccount()
   const workspace = useWorkspace()
   const router = useRouter()
@@ -159,7 +168,7 @@ export function TenderBookmarkButton({ ocid, rail = false }: { ocid: string; rai
       disabled={disabled}
       size="sm"
       type="button"
-      variant="default"
+      variant={secondary ? "outline" : "default"}
     >
       <IconBookmark data-icon="inline-start" />
       {remote.pending
