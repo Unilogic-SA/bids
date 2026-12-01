@@ -29,17 +29,12 @@ The migration enables RLS on all public tables and grants public read-only acces
 
 ## Initial Sync
 
-Run a backfill after the env vars are set and the app is running:
-
-```bash
-curl -X POST "http://localhost:3000/api/sync?secret=$ETENDERS_SYNC_SECRET&mode=backfill&months=36&pageSize=20000"
-```
-
-Daily refresh:
-
-```bash
-curl -X POST "http://localhost:3000/api/sync?secret=$ETENDERS_SYNC_SECRET&mode=daily&days=14&pageSize=20000"
-```
+Imports run only through the `sync-tenders` Supabase Edge Function. For a
+backfill or recovery run, invoke it with `{"mode":"range","dateFrom":"YYYY-MM-DD","dateTo":"YYYY-MM-DD"}`
+and the `x-sync-secret` header, in windows small enough to finish within the
+Edge Function timeout. The former `/api/sync` route on the web app was removed in
+December 2026: a backfill exceeded the Workers Free CPU limit, and it duplicated
+the Edge Function importer.
 
 ## Automatic Refresh
 
@@ -50,8 +45,6 @@ The production data path is Supabase-native:
    - `sync-tenders-recent-refresh` runs every 6 hours and refreshes yesterday through today so the public listing has a current successful sync.
    - `sync-tenders-open-horizon-rotating` runs every 30 minutes and reconciles one 2-day window at a time from the oldest still-open tender through today, avoiding the timeout-prone morning fan-out.
 3. The listing page reads recent successful and failed syncs from Supabase. It warns when the latest successful run is older than 26 hours or when a failed date range has not yet been covered by a later successful run.
-
-The manual `/api/sync` route is still useful for one-off backfills and recovery runs.
 
 Both import paths retain distinct complete OCDS and portal snapshots for later analysis.
 Apply the ingestion migration before deploying the updated importers. See the
