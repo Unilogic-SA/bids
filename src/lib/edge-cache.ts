@@ -74,3 +74,20 @@ export function tenderNotFoundResponse() {
     }
   )
 }
+
+/**
+ * Crawlers follow Next.js prefetch URLs (`?_rsc=<random>`) as if they were
+ * pages, without the `RSC` header a real client navigation sends. Next.js then
+ * renders full HTML, but the random value defeats every cache, so each fetch is
+ * a full render (about 1 in 2 CPU-limit failures on 30 November 2026). Without
+ * the header the parameter changes nothing, so drop it and treat the request as
+ * the page itself.
+ */
+export function withoutStrayRscParam(request: Request): Request {
+  if (request.method !== "GET" && request.method !== "HEAD") return request
+  if (request.headers.has("rsc") || request.headers.has("next-router-state-tree")) return request
+  const url = new URL(request.url)
+  if (!url.searchParams.has("_rsc")) return request
+  url.searchParams.delete("_rsc")
+  return new Request(url.toString(), request)
+}

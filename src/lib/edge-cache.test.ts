@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { getEdgeCacheKey, isImpossibleTenderPath, isShareableResponse, tenderNotFoundResponse } from "./edge-cache"
+import { getEdgeCacheKey, isImpossibleTenderPath, isShareableResponse, tenderNotFoundResponse, withoutStrayRscParam } from "./edge-cache"
 
 const origin = "https://www.openbid.co.za"
 const key = (path: string, init?: RequestInit) => getEdgeCacheKey(new Request(origin + path, init))
@@ -79,4 +79,20 @@ test("tender URLs whose OCID cannot exist are answered without Next.js", async (
   const response = tenderNotFoundResponse()
   assert.equal(response.status, 404)
   assert.match(await response.text(), /noindex/)
+})
+
+test("prefetch URLs fetched without the RSC header are served as the page itself", () => {
+  const strip = (path: string, init?: RequestInit) => withoutStrayRscParam(new Request(origin + path, init))
+  const crawler = strip("/tenders/province/gauteng?page=2&_rsc=Vmj7kaB08s2p30J-")
+  assert.equal(crawler.url, origin + "/tenders/province/gauteng?page=2")
+  assert.equal(getEdgeCacheKey(crawler), origin + "/tenders/province/gauteng?page=2")
+  assert.equal(strip("/?_rsc=abc").url, origin + "/")
+  assert.equal(getEdgeCacheKey(strip("/tenders/ocds-9t57fa-178145?_rsc=abc")), origin + "/tenders/ocds-9t57fa-178145")
+
+  // Real client navigations keep the parameter and still bypass the shared cache.
+  const navigation = strip("/?_rsc=abc", { headers: { rsc: "1" } })
+  assert.equal(navigation.url, origin + "/?_rsc=abc")
+  assert.equal(getEdgeCacheKey(navigation), null)
+  assert.equal(strip("/?_rsc=abc", { headers: { "next-router-state-tree": "x" } }).url, origin + "/?_rsc=abc")
+  assert.equal(strip("/?_rsc=abc", { method: "POST" }).url, origin + "/?_rsc=abc")
 })

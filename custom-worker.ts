@@ -16,6 +16,7 @@ import {
   isImpossibleTenderPath,
   isShareableResponse,
   tenderNotFoundResponse,
+  withoutStrayRscParam,
 } from "./src/lib/edge-cache"
 
 type WorkerContext = { waitUntil(promise: Promise<unknown>): void }
@@ -26,7 +27,8 @@ type WorkerHandler = {
 const worker = openNextWorker as WorkerHandler
 
 export default {
-  async fetch(request: Request, env: unknown, ctx: WorkerContext): Promise<Response> {
+  async fetch(incoming: Request, env: unknown, ctx: WorkerContext): Promise<Response> {
+    const request = withoutStrayRscParam(incoming)
     if (isImpossibleTenderPath(request)) return tenderNotFoundResponse()
 
     const key = getEdgeCacheKey(request)

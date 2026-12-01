@@ -7,8 +7,16 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: process.env.VERCEL_ENV === "preview" ? ["/"] : ["/api/", "/auth/", "/join/"],
+        // Account and admin pages have nothing to index; crawlers following
+        // sign-in/sign-up links (with ?next=) were a source of CPU-limit failures.
+        disallow: process.env.VERCEL_ENV === "preview"
+          ? ["/"]
+          : ["/api/", "/auth/", "/join/", "/sign-in", "/sign-up", "/forgot-password", "/account/", "/workspace", "/admin", "/invitations/"],
       },
+      // OpenAI's training crawler made ~40% of all requests and ~79% of
+      // CPU-limit failures (30 Nov 2026). ChatGPT search (OAI-SearchBot) and
+      // user-initiated fetches (ChatGPT-User) are separate agents and stay allowed.
+      { userAgent: "GPTBot", disallow: "/" },
     ],
     sitemap: absoluteUrl("/sitemap.xml"),
   }
