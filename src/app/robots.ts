@@ -13,6 +13,10 @@ export default function robots(): MetadataRoute.Robots {
           ? ["/"]
           : ["/api/", "/auth/", "/join/", "/sign-in", "/sign-up", "/forgot-password", "/account/", "/workspace", "/admin", "/invitations/"],
       },
+      // OpenAI's training crawler made ~40% of all requests and ~79% of
+      // CPU-limit failures (30 Nov 2026). ChatGPT search (OAI-SearchBot) and
+      // user-initiated fetches (ChatGPT-User) are separate agents and stay allowed.
+      { userAgent: "GPTBot", disallow: "/" },
     ],
     sitemap: absoluteUrl("/sitemap.xml"),
   }
