@@ -15,7 +15,8 @@ import {
 } from "@/lib/workspace/import"
 import { trackUmamiEvent } from "@/lib/analytics"
 
-export function TenderBookmarkButton({ ocid }: { ocid: string }) {
+// `secondary` demotes Save on closed tenders, where saving is for reference only.
+export function TenderBookmarkButton({ ocid, secondary = false }: { ocid: string; secondary?: boolean }) {
   const { account } = useAccount()
   const workspace = useWorkspace()
   const router = useRouter()
@@ -126,7 +127,7 @@ export function TenderBookmarkButton({ ocid }: { ocid: string }) {
       disabled={disabled}
       size="sm"
       type="button"
-      variant="default"
+      variant={secondary ? "outline" : "default"}
     >
       <IconBookmark data-icon="inline-start" />
       {remote.pending

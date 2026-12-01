@@ -147,6 +147,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
   const jsonLd = buildTenderJsonLd(tender, documents)
   const provinceCollection = PROVINCE_COLLECTIONS.find((item) => item.province === tender.province)
   const related = await getRelatedTenders(tender)
+  const closed = formatTenderStatus(tender) === "closed"
 
   return (
     <div className="min-h-screen bg-background">
@@ -173,7 +174,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
               </TenderListingBackLink>
             </Button>
             <div className="flex shrink-0 items-center gap-1.5">
-              <TenderBookmarkButton ocid={tender.ocid} />
+              <TenderBookmarkButton ocid={tender.ocid} secondary={closed} />
               <TenderCalendarAction
                 tender={{
                   ocid: tender.ocid,
@@ -253,7 +254,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
           aria-label="Tender documents"
           className="min-w-0 scroll-mt-16 lg:sticky lg:top-16 lg:col-start-2 lg:row-start-1"
         >
-          <TenderDocuments documents={documents} sourceUrl={originalTenderUrl} tender={tender} />
+          <TenderDocuments documents={documents} sourceUrl={originalTenderUrl} tender={tender} closed={closed} />
         </aside>
       </main>
       {related.length ? (
