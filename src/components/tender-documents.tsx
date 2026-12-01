@@ -84,10 +84,12 @@ export function TenderDocuments({
   documents,
   sourceUrl,
   tender,
+  closed = false,
 }: {
   documents: TenderDocument[]
   sourceUrl?: string
   tender: TenderDetail
+  closed?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [selectedDocumentId, setSelectedDocumentId] = useState(
@@ -117,7 +119,9 @@ export function TenderDocuments({
           </div>
           {documents.length > 0 ? (
             <p className="text-xs text-muted-foreground">
-              Preview the files before preparing your bid.
+              {closed
+                ? "This tender has closed. The files stay available for reference."
+                : "Preview the files before preparing your bid."}
             </p>
           ) : null}
         </CardHeader>

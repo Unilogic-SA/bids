@@ -82,17 +82,15 @@ export default async function Home({ searchParams }: HomeProps) {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 md:flex-row md:items-end md:justify-between md:px-6 md:py-8">
-          <div className="flex max-w-2xl flex-col gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-              South African public tenders
-            </h1>
-            <p className="text-sm leading-6 text-muted-foreground">
-              Open tenders from the National Treasury eTenders portal. Search, check the
-              documents and track your bid through to submission.
-            </p>
-          </div>
-          <Button asChild variant="outline" className="w-fit">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-6 md:px-6 md:py-8">
+          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+            South African public tenders
+          </h1>
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+            Open tenders from the National Treasury eTenders portal. Search, check the
+            documents and track your bid through to submission.
+          </p>
+          <Button asChild variant="link" className="h-auto w-fit px-0 text-sm has-data-[icon=inline-start]:pl-0">
             <Link href="/tenders">
               <IconLayoutGrid data-icon="inline-start" />
               Browse by province, industry or buyer
