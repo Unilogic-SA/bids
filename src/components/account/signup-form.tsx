@@ -30,7 +30,7 @@ export function SignupForm({ next, configured }: { next: string; configured: boo
           {!configured ? <AuthNotice state={{ status: "unavailable", email: "", message: "Account creation is temporarily unavailable. You can continue browsing." }} /> : <><AuthNotice state={state} /><AuthNotice state={google} id="google-message" /></>}
           <Field data-invalid={state.status === "error"}>
             <FieldLabel htmlFor="signup-email">Email</FieldLabel>
-            <Input id="signup-email" name="email" type="email" placeholder="you@example.com" autoComplete="email" defaultValue={state.email} required disabled={busy || !configured} aria-invalid={state.status === "error"} aria-describedby={state.message ? "auth-message" : undefined} />
+            <Input id="signup-email" className="bg-background" name="email" type="email" placeholder="you@example.com" autoComplete="email" defaultValue={state.email} required disabled={busy || !configured} aria-invalid={state.status === "error"} aria-describedby={state.message ? "auth-message" : undefined} />
             <FieldDescription>We’ll send a link to confirm your email.</FieldDescription>
           </Field>
           <Field data-invalid={state.status === "error"}>
@@ -43,7 +43,7 @@ export function SignupForm({ next, configured }: { next: string; configured: boo
             <PasswordControl id="confirm-password" name="confirm-password" autoComplete="new-password" minLength={8} disabled={busy || !configured} invalid={state.status === "error"} />
           </Field>
           <Field><Button type="submit" disabled={busy || !configured}>{pending ? "Creating account…" : "Create account"}</Button></Field>
-          <FieldSeparator>Or continue with</FieldSeparator>
+          <FieldSeparator className="my-1">Or continue with</FieldSeparator>
           <Field>
             <Button variant="outline" type="submit" formAction={googleAction} formNoValidate disabled={busy || !configured}><IconBrandGoogle aria-hidden="true" />{googlePending ? "Continuing to Google…" : "Sign up with Google"}</Button>
             <FieldDescription className="text-center">Already have an account? <Link href={authPageHref("/sign-in", next)}>Sign in</Link></FieldDescription>

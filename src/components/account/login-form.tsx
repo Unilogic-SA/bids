@@ -35,7 +35,7 @@ export function LoginForm({ next, configured, error = "" }: { next: string; conf
                 </>}
                 <Field data-invalid={state.status === "error"}>
                   <FieldLabel htmlFor="login-email">Email</FieldLabel>
-                  <Input id="login-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={state.email} required disabled={busy || !configured} aria-invalid={state.status === "error"} aria-describedby={state.message ? "auth-message" : undefined} />
+                  <Input id="login-email" className="bg-background" name="email" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={state.email} required disabled={busy || !configured} aria-invalid={state.status === "error"} aria-describedby={state.message ? "auth-message" : undefined} />
                 </Field>
                 <Field data-invalid={state.status === "error"}>
                   <div className="flex flex-wrap items-center gap-2">
@@ -46,7 +46,9 @@ export function LoginForm({ next, configured, error = "" }: { next: string; conf
                 </Field>
                 <Field>
                   <Button type="submit" disabled={busy || !configured}>{pending ? "Signing in…" : "Sign in"}</Button>
-                  <FieldSeparator>Or continue with</FieldSeparator>
+                </Field>
+                <FieldSeparator className="my-1">Or continue with</FieldSeparator>
+                <Field>
                   <Button variant="outline" type="submit" formAction={googleAction} formNoValidate disabled={busy || !configured}><IconBrandGoogle aria-hidden="true" />{googlePending ? "Continuing to Google…" : "Sign in with Google"}</Button>
                   <FieldDescription className="text-center">Don’t have an account? <Link href={authPageHref("/sign-up", next)}>Create account</Link></FieldDescription>
                 </Field>
