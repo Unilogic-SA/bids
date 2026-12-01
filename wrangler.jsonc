@@ -14,10 +14,12 @@
       "service": "openbid"
     }
   ],
-  "kv_namespaces": [
+  // Next.js page cache (see open-next.config.ts). The former KV namespace
+  // openbid-next-inc-cache is kept, unbound, until R2 has run in production.
+  "r2_buckets": [
     {
-      "binding": "NEXT_INC_CACHE_KV",
-      "id": "874e1b8df96f4aeab39d2ddef935aa4f"
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "openbid-next-inc-cache"
     }
   ],
   "observability": {
@@ -45,8 +47,8 @@
   // Pull request Previews (see .github/workflows/preview-cloudflare.yml).
   // Previews do not inherit production settings. They deliberately get:
   // - no secrets, so no service-role key or other production credential;
-  // - no KV binding, so they never spend the account's Workers KV write quota
-  //   or touch the production page cache (OpenNext renders without it);
+  // - no R2 binding, so they never touch the production page cache (OpenNext
+  //   renders without it);
   // - no self-reference service binding, which would call production.
   // They read the public catalogue with the publishable key, like a browser.
   "previews": {
