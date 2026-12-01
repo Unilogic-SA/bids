@@ -9,14 +9,9 @@ const supabasePublishableKey =
 
 const supabaseServiceKey =
   process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY
-const syncSecret = process.env.ETENDERS_SYNC_SECRET
 
 export function hasSupabasePublicConfig() {
   return Boolean(supabaseUrl && supabasePublishableKey)
-}
-
-export function hasSupabaseServiceConfig() {
-  return Boolean(supabaseUrl && (supabaseServiceKey || (supabasePublishableKey && syncSecret)))
 }
 
 export function hasSupabaseServiceRoleConfig() {
@@ -76,27 +71,5 @@ export function createServiceRoleClient() {
       autoRefreshToken: false,
       persistSession: false,
     },
-  })
-}
-
-export function createServiceClient() {
-  if (!supabaseUrl || (!supabaseServiceKey && !(supabasePublishableKey && syncSecret))) {
-    throw new Error(
-      "Missing Supabase write configuration."
-    )
-  }
-
-  return createClient(supabaseUrl, supabaseServiceKey || supabasePublishableKey!, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-    global: syncSecret
-      ? {
-          headers: {
-            "x-sync-secret": syncSecret,
-          },
-        }
-      : undefined,
   })
 }
