@@ -122,7 +122,8 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
   const [preview, setPreview] = useState(false)
   const [busy, setBusy] = useState<"pdf" | "duplicate" | "delete" | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const inFlight = useRef(false)
+  const inFlight = useRef<Promise<boolean> | null>(null)
+  const [settled, setSettled] = useState(0)
   const latest = useRef({ saved, draft })
   useEffect(() => {
     latest.current = { saved, draft }
@@ -134,40 +135,65 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
   const customer = useMemo(() => customerQuote(draft, profile), [draft, profile])
   const dirty = Object.keys(diff(saved, draft)).length > 0
 
-  const save = useCallback(async () => {
-    if (inFlight.current) return
+  // One save at a time. Resolves true when the server accepted the patch.
+  const save = useCallback(async (): Promise<boolean> => {
+    if (inFlight.current) return inFlight.current
     const { saved: base, draft: current } = latest.current
     const patch = diff(base, current)
     if (!Object.keys(patch).length) {
       setSaveState("saved")
-      return
+      return true
     }
-    inFlight.current = true
-    setSaveState("saving")
-    const result = await updateQuote(companyId, base.id, base.version, patch)
-    inFlight.current = false
-    if (result.ok) {
-      latest.current = { saved: result.quote, draft: latest.current.draft }
-      setSaved(result.quote)
-      const remaining = diff(result.quote, latest.current.draft)
-      setSaveState(Object.keys(remaining).length ? "pending" : "saved")
-      return
-    }
-    if (result.code === "conflict") {
-      setConflict(result.quote ?? null)
-      setSaveState("conflict")
-      return
-    }
-    setSaveState("error")
-    if (result.code === "invalid") toast.error(result.message)
+    const run = (async () => {
+      setSaveState("saving")
+      try {
+        const result = await updateQuote(companyId, base.id, base.version, patch)
+        if (result.ok) {
+          latest.current = { saved: result.quote, draft: latest.current.draft }
+          setSaved(result.quote)
+          const remaining = diff(result.quote, latest.current.draft)
+          setSaveState(Object.keys(remaining).length ? "pending" : "saved")
+          return true
+        }
+        if (result.code === "conflict") {
+          setConflict(result.quote ?? null)
+          setSaveState("conflict")
+          return false
+        }
+        setSaveState("error")
+        if (result.code === "invalid") toast.error(result.message)
+        return false
+      } catch {
+        setSaveState("error")
+        return false
+      } finally {
+        inFlight.current = null
+        // Edits made during this save need their own save, even when the
+        // state did not change from "pending".
+        setSettled((value) => value + 1)
+      }
+    })()
+    inFlight.current = run
+    return run
   }, [companyId])
+
+  // Saves until nothing is left to send; false when a save fails.
+  const flush = useCallback(async () => {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      if (inFlight.current) await inFlight.current
+      const { saved: base, draft: current } = latest.current
+      if (!Object.keys(diff(base, current)).length) return true
+      if (!(await save())) return false
+    }
+    return false
+  }, [save])
 
   // Autosave shortly after the last change; one save at a time.
   useEffect(() => {
     if (!dirty || saveState === "conflict" || saveState === "saving") return
     const timer = setTimeout(() => void save(), saveState === "error" ? 5000 : 700)
     return () => clearTimeout(timer)
-  }, [draft, dirty, saveState, save])
+  }, [draft, dirty, saveState, settled, save])
 
   useEffect(() => {
     if (!dirty) return
@@ -226,8 +252,12 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
   const duplicate = async () => {
     if (busy) return
     setBusy("duplicate")
-    if (dirty) await save()
-    const result = await createQuote(companyId, draft.id)
+    if (!(await flush())) {
+      setBusy(null)
+      toast.error("Save your changes before duplicating this quote.")
+      return
+    }
+    const result = await createQuote(companyId, draft.id).catch(() => ({ ok: false as const, message: "The quote could not be duplicated. Try again." }))
     setBusy(null)
     if (!result.ok) {
       toast.error(result.message)
