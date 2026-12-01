@@ -2,6 +2,10 @@ export type Guide = {
   slug: string
   title: string
   description: string
+  /** ISO date the guide was first published. */
+  published: string
+  /** ISO date of the last substantive content change. */
+  updated: string
   sections: { title: string; paragraphs?: string[]; steps?: string[] }[]
   related: string[]
 }
@@ -11,6 +15,8 @@ export const GUIDES: Guide[] = [
     title: "A practical tender response checklist",
     description:
       "A working checklist for reading a public tender, preparing your response and checking it before submission.",
+    published: "2026-10-21",
+    updated: "2026-10-21",
     sections: [
       {
         title: "Start with the official tender pack",
@@ -63,6 +69,8 @@ export const GUIDES: Guide[] = [
     title: "How to read a South African tender notice",
     description:
       "Understand a tender’s reference, buyer, scope, documents and submission instructions before deciding whether to respond.",
+    published: "2026-10-21",
+    updated: "2026-10-21",
     sections: [
       {
         title: "Identify the opportunity",
@@ -102,6 +110,8 @@ export const GUIDES: Guide[] = [
     title: "RFQ vs RFP: what to check before responding",
     description:
       "A practical explanation of requests for quotation and requests for proposal, and how to use the actual tender pack to prepare a response.",
+    published: "2026-10-21",
+    updated: "2026-10-21",
     sections: [
       {
         title: "RFQ: request for quotation",
@@ -141,6 +151,8 @@ export const GUIDES: Guide[] = [
     title: "Track tender closing dates and briefings",
     description:
       "Plan around public tender deadlines and compulsory briefings, check amendments and use calendar reminders alongside your bid checklist.",
+    published: "2026-10-21",
+    updated: "2026-10-21",
     sections: [
       {
         title: "Record the exact date and time",
@@ -181,4 +193,29 @@ export function guidePath(slug: string) {
 }
 export function findGuide(slug: string) {
   return GUIDES.find((guide) => guide.slug === slug)
+}
+
+// About 200 words a minute, rounded up, never below one minute.
+export function guideReadingMinutes(guide: Guide) {
+  const text = [
+    guide.title,
+    guide.description,
+    ...guide.sections.flatMap((section) => [
+      section.title,
+      ...(section.paragraphs ?? []),
+      ...(section.steps ?? []),
+    ]),
+  ].join(" ")
+  return Math.max(1, Math.ceil(text.split(/\s+/).filter(Boolean).length / 200))
+}
+
+const guideDateFormat = new Intl.DateTimeFormat("en-ZA", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Africa/Johannesburg",
+})
+
+export function formatGuideDate(isoDate: string) {
+  return guideDateFormat.format(new Date(`${isoDate}T12:00:00+02:00`))
 }
