@@ -83,6 +83,7 @@ export const quoteProfileSchema = z
     default_notes: z.string().trim().max(2000)
   })
   .strict()
+  .refine((value) => !value.vat_registered || value.vat_number.length > 0, "Add your VAT number, or untick VAT registered.")
 
 export const quoteListParamsSchema = z.object({
   q: z.string().max(200).catch(""),

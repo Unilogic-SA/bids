@@ -1,4 +1,5 @@
 import { workspaceClient } from "@/lib/workspace/query"
+import { descriptiveWorkspaceTitle, type WorkspaceTitleSource } from "@/lib/workspace/titles"
 import { DEFAULT_MARKUP_TIERS } from "./pricing"
 import { canonicalLine } from "./lines"
 import type { BidQuote, MarkupTier, Quote, QuoteBidLink, QuoteClient, QuoteLine, QuoteListPage, QuoteProfile, QuoteRevision } from "./types"
@@ -142,10 +143,27 @@ export async function readQuote(client: QuotesClient, id: string): Promise<Quote
   return data ? normalizeQuote(data) : null
 }
 
-function bidLink(row: { id: string; tender_snapshot: Record<string, unknown> | null }): QuoteBidLink {
+type BidRow = { id: string; tender_ocid: string; tender_snapshot: Record<string, unknown> | null }
+
+function bidLink(row: BidRow, source?: WorkspaceTitleSource): QuoteBidLink {
   const snapshot = row.tender_snapshot || {}
   const text = (key: string) => (typeof snapshot[key] === "string" && (snapshot[key] as string).trim()) || null
-  return { id: row.id, title: text("title") || text("tender_no") || "Saved tender", tender_no: text("tender_no"), buyer_name: text("buyer_name") }
+  // The board's title: the tender's description when the tender is still
+  // listed; eTenders snapshots often hold only the reference as "title".
+  const title = descriptiveWorkspaceTitle(source, text("title")) || text("tender_no") || "Saved tender"
+  return { id: row.id, title, tender_no: text("tender_no"), buyer_name: text("buyer_name") }
+}
+
+/** Bid links with the same descriptive titles the board shows. */
+async function bidLinks(client: QuotesClient, rows: BidRow[]): Promise<QuoteBidLink[]> {
+  const ids = Array.from(new Set(rows.map((row) => row.tender_ocid))).slice(0, 200)
+  let sources: WorkspaceTitleSource[] = []
+  if (ids.length) {
+    const { data, error } = await client.supabase.from("tenders").select("ocid,bid_description,title_snippet,title").in("ocid", ids).limit(200)
+    if (!error) sources = (data || []) as WorkspaceTitleSource[]
+  }
+  const byOcid = new Map(sources.map((source) => [source.ocid, source]))
+  return rows.map((row) => bidLink(row, byOcid.get(row.tender_ocid)))
 }
 
 export async function readQuoteClients(client: QuotesClient): Promise<QuoteClient[]> {
@@ -169,13 +187,13 @@ export async function readQuoteContext(client: QuotesClient, quote: Quote) {
       .eq("number", quote.number)
       .order("revision"),
     quote.workspace_bid_id
-      ? client.supabase.from("workspace_bids").select("id,tender_snapshot").eq("company_id", client.companyId).eq("id", quote.workspace_bid_id).maybeSingle()
+      ? client.supabase.from("workspace_bids").select("id,tender_ocid,tender_snapshot").eq("company_id", client.companyId).eq("id", quote.workspace_bid_id).maybeSingle()
       : Promise.resolve({ data: null, error: null })
   ])
   if (revisions.error || bid.error) throw new Error("Quote could not be loaded")
   return {
     revisions: (revisions.data || []).map((row) => ({ ...row, revision: Number(row.revision), total_cents: Number(row.total_cents) })) as QuoteRevision[],
-    bid: bid.data ? bidLink(bid.data as { id: string; tender_snapshot: Record<string, unknown> | null }) : null
+    bid: bid.data ? (await bidLinks(client, [bid.data as BidRow]))[0] : null
   }
 }
 
@@ -197,11 +215,11 @@ export async function readBidQuotes(client: QuotesClient, bidId: string): Promis
 export async function readBidOptions(client: QuotesClient): Promise<QuoteBidLink[]> {
   const { data, error } = await client.supabase
     .from("workspace_bids")
-    .select("id,tender_snapshot")
+    .select("id,tender_ocid,tender_snapshot")
     .eq("company_id", client.companyId)
     .is("archived_at", null)
     .order("updated_at", { ascending: false })
     .limit(200)
   if (error) throw new Error("Bids could not be loaded")
-  return (data || []).map((row) => bidLink(row as { id: string; tender_snapshot: Record<string, unknown> | null }))
+  return bidLinks(client, (data || []) as BidRow[])
 }

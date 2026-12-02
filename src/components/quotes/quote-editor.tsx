@@ -3,18 +3,30 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
-  IconArrowLeft,
+  IconChevronDown,
   IconClipboardText,
   IconCopy,
   IconDots,
   IconDownload,
   IconEye,
+  IconLock,
+  IconLockOpen,
   IconPencil,
+  IconProgress,
+  IconSend,
   IconTrash,
   IconVersions
 } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator
+} from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -30,6 +42,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
@@ -45,8 +60,11 @@ import { canonicalLine, sameValue } from "@/lib/quotes/lines"
 import { customerQuote } from "@/lib/quotes/pdf"
 import { formatPercent, formatRands, isLowMargin, parsePercent, priceLine, quoteTotals } from "@/lib/quotes/pricing"
 import { formatQuoteDate, isExpired, quoteBreakdown, quoteFileName, quoteLabel } from "@/lib/quotes/presentation"
+import { quoteReadiness } from "@/lib/quotes/readiness"
 import {
+  QUOTE_STATUS_LABELS,
   QUOTE_STATUSES,
+  type QuoteStatus,
   type Quote,
   type QuoteBidLink,
   type QuoteClient,
@@ -58,9 +76,9 @@ import { cn } from "@/lib/utils"
 import { BidLink, ClientPicker, PasteLines, TargetTotal } from "./quote-editor-parts"
 import { QuoteLines } from "./quote-lines"
 import { QuotePreview } from "./quote-preview"
-import { QuoteStatusLabel } from "./quote-status"
+import { ReadinessDialog, type ReadinessIntent } from "./quote-readiness"
+import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
 import { QuotesShell } from "./quotes-shell"
-import { WorkspaceSections } from "./workspace-sections"
 
 const EDITABLE = ["status", "issue_date", "valid_until", "subject", "client_name", "client_email", "client_address", "notes", "vat_rate", "lines", "workspace_bid_id"] as const
 type Editable = (typeof EDITABLE)[number]
@@ -158,8 +176,10 @@ function QuoteEditor({
   const [saveState, setSaveState] = useState<SaveState>("saved")
   const [conflict, setConflict] = useState<Quote | null>(null)
   const [preview, setPreview] = useState(false)
-  const [busy, setBusy] = useState<"pdf" | "duplicate" | "revise" | "delete" | null>(null)
+  const [busy, setBusy] = useState<"pdf" | "duplicate" | "revise" | "delete" | "send" | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [confirmDraft, setConfirmDraft] = useState(false)
+  const [check, setCheck] = useState<ReadinessIntent | null>(null)
   const inFlight = useRef<Promise<boolean> | null>(null)
   const stuck = useRef(false)
   const [settled, setSettled] = useState(0)
@@ -267,7 +287,8 @@ function QuoteEditor({
   }
 
   const downloadPdf = async () => {
-    if (busy) return
+    if (busy === "pdf") return
+    setCheck(null)
     setBusy("pdf")
     try {
       const { renderQuotePdf } = await import("@/lib/quotes/pdf")
@@ -283,7 +304,7 @@ function QuoteEditor({
       if (draft.status === "draft")
         toast.success(`Quote ${quoteLabel(draft)} downloaded`, {
           description: "Sending it to the client? Mark it as sent so the list shows it.",
-          action: { label: "Mark as sent", onClick: () => change("status", "sent") },
+          action: { label: "Mark as sent", onClick: () => setCheck("send") },
           duration: 10_000
         })
     } catch {
@@ -364,6 +385,43 @@ function QuoteEditor({
   }
 
   const expired = isExpired(draft)
+  // Anything past draft is what the client has: read-only until a revision or
+  // a move back to draft. The database enforces the same rule.
+  const locked = draft.status !== "draft"
+  const nextStep = draft.status === "draft" ? "send" : draft.status === "sent" ? "outcome" : null
+  const readiness = useMemo(() => quoteReadiness(draft, profile), [draft, profile])
+  const pdfReadiness = useMemo(() => ({ ...readiness, warnings: readiness.warnings.filter((issue) => issue.id !== "email") }), [readiness])
+
+  /** Change the status and save it now, not on the autosave timer. */
+  const commitStatus = async (next: QuoteStatus) => {
+    change("status", next)
+    latest.current = { saved: latest.current.saved, draft: { ...latest.current.draft, status: next } }
+    return flush()
+  }
+
+  const markSent = async () => {
+    setBusy("send")
+    const done = await commitStatus("sent")
+    setBusy(null)
+    setCheck(null)
+    if (done) toast.success(`Quote ${quoteLabel(draft)} marked as sent`)
+  }
+
+  /** Every status change goes through here, so sending is always checked. */
+  const setStatus = (next: QuoteStatus) => {
+    if (next === draft.status || busy) return
+    if (next === "sent" && draft.status === "draft") return setCheck("send")
+    if (next === "draft") return setConfirmDraft(true)
+    change("status", next)
+    toast.success(`Quote ${quoteLabel(draft)} marked as ${QUOTE_STATUS_LABELS[next].toLowerCase()}`)
+  }
+
+  const requestPdf = () => {
+    if (busy) return
+    if (pdfReadiness.blockers.length || pdfReadiness.warnings.length) setCheck("pdf")
+    else void downloadPdf()
+  }
+
   const missingDetails = !profile.business_name
   const latestRevision = revisions.reduce((max, item) => Math.max(max, item.revision), draft.revision)
   const newer = revisions.find((item) => item.revision === latestRevision && item.revision > draft.revision)
@@ -371,24 +429,31 @@ function QuoteEditor({
   return (
     <div className="space-y-5 pb-24 lg:pb-0">
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Button asChild size="sm" variant="ghost" className="-ml-2 h-9 sm:h-7">
-            <Link
-              href="/workspace/quotes"
-              onClick={(event) => {
-                event.preventDefault()
-                void go("/workspace/quotes")
-              }}
-            >
-              <IconArrowLeft />
-              Quotes
-            </Link>
-          </Button>
-          <WorkspaceSections />
-        </div>
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link
+                  href="/workspace/quotes"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    void go("/workspace/quotes")
+                  }}
+                >
+                  Quotes
+                </Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Quote {quoteLabel(draft)}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
             <h1 className="text-2xl font-semibold tracking-tight tabular-nums">Quote {quoteLabel(draft)}</h1>
+            <QuoteStatusBadge status={draft.status} expired={expired} />
             {revisions.length > 1 ? (
               <Select value={draft.id} onValueChange={(id) => void go(`/workspace/quotes/${id}`)}>
                 <SelectTrigger size="sm" className="h-9 w-auto cursor-pointer sm:h-7" aria-label="Revisions of this quote">
@@ -404,20 +469,6 @@ function QuoteEditor({
                 </SelectContent>
               </Select>
             ) : null}
-            <Select value={draft.status} onValueChange={(value) => change("status", value as Quote["status"])}>
-              <SelectTrigger size="sm" className="h-9 w-36 cursor-pointer sm:h-7" aria-label="Quote status">
-                <SelectValue>
-                  <QuoteStatusLabel status={draft.status} expired={expired} />
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {QUOTE_STATUSES.map((status) => (
-                  <SelectItem key={status} value={status} className="cursor-pointer">
-                    <QuoteStatusLabel status={status} />
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
             <SaveIndicator state={saveState} onRetry={() => {
               stuck.current = false
               void save()
@@ -427,29 +478,33 @@ function QuoteEditor({
             <Button
               type="button"
               size="sm"
-              variant={preview ? "secondary" : "outline"}
+              variant={preview ? "secondary" : "ghost"}
               aria-pressed={preview}
               className="h-10 sm:h-8"
               onClick={() => setPreview((value) => !value)}
             >
               {preview ? <IconPencil /> : <IconEye />}
-              {preview ? "Back to editing" : "Customer view"}
+              {preview ? (locked ? "Back to the quote" : "Back to editing") : "Customer view"}
             </Button>
-            <Button type="button" size="sm" className="h-10 sm:h-8" onClick={downloadPdf} disabled={busy === "pdf"}>
+            <Button type="button" size="sm" variant={nextStep ? "outline" : "default"} className="hidden h-8 lg:inline-flex" onClick={requestPdf} disabled={busy === "pdf"}>
               {busy === "pdf" ? <Spinner /> : <IconDownload />}
               Download PDF
             </Button>
+            {nextStep === "send" ? (
+              <Button type="button" size="sm" className="hidden h-8 lg:inline-flex" onClick={() => setStatus("sent")} disabled={busy !== null}>
+                <IconSend />
+                Mark as sent
+              </Button>
+            ) : nextStep === "outcome" ? (
+              <OutcomeMenu onPick={setStatus} disabled={busy !== null} className="hidden lg:inline-flex" />
+            ) : null}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button type="button" size="icon-sm" variant="ghost" className="size-10 sm:size-8" aria-label="More quote actions">
                   <IconDots />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={copyBreakdown}>
-                  <IconClipboardText />
-                  Copy breakdown for ClickUp
-                </DropdownMenuItem>
+              <DropdownMenuContent align="end" className="w-52">
                 <DropdownMenuItem onSelect={revise} disabled={busy !== null}>
                   <IconVersions />
                   New revision
@@ -458,6 +513,23 @@ function QuoteEditor({
                   <IconCopy />
                   Duplicate as a new quote
                 </DropdownMenuItem>
+                <DropdownMenuItem onSelect={copyBreakdown}>
+                  <IconClipboardText />
+                  Copy cost breakdown
+                </DropdownMenuItem>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <IconProgress />
+                    Change status
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    {QUOTE_STATUSES.filter((status) => status !== draft.status).map((status) => (
+                      <DropdownMenuItem key={status} onSelect={() => setStatus(status)} disabled={busy !== null}>
+                        <QuoteStatusLabel status={status} />
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}>
                   <IconTrash />
@@ -501,16 +573,24 @@ function QuoteEditor({
             </Button>
           </AlertDescription>
         </Alert>
-      ) : saved.status !== "draft" && !newer ? (
+      ) : locked ? (
         <Alert>
+          <IconLock />
           <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span>
-              This quote is marked {saved.status}. To change prices or lines after the client has it, create a revision so the original stays as sent.
+              {draft.status === "sent" ? "Sent" : `${QUOTE_STATUS_LABELS[draft.status]}, sent`}
+              {saved.sent_at ? ` on ${formatQuoteDate(saved.sent_at)}` : ""}. Prices and lines are locked so they match what the client has.
             </span>
-            <Button size="sm" variant="outline" onClick={revise} disabled={busy !== null}>
-              {busy === "revise" ? <Spinner /> : <IconVersions />}
-              New revision
-            </Button>
+            <span className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" onClick={revise} disabled={busy !== null}>
+                {busy === "revise" ? <Spinner /> : <IconVersions />}
+                New revision
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setStatus("draft")} disabled={busy !== null}>
+                <IconLockOpen />
+                Move back to draft
+              </Button>
+            </span>
           </AlertDescription>
         </Alert>
       ) : null}
@@ -536,11 +616,11 @@ function QuoteEditor({
                   <h2 id="quote-details" className="text-sm font-semibold">Client and details</h2>
                   <BidLink companyId={companyId} bid={bid} onChange={linkBid} />
                 </div>
-                <div className="grid gap-4 md:grid-cols-2">
+                <fieldset disabled={locked} className={cn("grid gap-4 md:grid-cols-2", READ_ONLY)}>
                   <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-name">Client</Label>
                     <Input id="client-name" value={draft.client_name} maxLength={200} onChange={(event) => change("client_name", event.target.value)} className="h-10 sm:h-8" placeholder="Organisation name" autoComplete="off" />
-                    <ClientPicker
+                    {locked ? null : <ClientPicker
                       companyId={companyId}
                       clients={clients}
                       value={{ name: draft.client_name, email: draft.client_email, address: draft.client_address }}
@@ -550,13 +630,13 @@ function QuoteEditor({
                         change("client_address", client.address)
                       }}
                       onSaved={(client) => setClients((current) => [...current.filter((item) => item.id !== client.id), client].sort((a, b) => a.name.localeCompare(b.name)))}
-                    />
+                    />}
                   </div>
                   <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-email">Client email</Label>
                     <Input id="client-email" type="email" value={draft.client_email} maxLength={254} onChange={(event) => change("client_email", event.target.value)} className="h-10 sm:h-8" />
                   </div>
-                  <div className="grid gap-1.5">
+                  <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-address">Client address</Label>
                     <Textarea id="client-address" rows={4} value={draft.client_address} maxLength={1000} onChange={(event) => change("client_address", event.target.value)} placeholder="One line per row" />
                   </div>
@@ -587,7 +667,7 @@ function QuoteEditor({
                       </div>
                     </div>
                   </div>
-                </div>
+                </fieldset>
               </section>
 
               <section className="space-y-3" aria-labelledby="quote-lines">
@@ -596,7 +676,7 @@ function QuoteEditor({
                     <h2 id="quote-lines" className="text-sm font-semibold">Lines</h2>
                     <p className="text-xs text-muted-foreground">Shaded fields are internal and never appear on the PDF.</p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className={cn("flex flex-wrap items-center gap-2", locked && "hidden")}>
                     <PasteLines rules={rules} room={100 - draft.lines.length} onAdd={(added) => change("lines", [...draft.lines, ...added])} />
                     {draft.lines.length ? (
                       <>
@@ -606,12 +686,14 @@ function QuoteEditor({
                     ) : null}
                   </div>
                 </div>
-                <QuoteLines lines={draft.lines} rules={rules} lowMarginPercent={profile.low_margin_percent} onChange={(lines) => change("lines", lines)} />
+                <fieldset disabled={locked} className={READ_ONLY}>
+                  <QuoteLines lines={draft.lines} rules={rules} lowMarginPercent={profile.low_margin_percent} readOnly={locked} onChange={(lines) => change("lines", lines)} />
+                </fieldset>
               </section>
 
               <section className="space-y-2" aria-labelledby="quote-notes">
                 <h2 id="quote-notes" className="text-sm font-semibold">Notes</h2>
-                <Textarea aria-labelledby="quote-notes" rows={3} value={draft.notes} maxLength={2000} onChange={(event) => change("notes", event.target.value)} placeholder="Optional. Printed under the total, for example delivery lead time." />
+                <Textarea aria-labelledby="quote-notes" disabled={locked} rows={3} value={draft.notes} maxLength={2000} onChange={(event) => change("notes", event.target.value)} placeholder="Optional. Printed under the total, for example delivery lead time." className="disabled:cursor-default disabled:opacity-100" />
               </section>
             </>
           )}
@@ -619,31 +701,41 @@ function QuoteEditor({
 
         <aside className="lg:sticky lg:top-20" aria-label="Quote summary">
           <div className="space-y-4 rounded-lg border p-4">
-            <h2 className="text-sm font-semibold">Summary</h2>
+            <h2 className="text-sm font-semibold">{preview ? "What the client sees" : "Summary"}</h2>
+            {preview ? null : (
+              <dl className="space-y-2 text-sm">
+                <Row label="Cost" value={formatRands(totals.costCents)} muted />
+                <Row label={draft.vat_rate === null ? "Selling price" : "Selling price (ex VAT)"} value={formatRands(totals.subtotalCents)} />
+                <Row label="Gross profit" value={formatRands(totals.profitCents)} tone={totals.profitCents < 0 ? "critical" : undefined} />
+                <Row label="Margin on price" value={formatPercent(totals.marginPercent)} tone={totals.costCents > 0 && totals.marginPercent !== null && totals.marginPercent < profile.low_margin_percent ? "warning" : undefined} />
+                <Row label="Markup on cost" value={formatPercent(totals.markupPercent)} muted />
+              </dl>
+            )}
+            {preview ? null : (
+              <>
+                <Separator />
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="add-vat"
+                    disabled={locked}
+                    checked={draft.vat_rate !== null}
+                    onCheckedChange={(checked) => change("vat_rate", checked === true ? profile.vat_rate : null)}
+                  />
+                  <Label htmlFor="add-vat" className="text-xs">Add VAT ({formatPercent(draft.vat_rate ?? profile.vat_rate)})</Label>
+                </div>
+              </>
+            )}
             <dl className="space-y-2 text-sm">
-              <Row label="Cost" value={formatRands(totals.costCents)} muted />
-              <Row label={draft.vat_rate === null ? "Selling price" : "Selling price (ex VAT)"} value={formatRands(totals.subtotalCents)} />
-              <Row label="Gross profit" value={formatRands(totals.profitCents)} tone={totals.profitCents < 0 ? "critical" : undefined} />
-              <Row label="Margin on price" value={formatPercent(totals.marginPercent)} tone={totals.costCents > 0 && totals.marginPercent !== null && totals.marginPercent < profile.low_margin_percent ? "warning" : undefined} />
-              <Row label="Markup on cost" value={formatPercent(totals.markupPercent)} muted />
-            </dl>
-            <Separator />
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="add-vat"
-                checked={draft.vat_rate !== null}
-                onCheckedChange={(checked) => change("vat_rate", checked === true ? profile.vat_rate : null)}
-              />
-              <Label htmlFor="add-vat" className="text-xs">Add VAT ({formatPercent(draft.vat_rate ?? profile.vat_rate)})</Label>
-            </div>
-            <dl className="space-y-2 text-sm">
+              {preview ? <Row label={draft.vat_rate === null ? "Subtotal" : "Subtotal (ex VAT)"} value={formatRands(totals.subtotalCents)} /> : null}
               {draft.vat_rate !== null ? <Row label="VAT" value={formatRands(totals.vatCents)} /> : null}
               <div className="flex items-baseline justify-between gap-3 pt-1">
                 <dt className="font-semibold">Total</dt>
                 <dd className="text-lg font-semibold tabular-nums">{formatRands(totals.totalCents)}</dd>
               </div>
             </dl>
-            {lowLines ? (
+            {preview ? (
+              <p className="text-xs text-muted-foreground">Cost, profit and margin are hidden while you show the customer view.</p>
+            ) : lowLines ? (
               <p className="rounded-md bg-warning-subtle px-3 py-2 text-xs text-warning">
                 {lowLines === 1 ? "1 line is" : `${lowLines} lines are`} below your {formatPercent(profile.low_margin_percent)} margin warning.
               </p>
@@ -655,13 +747,65 @@ function QuoteEditor({
       <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="min-w-0 text-xs">
           <p className="font-semibold tabular-nums text-sm">{formatRands(totals.totalCents)}</p>
-          <p className="text-muted-foreground">Margin {formatPercent(totals.marginPercent)}</p>
+          <p className="text-muted-foreground">{preview ? "Customer view" : `Margin ${formatPercent(totals.marginPercent)}`}</p>
         </div>
-        <Button size="sm" className="h-10" onClick={downloadPdf} disabled={busy === "pdf"}>
-          {busy === "pdf" ? <Spinner /> : <IconDownload />}
-          PDF
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant={nextStep ? "outline" : "default"} className="h-10" onClick={requestPdf} disabled={busy === "pdf"}>
+            {busy === "pdf" ? <Spinner /> : <IconDownload />}
+            PDF
+          </Button>
+          {nextStep === "send" ? (
+            <Button size="sm" className="h-10" onClick={() => setStatus("sent")} disabled={busy !== null}>
+              <IconSend />
+              Mark as sent
+            </Button>
+          ) : nextStep === "outcome" ? (
+            <OutcomeMenu onPick={setStatus} disabled={busy !== null} className="h-10" />
+          ) : null}
+        </div>
       </div>
+
+      <ReadinessDialog
+        intent={check}
+        label={quoteLabel(draft)}
+        readiness={check === "pdf" ? pdfReadiness : readiness}
+        busy={busy === "send" || busy === "pdf"}
+        onConfirm={() => void (check === "send" ? markSent() : downloadPdf())}
+        onClose={() => setCheck(null)}
+      />
+
+      <Dialog open={confirmDraft} onOpenChange={(open) => !busy && setConfirmDraft(open)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Move quote {quoteLabel(draft)} back to draft?</DialogTitle>
+            <DialogDescription>
+              Prices and lines unlock. Do this only if the client never received this version. If they did, create a revision so the original stays as sent.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmDraft(false)}>Cancel</Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setConfirmDraft(false)
+                void revise()
+              }}
+            >
+              <IconVersions />
+              New revision instead
+            </Button>
+            <Button
+              onClick={async () => {
+                setConfirmDraft(false)
+                if (await commitStatus("draft")) toast.success(`Quote ${quoteLabel(draft)} is a draft again`)
+              }}
+            >
+              <IconLockOpen />
+              Move to draft
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={confirmDelete} onOpenChange={(open) => !busy && setConfirmDelete(open)}>
         <DialogContent>
@@ -683,6 +827,31 @@ function QuoteEditor({
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+/** Keeps locked fields readable: disabled, but not faded. */
+const READ_ONLY = "m-0 min-w-0 border-0 p-0 [&_:is(input,textarea):disabled]:cursor-default [&_:is(input,textarea):disabled]:bg-transparent [&_:is(input,textarea):disabled]:opacity-100"
+
+/** The next step for a sent quote: record what the client decided. */
+function OutcomeMenu({ onPick, disabled, className }: { onPick: (status: QuoteStatus) => void; disabled: boolean; className?: string }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button type="button" size="sm" className={cn("h-8", className)} disabled={disabled}>
+          Record outcome
+          <IconChevronDown />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => onPick("accepted")}>
+          <QuoteStatusLabel status="accepted" />
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => onPick("declined")}>
+          <QuoteStatusLabel status="declined" />
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 

@@ -7,6 +7,7 @@ import {
   tierIndex,
   tierLabel
 } from "./pricing"
+import { normalizeTenderTitle } from "@/lib/tenders/presentation"
 import type { MarkupTier, Quote, QuoteLine } from "./types"
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -25,6 +26,18 @@ export function todayInSouthAfrica(now = new Date()) {
 
 export function isExpired(quote: Pick<Quote, "status" | "valid_until">, today = todayInSouthAfrica()) {
   return quote.status === "sent" && Boolean(quote.valid_until) && (quote.valid_until as string) < today
+}
+
+/**
+ * A subject started from a bid, "<reference> – <description>", with the
+ * description in sentence case when the tender shouts it in capitals.
+ */
+export function tidyBidSubject(subject: string) {
+  const at = subject.indexOf(" – ")
+  // A bare reference stays as the buyer wrote it.
+  if (at === -1) return subject
+  const description = subject.slice(at + 3)
+  return `${subject.slice(0, at)} – ${normalizeTenderTitle(description) || description}`.slice(0, 500)
 }
 
 export function pricingLabel(line: Pick<QuoteLine, "pricing">) {

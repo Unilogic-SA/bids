@@ -1,9 +1,17 @@
 "use client"
 import Link from "next/link"
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { IconArrowLeft, IconPlus, IconTrash, IconUpload } from "@tabler/icons-react"
+import { IconAlertTriangle, IconPlus, IconTrash, IconUpload } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator
+} from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -16,7 +24,7 @@ import { saveQuoteProfile } from "@/lib/quotes/actions"
 import { formatWholeRands, parsePercent, parseRandsToCents } from "@/lib/quotes/pricing"
 import type { QuoteClient, QuoteProfile, QuoteProfileInput } from "@/lib/quotes/types"
 import { SavedClients } from "./quote-editor-parts"
-import { QuotesHeading, QuotesShell } from "./quotes-shell"
+import { QuotesShell } from "./quotes-shell"
 
 export function QuoteSettingsPage() {
   return <QuotesShell next="/workspace/quotes/settings">{(context) => <QuoteSettings key={context.companyId} {...context} />}</QuotesShell>
@@ -75,6 +83,7 @@ function fromDraft(draft: Draft): QuoteProfileInput | string {
   if (!Number.isInteger(nextNumber) || nextNumber < 1 || nextNumber > 999_999_998) return "Enter a whole next quote number."
   const validity = Number(draft.validity_days)
   if (!Number.isInteger(validity) || validity < 0 || validity > 365) return "Days valid must be between 0 and 365."
+  if (draft.vat_registered && !draft.vat_number.trim()) return "Add your VAT number, or untick VAT registered. Quotes that add VAT must show it."
   const vatRate = parsePercent(draft.vat_rate)
   if (vatRate === null || vatRate < 0 || vatRate > 100) return "Enter a VAT rate between 0 and 100."
   const lowMargin = parsePercent(draft.low_margin_percent)
@@ -220,13 +229,23 @@ function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName:
   return (
     <>
       <div className="space-y-3">
-        <Button asChild size="sm" variant="ghost" className="-ml-2 h-9 sm:h-7">
-          <Link href="/workspace/quotes">
-            <IconArrowLeft />
-            Quotes
-          </Link>
-        </Button>
-        <QuotesHeading title="Quote settings" />
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link href="/workspace/quotes">Quotes</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Settings</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Quote settings</h1>
+          <p className="text-sm text-muted-foreground">Your business details, pricing rules and VAT, used on every quote in this workspace.</p>
+        </div>
       </div>
       {state.error ? (
         <Alert>
@@ -262,7 +281,7 @@ function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName:
               <TextField id="business-name" label="Business name" value={draft.business_name} onChange={(value) => set("business_name", value)} maxLength={200} autoComplete="organization" />
               <div className="grid gap-4 sm:grid-cols-2">
                 <TextField id="registration-number" label="Registration number" value={draft.registration_number} onChange={(value) => set("registration_number", value)} maxLength={100} />
-                <TextField id="vat-number" label="VAT number" value={draft.vat_number} onChange={(value) => set("vat_number", value)} maxLength={50} placeholder="Leave blank if not registered" />
+                <TextField id="vat-number" label="VAT number" value={draft.vat_number} onChange={(value) => set("vat_number", value)} maxLength={50} placeholder="Leave blank if not registered" aria-invalid={draft.vat_registered && !draft.vat_number.trim() ? true : undefined} />
                 <TextField id="business-email" label="Email" type="email" value={draft.email} onChange={(value) => set("email", value)} maxLength={254} autoComplete="email" />
                 <TextField id="business-phone" label="Phone" type="tel" value={draft.phone} onChange={(value) => set("phone", value)} maxLength={50} autoComplete="tel" />
               </div>
@@ -393,6 +412,16 @@ function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName:
                   <TextField id="vat-rate" label="VAT rate (%)" inputMode="decimal" value={draft.vat_rate} onChange={(value) => set("vat_rate", value)} />
                 </div>
               ) : null}
+              {draft.vat_registered && !draft.vat_number.trim() ? (
+                <p role="alert" className="flex items-start gap-1.5 text-xs text-destructive">
+                  <IconAlertTriangle className="mt-px size-3.5 shrink-0" aria-hidden />
+                  <span>
+                    Add your VAT number under{" "}
+                    <a href="#vat-number" className="font-medium underline underline-offset-4">Your business</a>
+                    , or untick this. A quote that adds VAT must show your VAT number.
+                  </span>
+                </p>
+              ) : null}
             </Section>
             <Separator />
             <Section title="Printed under the total" description="Optional. Left blank, the quote prints exactly as before.">
@@ -406,10 +435,10 @@ function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName:
               </div>
             </Section>
           </fieldset>
-          {owner ? (
+          {owner && (dirty || saving) ? (
             <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur md:mx-0 md:rounded-lg md:border">
-              {dirty ? <span className="text-xs text-muted-foreground">Unsaved changes</span> : null}
-              <Button type="submit" size="sm" className="h-10 sm:h-8" disabled={saving || !dirty}>
+              <span className="text-xs text-muted-foreground">Unsaved changes</span>
+              <Button type="submit" size="sm" className="h-10 sm:h-8" disabled={saving || !dirty || (draft.vat_registered && !draft.vat_number.trim())}>
                 {saving ? <Spinner /> : null}
                 Save settings
               </Button>

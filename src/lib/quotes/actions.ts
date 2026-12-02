@@ -1,6 +1,7 @@
 "use server"
 import { z } from "zod"
 import { VERSION_CONFLICT } from "@/lib/supabase/errors"
+import { tidyBidSubject } from "./presentation"
 import { normalizeProfile, normalizeQuote, quotesClient } from "./query"
 import { quoteClientSchema, quotePatchSchema, quoteProfileSchema } from "./validation"
 import type { ProfileResult, QuoteClient, QuotePatch, QuoteProfileInput, QuoteResult } from "./types"
@@ -29,7 +30,19 @@ export async function createQuote(companyId: string, sourceId: string | null = n
       p_bid: bidId
     })
     if (error) return unavailable("The quote could not be created. Please retry.")
-    return { ok: true, quote: normalizeQuote(data) }
+    const quote = normalizeQuote(data)
+    // Tenders often arrive in capitals; the board shows them in sentence case.
+    const subject = bidId && !sourceId ? tidyBidSubject(quote.subject) : quote.subject
+    if (subject !== quote.subject) {
+      const tidied = await client.supabase.rpc("update_workspace_quote", {
+        p_company_id: client.companyId,
+        p_id: quote.id,
+        p_version: quote.version,
+        p_patch: { subject }
+      })
+      if (!tidied.error && tidied.data) return { ok: true, quote: normalizeQuote(tidied.data) }
+    }
+    return { ok: true, quote }
   } catch {
     return unavailable("The quote could not be created. Please retry.")
   }
@@ -85,6 +98,8 @@ export async function updateQuote(
         quote: current ? normalizeQuote(current) : undefined
       }
     }
+    if (error && /locked/i.test(error.message))
+      return { ok: false, code: "invalid", message: "This quote has been sent, so it is locked. Create a revision, or move it back to draft." }
     if (error) return unavailable()
     return { ok: true, quote: normalizeQuote(data) }
   } catch {
