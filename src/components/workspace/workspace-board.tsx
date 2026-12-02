@@ -50,6 +50,7 @@ import {
   isWorkspaceControl
 } from "@/lib/workspace/interaction"
 import { cn } from "@/lib/utils"
+import { BidQuoteChip } from "@/components/quotes/bid-quote-chip"
 const keyboardCoordinates: KeyboardCoordinateGetter = (
   event,
   { context, currentCoordinates }
@@ -341,14 +342,17 @@ function BidCard({
           <BidDeadline bid={bid} now={props.now} mobile={props.mobile} />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {bid.checklist.length ? (
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <IconChecklist aria-hidden="true" className="size-3.5" />
-              {bid.checklist.filter((item) => item.completed).length}/
-              {bid.checklist.length}
-              <span className="sr-only"> checklist items complete</span>
-            </span>
-          ) : null}
+          <div className="flex min-w-0 items-center gap-2">
+            {bid.checklist.length ? (
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                <IconChecklist aria-hidden="true" className="size-3.5" />
+                {bid.checklist.filter((item) => item.completed).length}/
+                {bid.checklist.length}
+                <span className="sr-only"> checklist items complete</span>
+              </span>
+            ) : null}
+            <BidQuoteChip bidId={bid.id} />
+          </div>
           <BidStageMenu
             bid={bid}
             compact

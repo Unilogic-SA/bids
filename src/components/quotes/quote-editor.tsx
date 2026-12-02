@@ -3,6 +3,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
+  IconArrowRight,
   IconChevronDown,
   IconClipboardText,
   IconCopy,
@@ -56,6 +57,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { createQuote, deleteQuote, reviseQuote, updateQuote } from "@/lib/quotes/actions"
+import { updateBid } from "@/lib/workspace/actions"
+import { STAGE_LABELS } from "@/lib/workspace/types"
 import { canonicalLine, sameValue } from "@/lib/quotes/lines"
 import { customerQuote } from "@/lib/quotes/pdf"
 import { formatPercent, formatRands, isLowMargin, parsePercent, priceLine, quoteTotals } from "@/lib/quotes/pricing"
@@ -176,7 +179,7 @@ function QuoteEditor({
   const [saveState, setSaveState] = useState<SaveState>("saved")
   const [conflict, setConflict] = useState<Quote | null>(null)
   const [preview, setPreview] = useState(false)
-  const [busy, setBusy] = useState<"pdf" | "duplicate" | "revise" | "delete" | "send" | null>(null)
+  const [busy, setBusy] = useState<"pdf" | "duplicate" | "revise" | "delete" | "send" | "bid" | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [confirmDraft, setConfirmDraft] = useState(false)
   const [check, setCheck] = useState<ReadinessIntent | null>(null)
@@ -399,6 +402,31 @@ function QuoteEditor({
     return flush()
   }
 
+  // The bid this quote prices, when it lags behind the quote: a sent quote
+  // means the bid went in; an accepted one means it was won.
+  const bidStep =
+    bid?.stage && !bid.outcome
+      ? draft.status === "accepted"
+        ? ("won" as const)
+        : draft.status === "sent" && bid.stage !== "submitted"
+          ? ("submitted" as const)
+          : null
+      : null
+  const syncBid = async () => {
+    if (!bid?.stage || !bid.version || !bidStep || busy) return
+    setBusy("bid")
+    const submit = bid.stage === "submitted" ? {} : { stage: "submitted" as const, submitted_at: new Date().toISOString() }
+    const result = await updateBid(companyId, bid.id, bid.version, bidStep === "won" ? { ...submit, outcome: "won" } : submit).catch(() => null)
+    setBusy(null)
+    if (!result?.ok || !result.bid) {
+      if (result && !result.ok && result.code === "conflict" && result.bid) setBid({ ...bid, stage: result.bid.stage, outcome: result.bid.outcome, version: result.bid.version })
+      return void toast.error(result && !result.ok ? result.message : "The bid could not be updated. Try again.")
+    }
+    setBid({ ...bid, stage: result.bid.stage, outcome: result.bid.outcome, version: result.bid.version })
+    toast.success(bidStep === "won" ? "Bid recorded as won" : "Bid marked as submitted", {
+      action: { label: "Open bid", onClick: () => void go(`/workspace?bid=${bid.id}`) }
+    })
+  }
   const markSent = async () => {
     setBusy("send")
     const done = await commitStatus("sent")
@@ -591,6 +619,17 @@ function QuoteEditor({
                 Move back to draft
               </Button>
             </span>
+            {bidStep && bid?.stage ? (
+              <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 border-t pt-2">
+                <span className="text-muted-foreground">
+                  The bid is still at {STAGE_LABELS[bid.stage]}.
+                </span>
+                <Button size="sm" variant="outline" onClick={syncBid} disabled={busy !== null}>
+                  {busy === "bid" ? <Spinner /> : <IconArrowRight />}
+                  {bidStep === "won" ? "Record bid as won" : "Mark bid as submitted"}
+                </Button>
+              </span>
+            ) : null}
           </AlertDescription>
         </Alert>
       ) : null}

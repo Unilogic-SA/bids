@@ -57,6 +57,9 @@ import { ChecklistAutosave, type ChecklistSnapshot } from "@/lib/workspace/check
 import { useAccount } from "@/components/account/account-provider"
 import { BidQuotes } from "@/components/quotes/bid-quotes"
 
+/** Checklist items that the Pricing section above answers. */
+const PRICING_ITEM = /pric|quot/i
+
 type Props = {
   opener?: HTMLElement | null
   bid: WorkspaceEntry
@@ -386,6 +389,7 @@ function Preparation({
           </p>
         </div>
       ) : null}
+      {quotesCompany ? <BidQuotes companyId={quotesCompany} bidId={bid.id} disabled={leaving} prepare={() => autosave.flush()} navigate={onOpen} /> : null}
       <section className="space-y-3 border-t pt-5">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-medium">Checklist</h3>
@@ -439,6 +443,16 @@ function Preparation({
                   )
                 }}
               />
+              {quotesCompany && PRICING_ITEM.test(item.label) ? (
+                <Button
+                  size="sm"
+                  variant="link"
+                  className="h-10 shrink-0 px-1 text-xs sm:h-8"
+                  onClick={() => document.getElementById("bid-pricing")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                >
+                  Go to pricing
+                </Button>
+              ) : null}
               <Button
                 size="icon-sm"
                 variant="ghost"
@@ -521,7 +535,6 @@ function Preparation({
           </Alert>
         ) : null}
       </section>
-      {quotesCompany ? <BidQuotes companyId={quotesCompany} bidId={bid.id} disabled={leaving} prepare={() => autosave.flush()} navigate={onOpen} /> : null}
       <div className="flex justify-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
