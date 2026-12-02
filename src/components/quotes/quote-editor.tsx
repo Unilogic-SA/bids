@@ -3,8 +3,11 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
+  IconAdjustmentsDollar,
+  IconArrowBackUp,
   IconArrowRight,
   IconChevronDown,
+  IconClipboardList,
   IconClipboardText,
   IconCopy,
   IconDots,
@@ -13,8 +16,11 @@ import {
   IconLock,
   IconLockOpen,
   IconPencil,
+  IconPercentage,
   IconProgress,
   IconSend,
+  IconSettings,
+  IconTarget,
   IconTrash,
   IconVersions
 } from "@tabler/icons-react"
@@ -50,7 +56,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -61,7 +66,7 @@ import { updateBid } from "@/lib/workspace/actions"
 import { STAGE_LABELS } from "@/lib/workspace/types"
 import { canonicalLine, sameValue } from "@/lib/quotes/lines"
 import { customerQuote } from "@/lib/quotes/pdf"
-import { formatPercent, formatRands, isLowMargin, parsePercent, priceLine, quoteTotals } from "@/lib/quotes/pricing"
+import { formatPercent, formatRands, isLowMargin, parsePercent, priceLine, quoteTotals, type PricingRules } from "@/lib/quotes/pricing"
 import { formatQuoteDate, isExpired, quoteBreakdown, quoteFileName, quoteLabel } from "@/lib/quotes/presentation"
 import { quoteReadiness } from "@/lib/quotes/readiness"
 import {
@@ -71,6 +76,7 @@ import {
   type Quote,
   type QuoteBidLink,
   type QuoteClient,
+  type QuoteLine,
   type QuotePatch,
   type QuoteProfile,
   type QuoteRevision
@@ -713,17 +719,15 @@ function QuoteEditor({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 id="quote-lines" className="text-sm font-semibold">Lines</h2>
-                    <p className="text-xs text-muted-foreground">Shaded fields are internal and never appear on the PDF.</p>
+                    <p className="text-xs text-muted-foreground">Fields with a lock are internal and never appear on the PDF.</p>
                   </div>
-                  <div className={cn("flex flex-wrap items-center gap-2", locked && "hidden")}>
-                    <PasteLines rules={rules} room={100 - draft.lines.length} onAdd={(added) => change("lines", [...draft.lines, ...added])} />
-                    {draft.lines.length ? (
-                      <>
-                        <TargetTotal lines={draft.lines} rules={rules} onApply={(lines) => change("lines", lines)} />
-                        <ApplyMarkup onApply={(percent) => change("lines", draft.lines.map((line) => priceLine(percent === null ? { ...line, pricing: "tier" } : { ...line, pricing: "markup", markup_percent: percent }, rules)))} />
-                      </>
-                    ) : null}
-                  </div>
+                  {locked ? null : (
+                    <PricingMenu
+                      lines={draft.lines}
+                      rules={rules}
+                      onChange={(lines) => change("lines", lines)}
+                    />
+                  )}
                 </div>
                 <fieldset disabled={locked} className={READ_ONLY}>
                   <QuoteLines lines={draft.lines} rules={rules} lowMarginPercent={profile.low_margin_percent} readOnly={locked} onChange={(lines) => change("lines", lines)} />
@@ -918,49 +922,100 @@ function SaveIndicator({ state, onRetry }: { state: SaveState; onRetry: () => vo
   )
 }
 
-function ApplyMarkup({ onApply }: { onApply: (percent: number | null) => void }) {
-  const [open, setOpen] = useState(false)
+type PricingTool = "paste" | "target" | "markup" | null
+
+/** One menu for the tools that price many lines at once. */
+function PricingMenu({ lines, rules, onChange }: { lines: QuoteLine[]; rules: PricingRules; onChange: (lines: QuoteLine[]) => void }) {
+  const [tool, setTool] = useState<PricingTool>(null)
+  const costed = lines.some((line) => line.unit_cost_cents > 0)
+  const setAll = (percent: number | null) =>
+    onChange(lines.map((line) => priceLine(percent === null ? { ...line, pricing: "tier" } : { ...line, pricing: "markup", markup_percent: percent }, rules)))
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" size="sm" variant="outline">
+            <IconAdjustmentsDollar />
+            Pricing
+            <IconChevronDown />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-64">
+          <DropdownMenuItem disabled={lines.length >= 100} onSelect={() => setTool("paste")}>
+            <IconClipboardList />
+            Paste lines from a spreadsheet…
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem disabled={!costed} onSelect={() => setTool("target")}>
+            <IconTarget />
+            Price to a target total…
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled={!lines.length} onSelect={() => setTool("markup")}>
+            <IconPercentage />
+            Same markup on every line…
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={!lines.length || lines.every((line) => line.pricing === "tier")}
+            onSelect={() => {
+              setAll(null)
+              toast.success("Every line now uses your tier markups")
+            }}
+          >
+            <IconArrowBackUp />
+            Reset every line to tier markups
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/workspace/quotes/settings">
+              <IconSettings />
+              Edit markup tiers
+            </Link>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <PasteLines rules={rules} room={100 - lines.length} open={tool === "paste"} onOpenChange={(open) => setTool(open ? "paste" : null)} onAdd={(added) => onChange([...lines, ...added])} />
+      <TargetTotal lines={lines} rules={rules} open={tool === "target"} onOpenChange={(open) => setTool(open ? "target" : null)} onApply={onChange} />
+      <ApplyMarkup open={tool === "markup"} onOpenChange={(open) => setTool(open ? "markup" : null)} onApply={setAll} />
+    </>
+  )
+}
+
+function ApplyMarkup({ open, onOpenChange, onApply }: { open: boolean; onOpenChange: (open: boolean) => void; onApply: (percent: number) => void }) {
   const [value, setValue] = useState("")
   const percent = parsePercent(value)
+  const close = () => {
+    onOpenChange(false)
+    setValue("")
+  }
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button type="button" size="sm" variant="outline">Markup for all lines</Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-72 space-y-3">
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
+      <DialogContent className="sm:max-w-sm">
         <form
-          className="space-y-2"
+          className="grid gap-4"
           onSubmit={(event) => {
             event.preventDefault()
             if (percent === null) return
             onApply(percent)
-            setOpen(false)
-            setValue("")
+            close()
           }}
         >
-          <Label htmlFor="apply-markup">Set every line to</Label>
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Input id="apply-markup" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} className="h-8 pr-6 text-right tabular-nums" autoFocus />
-              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
+          <DialogHeader>
+            <DialogTitle>Same markup on every line</DialogTitle>
+            <DialogDescription>Replaces the tier or manual markup on each line. Reset to tiers from the Pricing menu.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2">
+            <Label htmlFor="apply-markup">Markup on cost</Label>
+            <div className="relative">
+              <Input id="apply-markup" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} className="h-10 pr-7 text-right tabular-nums sm:h-8" autoFocus />
+              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
             </div>
-            <Button type="submit" size="sm" disabled={percent === null}>Apply</Button>
           </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={close}>Cancel</Button>
+            <Button type="submit" disabled={percent === null}>Apply to every line</Button>
+          </DialogFooter>
         </form>
-        <Separator />
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          className="w-full justify-start"
-          onClick={() => {
-            onApply(null)
-            setOpen(false)
-          }}
-        >
-          Use tier markups on every line
-        </Button>
-      </PopoverContent>
-    </Popover>
+      </DialogContent>
+    </Dialog>
   )
 }

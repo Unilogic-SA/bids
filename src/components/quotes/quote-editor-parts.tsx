@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
-import { IconBriefcase, IconCheck, IconClipboardList, IconLink, IconTarget, IconUnlink, IconUserPlus } from "@tabler/icons-react"
+import { IconBriefcase, IconCheck, IconLink, IconUnlink, IconUserPlus } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
@@ -18,7 +18,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { deleteQuoteClient, saveQuoteClient } from "@/lib/quotes/actions"
-import { formatPercent, formatRands, parseRandsToCents, priceLine, type PricingRules } from "@/lib/quotes/pricing"
+import { formatPercent, formatQuantity, formatRands, parseRandsToCents, priceLine, type PricingRules } from "@/lib/quotes/pricing"
 import { parsePastedLines, priceToTarget } from "@/lib/quotes/tools"
 import type { QuoteBidLink, QuoteClient, QuoteLine } from "@/lib/quotes/types"
 import { cn } from "@/lib/utils"
@@ -180,99 +180,123 @@ export function BidLink({
   )
 }
 
-/** Paste rows from a spreadsheet as new lines, priced by tier. */
-export function PasteLines({ rules, room, onAdd }: { rules: PricingRules; room: number; onAdd: (lines: QuoteLine[]) => void }) {
-  const [open, setOpen] = useState(false)
+/** Paste rows from a spreadsheet as new lines, priced by tier. Opened from the Pricing menu. */
+export function PasteLines({ rules, room, open, onOpenChange, onAdd }: { rules: PricingRules; room: number; open: boolean; onOpenChange: (open: boolean) => void; onAdd: (lines: QuoteLine[]) => void }) {
   const [text, setText] = useState("")
   const parsed = useMemo(() => parsePastedLines(text), [text])
   const count = Math.min(parsed.lines.length, room)
+  const close = () => {
+    onOpenChange(false)
+    setText("")
+  }
   const add = () => {
     onAdd(
       parsed.lines.slice(0, room).map((line) =>
         priceLine({ id: crypto.randomUUID(), ...line, unit_price_cents: 0, markup_percent: null, pricing: "tier" }, rules)
       )
     )
-    setOpen(false)
-    setText("")
+    close()
   }
   return (
-    <>
-      <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)} disabled={room <= 0}>
-        <IconClipboardList />
-        Paste lines
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>Paste lines from a spreadsheet</DialogTitle>
-            <DialogDescription>
-              Copy rows from Excel or Google Sheets and paste them here. Columns are read as Item, Description, Quantity, Unit cost, or by a header row. Each line is priced by your tiers.
-            </DialogDescription>
-          </DialogHeader>
-          <Textarea
-            aria-label="Rows to paste"
-            rows={8}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            placeholder={"Dell Latitude 5450\t16GB RAM, 512GB SSD\t12\t10 400,00\nCourier\t\t1\t450"}
-            className="font-mono text-xs"
-          />
-          <p className="text-xs text-muted-foreground" role="status">
-            {text.trim()
-              ? `${parsed.lines.length} ${parsed.lines.length === 1 ? "line" : "lines"} found${parsed.skipped.length ? `; row ${parsed.skipped.join(", ")} could not be read (needs an item, and a number for quantity and cost)` : ""}.${parsed.lines.length > room ? ` Only ${room} fit on this quote.` : ""}`
-              : "Nothing pasted yet."}
-          </p>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button onClick={add} disabled={!count}>Add {count || ""} {count === 1 ? "line" : "lines"}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
+      <DialogContent className="sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>Paste lines from a spreadsheet</DialogTitle>
+          <DialogDescription>
+            Copy rows from Excel or Google Sheets and paste them here. Columns are read as Item, Description, Quantity, Unit cost, or by a header row. Each line is priced by your tiers.
+          </DialogDescription>
+        </DialogHeader>
+        <Textarea
+          aria-label="Rows to paste"
+          rows={parsed.lines.length ? 4 : 8}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder={"Dell Latitude 5450\t16GB RAM, 512GB SSD\t12\t10 400,00\nCourier\t\t1\t450"}
+          className="font-mono text-xs"
+        />
+        {parsed.lines.length ? (
+          <div className="max-h-56 overflow-auto rounded-md border">
+            <table className="w-full text-xs">
+              <caption className="sr-only">Lines that will be added</caption>
+              <thead className="sticky top-0 bg-muted text-muted-foreground">
+                <tr>
+                  <th scope="col" className="px-2 py-1.5 text-left font-normal">Item</th>
+                  <th scope="col" className="px-2 py-1.5 text-right font-normal">Qty</th>
+                  <th scope="col" className="px-2 py-1.5 text-right font-normal">Unit cost</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {parsed.lines.slice(0, room).map((line, index) => (
+                  <tr key={index}>
+                    <td className="px-2 py-1.5">
+                      <span className="font-medium">{line.item}</span>
+                      {line.description ? <span className="block truncate text-muted-foreground">{line.description}</span> : null}
+                    </td>
+                    <td className="px-2 py-1.5 text-right tabular-nums">{formatQuantity(line.quantity)}</td>
+                    <td className="px-2 py-1.5 text-right tabular-nums">{formatRands(line.unit_cost_cents)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+        <p className="text-xs text-muted-foreground" role="status">
+          {text.trim()
+            ? `${parsed.lines.length} ${parsed.lines.length === 1 ? "line" : "lines"} found${parsed.skipped.length ? `; row ${parsed.skipped.join(", ")} could not be read (needs an item, and a number for quantity and cost)` : ""}.${parsed.lines.length > room ? ` Only ${room} fit on this quote.` : ""}`
+            : "Nothing pasted yet."}
+        </p>
+        <DialogFooter>
+          <Button variant="outline" onClick={close}>Cancel</Button>
+          <Button onClick={add} disabled={!count}>Add {count || ""} {count === 1 ? "line" : "lines"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
-/** Type the total the client will accept; one markup is spread over costed lines. */
-export function TargetTotal({ lines, rules, onApply }: { lines: QuoteLine[]; rules: PricingRules; onApply: (lines: QuoteLine[]) => void }) {
-  const [open, setOpen] = useState(false)
+/** Type the total the client will accept; one markup is spread over costed lines. Opened from the Pricing menu. */
+export function TargetTotal({ lines, rules, open, onOpenChange, onApply }: { lines: QuoteLine[]; rules: PricingRules; open: boolean; onOpenChange: (open: boolean) => void; onApply: (lines: QuoteLine[]) => void }) {
   const [value, setValue] = useState("")
   const target = parseRandsToCents(value)
   const result = target ? priceToTarget(lines, target, rules) : null
-  const costed = lines.some((line) => line.unit_cost_cents > 0)
+  const close = () => {
+    onOpenChange(false)
+    setValue("")
+  }
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button type="button" size="sm" variant="outline" disabled={!costed}>
-          <IconTarget />
-          Target total
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 space-y-3">
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
+      <DialogContent className="sm:max-w-md">
         <form
-          className="space-y-2"
+          className="grid gap-4"
           onSubmit={(event) => {
             event.preventDefault()
             if (!result) return
             onApply(result.lines)
-            setOpen(false)
-            setValue("")
+            close()
           }}
         >
-          <Label htmlFor="target-total">Selling price the client will accept (ex VAT)</Label>
-          <div className="flex gap-2">
-            <Input id="target-total" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} placeholder="R 0,00" className="h-8 text-right tabular-nums" autoFocus />
-            <Button type="submit" size="sm" disabled={!result}>Apply</Button>
+          <DialogHeader>
+            <DialogTitle>Price to a target total</DialogTitle>
+            <DialogDescription>Every line with a cost gets the same markup. Lines without a cost keep their price.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2">
+            <Label htmlFor="target-total">Selling price the client will accept (ex VAT)</Label>
+            <Input id="target-total" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} placeholder="R 0,00" className="h-10 text-right tabular-nums sm:h-8" autoFocus />
+            <p className="text-xs text-muted-foreground" role="status">
+              {!value.trim()
+                ? "Type an amount to see the markup it needs."
+                : !result
+                  ? "Enter an amount above what the lines without a cost already add up to."
+                  : `${formatPercent(result.percent, 2)} markup on every costed line gives ${formatRands(result.subtotalCents)}${result.subtotalCents !== target ? ", the closest rounding allows" : ""}.${result.percent < 0 ? " That is below cost." : ""}`}
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground" role="status">
-            {!value.trim()
-              ? "Every line with a cost gets the same markup. Lines without a cost keep their price."
-              : !result
-                ? "Enter an amount above what the lines without a cost already add up to."
-                : `${formatPercent(result.percent, 2)} markup on every costed line gives ${formatRands(result.subtotalCents)}${result.subtotalCents !== target ? `, the closest rounding allows` : ""}.${result.percent < 0 ? " That is below cost." : ""}`}
-          </p>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={close}>Cancel</Button>
+            <Button type="submit" disabled={!result}>Apply to lines</Button>
+          </DialogFooter>
         </form>
-      </PopoverContent>
-    </Popover>
+      </DialogContent>
+    </Dialog>
   )
 }
 
