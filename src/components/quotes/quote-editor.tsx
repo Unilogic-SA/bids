@@ -69,6 +69,7 @@ import { customerQuote } from "@/lib/quotes/pdf"
 import { formatPercent, formatRands, isLowMargin, parsePercent, priceLine, quoteTotals, type PricingRules } from "@/lib/quotes/pricing"
 import { formatQuoteDate, isExpired, quoteBreakdown, quoteFileName, quoteLabel } from "@/lib/quotes/presentation"
 import { quoteReadiness } from "@/lib/quotes/readiness"
+import { quoteExpiry } from "@/lib/quotes/stats"
 import {
   QUOTE_STATUS_LABELS,
   QUOTE_STATUSES,
@@ -394,6 +395,7 @@ function QuoteEditor({
   }
 
   const expired = isExpired(draft)
+  const expiry = quoteExpiry(draft)
   // Anything past draft is what the client has: read-only until a revision or
   // a move back to draft. The database enforces the same rule.
   const locked = draft.status !== "draft"
@@ -488,6 +490,7 @@ function QuoteEditor({
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
             <h1 className="text-2xl font-semibold tracking-tight tabular-nums">Quote {quoteLabel(draft)}</h1>
             <QuoteStatusBadge status={draft.status} expired={expired} />
+            {expiry?.tone === "warning" ? <span className="text-xs font-medium text-warning">{expiry.text}</span> : null}
             {revisions.length > 1 ? (
               <Select value={draft.id} onValueChange={(id) => void go(`/workspace/quotes/${id}`)}>
                 <SelectTrigger size="sm" className="h-9 w-auto cursor-pointer sm:h-7" aria-label="Revisions of this quote">

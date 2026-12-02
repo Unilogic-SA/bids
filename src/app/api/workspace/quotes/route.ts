@@ -11,6 +11,7 @@ import {
   readQuoteContext,
   readQuoteListSettings,
   readQuoteProfile,
+  readQuoteStats,
   readQuotes
 } from "@/lib/quotes/query"
 import { quoteListParamsSchema } from "@/lib/quotes/validation"
@@ -57,8 +58,8 @@ export async function GET(request: NextRequest) {
       status: params.get("status") || "all",
       page: params.get("page") || "1"
     })
-    const [page, settings] = await Promise.all([readQuotes(client, list), readQuoteListSettings(client)])
-    return json({ ...page, ...settings, owner: client.owner })
+    const [page, settings, stats] = await Promise.all([readQuotes(client, list), readQuoteListSettings(client), readQuoteStats(client)])
+    return json({ ...page, ...settings, stats, owner: client.owner })
   } catch {
     return json({ message: "Quotes could not be loaded. Please retry." }, 503)
   }
