@@ -171,6 +171,8 @@ export async function renderQuotePdf(data: CustomerQuote, author: string): Promi
   y = Math.max(block(data.to, LEFT, COL_FROM - LEFT - 16), block(data.from, COL_FROM, RIGHT - COL_FROM)) + 26
 
   if (data.subject) {
+    text("Subject", LEFT, y, { size: 7.5, color: MUTED })
+    y += 13
     for (const part of wrap(data.subject, 330, 8.5)) {
       text(part, LEFT, y, { size: 8.5 })
       y += 11.5

@@ -3,6 +3,7 @@ import type { BidOutcome, BidStage } from "@/lib/workspace/types"
 import { descriptiveWorkspaceTitle, type WorkspaceTitleSource } from "@/lib/workspace/titles"
 import { DEFAULT_MARKUP_TIERS } from "./pricing"
 import { canonicalLine } from "./lines"
+import { quoteStats, type QuoteStatRow } from "./stats"
 import type { BidQuote, MarkupTier, Quote, QuoteBidLink, QuoteClient, QuoteLine, QuoteListPage, QuoteProfile, QuoteRevision } from "./types"
 
 /**
@@ -131,6 +132,20 @@ export async function readQuotes(
       total_cents: Number(item.total_cents)
     }))
   }
+}
+
+/** Pipeline numbers for the list header, across every quote in the workspace. */
+export async function readQuoteStats(client: QuotesClient) {
+  const { data, error } = await client.supabase
+    .from("workspace_quotes")
+    .select("number,revision,status,valid_until,total_cents,updated_at")
+    .eq("company_id", client.companyId)
+    .order("number", { ascending: false })
+    .limit(2000)
+  if (error) throw new Error("Quotes could not be loaded")
+  return quoteStats(
+    (data || []).map((row) => ({ ...row, number: Number(row.number), revision: Number(row.revision), total_cents: Number(row.total_cents) }) as QuoteStatRow)
+  )
 }
 
 export async function readQuote(client: QuotesClient, id: string): Promise<Quote | null> {
