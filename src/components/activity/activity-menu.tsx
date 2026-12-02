@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { IconActivity, IconCheck, IconDots, IconSettings, IconX } from "@tabler/icons-react"
+import { IconBell, IconCheck, IconDots, IconSettings, IconX } from "@tabler/icons-react"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { Button } from "@/components/ui/button"
@@ -19,7 +19,7 @@ import { activityBidHref, activityMessage, type ActivityAction, type ActivityIte
 type Props = { open: boolean; onOpenChange: (open: boolean) => void }
 export function ActivityMenu(props: Props) {
   const { account } = useAccount()
-  if (account.status !== "signed-in") return <Button variant="ghost" size="icon" disabled aria-label="Activity unavailable"><IconActivity /></Button>
+  if (account.status !== "signed-in") return <Button variant="ghost" size="icon" disabled aria-label="Activity unavailable"><IconBell /></Button>
   return <ActivityInbox key={account.user.id + ":" + account.workspace.id} {...props} companyId={account.workspace.id} workspaceName={account.workspace.name || "Your workspace"} />
 }
 
@@ -141,7 +141,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
   }
   const count = result?.data.unread || 0
   const button = <Button ref={trigger} aria-label={count ? "Activity, " + count + " bids with unread updates" : "Activity"} variant="ghost" size="icon" className="relative size-11 rounded-full data-[state=open]:bg-accent md:size-8">
-    <IconActivity aria-hidden="true" />
+    <IconBell aria-hidden="true" />
     {count > 0 ? <span aria-hidden="true" className="absolute top-2 right-2 size-1.5 rounded-full bg-primary md:top-1 md:right-1" /> : null}
   </Button>
   const content = <>

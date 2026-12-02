@@ -32,7 +32,7 @@ export function WorkspaceBoardSkeleton() {
 }
 export function WorkspaceSkeleton() {
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-6 md:px-6">
+    <main className="mx-auto w-full space-y-5 px-4 py-6 md:px-6">
       <div className="flex flex-wrap gap-3" aria-hidden="true">
         <Skeleton className="h-10 w-full sm:h-8 sm:w-72" />
         <Skeleton className="h-10 w-36 sm:h-8" />

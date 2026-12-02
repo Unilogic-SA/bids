@@ -1,0 +1,235 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { useEffect, useRef } from "react"
+import {
+  IconBook2,
+  IconBookmark,
+  IconCheck,
+  IconCompass,
+  IconFileInvoice,
+  IconSelector,
+  IconUsers,
+} from "@tabler/icons-react"
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSkeleton,
+  SidebarRail,
+  useSidebar,
+} from "@/components/ui/sidebar"
+import { Skeleton } from "@/components/ui/skeleton"
+import { useAccount } from "@/components/account/account-provider"
+import { useWorkspaceSwitch } from "@/components/account/workspace-selector"
+import { BrandMark } from "@/components/brand-logo"
+import { workspaceLabel } from "@/lib/auth/account-state"
+import { useOpenSettings } from "./settings-context"
+
+type NavItem = { href: string; label: string; icon: typeof IconCompass; match: (pathname: string) => boolean }
+
+const FIND: NavItem[] = [
+  {
+    href: "/",
+    label: "Discover tenders",
+    icon: IconCompass,
+    match: (path) => path === "/" || path === "/tenders" || path.startsWith("/tenders/"),
+  },
+]
+
+const WORK: NavItem[] = [
+  { href: "/workspace", label: "Bids", icon: IconBookmark, match: (path) => path === "/workspace" },
+  {
+    href: "/workspace/quotes",
+    label: "Quotes",
+    icon: IconFileInvoice,
+    match: (path) => path === "/workspace/quotes" || path.startsWith("/workspace/quotes/"),
+  },
+]
+
+const LEARN: NavItem[] = [
+  { href: "/guides", label: "Guides", icon: IconBook2, match: (path) => path === "/guides" || path.startsWith("/guides/") },
+]
+
+export function ShellSidebar({ loading }: { loading: boolean }) {
+  const pathname = usePathname()
+  const { account } = useAccount()
+  const { isMobile, setOpenMobile } = useSidebar()
+  const quotes = account.status === "signed-in" && Boolean(account.workspace.quotesEnabled)
+
+  // The mobile sheet covers the page, so it closes once the route changes.
+  useEffect(() => {
+    if (isMobile) setOpenMobile(false)
+  }, [pathname, isMobile, setOpenMobile])
+
+  return (
+    <Sidebar collapsible="icon" aria-label="Workspace navigation">
+      <SidebarHeader className="min-h-12 justify-center border-b border-sidebar-border py-0 group-data-[mobile=true]:h-14">
+        <WorkspaceSwitcher loading={loading} />
+      </SidebarHeader>
+      <SidebarContent className="pt-2">
+        <NavGroup label="Find work" items={FIND} pathname={pathname} />
+        {loading ? (
+          <SidebarGroup>
+            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+            <SidebarMenu>
+              {[0, 1].map((index) => (
+                <SidebarMenuItem key={index}>
+                  <SidebarMenuSkeleton showIcon />
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        ) : (
+          <NavGroup
+            label="Workspace"
+            items={quotes ? WORK : WORK.filter((item) => item.href !== "/workspace/quotes")}
+            pathname={pathname}
+          />
+        )}
+      </SidebarContent>
+      <SidebarFooter className="pb-3">
+        <NavGroup items={LEARN} pathname={pathname} className="p-0" />
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  )
+}
+
+function NavGroup({
+  label,
+  items,
+  pathname,
+  className,
+}: {
+  label?: string
+  items: NavItem[]
+  pathname: string
+  className?: string
+}) {
+  return (
+    <SidebarGroup className={className}>
+      {label ? <SidebarGroupLabel>{label}</SidebarGroupLabel> : null}
+      <SidebarGroupContent>
+        <SidebarMenu>
+          {items.map((item) => {
+            const current = item.match(pathname)
+            return (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton asChild isActive={current} tooltip={item.label} className="text-[13px]">
+                  <Link href={item.href} aria-current={current ? "page" : undefined}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )
+          })}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  )
+}
+
+function WorkspaceSwitcher({ loading }: { loading: boolean }) {
+  const { account } = useAccount()
+  const { isMobile } = useSidebar()
+  const { switchTo, pending, error } = useWorkspaceSwitch()
+  const openSettings = useOpenSettings()
+  const trigger = useRef<HTMLButtonElement>(null)
+
+  if (loading || account.status !== "signed-in") {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem className="flex h-9 items-center gap-2 px-1.5" role="status" aria-label="Loading workspace">
+          <BrandMark className="size-6" />
+          <Skeleton className="h-3.5 w-28 group-data-[collapsible=icon]:hidden" />
+        </SidebarMenuItem>
+      </SidebarMenu>
+    )
+  }
+
+  const name = workspaceLabel(account.workspace.name)
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <SidebarMenuButton
+              ref={trigger}
+              size="lg"
+              aria-label={`Workspace: ${name}. Switch or manage workspace`}
+              disabled={pending}
+              className="h-9 gap-2.5 px-1.5 data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-1!"
+            >
+              <BrandMark className="size-6" />
+              <span className="grid min-w-0 flex-1 leading-tight">
+                <span className="truncate text-[13px] font-semibold tracking-tight">{name}</span>
+                <span className="truncate text-[11px] text-muted-foreground">
+                  {pending ? "Switching…" : account.workspace.role === "owner" ? "Owner" : "Member"}
+                </span>
+              </span>
+              <IconSelector className="ml-auto text-muted-foreground" />
+            </SidebarMenuButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            side={isMobile ? "bottom" : "right"}
+            sideOffset={isMobile ? 4 : 8}
+            collisionPadding={16}
+            className="w-64 max-w-[calc(100vw-2rem)]"
+          >
+            <DropdownMenuLabel className="text-xs text-muted-foreground">Workspaces</DropdownMenuLabel>
+            <DropdownMenuGroup>
+              {account.workspaces.map((item) => {
+                const current = item.id === account.workspace.id
+                return (
+                  <DropdownMenuItem
+                    key={item.id}
+                    disabled={pending}
+                    onSelect={() => switchTo(item.id)}
+                    className="min-h-9 gap-2"
+                  >
+                    <span className="grid min-w-0 flex-1">
+                      <span className="truncate">{workspaceLabel(item.name)}</span>
+                      <span className="text-[11px] text-muted-foreground">{item.role === "owner" ? "Owner" : "Member"}</span>
+                    </span>
+                    {current ? <IconCheck aria-label="Current workspace" className="text-foreground" /> : null}
+                  </DropdownMenuItem>
+                )
+              })}
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => openSettings("workspace", trigger.current)} className="min-h-8 gap-2">
+              <IconUsers />
+              Manage team
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {error ? (
+          <p role="alert" className="px-2 pt-1 text-xs text-destructive group-data-[collapsible=icon]:hidden">
+            {error}
+          </p>
+        ) : null}
+      </SidebarMenuItem>
+    </SidebarMenu>
+  )
+}

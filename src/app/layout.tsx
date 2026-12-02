@@ -4,7 +4,8 @@ import Script from "next/script"
 import "./globals.css"
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, publicRobots, stringifyJsonLd } from "@/lib/seo"
 import { cn } from "@/lib/utils"
-import { PublicAppHeader } from "@/components/public-app-header"
+import { AppShell } from "@/components/app-shell/app-shell"
+import { SHELL_HINT_SCRIPT } from "@/components/app-shell/shell-hint"
 import { WorkspaceProvider } from "@/components/workspace/workspace-provider"
 import { AccountProvider } from "@/components/account/account-provider"
 import { GoogleAnalytics } from "@/components/google-analytics"
@@ -79,6 +80,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // The shell hint script sets data attributes before hydration.
+      suppressHydrationWarning
       className={cn(
         "h-full",
         "antialiased",
@@ -87,6 +90,9 @@ export default function RootLayout({
         geistMono.variable
       )}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SHELL_HINT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <script
           type="application/ld+json"
@@ -104,8 +110,7 @@ export default function RootLayout({
         <GoogleAnalytics />
         <AccountProvider>
           <WorkspaceProvider>
-            <PublicAppHeader />
-            {children}
+            <AppShell>{children}</AppShell>
           </WorkspaceProvider>
         </AccountProvider>
       </body>

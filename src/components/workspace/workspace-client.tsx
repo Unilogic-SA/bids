@@ -48,7 +48,6 @@ import { Toaster } from "@/components/ui/sonner"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "./workspace-provider"
 import { GuestImportPrompt } from "./guest-import-prompt"
-import { WorkspaceSections } from "@/components/quotes/workspace-sections"
 import { BidQuotesProvider } from "@/components/quotes/bid-quote-chip"
 import { WorkspaceList } from "./workspace-list"
 import { BidPanelLoading } from "./bid-panel-loading"
@@ -75,7 +74,6 @@ import {
   workspacePagination,
   workspaceListQuery
 } from "@/lib/workspace/client-state"
-import { workspaceLabel } from "@/lib/auth/account-state"
 import { parseWorkspaceFilters } from "@/lib/workspace/validation"
 import { boardRounds, mergeBoardPages } from "@/lib/workspace/board"
 import {
@@ -438,7 +436,7 @@ export function WorkspaceClient() {
   if (account.status === "loading") return <WorkspaceSkeleton />
   if (account.status === "unavailable")
     return (
-      <main className="mx-auto w-full max-w-7xl px-4 py-8 md:px-6">
+      <main className="mx-auto w-full px-4 py-8 md:px-6">
         <Alert>
           <AlertDescription>
             {account.message}
@@ -456,7 +454,7 @@ export function WorkspaceClient() {
     )
   if (account.status === "signed-out")
     return (
-      <main className="mx-auto w-full max-w-7xl px-4 py-8 md:px-6">
+      <main className="mx-auto w-full px-4 py-8 md:px-6">
         <Empty className="items-start justify-start gap-3 px-0 text-left">
           <EmptyHeader className="max-w-xl items-start gap-2">
             <EmptyTitle className="text-2xl font-semibold">Your bid workspace</EmptyTitle>
@@ -479,9 +477,9 @@ export function WorkspaceClient() {
   return (
     <TooltipProvider delayDuration={250}>
       <BidQuotesProvider refreshKey={`${identity}:${revision}:${refresh}`}>
-      <main inert={workspace.switching} className="mx-auto w-full min-w-0 max-w-7xl space-y-5 px-4 py-6 md:px-6 [&_button:not([data-workspace-control]):not([data-workspace-open]):not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed">
+      <main inert={workspace.switching} className="mx-auto w-full min-w-0 space-y-5 px-4 py-6 md:px-6 [&_button:not([data-workspace-control]):not([data-workspace-open]):not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed">
         <Toaster position="top-center" duration={2000} visibleToasts={1} />
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2"><h1 className="min-w-0 wrap-anywhere text-2xl font-semibold tracking-tight">{workspaceLabel(account.workspace.name)}</h1><WorkspaceSections /></div>
+        <h1 className="text-2xl font-semibold tracking-tight">Bids</h1>
         <GuestImportPrompt />
         <form
           className="flex flex-wrap items-center gap-x-3 gap-y-3"
