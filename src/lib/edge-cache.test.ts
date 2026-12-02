@@ -1,7 +1,18 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { getEdgeCacheKey, isImpossibleTenderPath, isShareableResponse, tenderNotFoundResponse, withoutStrayRscParam } from "./edge-cache"
+import {
+  EDGE_FRESH_SECONDS,
+  EDGE_STORED_AT_HEADER,
+  getEdgeCacheEntry,
+  getEdgeCacheKey,
+  isImpossibleTenderPath,
+  isShareableResponse,
+  needsRefresh,
+  signedOutSessionResponse,
+  tenderNotFoundResponse,
+  withoutStrayRscParam,
+} from "./edge-cache"
 
 const origin = "https://www.openbid.co.za"
 const key = (path: string, init?: RequestInit) => getEdgeCacheKey(new Request(origin + path, init))
@@ -95,4 +106,42 @@ test("prefetch URLs fetched without the RSC header are served as the page itself
   assert.equal(getEdgeCacheKey(navigation), null)
   assert.equal(strip("/?_rsc=abc", { headers: { "next-router-state-tree": "x" } }).url, origin + "/?_rsc=abc")
   assert.equal(strip("/?_rsc=abc", { method: "POST" }).url, origin + "/?_rsc=abc")
+})
+
+test("cache keys are scoped to the Worker deployment", () => {
+  const request = new Request(origin + "/tenders/ocds-9t57fa-178145?from=%2F")
+  assert.deepEqual(getEdgeCacheEntry(request, "v1"), {
+    key: origin + "/tenders/ocds-9t57fa-178145?__deployment=v1",
+    kind: "tender",
+  })
+  assert.deepEqual(getEdgeCacheEntry(new Request(origin + "/?q=water"), "v1"), {
+    key: origin + "/?q=water&__deployment=v1",
+    kind: "listing",
+  })
+  assert.notEqual(getEdgeCacheKey(request, "v1"), getEdgeCacheKey(request, "v2"))
+  assert.equal(getEdgeCacheKey(request), origin + "/tenders/ocds-9t57fa-178145")
+})
+
+test("stored copies are refreshed in the background once they are 5 minutes old", () => {
+  const now = Date.UTC(2026, 11, 2, 9, 0, 0)
+  const stored = (age: number | null) => new Response("x", {
+    headers: age === null ? {} : { [EDGE_STORED_AT_HEADER]: String(now - age * 1000) },
+  })
+  assert.equal(needsRefresh(stored(10), now), false)
+  assert.equal(needsRefresh(stored(EDGE_FRESH_SECONDS - 1), now), false)
+  assert.equal(needsRefresh(stored(EDGE_FRESH_SECONDS + 1), now), true)
+  assert.equal(needsRefresh(stored(null), now), true)
+})
+
+test("signed-out visitors get their session answer without Next.js", async () => {
+  const session = (init?: RequestInit) => signedOutSessionResponse(new Request(origin + "/api/account/session", init))
+  const response = session()
+  assert.ok(response)
+  assert.deepEqual(await response.json(), { status: "signed-out" })
+  assert.equal(response.headers.get("cache-control"), "private, no-store")
+  assert.equal(session({ headers: { cookie: "_ga=1; sb-eanhpdxlskwxplglprrt-auth-token=abc" } }), null)
+  assert.equal(session({ headers: { cookie: "sb-eanhpdxlskwxplglprrt-auth-token.0=abc" } }), null)
+  assert.ok(session({ headers: { cookie: "_ga=1; theme=dark" } }))
+  assert.equal(session({ method: "POST" }), null)
+  assert.equal(signedOutSessionResponse(new Request(origin + "/api/account")), null)
 })

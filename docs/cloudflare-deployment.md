@@ -50,8 +50,14 @@ Free plan's 10 ms. Even serving an already-cached page through Next.js costs
 serialisation, not app code, so it cannot be optimised away.
 
 `custom-worker.ts` (the Worker entry) therefore keeps a shared copy of public
-pages in the Cloudflare cache for 5 minutes, so repeat views cost about 1 ms and
-never reach Next.js. Rules and tests are in `src/lib/edge-cache.ts`:
+pages in the Cloudflare cache, so repeat views cost about 1 ms and never reach
+Next.js. A copy is served as is for 5 minutes. After that it is still served
+(`X-OpenBids-Edge-Cache: STALE`) while the page re-renders in the background,
+for up to 1 hour (listings) or 6 hours (tender pages). Until 2 December 2026
+copies simply expired after 5 minutes, and only about 4% of tender page views
+were hits. Cache keys include the Worker deployment ID (`CF_VERSION_METADATA`
+binding), so cached HTML never outlives the `/_next/static` files it
+references. Rules and tests are in `src/lib/edge-cache.ts`:
 
 | Page | Cache key |
 | --- | --- |
@@ -61,7 +67,11 @@ never reach Next.js. Rules and tests are in `src/lib/edge-cache.ts`:
 Only `200` HTML responses without `Set-Cookie` are stored. Client-side
 navigation payloads (`RSC`), sub-routes such as `/tenders/<ocid>/calendar`,
 `404`s and every private route bypass it. A response carries
-`X-OpenBids-Edge-Cache: HIT` or `MISS`.
+`X-OpenBids-Edge-Cache: HIT`, `STALE` or `MISS`.
+
+The Worker also answers `/api/account/session` itself for visitors without a
+Supabase auth cookie (always `{"status":"signed-out"}`), instead of starting
+Next.js for a request every page makes.
 
 The first view of each tender is still a full render. Crawlers visiting many
 different tenders are the main remaining source of CPU-limit failures; see

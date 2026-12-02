@@ -7,6 +7,7 @@ import {
   mergeDocuments,
   fetchJsonWithRetry as fetchSourceJson
 } from "../_shared/ingestion.ts"
+import { changedTenderOcids } from "../_shared/sync-diff.ts"
 import "jsr:@supabase/functions-js@2.117.1/edge-runtime.d.ts"
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.105.4"
 
@@ -291,15 +292,38 @@ async function runTenderSync(
       isReleaseOpen(release, startedAt)
     ).length
 
+    // Skip tenders whose row and documents are unchanged since the last run.
+    // Only in portal fallback mode, where the stored rows are already read
+    // above; the OCDS window path writes everything, as before.
+    // Skipped rows keep their older captured_at, so an older run still in
+    // progress could pass keep_newer_tender_capture and overwrite them. When
+    // another run overlaps this one, write everything with this (newer)
+    // capture time, exactly as before, so the older run's writes are rejected.
+    let writeTenders = tenders
+    let writeOcids = releaseOcids
+    phase = "check_overlapping_runs"
+    const { count: overlapping, error: overlapError } = await service.from("tender_sync_runs")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "running").neq("id", syncRun.id)
+    if (overlapError) throw new Error(overlapError.message)
+    if (fallback && !overlapping) {
+      phase = "read_existing_documents"
+      const priorDocuments = await readStoredDocuments(service, releaseOcids)
+      const changed = changedTenderOcids({ tenders, documents, priorTenders: existing, priorDocuments })
+      writeTenders = tenders.filter(tender => changed.has(tender.ocid as string))
+      writeOcids = releaseOcids.filter(ocid => changed.has(ocid))
+    }
+    const unchangedTenderCount = tenders.length - writeTenders.length
+
     phase = "upsert_catalog"
-    await upsertInChunks(service, "tenders", tenders, "ocid", 50, async count => {
+    await upsertInChunks(service, "tenders", writeTenders, "ocid", 50, async count => {
       const { error } = await service.from("tender_sync_runs")
         .update({ upserted_tender_count: count }).eq("id", syncRun.id)
       if (error) throw new Error(error.message)
     })
     phase = "reconcile_documents"
-    for (let index = 0; index < releaseOcids.length; index += 25) {
-      const ocids = releaseOcids.slice(index, index + 25)
+    for (let index = 0; index < writeOcids.length; index += 25) {
+      const ocids = writeOcids.slice(index, index + 25)
       const selected = new Set(ocids)
       const { error } = await service.rpc("reconcile_tender_documents", {
         p_ocids: ocids,
@@ -333,6 +357,7 @@ async function runTenderSync(
       sourceMode: sources.sourceMode,
       coverage: fallback ? "active_portal_only" : "ocds_window",
       expiredStatusUpdated: expiry.updated,
+      unchangedTenderCount,
       warnings: [...sources.warnings, ...(expiry.pending ? ["Expired status maintenance continues on the next run; deadline filters remain current."] : [])],
       ...window,
     }
@@ -624,6 +649,23 @@ function isReleaseOpen(release: OcdsRelease, now: Date) {
   if (Number.isNaN(closingAt.getTime())) return true
 
   return closingAt.getTime() >= now.getTime()
+}
+
+// The stored document columns that reconcile_tender_documents writes, keyed by tender.
+async function readStoredDocuments(service: SupabaseClient, ocids: string[]) {
+  const byOcid = new Map<string, Record<string, unknown>[]>()
+  for (let index = 0; index < ocids.length; index += 100) {
+    const { data, error } = await service.from("tender_documents")
+      .select("tender_ocid,document_url,tender_no,detail_url,document_index,document_title,file_name,file_extension,document_source,date_published,date_modified")
+      .in("tender_ocid", ocids.slice(index, index + 100))
+    if (error) throw new Error(error.message)
+    for (const row of data || []) {
+      const list = byOcid.get(row.tender_ocid)
+      if (list) list.push(row)
+      else byOcid.set(row.tender_ocid, [row])
+    }
+  }
+  return byOcid
 }
 
 async function upsertInChunks(
