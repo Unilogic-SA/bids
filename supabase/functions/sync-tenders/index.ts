@@ -295,9 +295,18 @@ async function runTenderSync(
     // Skip tenders whose row and documents are unchanged since the last run.
     // Only in portal fallback mode, where the stored rows are already read
     // above; the OCDS window path writes everything, as before.
+    // Skipped rows keep their older captured_at, so an older run still in
+    // progress could pass keep_newer_tender_capture and overwrite them. When
+    // another run overlaps this one, write everything with this (newer)
+    // capture time, exactly as before, so the older run's writes are rejected.
     let writeTenders = tenders
     let writeOcids = releaseOcids
-    if (fallback) {
+    phase = "check_overlapping_runs"
+    const { count: overlapping, error: overlapError } = await service.from("tender_sync_runs")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "running").neq("id", syncRun.id)
+    if (overlapError) throw new Error(overlapError.message)
+    if (fallback && !overlapping) {
       phase = "read_existing_documents"
       const priorDocuments = await readStoredDocuments(service, releaseOcids)
       const changed = changedTenderOcids({ tenders, documents, priorTenders: existing, priorDocuments })
