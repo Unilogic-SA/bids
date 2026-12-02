@@ -69,7 +69,7 @@ import { customerQuote } from "@/lib/quotes/pdf"
 import { formatPercent, formatRands, isLowMargin, parsePercent, priceLine, quoteTotals, type PricingRules } from "@/lib/quotes/pricing"
 import { formatQuoteDate, isExpired, quoteBreakdown, quoteFileName, quoteLabel } from "@/lib/quotes/presentation"
 import { quoteReadiness } from "@/lib/quotes/readiness"
-import { quoteExpiry } from "@/lib/quotes/stats"
+import { quoteExpiry } from "@/lib/quotes/expiry"
 import {
   QUOTE_STATUS_LABELS,
   QUOTE_STATUSES,
