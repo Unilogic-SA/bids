@@ -13,7 +13,7 @@ import type { BidQuote } from "@/lib/quotes/types"
 import { QuoteStatusLabel } from "./quote-status"
 
 /**
- * The Quotes section of a bid: quotes linked to it, and a button that starts
+ * The Pricing section of a bid: quotes linked to it, and a button that starts
  * a quote with the buyer and tender already filled in. `navigate` must save
  * anything pending in the bid before it leaves.
  */
@@ -62,9 +62,9 @@ export function BidQuotes({
   }
 
   return (
-    <section className="space-y-3 border-t pt-5" aria-labelledby="bid-quotes">
+    <section id="bid-pricing" className="scroll-mt-4 space-y-3 border-t pt-5" aria-labelledby="bid-pricing-heading">
       <div className="flex items-center justify-between gap-2">
-        <h3 id="bid-quotes" className="text-sm font-medium">Quotes</h3>
+        <h3 id="bid-pricing-heading" className="text-sm font-medium">Pricing</h3>
         <Button size="sm" variant="outline" className="h-10 sm:h-8" onClick={create} disabled={disabled || creating}>
           {creating ? <Spinner /> : <IconPlus />}
           Create quote
@@ -99,7 +99,7 @@ export function BidQuotes({
           ))}
         </ul>
       ) : (
-        <p className="text-xs text-muted-foreground">No quotes yet. Create one with the buyer and tender already filled in.</p>
+        <p className="text-xs text-muted-foreground">No quote yet. Create one with the buyer and tender already filled in.</p>
       )}
     </section>
   )

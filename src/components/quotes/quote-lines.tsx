@@ -55,11 +55,14 @@ export function QuoteLines({
   lines,
   rules,
   lowMarginPercent,
+  readOnly = false,
   onChange
 }: {
   lines: QuoteLine[]
   rules: PricingRules
   lowMarginPercent: number
+  /** A sent quote: values only, no line actions. */
+  readOnly?: boolean
   onChange: (lines: QuoteLine[]) => void
 }) {
   const update = (id: string, patch: Partial<QuoteLine>) =>
@@ -161,14 +164,14 @@ export function QuoteLines({
                     ) : (
                       <>
                         <Badge variant="secondary">{line.pricing === "markup" ? "Manual" : "From price"}</Badge>
-                        <Tooltip>
+                        {readOnly ? null : <Tooltip>
                           <TooltipTrigger asChild>
                             <Button type="button" size="icon-xs" variant="ghost" aria-label={`Use the tier markup for ${label}`} onClick={() => update(line.id, { pricing: "tier" })}>
                               <IconArrowBackUp />
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent>Use the tier markup</TooltipContent>
-                        </Tooltip>
+                        </Tooltip>}
                       </>
                     )}
                   </div>
@@ -187,7 +190,7 @@ export function QuoteLines({
                 <Field label="Amount">
                   <p className="flex h-9 items-center justify-end text-sm font-medium tabular-nums sm:h-8">{formatRands(lineAmount(line.quantity, line.unit_price_cents))}</p>
                 </Field>
-                <div className="flex items-end justify-end md:items-start">
+                <div className={cn("flex items-end justify-end md:items-start", readOnly && "invisible")}>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button type="button" size="icon-sm" variant="ghost" aria-label={`Actions for ${label}`}>
@@ -223,10 +226,12 @@ export function QuoteLines({
           })}
         </ol>
       </div>
-      <Button type="button" size="sm" variant="outline" disabled={lines.length >= 100} onClick={() => onChange([...lines, newLine(rules)])}>
-        <IconPlus />
-        Add line
-      </Button>
+      {readOnly ? null : (
+        <Button type="button" size="sm" variant="outline" disabled={lines.length >= 100} onClick={() => onChange([...lines, newLine(rules)])}>
+          <IconPlus />
+          Add line
+        </Button>
+      )}
     </div>
   )
 }

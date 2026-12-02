@@ -1,3 +1,4 @@
+import type { BidOutcome, BidStage } from "@/lib/workspace/types"
 export const QUOTE_STATUSES = ["draft", "sent", "accepted", "declined"] as const
 export type QuoteStatus = (typeof QUOTE_STATUSES)[number]
 export const QUOTE_STATUS_LABELS: Record<QuoteStatus, string> = {
@@ -130,7 +131,16 @@ export type ProfileResult =
 export type QuoteClient = { id: string; name: string; email: string; address: string }
 
 /** The bid a quote belongs to, as shown on the quote. */
-export type QuoteBidLink = { id: string; title: string; tender_no: string | null; buyer_name: string | null }
+export type QuoteBidLink = {
+  id: string
+  title: string
+  tender_no: string | null
+  buyer_name: string | null
+  /** Present on the quote's own bid, so the editor can offer to move it. */
+  stage?: BidStage
+  outcome?: BidOutcome | null
+  version?: number
+}
 
 /** Other revisions of the same quote number. */
 export type QuoteRevision = Pick<Quote, "id" | "revision" | "status" | "issue_date" | "total_cents">

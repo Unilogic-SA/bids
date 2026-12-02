@@ -26,6 +26,7 @@ import type {
   WorkspaceEntry
 } from "@/lib/workspace/types"
 import { BidStageMenu } from "./bid-stage-menu"
+import { BidQuoteChip } from "@/components/quotes/bid-quote-chip"
 type Props = {
   selectionDisabled: boolean
   onBulkComplete: () => void
@@ -156,12 +157,15 @@ export function WorkspaceList(props: Props) {
                         <span className="hidden md:inline"> · {bid.tender.tender_no}</span>
                       ) : null}
                     </p>
-                    {bid.checklist.length ? (
-                      <p className="mt-1 text-xs tabular-nums text-muted-foreground">
-                        {bid.checklist.filter((item) => item.completed).length}/
-                        {bid.checklist.length} complete
-                      </p>
-                    ) : null}
+                    <div className="mt-1 flex flex-wrap items-center gap-2 empty:hidden">
+                      {bid.checklist.length ? (
+                        <span className="text-xs tabular-nums text-muted-foreground">
+                          {bid.checklist.filter((item) => item.completed).length}/
+                          {bid.checklist.length} complete
+                        </span>
+                      ) : null}
+                      <BidQuoteChip bidId={bid.id} />
+                    </div>
                     <div className="mt-1">
                       <BidSignals bid={bid} now={props.now} />
                     </div>

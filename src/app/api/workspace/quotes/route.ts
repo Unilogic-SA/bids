@@ -4,6 +4,7 @@ import { ACCOUNT_CACHE_HEADERS } from "@/lib/auth/session"
 import {
   quotesClient,
   readBidOptions,
+  readBidQuoteMap,
   readBidQuotes,
   readQuote,
   readQuoteClients,
@@ -26,6 +27,7 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
  * - `?company=<id>&settings=1`: the quote profile and saved clients.
  * - `?company=<id>&bid=<id>`: quotes linked to one bid.
  * - `?company=<id>&bids=1`: bids a quote can be linked to.
+ * - `?company=<id>&bidQuotes=1`: the latest quote on each bid.
  */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams
@@ -44,6 +46,7 @@ export async function GET(request: NextRequest) {
       return json({ quote, profile, clients, ...(await readQuoteContext(client, quote)), owner: client.owner })
     }
     if (bidId) return json({ quotes: await readBidQuotes(client, bidId) })
+    if (params.get("bidQuotes") === "1") return json({ quotes: await readBidQuoteMap(client) })
     if (params.get("bids") === "1") return json({ bids: await readBidOptions(client) })
     if (params.get("settings") === "1") {
       const [profile, clients] = await Promise.all([readQuoteProfile(client), readQuoteClients(client)])

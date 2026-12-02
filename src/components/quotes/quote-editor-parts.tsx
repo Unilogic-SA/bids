@@ -114,7 +114,7 @@ export function BidLink({
     ? bids.filter((item) => `${item.title} ${item.tender_no ?? ""} ${item.buyer_name ?? ""}`.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 30)
     : []
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
+    <div className="flex min-w-0 items-center gap-2 text-sm">
       <IconBriefcase className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       {bid ? (
         <Link href={`/workspace?bid=${bid.id}`} className="min-w-0 truncate underline-offset-4 hover:underline" title={bid.title}>
@@ -126,7 +126,7 @@ export function BidLink({
       )}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button type="button" size="sm" variant="ghost" className="h-7">
+          <Button type="button" size="sm" variant="ghost" className="h-7 shrink-0">
             <IconLink />
             {bid ? "Change" : "Link to a bid"}
           </Button>
