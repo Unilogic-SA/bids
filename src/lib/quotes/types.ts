@@ -69,6 +69,10 @@ export type Quote = {
   vat_cents: number
   total_cents: number
   sent_at: string | null
+  /** Optional link to a bid in the same workspace. */
+  workspace_bid_id: string | null
+  /** 1 for the original; a revision keeps the number and counts up. */
+  revision: number
   version: number
   created_at: string
   updated_at: string
@@ -87,6 +91,7 @@ export type QuotePatch = Partial<
     | "notes"
     | "vat_rate"
     | "lines"
+    | "workspace_bid_id"
   >
 >
 
@@ -94,6 +99,8 @@ export type QuoteSummary = Pick<
   Quote,
   | "id"
   | "number"
+  | "revision"
+  | "workspace_bid_id"
   | "status"
   | "issue_date"
   | "valid_until"
@@ -118,3 +125,15 @@ export type QuoteResult =
 export type ProfileResult =
   | { ok: true; profile: QuoteProfile }
   | { ok: false; code: "invalid" | "unauthorized" | "unavailable"; message: string }
+
+/** A saved client (address book entry) in a workspace. */
+export type QuoteClient = { id: string; name: string; email: string; address: string }
+
+/** The bid a quote belongs to, as shown on the quote. */
+export type QuoteBidLink = { id: string; title: string; tender_no: string | null; buyer_name: string | null }
+
+/** Other revisions of the same quote number. */
+export type QuoteRevision = Pick<Quote, "id" | "revision" | "status" | "issue_date" | "total_cents">
+
+/** A quote as listed on a bid. */
+export type BidQuote = Pick<Quote, "id" | "number" | "revision" | "status" | "issue_date" | "valid_until" | "total_cents">

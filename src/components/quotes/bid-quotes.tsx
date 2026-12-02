@@ -1,0 +1,86 @@
+"use client"
+import Link from "next/link"
+import { useEffect, useState } from "react"
+import { IconPlus } from "@tabler/icons-react"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
+import { createQuote } from "@/lib/quotes/actions"
+import { formatRands } from "@/lib/quotes/pricing"
+import { formatQuoteDate, isExpired, quoteLabel } from "@/lib/quotes/presentation"
+import type { BidQuote } from "@/lib/quotes/types"
+import { QuoteStatusLabel } from "./quote-status"
+
+/**
+ * The Quotes section of a bid: quotes linked to it, and a button that starts
+ * a quote with the buyer and tender already filled in. `navigate` must save
+ * anything pending in the bid before it leaves.
+ */
+export function BidQuotes({ companyId, bidId, disabled, navigate }: { companyId: string; bidId: string; disabled: boolean; navigate: (href: string) => void }) {
+  const [quotes, setQuotes] = useState<BidQuote[] | "error" | null>(null)
+  const [creating, setCreating] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, bid: bidId })}`, { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Quotes unavailable")
+        setQuotes(((await response.json()) as { quotes: BidQuote[] }).quotes)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setQuotes("error")
+      })
+    return () => controller.abort()
+  }, [companyId, bidId])
+
+  const create = async () => {
+    setCreating(true)
+    const result = await createQuote(companyId, null, bidId).catch(() => ({ ok: false as const, message: "The quote could not be created. Try again." }))
+    setCreating(false)
+    if (!result.ok) return void toast.error(result.message)
+    navigate(`/workspace/quotes/${result.quote.id}`)
+  }
+
+  return (
+    <section className="space-y-3 border-t pt-5" aria-labelledby="bid-quotes">
+      <div className="flex items-center justify-between gap-2">
+        <h3 id="bid-quotes" className="text-sm font-medium">Quotes</h3>
+        <Button size="sm" variant="outline" className="h-10 sm:h-8" onClick={create} disabled={disabled || creating}>
+          {creating ? <Spinner /> : <IconPlus />}
+          Create quote
+        </Button>
+      </div>
+      {quotes === null ? (
+        <Skeleton className="h-8 w-full" />
+      ) : quotes === "error" ? (
+        <p className="text-xs text-muted-foreground">Quotes for this bid could not be loaded.</p>
+      ) : quotes.length ? (
+        <ul className="divide-y rounded-md border">
+          {quotes.map((quote) => (
+            <li key={quote.id}>
+              <Link
+                href={`/workspace/quotes/${quote.id}`}
+                onClick={(event) => {
+                  event.preventDefault()
+                  navigate(`/workspace/quotes/${quote.id}`)
+                }}
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 text-xs hover:bg-muted/50"
+              >
+                <span className="flex items-center gap-2">
+                  <span className="font-medium tabular-nums">Quote {quoteLabel(quote)}</span>
+                  <QuoteStatusLabel status={quote.status} expired={isExpired(quote)} />
+                </span>
+                <span className="flex items-center gap-3 text-muted-foreground">
+                  <span>{formatQuoteDate(quote.issue_date)}</span>
+                  <span className="font-medium tabular-nums text-foreground">{formatRands(quote.total_cents)}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-xs text-muted-foreground">No quotes yet. Create one with the buyer and tender already filled in.</p>
+      )}
+    </section>
+  )
+}

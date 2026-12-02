@@ -38,7 +38,8 @@ export const quotePatchSchema = z
     client_address: z.string().max(1000).optional(),
     notes: z.string().max(2000).optional(),
     vat_rate: z.number().min(0).max(100).nullable().optional(),
-    lines: quoteLinesSchema.optional()
+    lines: quoteLinesSchema.optional(),
+    workspace_bid_id: z.uuid().nullable().optional()
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, "No changes supplied")
@@ -88,3 +89,11 @@ export const quoteListParamsSchema = z.object({
   status: z.enum(["all", ...QUOTE_STATUSES]).catch("all"),
   page: z.coerce.number().int().min(1).max(2000).catch(1)
 })
+
+export const quoteClientSchema = z
+  .object({
+    name: z.string().trim().min(1, "Enter the client's name").max(200),
+    email: z.string().trim().max(254),
+    address: z.string().max(1000)
+  })
+  .strict()

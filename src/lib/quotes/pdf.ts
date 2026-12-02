@@ -1,5 +1,5 @@
 import { formatPercent, formatQuantity, formatRands, lineAmount, quoteTotals } from "./pricing"
-import { formatQuoteDate } from "./presentation"
+import { formatQuoteDate, quoteLabel } from "./presentation"
 import type { Quote, QuoteProfile } from "./types"
 
 /**
@@ -7,7 +7,8 @@ import type { Quote, QuoteProfile } from "./types"
  * this shape, so supplier cost, markup and margin cannot reach it.
  */
 export type CustomerQuote = {
-  number: number
+  /** "110958", or "110958 Rev 2". */
+  number: string
   issueDate: string
   validUntil: string
   subject: string
@@ -29,7 +30,7 @@ const lines = (value: string) =>
 export function customerQuote(quote: Quote, profile: QuoteProfile): CustomerQuote {
   const totals = quoteTotals(quote.lines, quote.vat_rate)
   return {
-    number: quote.number,
+    number: quoteLabel(quote),
     issueDate: formatQuoteDate(quote.issue_date),
     validUntil: formatQuoteDate(quote.valid_until),
     subject: quote.subject.trim(),

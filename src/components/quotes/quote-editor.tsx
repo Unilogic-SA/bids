@@ -10,7 +10,8 @@ import {
   IconDownload,
   IconEye,
   IconPencil,
-  IconTrash
+  IconTrash,
+  IconVersions
 } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -39,34 +40,55 @@ import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
-import { createQuote, deleteQuote, updateQuote } from "@/lib/quotes/actions"
+import { createQuote, deleteQuote, reviseQuote, updateQuote } from "@/lib/quotes/actions"
+import { canonicalLine, sameValue } from "@/lib/quotes/lines"
 import { customerQuote } from "@/lib/quotes/pdf"
 import { formatPercent, formatRands, isLowMargin, parsePercent, priceLine, quoteTotals } from "@/lib/quotes/pricing"
-import { isExpired, quoteBreakdown, quoteFileName } from "@/lib/quotes/presentation"
-import { QUOTE_STATUSES, type Quote, type QuotePatch, type QuoteProfile } from "@/lib/quotes/types"
+import { formatQuoteDate, isExpired, quoteBreakdown, quoteFileName, quoteLabel } from "@/lib/quotes/presentation"
+import {
+  QUOTE_STATUSES,
+  type Quote,
+  type QuoteBidLink,
+  type QuoteClient,
+  type QuotePatch,
+  type QuoteProfile,
+  type QuoteRevision
+} from "@/lib/quotes/types"
 import { cn } from "@/lib/utils"
+import { BidLink, ClientPicker, PasteLines, TargetTotal } from "./quote-editor-parts"
 import { QuoteLines } from "./quote-lines"
 import { QuotePreview } from "./quote-preview"
 import { QuoteStatusLabel } from "./quote-status"
 import { QuotesShell } from "./quotes-shell"
 import { WorkspaceSections } from "./workspace-sections"
 
-const EDITABLE = ["status", "issue_date", "valid_until", "subject", "client_name", "client_email", "client_address", "notes", "vat_rate", "lines"] as const
+const EDITABLE = ["status", "issue_date", "valid_until", "subject", "client_name", "client_email", "client_address", "notes", "vat_rate", "lines", "workspace_bid_id"] as const
 type Editable = (typeof EDITABLE)[number]
 type SaveState = "saved" | "pending" | "saving" | "error" | "conflict"
 
+/**
+ * The fields that differ. Lines are compared in one canonical shape: the
+ * database returns jsonb keys in its own order, and comparing raw JSON once
+ * made the editor re-save the same quote forever (1 Dec 2026).
+ */
 function diff(saved: Quote, draft: Quote): QuotePatch {
   const patch: Record<string, unknown> = {}
-  for (const key of EDITABLE) if (JSON.stringify(saved[key]) !== JSON.stringify(draft[key])) patch[key] = draft[key]
+  for (const key of EDITABLE) {
+    const before = key === "lines" ? saved.lines.map(canonicalLine) : saved[key]
+    const after = key === "lines" ? draft.lines.map(canonicalLine) : draft[key]
+    if (!sameValue(before, after)) patch[key] = after
+  }
   return patch as QuotePatch
 }
+
+type Loaded = { quote: Quote; profile: QuoteProfile; clients: QuoteClient[]; revisions: QuoteRevision[]; bid: QuoteBidLink | null }
 
 export function QuoteEditorPage({ id }: { id: string }) {
   return <QuotesShell next={`/workspace/quotes/${id}`}>{(context) => <QuoteLoader key={`${context.companyId}:${id}`} id={id} {...context} />}</QuotesShell>
 }
 
 function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspaceName: string; owner: boolean }) {
-  const [state, setState] = useState<{ quote: Quote; profile: QuoteProfile } | "missing" | "error" | null>(null)
+  const [state, setState] = useState<Loaded | "missing" | "error" | null>(null)
   const [retry, setRetry] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
@@ -74,7 +96,7 @@ function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspa
       .then(async (response) => {
         if (response.status === 404) return setState("missing")
         if (!response.ok) throw new Error("Quote unavailable")
-        setState((await response.json()) as { quote: Quote; profile: QuoteProfile })
+        setState((await response.json()) as Loaded)
       })
       .catch(() => {
         if (!controller.signal.aborted) setState("error")
@@ -110,19 +132,36 @@ function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspa
         </AlertDescription>
       </Alert>
     )
-  return <QuoteEditor companyId={companyId} initial={state.quote} profile={state.profile} />
+  return <QuoteEditor companyId={companyId} initial={state.quote} profile={state.profile} initialClients={state.clients} revisions={state.revisions} initialBid={state.bid} />
 }
 
-function QuoteEditor({ companyId, initial, profile }: { companyId: string; initial: Quote; profile: QuoteProfile }) {
+function QuoteEditor({
+  companyId,
+  initial,
+  profile,
+  initialClients,
+  revisions,
+  initialBid
+}: {
+  companyId: string
+  initial: Quote
+  profile: QuoteProfile
+  initialClients: QuoteClient[]
+  revisions: QuoteRevision[]
+  initialBid: QuoteBidLink | null
+}) {
   const router = useRouter()
+  const [clients, setClients] = useState(initialClients)
+  const [bid, setBid] = useState(initialBid)
   const [saved, setSaved] = useState(initial)
   const [draft, setDraft] = useState(initial)
   const [saveState, setSaveState] = useState<SaveState>("saved")
   const [conflict, setConflict] = useState<Quote | null>(null)
   const [preview, setPreview] = useState(false)
-  const [busy, setBusy] = useState<"pdf" | "duplicate" | "delete" | null>(null)
+  const [busy, setBusy] = useState<"pdf" | "duplicate" | "revise" | "delete" | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const inFlight = useRef<Promise<boolean> | null>(null)
+  const stuck = useRef(false)
   const [settled, setSettled] = useState(0)
   const latest = useRef({ saved, draft })
   useEffect(() => {
@@ -152,6 +191,13 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
           latest.current = { saved: result.quote, draft: latest.current.draft }
           setSaved(result.quote)
           const remaining = diff(result.quote, latest.current.draft)
+          // A save that leaves the same patch behind made no progress; stop
+          // instead of saving again forever.
+          if (sameValue(remaining, patch)) {
+            stuck.current = true
+            setSaveState("error")
+            return false
+          }
           setSaveState(Object.keys(remaining).length ? "pending" : "saved")
           return true
         }
@@ -190,7 +236,7 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
 
   // Autosave shortly after the last change; one save at a time.
   useEffect(() => {
-    if (!dirty || saveState === "conflict" || saveState === "saving") return
+    if (!dirty || saveState === "conflict" || saveState === "saving" || (saveState === "error" && stuck.current)) return
     const timer = setTimeout(() => void save(), saveState === "error" ? 5000 : 700)
     return () => clearTimeout(timer)
   }, [draft, dirty, saveState, settled, save])
@@ -203,6 +249,7 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
   }, [dirty])
 
   const change = <K extends Editable>(key: K, value: Quote[K]) => {
+    stuck.current = false
     setDraft((current) => ({ ...current, [key]: value }))
     setSaveState((current) => (current === "conflict" ? current : "pending"))
   }
@@ -228,11 +275,17 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
       const url = URL.createObjectURL(blob)
       const link = document.createElement("a")
       link.href = url
-      link.download = quoteFileName(draft.number)
+      link.download = quoteFileName(draft)
       document.body.appendChild(link)
       link.click()
       link.remove()
       setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      if (draft.status === "draft")
+        toast.success(`Quote ${quoteLabel(draft)} downloaded`, {
+          description: "Sending it to the client? Mark it as sent so the list shows it.",
+          action: { label: "Mark as sent", onClick: () => change("status", "sent") },
+          duration: 10_000
+        })
     } catch {
       toast.error("The PDF could not be created. Check your connection and try again.")
     } finally {
@@ -267,6 +320,29 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
     router.push(`/workspace/quotes/${result.quote.id}`)
   }
 
+  const revise = async () => {
+    if (busy) return
+    setBusy("revise")
+    if (!(await flush())) {
+      setBusy(null)
+      toast.error("Save your changes before creating a revision.")
+      return
+    }
+    const result = await reviseQuote(companyId, draft.id).catch(() => ({ ok: false as const, message: "The revision could not be created. Try again." }))
+    setBusy(null)
+    if (!result.ok) {
+      toast.error(result.message)
+      return
+    }
+    toast.success(`Quote ${quoteLabel(result.quote)} created as a draft`)
+    router.push(`/workspace/quotes/${result.quote.id}`)
+  }
+
+  const linkBid = (next: QuoteBidLink | null) => {
+    setBid(next)
+    change("workspace_bid_id", next?.id ?? null)
+  }
+
   const remove = async () => {
     if (busy) return
     setBusy("delete")
@@ -277,12 +353,14 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
       return
     }
     setConfirmDelete(false)
-    toast.success(`Quote ${saved.number} deleted`)
+    toast.success(`Quote ${quoteLabel(saved)} deleted`)
     router.push("/workspace/quotes")
   }
 
   const expired = isExpired(draft)
   const missingDetails = !profile.business_name
+  const latestRevision = revisions.reduce((max, item) => Math.max(max, item.revision), draft.revision)
+  const newer = revisions.find((item) => item.revision === latestRevision && item.revision > draft.revision)
 
   return (
     <div className="space-y-5 pb-24 lg:pb-0">
@@ -298,7 +376,22 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 className="text-2xl font-semibold tracking-tight tabular-nums">Quote {draft.number}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight tabular-nums">Quote {quoteLabel(draft)}</h1>
+            {revisions.length > 1 ? (
+              <Select value={draft.id} onValueChange={(id) => router.push(`/workspace/quotes/${id}`)}>
+                <SelectTrigger size="sm" className="h-9 w-auto cursor-pointer sm:h-7" aria-label="Revisions of this quote">
+                  <IconVersions />
+                  <SelectValue>Revision {draft.revision} of {latestRevision}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {revisions.map((item) => (
+                    <SelectItem key={item.id} value={item.id} className="cursor-pointer">
+                      {item.revision === 1 ? "Original" : `Revision ${item.revision}`} · {formatQuoteDate(item.issue_date)} · {formatRands(item.total_cents)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : null}
             <Select value={draft.status} onValueChange={(value) => change("status", value as Quote["status"])}>
               <SelectTrigger size="sm" className="h-9 w-36 cursor-pointer sm:h-7" aria-label="Quote status">
                 <SelectValue>
@@ -313,7 +406,10 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
                 ))}
               </SelectContent>
             </Select>
-            <SaveIndicator state={saveState} onRetry={() => void save()} />
+            <SaveIndicator state={saveState} onRetry={() => {
+              stuck.current = false
+              void save()
+            }} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -342,9 +438,13 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
                   <IconClipboardText />
                   Copy breakdown for ClickUp
                 </DropdownMenuItem>
+                <DropdownMenuItem onSelect={revise} disabled={busy !== null}>
+                  <IconVersions />
+                  New revision
+                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={duplicate} disabled={busy !== null}>
                   <IconCopy />
-                  Duplicate quote
+                  Duplicate as a new quote
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}>
@@ -372,6 +472,28 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
           </AlertDescription>
         </Alert>
       ) : null}
+      {newer ? (
+        <Alert>
+          <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span>This is an earlier version. Revision {newer.revision} is the latest.</span>
+            <Button asChild size="sm" variant="outline">
+              <Link href={`/workspace/quotes/${newer.id}`}>Open revision {newer.revision}</Link>
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : saved.status !== "draft" && !newer ? (
+        <Alert>
+          <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span>
+              This quote is marked {saved.status}. To change prices or lines after the client has it, create a revision so the original stays as sent.
+            </span>
+            <Button size="sm" variant="outline" onClick={revise} disabled={busy !== null}>
+              {busy === "revise" ? <Spinner /> : <IconVersions />}
+              New revision
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
       {missingDetails ? (
         <Alert>
           <AlertDescription>
@@ -390,13 +512,27 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
           ) : (
             <>
               <section className="space-y-4" aria-labelledby="quote-details">
-                <h2 id="quote-details" className="text-sm font-semibold">Client and details</h2>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 id="quote-details" className="text-sm font-semibold">Client and details</h2>
+                  <BidLink companyId={companyId} bid={bid} onChange={linkBid} />
+                </div>
                 <div className="grid gap-4 md:grid-cols-2">
-                  <div className="grid gap-1.5">
+                  <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-name">Client</Label>
-                    <Input id="client-name" value={draft.client_name} maxLength={200} onChange={(event) => change("client_name", event.target.value)} className="h-10 sm:h-8" placeholder="Organisation name" />
+                    <Input id="client-name" value={draft.client_name} maxLength={200} onChange={(event) => change("client_name", event.target.value)} className="h-10 sm:h-8" placeholder="Organisation name" autoComplete="off" />
+                    <ClientPicker
+                      companyId={companyId}
+                      clients={clients}
+                      value={{ name: draft.client_name, email: draft.client_email, address: draft.client_address }}
+                      onPick={(client) => {
+                        change("client_name", client.name)
+                        change("client_email", client.email)
+                        change("client_address", client.address)
+                      }}
+                      onSaved={(client) => setClients((current) => [...current.filter((item) => item.id !== client.id), client].sort((a, b) => a.name.localeCompare(b.name)))}
+                    />
                   </div>
-                  <div className="grid gap-1.5">
+                  <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-email">Client email</Label>
                     <Input id="client-email" type="email" value={draft.client_email} maxLength={254} onChange={(event) => change("client_email", event.target.value)} className="h-10 sm:h-8" />
                   </div>
@@ -440,7 +576,15 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
                     <h2 id="quote-lines" className="text-sm font-semibold">Lines</h2>
                     <p className="text-xs text-muted-foreground">Shaded fields are internal and never appear on the PDF.</p>
                   </div>
-                  {draft.lines.length ? <ApplyMarkup onApply={(percent) => change("lines", draft.lines.map((line) => priceLine(percent === null ? { ...line, pricing: "tier" } : { ...line, pricing: "markup", markup_percent: percent }, rules)))} /> : null}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <PasteLines rules={rules} room={100 - draft.lines.length} onAdd={(added) => change("lines", [...draft.lines, ...added])} />
+                    {draft.lines.length ? (
+                      <>
+                        <TargetTotal lines={draft.lines} rules={rules} onApply={(lines) => change("lines", lines)} />
+                        <ApplyMarkup onApply={(percent) => change("lines", draft.lines.map((line) => priceLine(percent === null ? { ...line, pricing: "tier" } : { ...line, pricing: "markup", markup_percent: percent }, rules)))} />
+                      </>
+                    ) : null}
+                  </div>
                 </div>
                 <QuoteLines lines={draft.lines} rules={rules} lowMarginPercent={profile.low_margin_percent} onChange={(lines) => change("lines", lines)} />
               </section>
@@ -502,8 +646,12 @@ function QuoteEditor({ companyId, initial, profile }: { companyId: string; initi
       <Dialog open={confirmDelete} onOpenChange={(open) => !busy && setConfirmDelete(open)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete quote {saved.number}?</DialogTitle>
-            <DialogDescription>The quote and its lines are removed for everyone in this workspace. Its number is not reused.</DialogDescription>
+            <DialogTitle>Delete quote {quoteLabel(saved)}?</DialogTitle>
+            <DialogDescription>
+              {saved.revision > 1 || revisions.length > 1
+                ? "This version and its lines are removed for everyone in this workspace. Other revisions stay."
+                : "The quote and its lines are removed for everyone in this workspace. Its number is not reused."}
+            </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmDelete(false)} disabled={busy === "delete"}>Cancel</Button>

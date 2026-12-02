@@ -2,8 +2,8 @@
 import { z } from "zod"
 import { VERSION_CONFLICT } from "@/lib/supabase/errors"
 import { normalizeProfile, normalizeQuote, quotesClient } from "./query"
-import { quotePatchSchema, quoteProfileSchema } from "./validation"
-import type { ProfileResult, QuotePatch, QuoteProfileInput, QuoteResult } from "./types"
+import { quoteClientSchema, quotePatchSchema, quoteProfileSchema } from "./validation"
+import type { ProfileResult, QuoteClient, QuotePatch, QuoteProfileInput, QuoteResult } from "./types"
 
 const unavailable = (message = "Your quote could not be saved. Please retry."): QuoteResult => ({
   ok: false,
@@ -16,20 +16,38 @@ const signedOut = (): QuoteResult => ({
   message: "Your account changed or quotes are not available in this workspace. Sign in and try again."
 })
 
-export async function createQuote(companyId: string, sourceId: string | null = null): Promise<QuoteResult> {
-  if (sourceId !== null && !z.uuid().safeParse(sourceId).success)
+/** A new quote: blank, a copy of `sourceId`, or started from the bid `bidId`. */
+export async function createQuote(companyId: string, sourceId: string | null = null, bidId: string | null = null): Promise<QuoteResult> {
+  if ((sourceId !== null && !z.uuid().safeParse(sourceId).success) || (bidId !== null && !z.uuid().safeParse(bidId).success))
     return { ok: false, code: "invalid", message: "Invalid quote." }
   try {
     const client = await quotesClient(companyId)
     if (!client) return signedOut()
     const { data, error } = await client.supabase.rpc("create_workspace_quote", {
       p_company_id: client.companyId,
-      p_source: sourceId
+      p_source: sourceId,
+      p_bid: bidId
     })
     if (error) return unavailable("The quote could not be created. Please retry.")
     return { ok: true, quote: normalizeQuote(data) }
   } catch {
     return unavailable("The quote could not be created. Please retry.")
+  }
+}
+
+/** A new revision of `sourceId`: same number, next revision, a draft dated today. */
+export async function reviseQuote(companyId: string, sourceId: string): Promise<QuoteResult> {
+  if (!z.uuid().safeParse(sourceId).success) return { ok: false, code: "invalid", message: "Invalid quote." }
+  try {
+    const client = await quotesClient(companyId)
+    if (!client) return signedOut()
+    const { data, error } = await client.supabase.rpc("revise_workspace_quote", { p_company_id: client.companyId, p_source: sourceId })
+    if (error?.code === VERSION_CONFLICT)
+      return { ok: false, code: "conflict", message: "Someone else just revised this quote. Reload it and try again." }
+    if (error) return unavailable("The revision could not be created. Please retry.")
+    return { ok: true, quote: normalizeQuote(data) }
+  } catch {
+    return unavailable("The revision could not be created. Please retry.")
   }
 }
 
@@ -109,5 +127,40 @@ export async function saveQuoteProfile(companyId: string, profile: QuoteProfileI
     return { ok: true, profile: normalizeProfile(data) }
   } catch {
     return { ok: false, code: "unavailable", message: "Quote settings could not be saved. Please retry." }
+  }
+}
+
+export type ClientResult = { ok: true; client: QuoteClient } | { ok: false; message: string }
+
+/** Save a client by name; saving the same name again updates it. */
+export async function saveQuoteClient(companyId: string, input: Omit<QuoteClient, "id">): Promise<ClientResult> {
+  const parsed = quoteClientSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message }
+  try {
+    const client = await quotesClient(companyId)
+    if (!client) return { ok: false, message: "Sign in again to save clients." }
+    const { data, error } = await client.supabase.rpc("save_workspace_quote_client", {
+      p_company_id: client.companyId,
+      p_name: parsed.data.name,
+      p_email: parsed.data.email,
+      p_address: parsed.data.address
+    })
+    if (error) return { ok: false, message: /limit/i.test(error.message) ? "This workspace has 1 000 saved clients. Remove some first." : "The client could not be saved. Please retry." }
+    const row = data as QuoteClient
+    return { ok: true, client: { id: row.id, name: row.name, email: row.email, address: row.address } }
+  } catch {
+    return { ok: false, message: "The client could not be saved. Please retry." }
+  }
+}
+
+export async function deleteQuoteClient(companyId: string, id: string): Promise<{ ok: boolean; message?: string }> {
+  if (!z.uuid().safeParse(id).success) return { ok: false, message: "Invalid client." }
+  try {
+    const client = await quotesClient(companyId)
+    if (!client) return { ok: false, message: "Sign in again to remove clients." }
+    const { error } = await client.supabase.from("workspace_quote_clients").delete().eq("company_id", client.companyId).eq("id", id)
+    return error ? { ok: false, message: "The client could not be removed. Please retry." } : { ok: true }
+  } catch {
+    return { ok: false, message: "The client could not be removed. Please retry." }
   }
 }

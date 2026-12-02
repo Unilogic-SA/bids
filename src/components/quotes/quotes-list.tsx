@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { IconPlus, IconSearch, IconSettings } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Input } from "@/components/ui/input"
@@ -14,7 +15,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { createQuote } from "@/lib/quotes/actions"
 import { formatPercent, formatRands } from "@/lib/quotes/pricing"
-import { formatQuoteDate, isExpired } from "@/lib/quotes/presentation"
+import { formatQuoteDate, isExpired, quoteLabel } from "@/lib/quotes/presentation"
 import { QUOTE_STATUSES, type QuoteListPage } from "@/lib/quotes/types"
 import { cn } from "@/lib/utils"
 import { QuoteStatusLabel } from "./quote-status"
@@ -181,7 +182,7 @@ function QuotesList({ companyId, workspaceName, owner }: { companyId: string; wo
             <EmptyDescription>
               {filtered
                 ? "Adjust your search or clear the filters."
-                : "Enter supplier costs, and the quote works out your selling price and margin."}
+                : "Enter supplier costs, and the quote works out your selling price and margin. You can also start a quote from any bid in your workspace."}
             </EmptyDescription>
           </EmptyHeader>
           {!filtered ? (
@@ -246,11 +247,16 @@ function QuotesTable({ data, onOpen }: { data: ListResponse; onOpen: (id: string
                     className="rounded-sm font-medium outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     onClick={(event) => event.stopPropagation()}
                   >
-                    {quote.number}
+                    {quoteLabel(quote)}
                   </Link>
                 </TableCell>
                 <TableCell className="col-span-2 row-start-2 min-w-0 whitespace-normal px-0 py-0 md:px-3 md:py-2.5">
-                  <p className="text-sm font-medium leading-snug wrap-anywhere">{quote.client_name || "No client yet"}</p>
+                  <p className="text-sm font-medium leading-snug wrap-anywhere">
+                    {quote.client_name || "No client yet"}
+                    {quote.workspace_bid_id ? (
+                      <Badge variant="outline" className="ml-2 align-middle text-[10px] font-normal">Bid</Badge>
+                    ) : null}
+                  </p>
                   {quote.subject ? <p className="line-clamp-1 text-xs text-muted-foreground wrap-anywhere">{quote.subject}</p> : null}
                 </TableCell>
                 <TableCell className="row-start-3 px-0 py-0 text-xs md:px-3 md:py-2.5">
