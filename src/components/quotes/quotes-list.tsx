@@ -14,15 +14,14 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { createQuote } from "@/lib/quotes/actions"
-import { formatPercent, formatRands, formatWholeRands } from "@/lib/quotes/pricing"
+import { formatPercent, formatRands } from "@/lib/quotes/pricing"
 import { formatQuoteDate, isExpired, quoteLabel } from "@/lib/quotes/presentation"
-import { quoteExpiry, type QuoteStats } from "@/lib/quotes/stats"
+import { quoteExpiry } from "@/lib/quotes/expiry"
 import { QUOTE_STATUSES, type QuoteListPage } from "@/lib/quotes/types"
-import { cn } from "@/lib/utils"
 import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
 import { QuotesHeading, QuotesShell } from "./quotes-shell"
 
-type ListResponse = QuoteListPage & { lowMarginPercent: number; configured: boolean; owner: boolean; stats?: QuoteStats }
+type ListResponse = QuoteListPage & { lowMarginPercent: number; configured: boolean; owner: boolean }
 
 export function QuotesListPage() {
   return <QuotesShell next="/workspace/quotes">{(context) => <QuotesList key={context.companyId} {...context} />}</QuotesShell>
@@ -115,7 +114,6 @@ function QuotesList({ companyId, workspaceName, owner }: { companyId: string; wo
           </AlertDescription>
         </Alert>
       ) : null}
-      {data?.stats && (data.stats.openCount || data.stats.acceptedMonthCount || data.stats.winRate !== null) ? <QuoteStatsStrip stats={data.stats} onOpen={() => navigate({ status: "sent" })} /> : null}
       <form
         className="flex flex-wrap items-center gap-3"
         onSubmit={(event) => {
@@ -294,37 +292,3 @@ function QuotesTable({ data, onOpen }: { data: ListResponse; onOpen: (id: string
   )
 }
 
-/** Open pipeline, this month's wins and the win rate, above the list. */
-function QuoteStatsStrip({ stats, onOpen }: { stats: QuoteStats; onOpen: () => void }) {
-  const tile = "grid min-w-0 gap-0.5 rounded-lg border px-3 py-2.5"
-  return (
-    <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
-      <div className={cn(tile, "relative transition-colors focus-within:ring-[3px] focus-within:ring-ring/50 hover:border-primary/30 hover:bg-muted/20")}>
-        <dt className="text-xs text-muted-foreground">
-          <button type="button" onClick={onOpen} className="cursor-pointer text-left outline-none after:absolute after:inset-0 after:content-['']">
-            Open with clients
-            <span className="sr-only">, show sent quotes</span>
-          </button>
-        </dt>
-        <dd className="text-lg font-semibold tabular-nums">{formatWholeRands(stats.openCents)}</dd>
-        <dd className={cn("text-xs", stats.expiringCount ? "font-medium text-warning" : "text-muted-foreground")}>
-          {stats.expiringCount
-            ? `${stats.expiringCount} expiring this week`
-            : `${stats.openCount} ${stats.openCount === 1 ? "quote" : "quotes"} sent`}
-        </dd>
-      </div>
-      <div className={tile}>
-        <dt className="text-xs text-muted-foreground">Accepted this month</dt>
-        <dd className="text-lg font-semibold tabular-nums">{formatWholeRands(stats.acceptedMonthCents)}</dd>
-        <dd className="text-xs text-muted-foreground">
-          {stats.acceptedMonthCount} {stats.acceptedMonthCount === 1 ? "quote" : "quotes"}
-        </dd>
-      </div>
-      <div className={cn(tile, "col-span-2 md:col-span-1")}>
-        <dt className="text-xs text-muted-foreground">Win rate</dt>
-        <dd className="text-lg font-semibold tabular-nums">{stats.winRate === null ? "–" : formatPercent(stats.winRate, 0)}</dd>
-        <dd className="text-xs text-muted-foreground">Accepted out of accepted and declined</dd>
-      </div>
-    </dl>
-  )
-}
