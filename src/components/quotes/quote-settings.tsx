@@ -14,7 +14,8 @@ import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { saveQuoteProfile } from "@/lib/quotes/actions"
 import { formatWholeRands, parsePercent, parseRandsToCents } from "@/lib/quotes/pricing"
-import type { QuoteProfile, QuoteProfileInput } from "@/lib/quotes/types"
+import type { QuoteClient, QuoteProfile, QuoteProfileInput } from "@/lib/quotes/types"
+import { SavedClients } from "./quote-editor-parts"
 import { QuotesHeading, QuotesShell } from "./quotes-shell"
 
 export function QuoteSettingsPage() {
@@ -164,6 +165,7 @@ function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName:
   const [retry, setRetry] = useState(0)
   const [saving, setSaving] = useState(false)
   const [dirty, setDirty] = useState(false)
+  const [clients, setClients] = useState<QuoteClient[]>([])
   const fileInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -171,8 +173,9 @@ function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName:
     fetch(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, settings: "1" })}`, { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Settings unavailable")
-        const body = (await response.json()) as { profile: QuoteProfile }
+        const body = (await response.json()) as { profile: QuoteProfile; clients?: QuoteClient[] }
         setState({ draft: toDraft(body.profile), error: false })
+        setClients(body.clients ?? [])
       })
       .catch(() => {
         if (!controller.signal.aborted) setState({ draft: null, error: true })
@@ -243,7 +246,7 @@ function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName:
         </div>
       ) : (
         <form
-          className="max-w-4xl space-y-8 pb-24"
+          className="max-w-4xl space-y-8 pb-8"
           onSubmit={(event) => {
             event.preventDefault()
             void save()
@@ -414,6 +417,13 @@ function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName:
           ) : null}
         </form>
       )}
+      {draft ? (
+        <div className="max-w-4xl border-t pt-8">
+          <Section title="Saved clients" description="Pick these on any quote to fill in the client. Everyone in the workspace can add and remove them.">
+            <SavedClients companyId={companyId} clients={clients} onChange={setClients} />
+          </Section>
+        </div>
+      ) : null}
     </>
   )
 }

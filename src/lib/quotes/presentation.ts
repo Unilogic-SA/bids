@@ -31,17 +31,22 @@ export function pricingLabel(line: Pick<QuoteLine, "pricing">) {
   return line.pricing === "tier" ? "Tier" : line.pricing === "markup" ? "Markup" : "Price"
 }
 
-export function quoteFileName(number: number) {
-  return `Quote ${number}.pdf`
+/** "110958", or "110958 Rev 2" for a revision. */
+export function quoteLabel(quote: Pick<Quote, "number" | "revision">) {
+  return quote.revision > 1 ? `${quote.number} Rev ${quote.revision}` : String(quote.number)
+}
+
+export function quoteFileName(quote: Pick<Quote, "number" | "revision">) {
+  return `Quote ${quoteLabel(quote)}.pdf`
 }
 
 /**
  * Plain-text breakdown for ClickUp, in the commercial calculator's format plus
  * the totals the calculator did not have.
  */
-export function quoteBreakdown(quote: Pick<Quote, "number" | "issue_date" | "client_name" | "subject" | "lines" | "vat_rate">, tiers: MarkupTier[]) {
+export function quoteBreakdown(quote: Pick<Quote, "number" | "revision" | "issue_date" | "client_name" | "subject" | "lines" | "vat_rate">, tiers: MarkupTier[]) {
   const totals = quoteTotals(quote.lines, quote.vat_rate)
-  const out: string[] = [`Quote ${quote.number}`, `Quote Date: ${formatQuoteDate(quote.issue_date)}`]
+  const out: string[] = [`Quote ${quoteLabel(quote)}`, `Quote Date: ${formatQuoteDate(quote.issue_date)}`]
   if (quote.client_name) out.push(`Client: ${quote.client_name}`)
   if (quote.subject) out.push(`Subject: ${quote.subject}`)
   out.push("")

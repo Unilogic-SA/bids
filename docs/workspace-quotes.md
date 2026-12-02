@@ -4,26 +4,27 @@ Quotes live under Workspace (`/workspace/quotes`). A quote belongs to the
 workspace (`companies` row), exactly like bids, and every verified member can
 create and edit quotes. Only the workspace owner changes quote settings.
 
-## Turning quotes on
+## Availability
 
-Quotes are off for every workspace. A trusted operator turns them on per
-workspace; there is no customer-facing switch:
+Quotes are on for every workspace, including new ones (since 2 December 2026).
+`companies.quotes_enabled` stays as a per-workspace kill switch that only a
+trusted operator can change:
 
 ```sql
-update public.companies set quotes_enabled = true where id = '<workspace id>';
+update public.companies set quotes_enabled = false where id = '<workspace id>';
 ```
 
-RLS on `workspace_quotes` and `workspace_quote_profiles` checks the flag, so
-turning it off hides the data without deleting it. The account snapshot reads
+RLS on every quote table checks the flag, so turning it off hides the data
+without deleting it. The account snapshot reads
 the flag with a separate, failure-tolerant query: if it fails (or the migration
 is not applied yet) Quotes is hidden and the rest of the account still loads.
 
 ## Deploy order
 
-1. Apply `supabase/migrations/20261201120000_workspace_quotes.sql` (additive:
-   one new `companies` column, two new tables, functions and policies).
+1. Apply the migrations in order: `20261201120000_workspace_quotes.sql`,
+   `20261201170000_stop_conflict_retry_loop.sql`,
+   `20261202090000_quotes_phase_two.sql` (bids, revisions, clients, on for all).
 2. Deploy the application.
-3. Set `quotes_enabled` for the workspaces that should see Quotes.
 
 Rolling back the application is safe; the tables simply go unused.
 
@@ -37,7 +38,15 @@ Rolling back the application is safe; the tables simply go unused.
   no VAT) and `lines` (jsonb, at most 100). Each line stores the supplier unit
   cost, the customer unit price and how the price was set (`tier`, `markup` or
   `price`), so a sent quote reprints identically even after tiers change.
-  Totals are recomputed by a trigger on every write.
+  Totals are recomputed by a trigger on every write. A save that changes
+  nothing is a no-op: the version does not move.
+- `workspace_bid_id` (optional) links a quote to a bid in the same workspace.
+  Deleting the bid keeps the quote and clears the link.
+- `revision` (1 for the original): a revision keeps the number, so the key is
+  `(company_id, number, revision)`. The list shows the latest revision of each
+  number; the editor switches between them.
+- `workspace_quote_clients`: saved clients per workspace, unique by name in any
+  case, editable by every member.
 
 Money is integer cents. Quantities allow two decimals. Line amounts are
 `round(quantity × unit price)`; the browser uses the same rounding
@@ -55,6 +64,29 @@ The default tiers are the commercial calculator's, by unit cost: under R10 000
 With the floor on (default), an item just above a tier limit never sells for
 less than the dearest item of the tier below. Any line can instead use a typed
 markup % or a typed unit price; the other value follows.
+
+## Working with bids
+
+A bid's panel lists its quotes and has **Create quote**, which fills the
+client with the tender's buyer and the subject with the tender number and
+title. In the editor, the quote's bid can be linked, changed or unlinked.
+
+## Editor tools
+
+- **Paste lines**: rows copied from Excel or Google Sheets (tab separated), read
+  by a header row or as Item / Description / Quantity / Unit cost. Priced by
+  tier (`src/lib/quotes/tools.ts`).
+- **Target total**: one markup across every costed line so the selling price
+  lands as close as rounding allows to the amount typed.
+- **New revision**: for a quote already sent; the original stays as it was.
+
+## Autosave
+
+The editor compares lines in one canonical shape (`src/lib/quotes/lines.ts`).
+Postgres returns jsonb keys in its own order; comparing raw JSON made the
+editor re-save one quote 789 times on 1 December 2026. If a save ever leaves
+the same changes behind, the editor stops and shows "Not saved" instead of
+saving again.
 
 ## PDF
 

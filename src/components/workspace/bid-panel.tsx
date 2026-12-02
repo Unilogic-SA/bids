@@ -54,6 +54,8 @@ import { cn } from "@/lib/utils"
 import { BidStageMenu } from "./bid-stage-menu"
 import { useWorkspace } from "./workspace-provider"
 import { ChecklistAutosave, type ChecklistSnapshot } from "@/lib/workspace/checklist-autosave"
+import { useAccount } from "@/components/account/account-provider"
+import { BidQuotes } from "@/components/quotes/bid-quotes"
 
 type Props = {
   opener?: HTMLElement | null
@@ -193,6 +195,7 @@ export function BidPanel(props: Props) {
         checklistState={checklistState}
         leaving={leaving || switching}
         onNavigate={() => { void leave(() => router.push(tenderHref(props.bid.tender))) }}
+        onOpen={(href) => { void leave(() => router.push(href)) }}
         onStage={(bid, stage) => { void autosave.flush().then(saved => {
           if (saved) props.onStage({ ...bid, version: autosave.getSnapshot().version }, stage)
         }) }}
@@ -271,13 +274,17 @@ function Preparation({
   autosave,
   checklistState,
   leaving,
-  onNavigate
+  onNavigate,
+  onOpen
 }: Props & {
   autosave: ChecklistAutosave
   checklistState: ChecklistSnapshot
   leaving: boolean
   onNavigate: () => void
+  onOpen: (href: string) => void
 }) {
+  const { account } = useAccount()
+  const quotesCompany = account.status === "signed-in" && account.workspace.quotesEnabled ? account.workspace.id : null
   const newItem = useRef<string | null>(null)
   const { items: shownChecklist, status } = checklistState
   const editDisabled = leaving || (pending && status !== "saving")
@@ -514,6 +521,7 @@ function Preparation({
           </Alert>
         ) : null}
       </section>
+      {quotesCompany ? <BidQuotes companyId={quotesCompany} bidId={bid.id} disabled={leaving} prepare={() => autosave.flush()} navigate={onOpen} /> : null}
       <div className="flex justify-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

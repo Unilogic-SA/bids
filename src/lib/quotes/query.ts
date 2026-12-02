@@ -1,6 +1,7 @@
 import { workspaceClient } from "@/lib/workspace/query"
 import { DEFAULT_MARKUP_TIERS } from "./pricing"
-import type { MarkupTier, Quote, QuoteLine, QuoteListPage, QuoteProfile } from "./types"
+import { canonicalLine } from "./lines"
+import type { BidQuote, MarkupTier, Quote, QuoteBidLink, QuoteClient, QuoteLine, QuoteListPage, QuoteProfile, QuoteRevision } from "./types"
 
 /**
  * A verified member of a workspace that has quotes switched on. The database
@@ -67,19 +68,15 @@ export function normalizeQuote(row: Record<string, unknown>): Quote {
   return {
     ...(row as unknown as Quote),
     number: Number(row.number),
+    revision: Number(row.revision ?? 1),
+    workspace_bid_id: (row.workspace_bid_id as string | null | undefined) ?? null,
     version: Number(row.version),
     vat_rate: row.vat_rate === null || row.vat_rate === undefined ? null : Number(row.vat_rate),
     cost_cents: Number(row.cost_cents),
     subtotal_cents: Number(row.subtotal_cents),
     vat_cents: Number(row.vat_cents),
     total_cents: Number(row.total_cents),
-    lines: ((row.lines as QuoteLine[]) || []).map((line) => ({
-      ...line,
-      quantity: Number(line.quantity),
-      unit_cost_cents: Number(line.unit_cost_cents),
-      unit_price_cents: Number(line.unit_price_cents),
-      markup_percent: line.markup_percent === null ? null : Number(line.markup_percent)
-    }))
+    lines: ((row.lines as QuoteLine[]) || []).map(canonicalLine)
   }
 }
 
@@ -124,6 +121,8 @@ export async function readQuotes(
     items: page.items.map((item) => ({
       ...item,
       number: Number(item.number),
+      revision: Number(item.revision ?? 1),
+      workspace_bid_id: item.workspace_bid_id ?? null,
       version: Number(item.version),
       cost_cents: Number(item.cost_cents),
       subtotal_cents: Number(item.subtotal_cents),
@@ -141,4 +140,68 @@ export async function readQuote(client: QuotesClient, id: string): Promise<Quote
     .maybeSingle()
   if (error) throw new Error("Quote could not be loaded")
   return data ? normalizeQuote(data) : null
+}
+
+function bidLink(row: { id: string; tender_snapshot: Record<string, unknown> | null }): QuoteBidLink {
+  const snapshot = row.tender_snapshot || {}
+  const text = (key: string) => (typeof snapshot[key] === "string" && (snapshot[key] as string).trim()) || null
+  return { id: row.id, title: text("title") || text("tender_no") || "Saved tender", tender_no: text("tender_no"), buyer_name: text("buyer_name") }
+}
+
+export async function readQuoteClients(client: QuotesClient): Promise<QuoteClient[]> {
+  const { data, error } = await client.supabase
+    .from("workspace_quote_clients")
+    .select("id,name,email,address")
+    .eq("company_id", client.companyId)
+    .order("name")
+    .limit(1000)
+  if (error) throw new Error("Clients could not be loaded")
+  return (data || []) as QuoteClient[]
+}
+
+/** What the editor shows around a quote: its other revisions and its bid. */
+export async function readQuoteContext(client: QuotesClient, quote: Quote) {
+  const [revisions, bid] = await Promise.all([
+    client.supabase
+      .from("workspace_quotes")
+      .select("id,revision,status,issue_date,total_cents")
+      .eq("company_id", client.companyId)
+      .eq("number", quote.number)
+      .order("revision"),
+    quote.workspace_bid_id
+      ? client.supabase.from("workspace_bids").select("id,tender_snapshot").eq("company_id", client.companyId).eq("id", quote.workspace_bid_id).maybeSingle()
+      : Promise.resolve({ data: null, error: null })
+  ])
+  if (revisions.error || bid.error) throw new Error("Quote could not be loaded")
+  return {
+    revisions: (revisions.data || []).map((row) => ({ ...row, revision: Number(row.revision), total_cents: Number(row.total_cents) })) as QuoteRevision[],
+    bid: bid.data ? bidLink(bid.data as { id: string; tender_snapshot: Record<string, unknown> | null }) : null
+  }
+}
+
+/** Quotes linked to one bid, newest first. */
+export async function readBidQuotes(client: QuotesClient, bidId: string): Promise<BidQuote[]> {
+  const { data, error } = await client.supabase
+    .from("workspace_quotes")
+    .select("id,number,revision,status,issue_date,valid_until,total_cents")
+    .eq("company_id", client.companyId)
+    .eq("workspace_bid_id", bidId)
+    .order("number", { ascending: false })
+    .order("revision", { ascending: false })
+    .limit(50)
+  if (error) throw new Error("Quotes could not be loaded")
+  return (data || []).map((row) => ({ ...row, number: Number(row.number), revision: Number(row.revision), total_cents: Number(row.total_cents) })) as BidQuote[]
+}
+
+/** Bids a quote can be linked to: everything not archived, most recent first. */
+export async function readBidOptions(client: QuotesClient): Promise<QuoteBidLink[]> {
+  const { data, error } = await client.supabase
+    .from("workspace_bids")
+    .select("id,tender_snapshot")
+    .eq("company_id", client.companyId)
+    .is("archived_at", null)
+    .order("updated_at", { ascending: false })
+    .limit(200)
+  if (error) throw new Error("Bids could not be loaded")
+  return (data || []).map((row) => bidLink(row as { id: string; tender_snapshot: Record<string, unknown> | null }))
 }
