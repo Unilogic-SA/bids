@@ -4,7 +4,18 @@
 // Every page cached here renders identical HTML for every visitor: account state
 // is loaded in the browser through /api/account/session.
 
-export const EDGE_CACHE_SECONDS = 300
+// A stored copy younger than this is served as is. An older one is still
+// served (stale-while-revalidate), and the page is re-rendered in the
+// background so the next visitor gets a fresh copy.
+export const EDGE_FRESH_SECONDS = 300
+
+// The longest a copy is kept and served while a fresh one renders. Tender
+// detail pages are a third of traffic, but each tender is viewed rarely, so a
+// 5-minute lifetime meant only ~4% of views were cache hits (2 December 2026).
+export const EDGE_MAX_STALE_SECONDS = { listing: 3600, tender: 6 * 3600 } as const
+
+// Header on stored copies: when the copy was rendered (milliseconds).
+export const EDGE_STORED_AT_HEADER = "X-OpenBids-Stored-At"
 
 // Discover ("/") and the buyer, industry and province directory pages. Their
 // HTML depends on the query string (search, filters, ?page=), so it is part of
@@ -21,16 +32,67 @@ const TENDER_DETAIL_PATH = /^\/tenders\/(?!buyer$|industry$|province$)[^/]+$/
  * The shared cache key for a request, or `null` when the request must not be
  * served from or stored in the shared cache.
  */
-export function getEdgeCacheKey(request: Request): string | null {
+export function getEdgeCacheKey(request: Request, version?: string): string | null {
+  const entry = getEdgeCacheEntry(request, version)
+  return entry ? entry.key : null
+}
+
+/**
+ * The cache key and page kind for a request, or `null` when it must bypass the
+ * shared cache. `version` is the Worker deployment: stored HTML points at the
+ * deployment's own `/_next/static` files, so copies never outlive it.
+ */
+export function getEdgeCacheEntry(request: Request, version?: string): { key: string; kind: "listing" | "tender" } | null {
   if (request.method !== "GET") return null
   // Client-side navigations fetch React Server Component payloads that vary by
   // router state; never share those.
   if (request.headers.has("rsc") || request.headers.has("next-router-state-tree")) return null
   const url = new URL(request.url)
   if (url.searchParams.has("_rsc")) return null
-  if (LISTING_PATH.test(url.pathname)) return url.toString()
-  if (TENDER_DETAIL_PATH.test(url.pathname)) return `${url.origin}${url.pathname}`
+  const tag = (key: string) => {
+    if (!version) return key
+    const tagged = new URL(key)
+    tagged.searchParams.set("__deployment", version)
+    return tagged.toString()
+  }
+  if (LISTING_PATH.test(url.pathname)) return { key: tag(url.toString()), kind: "listing" }
+  if (TENDER_DETAIL_PATH.test(url.pathname)) return { key: tag(`${url.origin}${url.pathname}`), kind: "tender" }
   return null
+}
+
+/** True when a stored copy is old enough to re-render in the background. */
+export function needsRefresh(stored: Response, now = Date.now()) {
+  const storedAt = Number(stored.headers.get(EDGE_STORED_AT_HEADER))
+  return !Number.isFinite(storedAt) || storedAt <= 0 || now - storedAt > EDGE_FRESH_SECONDS * 1000
+}
+
+// Matches the Supabase SSR auth cookie, as checked in src/proxy.ts.
+function hasAuthCookie(request: Request) {
+  return (request.headers.get("cookie") ?? "").split(";").some(part => {
+    const name = part.split("=")[0].trim()
+    return name.startsWith("sb-") && name.includes("auth-token")
+  })
+}
+
+/**
+ * Every page asks /api/account/session who the visitor is. Without a Supabase
+ * auth cookie the answer is always "signed-out", so answer it here instead of
+ * starting Next.js (about 180 ms of CPU per call on 2 December 2026).
+ */
+export function signedOutSessionResponse(request: Request): Response | null {
+  if (request.method !== "GET") return null
+  if (new URL(request.url).pathname !== "/api/account/session") return null
+  if (hasAuthCookie(request)) return null
+  return new Response(JSON.stringify({ status: "signed-out" }), {
+    headers: {
+      "Content-Type": "application/json",
+      // Same as ACCOUNT_CACHE_HEADERS in src/lib/auth/session.ts.
+      "Cache-Control": "private, no-store",
+      "Vary": "Cookie",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+    },
+  })
 }
 
 export function isShareableResponse(response: Response) {
