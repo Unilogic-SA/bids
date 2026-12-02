@@ -22,13 +22,15 @@ import { WorkspaceMembers } from "./workspace-members";
 export function AccountWorkspaceDialog({
   onClose,
   opener,
+  initialTab = "workspace",
 }: {
   onClose: () => void;
   opener: HTMLElement | null;
+  initialTab?: "workspace" | "account";
 }) {
   const title = useRef<HTMLHeadingElement>(null);
   const mobile = useIsMobile();
-  const [tab, setTab] = useState("workspace");
+  const [tab, setTab] = useState<string>(initialTab);
   const restoreFocus = (event: Event) => {
     if (opener?.isConnected) {
       event.preventDefault();

@@ -27,7 +27,7 @@ export function QuotesListPage() {
   return <QuotesShell next="/workspace/quotes">{(context) => <QuotesList key={context.companyId} {...context} />}</QuotesShell>
 }
 
-function QuotesList({ companyId, workspaceName, owner }: { companyId: string; workspaceName: string; owner: boolean }) {
+function QuotesList({ companyId, owner }: { companyId: string; owner: boolean }) {
   const router = useRouter()
   const search = useSearchParams()
   const q = (search.get("q") || "").slice(0, 200)
@@ -84,7 +84,7 @@ function QuotesList({ companyId, workspaceName, owner }: { companyId: string; wo
   return (
     <>
       <QuotesHeading
-        title={workspaceName}
+        title="Quotes"
         actions={
           <>
             <Button asChild size="sm" variant="outline" className="h-10 sm:h-8">

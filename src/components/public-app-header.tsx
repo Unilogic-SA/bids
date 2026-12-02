@@ -25,7 +25,7 @@ import { authPageHref, getSafePublicNextPath } from "@/lib/auth/redirects"
 // page is never shipped without navigation.
 const HEADERLESS_PREFIXES = ["/admin", "/sign-in", "/sign-up", "/invitations", "/join", "/auth"]
 
-function hidesHeader(pathname: string) {
+export function hidesHeader(pathname: string) {
   return HEADERLESS_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
 }
 

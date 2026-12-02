@@ -10,11 +10,10 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { workspaceLabel } from "@/lib/auth/account-state"
-import { WorkspaceSections } from "./workspace-sections"
 
 export function QuotesSkeleton() {
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-6 md:px-6" aria-busy="true">
+    <main className="mx-auto w-full space-y-5 px-4 py-6 md:px-6" aria-busy="true">
       <span className="sr-only" role="status">Loading quotes…</span>
       <Skeleton className="h-8 w-56" />
       <Skeleton className="h-8 w-full max-w-md" />
@@ -46,7 +45,7 @@ export function QuotesShell({
   if (account.status === "loading") return <QuotesSkeleton />
   if (account.status === "unavailable")
     return (
-      <main className="mx-auto w-full max-w-7xl px-4 py-8 md:px-6">
+      <main className="mx-auto w-full px-4 py-8 md:px-6">
         <Alert>
           <AlertDescription>
             {account.message}
@@ -59,7 +58,7 @@ export function QuotesShell({
     )
   if (account.status === "signed-out")
     return (
-      <main className="mx-auto w-full max-w-7xl px-4 py-8 md:px-6">
+      <main className="mx-auto w-full px-4 py-8 md:px-6">
         <Empty className="items-start justify-start gap-3 px-0 text-left">
           <EmptyHeader className="max-w-xl items-start gap-2">
             <EmptyTitle className="text-2xl font-semibold">Quotes</EmptyTitle>
@@ -75,7 +74,7 @@ export function QuotesShell({
     )
   if (!account.workspace.quotesEnabled)
     return (
-      <main className="mx-auto w-full max-w-7xl px-4 py-8 md:px-6">
+      <main className="mx-auto w-full px-4 py-8 md:px-6">
         <Empty className="items-start justify-start gap-3 px-0 text-left">
           <EmptyHeader className="max-w-xl items-start gap-2">
             <EmptyTitle className="text-2xl font-semibold">Quotes are not available here</EmptyTitle>
@@ -93,7 +92,7 @@ export function QuotesShell({
     )
   return (
     <TooltipProvider delayDuration={250}>
-      <main inert={workspace.switching} className="mx-auto w-full min-w-0 max-w-7xl space-y-5 px-4 py-6 md:px-6">
+      <main inert={workspace.switching} className="mx-auto w-full min-w-0 space-y-5 px-4 py-6 md:px-6">
         <Toaster position="top-center" duration={2000} visibleToasts={1} />
         {children({
           companyId: account.workspace.id,
@@ -108,10 +107,7 @@ export function QuotesShell({
 export function QuotesHeading({ title, actions }: { title: string; actions?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-      <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="min-w-0 wrap-anywhere text-2xl font-semibold tracking-tight">{title}</h1>
-        <WorkspaceSections />
-      </div>
+      <h1 className="min-w-0 wrap-anywhere text-2xl font-semibold tracking-tight">{title}</h1>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
   )

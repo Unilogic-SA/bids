@@ -1,0 +1,98 @@
+"use client"
+
+import dynamic from "next/dynamic"
+import { usePathname } from "next/navigation"
+import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
+
+import { SidebarProvider } from "@/components/ui/sidebar"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { useAccount } from "@/components/account/account-provider"
+import { PublicAppHeader, hidesHeader } from "@/components/public-app-header"
+import { cn } from "@/lib/utils"
+import { ShellSidebar } from "./shell-sidebar"
+import { ShellTopbar } from "./shell-topbar"
+import { SettingsContext, type SettingsTab } from "./settings-context"
+import { SHELL_HINT_KEY } from "./shell-hint"
+
+const AccountWorkspaceDialog = dynamic(
+  () => import("@/components/account/account-workspace-dialog").then((module) => module.AccountWorkspaceDialog),
+  { ssr: false, loading: () => <span role="status" className="sr-only">Opening settings…</span> }
+)
+
+
+const noSubscription = () => () => {}
+// Set before first paint by the inline script in the root layout, from the
+// last confirmed session in this browser. The server never knows it, because
+// public pages are cached at the edge for everyone.
+const readHint = () => document.documentElement.dataset.shell === "app"
+const readSidebarOpen = () => !/(?:^|;\s*)sidebar_state=false/.test(document.cookie)
+
+/**
+ * Signed-in people get the workspace shell: a collapsible sidebar, a top bar
+ * and the page inside a framed panel. Everyone else keeps the public header.
+ * Pages always render in the same position, so resolving the account never
+ * remounts them.
+ */
+export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname()
+  const { account } = useAccount()
+  const hinted = useSyncExternalStore(noSubscription, readHint, () => false)
+  const cookieOpen = useSyncExternalStore(noSubscription, readSidebarOpen, () => true)
+  const [openOverride, setOpenOverride] = useState<boolean | null>(null)
+  const [settings, setSettings] = useState<{ tab: SettingsTab; opener: HTMLElement | null } | null>(null)
+  const signedIn = account.status === "signed-in"
+  const app = signedIn || (account.status === "loading" && hinted)
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (account.status === "loading") return
+    if (signedIn) root.dataset.shell = "app"
+    else delete root.dataset.shell
+    try {
+      if (signedIn) localStorage.setItem(SHELL_HINT_KEY, "app")
+      else if (account.status === "signed-out") localStorage.removeItem(SHELL_HINT_KEY)
+    } catch {
+      /* Storage can be unavailable; the shell then appears once the account loads. */
+    }
+  }, [account.status, signedIn])
+
+  const openSettings = useCallback((tab: SettingsTab, opener: HTMLElement | null) => setSettings({ tab, opener }), [])
+
+  if (hidesHeader(pathname)) return children
+
+  return (
+    <SettingsContext.Provider value={openSettings}>
+      <TooltipProvider delayDuration={300}>
+        <SidebarProvider
+          open={openOverride ?? cookieOpen}
+          onOpenChange={setOpenOverride}
+          className="min-h-svh flex-1 [html[data-shell=app]_&]:bg-sidebar"
+        >
+          {app ? (
+            <ShellSidebar loading={!signedIn} />
+          ) : (
+            // Reserves the sidebar before hydration for people who were signed in.
+            <div
+              aria-hidden="true"
+              className="hidden w-(--sidebar-width) shrink-0 border-r bg-sidebar md:[html[data-shell=app]_&]:block [html[data-sidebar=collapsed]_&]:w-(--sidebar-width-icon)"
+            />
+          )}
+          <div className="flex min-w-0 flex-1 flex-col">
+            {app ? <ShellTopbar /> : <PublicAppHeader />}
+            <div
+              className={cn(
+                "flex min-w-0 flex-1 flex-col",
+                "[html[data-shell=app]_&]:bg-background md:[html[data-shell=app]_&]:mr-2 md:[html[data-shell=app]_&]:mb-2 md:[html[data-shell=app]_&]:ml-2 md:[html[data-shell=app]_&]:overflow-clip md:[html[data-shell=app]_&]:rounded-xl md:[html[data-shell=app]_&]:border"
+              )}
+            >
+              {children}
+            </div>
+          </div>
+        </SidebarProvider>
+      </TooltipProvider>
+      {settings && signedIn ? (
+        <AccountWorkspaceDialog initialTab={settings.tab} opener={settings.opener} onClose={() => setSettings(null)} />
+      ) : null}
+    </SettingsContext.Provider>
+  )
+}

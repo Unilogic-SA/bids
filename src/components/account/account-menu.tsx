@@ -18,18 +18,15 @@ import { useAccount } from "./account-provider"
 
 const AccountWorkspaceDialog = dynamic(() => import("./account-workspace-dialog").then(module => module.AccountWorkspaceDialog), { ssr: false, loading: () => <span role="status" className="sr-only">Opening account settings…</span> })
 
-export function AccountMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { account, refreshAccount } = useAccount()
+/** Signs out after unsaved bid work is settled, returning to the captured path. */
+export function useCustomerSignOut() {
+  const { refreshAccount } = useAccount()
   const workspace = useWorkspace()
-  const trigger = useRef<HTMLButtonElement>(null)
-  const [settings, setSettings] = useState<HTMLElement | null>(null)
   const router = useRouter()
   const [next, setNext] = useState("/")
   const [error, setError] = useState("")
   const [pending, startTransition] = useTransition()
-  const user = account.status === "signed-in" || account.status === "unavailable" ? account.user : undefined
-  const displayName = account.status === "signed-in" ? account.profile.displayName : null
-
+  function captureNext() { setNext(getSafePublicNextPath(`${window.location.pathname}${window.location.search}${window.location.hash}`)) }
   function signOut() {
     setError("")
     startTransition(async () => {
@@ -44,10 +41,20 @@ export function AccountMenu({ open, onOpenChange }: { open: boolean; onOpenChang
       } catch { setError("Sign out failed. Try again.") } finally { workspace.releaseSwitch() }
     })
   }
+  return { signOut, pending, error, next, captureNext }
+}
+
+export function AccountMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { account, refreshAccount } = useAccount()
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [settings, setSettings] = useState<HTMLElement | null>(null)
+  const { signOut, pending, error, next, captureNext } = useCustomerSignOut()
+  const user = account.status === "signed-in" || account.status === "unavailable" ? account.user : undefined
+  const displayName = account.status === "signed-in" ? account.profile.displayName : null
 
   return <><DropdownMenu modal={false} open={open} onOpenChange={open => {
     onOpenChange(open)
-    if (open) setNext(getSafePublicNextPath(`${window.location.pathname}${window.location.search}${window.location.hash}`))
+    if (open) captureNext()
   }}>
     <Tooltip>
       <TooltipTrigger asChild>

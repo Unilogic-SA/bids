@@ -1,0 +1,276 @@
+"use client";
+
+import Form from "next/form";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import {
+  IconChevronDown,
+  IconFileInvoice,
+  IconLogout,
+  IconSearch,
+  IconUserCircle,
+  IconUsers,
+} from "@tabler/icons-react";
+
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import { Kbd } from "@/components/ui/kbd";
+import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useAccount } from "@/components/account/account-provider";
+import { useCustomerSignOut } from "@/components/account/account-menu";
+import { ActivityMenu } from "@/components/activity/activity-menu";
+import { useOpenSettings } from "./settings-context";
+
+type Menu = "activity" | "user";
+
+export function ShellTopbar() {
+  const { account } = useAccount();
+  const [open, setOpen] = useState<Menu | null>(null);
+  const change = (menu: Menu) => (next: boolean) =>
+    setOpen((current) => (next ? menu : current === menu ? null : current));
+
+  return (
+    <header
+      aria-label="OpenBids app header"
+      className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 bg-sidebar px-2 md:h-12 md:gap-3 md:pr-3"
+    >
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <SidebarTrigger className="size-10 md:size-8" />
+        </TooltipTrigger>
+        <TooltipContent className="flex items-center gap-2">
+          Toggle sidebar <Kbd>⌘ B</Kbd>
+        </TooltipContent>
+      </Tooltip>
+      <Suspense fallback={<div className="min-w-0 flex-1" />}>
+        <TenderSearch />
+      </Suspense>
+      <div className="ml-auto flex shrink-0 items-center gap-1">
+        {account.status === "signed-in" ? (
+          <>
+            <ActivityMenu
+              open={open === "activity"}
+              onOpenChange={change("activity")}
+            />
+            <Separator
+              orientation="vertical"
+              className="mx-1.5 hidden data-vertical:h-4 data-vertical:self-center md:block"
+            />
+            <UserMenu open={open === "user"} onOpenChange={change("user")} />
+          </>
+        ) : (
+          <div
+            role="status"
+            aria-label="Loading account"
+            className="flex items-center gap-3 pr-1"
+          >
+            <Skeleton className="size-7 rounded-full" />
+            <Skeleton className="hidden h-3.5 w-24 md:block" />
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
+
+/** Tender search from anywhere; Discover has its own search, so it steps aside there. */
+function TenderSearch() {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const input = useRef<HTMLInputElement>(null);
+  const onDiscover = pathname === "/" || pathname === "/tenders";
+
+  useEffect(() => {
+    const focus = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey))
+        return;
+      if (!input.current) return;
+      event.preventDefault();
+      input.current.focus();
+      input.current.select();
+    };
+    window.addEventListener("keydown", focus);
+    return () => window.removeEventListener("keydown", focus);
+  }, []);
+
+  if (onDiscover) return <div className="min-w-0 flex-1" />;
+
+  return (
+    <>
+      <Separator
+        orientation="vertical"
+        className="hidden data-vertical:h-4 data-vertical:self-center md:block"
+      />
+      <Form
+        action="/"
+        role="search"
+        aria-label="Search tenders"
+        className="min-w-0 flex-1 md:max-w-md"
+      >
+        <InputGroup className="h-10 bg-background md:h-8 dark:bg-input/30">
+          <InputGroupAddon>
+            <IconSearch />
+          </InputGroupAddon>
+          <InputGroupInput
+            key={params.get("q") ?? ""}
+            ref={input}
+            name="q"
+            type="search"
+            aria-label="Search tenders"
+            placeholder="Search tenders"
+            maxLength={100}
+            autoComplete="off"
+            enterKeyHint="search"
+            className="text-sm md:text-xs"
+          />
+          <InputGroupAddon align="inline-end" className="hidden md:flex">
+            <Kbd aria-label="Control or Command plus K">⌘ K</Kbd>
+          </InputGroupAddon>
+        </InputGroup>
+      </Form>
+    </>
+  );
+}
+
+function initials(name: string) {
+  const words = name
+    .trim()
+    .split(/[\s._@-]+/)
+    .filter(Boolean);
+  return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? "")).toUpperCase() || "?";
+}
+
+function UserMenu({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { account } = useAccount();
+  const openSettings = useOpenSettings();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const { signOut, pending, error, captureNext } = useCustomerSignOut();
+  if (account.status !== "signed-in") return null;
+  const name = account.profile.displayName?.trim() || account.user.email;
+  const quotes = Boolean(account.workspace.quotesEnabled);
+  const item = "min-h-10 gap-2.5 px-2.5 md:min-h-8";
+
+  return (
+    <DropdownMenu
+      modal={false}
+      open={open}
+      onOpenChange={(next) => {
+        onOpenChange(next);
+        if (next) captureNext();
+      }}
+    >
+      <DropdownMenuTrigger asChild>
+        <Button
+          ref={trigger}
+          variant="ghost"
+          aria-label="Account menu"
+          className="h-10 gap-2 rounded-full px-1 data-[state=open]:bg-accent md:h-8 md:rounded-md md:pr-2 md:pl-1"
+        >
+          <Avatar className="size-7">
+            <AvatarFallback className="bg-primary/10 text-[11px] font-medium text-primary">
+              {initials(name)}
+            </AvatarFallback>
+          </Avatar>
+          <span className="hidden max-w-40 truncate text-[13px] font-medium md:inline">
+            {name}
+          </span>
+          <IconChevronDown className="hidden text-muted-foreground md:block" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        aria-labelledby={undefined}
+        aria-label="Account"
+        align="end"
+        sideOffset={8}
+        collisionPadding={16}
+        className="w-64 max-w-[calc(100vw-2rem)]"
+      >
+        <DropdownMenuLabel className="flex items-center gap-2.5 px-2.5 py-2 font-normal">
+          <Avatar className="size-8">
+            <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
+              {initials(name)}
+            </AvatarFallback>
+          </Avatar>
+          <span className="grid min-w-0">
+            <span className="truncate text-sm font-medium text-foreground">
+              {account.profile.displayName?.trim() || "Your account"}
+            </span>
+            <span className="truncate text-xs text-muted-foreground">
+              {account.user.email}
+            </span>
+          </span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuItem
+            className={item}
+            onSelect={() => openSettings("account", trigger.current)}
+          >
+            <IconUserCircle />
+            Account settings
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className={item}
+            onSelect={() => openSettings("workspace", trigger.current)}
+          >
+            <IconUsers />
+            Manage team
+          </DropdownMenuItem>
+          {quotes ? (
+            <DropdownMenuItem className={item} asChild>
+              <Link href="/workspace/quotes/settings">
+                <IconFileInvoice />
+                Quote settings
+              </Link>
+            </DropdownMenuItem>
+          ) : null}
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        {error ? (
+          <p role="alert" className="px-2.5 py-1.5 text-xs text-destructive">
+            {error}
+          </p>
+        ) : null}
+        <DropdownMenuItem
+          className={item}
+          disabled={pending}
+          onSelect={(event) => {
+            event.preventDefault();
+            signOut();
+          }}
+        >
+          <IconLogout />
+          {pending ? "Signing out…" : "Sign out"}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
