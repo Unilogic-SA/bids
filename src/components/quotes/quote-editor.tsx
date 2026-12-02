@@ -338,6 +338,12 @@ function QuoteEditor({
     router.push(`/workspace/quotes/${result.quote.id}`)
   }
 
+  /** Leave for another page only after pending edits are saved. */
+  const go = async (href: string) => {
+    if (await flush()) router.push(href)
+    else toast.error("Your changes are not saved yet. Retry the save before leaving.")
+  }
+
   const linkBid = (next: QuoteBidLink | null) => {
     setBid(next)
     change("workspace_bid_id", next?.id ?? null)
@@ -367,7 +373,13 @@ function QuoteEditor({
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Button asChild size="sm" variant="ghost" className="-ml-2 h-9 sm:h-7">
-            <Link href="/workspace/quotes">
+            <Link
+              href="/workspace/quotes"
+              onClick={(event) => {
+                event.preventDefault()
+                void go("/workspace/quotes")
+              }}
+            >
               <IconArrowLeft />
               Quotes
             </Link>
@@ -378,7 +390,7 @@ function QuoteEditor({
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
             <h1 className="text-2xl font-semibold tracking-tight tabular-nums">Quote {quoteLabel(draft)}</h1>
             {revisions.length > 1 ? (
-              <Select value={draft.id} onValueChange={(id) => router.push(`/workspace/quotes/${id}`)}>
+              <Select value={draft.id} onValueChange={(id) => void go(`/workspace/quotes/${id}`)}>
                 <SelectTrigger size="sm" className="h-9 w-auto cursor-pointer sm:h-7" aria-label="Revisions of this quote">
                   <IconVersions />
                   <SelectValue>Revision {draft.revision} of {latestRevision}</SelectValue>
@@ -477,7 +489,15 @@ function QuoteEditor({
           <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span>This is an earlier version. Revision {newer.revision} is the latest.</span>
             <Button asChild size="sm" variant="outline">
-              <Link href={`/workspace/quotes/${newer.id}`}>Open revision {newer.revision}</Link>
+              <Link
+                href={`/workspace/quotes/${newer.id}`}
+                onClick={(event) => {
+                  event.preventDefault()
+                  void go(`/workspace/quotes/${newer.id}`)
+                }}
+              >
+                Open revision {newer.revision}
+              </Link>
             </Button>
           </AlertDescription>
         </Alert>

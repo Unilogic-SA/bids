@@ -17,7 +17,20 @@ import { QuoteStatusLabel } from "./quote-status"
  * a quote with the buyer and tender already filled in. `navigate` must save
  * anything pending in the bid before it leaves.
  */
-export function BidQuotes({ companyId, bidId, disabled, navigate }: { companyId: string; bidId: string; disabled: boolean; navigate: (href: string) => void }) {
+export function BidQuotes({
+  companyId,
+  bidId,
+  disabled,
+  prepare,
+  navigate
+}: {
+  companyId: string
+  bidId: string
+  disabled: boolean
+  /** Saves anything pending on the bid; false when that failed. */
+  prepare: () => Promise<boolean>
+  navigate: (href: string) => void
+}) {
   const [quotes, setQuotes] = useState<BidQuote[] | "error" | null>(null)
   const [creating, setCreating] = useState(false)
   useEffect(() => {
@@ -34,10 +47,17 @@ export function BidQuotes({ companyId, bidId, disabled, navigate }: { companyId:
   }, [companyId, bidId])
 
   const create = async () => {
+    if (creating) return
     setCreating(true)
+    if (!(await prepare().catch(() => false))) {
+      setCreating(false)
+      return void toast.error("Save the bid's checklist first, then create the quote.")
+    }
     const result = await createQuote(companyId, null, bidId).catch(() => ({ ok: false as const, message: "The quote could not be created. Try again." }))
     setCreating(false)
     if (!result.ok) return void toast.error(result.message)
+    const created = result.quote
+    setQuotes((current) => [{ id: created.id, number: created.number, revision: created.revision, status: created.status, issue_date: created.issue_date, valid_until: created.valid_until, total_cents: created.total_cents }, ...(Array.isArray(current) ? current : [])])
     navigate(`/workspace/quotes/${result.quote.id}`)
   }
 

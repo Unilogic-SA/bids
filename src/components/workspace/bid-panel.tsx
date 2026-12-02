@@ -521,7 +521,7 @@ function Preparation({
           </Alert>
         ) : null}
       </section>
-      {quotesCompany ? <BidQuotes companyId={quotesCompany} bidId={bid.id} disabled={leaving} navigate={onOpen} /> : null}
+      {quotesCompany ? <BidQuotes companyId={quotesCompany} bidId={bid.id} disabled={leaving} prepare={() => autosave.flush()} navigate={onOpen} /> : null}
       <div className="flex justify-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
