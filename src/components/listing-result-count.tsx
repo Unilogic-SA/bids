@@ -42,6 +42,8 @@ export function ListingResultCount({
 
   return (
     <div
+      aria-hidden={isScrolled || undefined}
+      inert={isScrolled}
       className={cn(
         "flex items-center justify-between gap-x-4 overflow-hidden transition-[max-height,opacity,transform,margin] duration-200",
         isScrolled
