@@ -82,20 +82,13 @@ export default async function Home({ searchParams }: HomeProps) {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-6 md:px-6 md:py-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-5 md:px-6 md:py-6">
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
             South African public tenders
           </h1>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-            Open tenders from the National Treasury eTenders portal. Search, check the
-            documents and track your bid through to submission.
+          <p className="text-sm text-muted-foreground">
+            Open tenders from National Treasury&apos;s eTenders portal.
           </p>
-          <Button asChild variant="link" className="h-auto w-fit px-0 text-sm has-data-[icon=inline-start]:pl-0">
-            <Link href="/tenders">
-              <IconLayoutGrid data-icon="inline-start" />
-              Browse by province, industry or buyer
-            </Link>
-          </Button>
         </div>
       </header>
       <script
@@ -135,7 +128,14 @@ async function TenderResults({
   const activeFilterCount = countActiveListingFilters(filters)
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <ListingResultCount isFiltered={activeFilterCount > 0} totalCount={listing.totalCount} />
+      <ListingResultCount isFiltered={activeFilterCount > 0} totalCount={listing.totalCount}>
+        <Button asChild variant="link" className="h-auto shrink-0 px-0 text-sm has-data-[icon=inline-start]:pl-0">
+          <Link href="/tenders">
+            <IconLayoutGrid data-icon="inline-start" />
+            Browse by province, industry or buyer
+          </Link>
+        </Button>
+      </ListingResultCount>
 
       {listing.items.length > 0 ? (
         <TenderResultList label="Tender results">
