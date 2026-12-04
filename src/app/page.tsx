@@ -87,7 +87,7 @@ export default async function Home({ searchParams }: HomeProps) {
             South African public tenders
           </h1>
           <p className="text-sm text-muted-foreground">
-            Open tenders from National Treasury&apos;s eTenders portal.
+            Open tenders from National Treasury eTenders.
           </p>
         </div>
       </header>
@@ -132,7 +132,8 @@ async function TenderResults({
         <Button asChild variant="link" className="h-auto shrink-0 px-0 text-sm has-data-[icon=inline-start]:pl-0">
           <Link href="/tenders">
             <IconLayoutGrid data-icon="inline-start" />
-            Browse by province, industry or buyer
+            <span className="sm:hidden">Browse categories</span>
+            <span className="hidden sm:inline">Browse by province, industry or buyer</span>
           </Link>
         </Button>
       </ListingResultCount>

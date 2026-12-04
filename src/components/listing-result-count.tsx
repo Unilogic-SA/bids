@@ -49,7 +49,7 @@ export function ListingResultCount({
           : "max-h-6 translate-y-0 opacity-100"
       )}
     >
-      <p className="truncate text-sm font-medium text-muted-foreground">
+      <p className="min-w-0 truncate text-sm font-medium text-muted-foreground">
         <span className="text-foreground">
           {totalCount.toLocaleString("en-ZA")}
         </span>{" "}
