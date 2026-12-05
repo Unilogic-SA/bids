@@ -18,7 +18,7 @@ import { formatPercent, formatRands } from "@/lib/quotes/pricing"
 import { formatQuoteDate, isExpired, quoteLabel } from "@/lib/quotes/presentation"
 import { quoteExpiry } from "@/lib/quotes/expiry"
 import { QUOTE_STATUSES, type QuoteListPage } from "@/lib/quotes/types"
-import { useOpenSettings } from "@/components/app-shell/settings-context"
+import { isSettingsTab, useOpenSettings } from "@/components/app-shell/settings-context"
 import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
 import { useQuoteSettingsEvent } from "./quote-settings-events"
 import { QuotesHeading, QuotesShell } from "./quotes-shell"
@@ -26,7 +26,10 @@ import { QuotesHeading, QuotesShell } from "./quotes-shell"
 type ListResponse = QuoteListPage & { lowMarginPercent: number; configured: boolean; owner: boolean }
 
 export function QuotesListPage() {
-  return <QuotesShell next="/workspace/quotes">{(context) => <QuotesList key={context.companyId} {...context} />}</QuotesShell>
+  // Keep a settings deep link (`?settings=quotes`) through sign-in, so the dialog opens afterwards.
+  const settings = useSearchParams().get("settings")
+  const next = settings && isSettingsTab(settings) ? `/workspace/quotes?settings=${settings}` : "/workspace/quotes"
+  return <QuotesShell next={next}>{(context) => <QuotesList key={context.companyId} {...context} />}</QuotesShell>
 }
 
 function QuotesList({ companyId, owner }: { companyId: string; owner: boolean }) {
