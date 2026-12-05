@@ -134,7 +134,13 @@ function NavGroup({
             const current = item.match(pathname)
             return (
               <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton asChild isActive={current} tooltip={item.label} className="text-[13px]">
+                <SidebarMenuButton
+                  asChild
+                  isActive={current}
+                  tooltip={item.label}
+                  // The current section reads as a blue pill, matching the brand mark.
+                  className="text-[13px] data-active:bg-sidebar-primary/10 data-active:text-sidebar-primary data-active:hover:bg-sidebar-primary/15 data-active:hover:text-sidebar-primary dark:data-active:bg-sidebar-primary/20 dark:data-active:text-sidebar-primary-foreground"
+                >
                   <Link href={item.href} aria-current={current ? "page" : undefined}>
                     <item.icon />
                     <span>{item.label}</span>

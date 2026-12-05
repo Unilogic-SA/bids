@@ -1,40 +1,17 @@
-import { Fragment } from "react"
-import Link from "next/link"
-import {
-  Breadcrumb,
-  BreadcrumbList,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
+import type { ComponentProps } from "react"
+
+import { PageTrail } from "@/components/navigation/page-trail"
 import { breadcrumbJsonLd, stringifyJsonLd } from "@/lib/seo"
 
-export function SeoBreadcrumbs({ items }: { items: { name: string; path: string }[] }) {
+/** `PageTrail` plus schema.org BreadcrumbList markup, for public indexable pages. */
+export function SeoBreadcrumbs(props: ComponentProps<typeof PageTrail>) {
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: stringifyJsonLd(breadcrumbJsonLd(items)) }}
+        dangerouslySetInnerHTML={{ __html: stringifyJsonLd(breadcrumbJsonLd(props.items)) }}
       />
-      <Breadcrumb>
-        <BreadcrumbList>
-          {items.map((item, index) => (
-            <Fragment key={item.path}>
-              {index > 0 ? <BreadcrumbSeparator /> : null}
-              <BreadcrumbItem>
-                {index === items.length - 1 ? (
-                  <BreadcrumbPage>{item.name}</BreadcrumbPage>
-                ) : (
-                  <BreadcrumbLink asChild>
-                    <Link href={item.path}>{item.name}</Link>
-                  </BreadcrumbLink>
-                )}
-              </BreadcrumbItem>
-            </Fragment>
-          ))}
-        </BreadcrumbList>
-      </Breadcrumb>
+      <PageTrail {...props} />
     </>
   )
 }
