@@ -25,6 +25,8 @@ import {
   IconVersions
 } from "@tabler/icons-react"
 import { toast } from "sonner"
+import { useOpenSettings } from "@/components/app-shell/settings-context"
+import { useQuoteSettingsEvent } from "./quote-settings-events"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   Breadcrumb,
@@ -118,6 +120,10 @@ export function QuoteEditorPage({ id }: { id: string }) {
 function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspaceName: string; owner: boolean }) {
   const [state, setState] = useState<Loaded | "missing" | "error" | null>(null)
   const [retry, setRetry] = useState(0)
+  // Quote settings are edited in the settings dialog; apply saved changes to the open quote.
+  useQuoteSettingsEvent("openbids:quote-profile-saved", companyId, ({ profile }) =>
+    setState((current) => (current && typeof current === "object" ? { ...current, profile } : current))
+  )
   useEffect(() => {
     const controller = new AbortController()
     fetch(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, quote: id })}`, { signal: controller.signal, cache: "no-store" })
@@ -180,6 +186,8 @@ function QuoteEditor({
 }) {
   const router = useRouter()
   const [clients, setClients] = useState(initialClients)
+  const openSettings = useOpenSettings()
+  useQuoteSettingsEvent("openbids:quote-clients-changed", companyId, (detail) => setClients(detail.clients))
   const [bid, setBid] = useState(initialBid)
   const [saved, setSaved] = useState(initial)
   const [draft, setDraft] = useState(initial)
@@ -646,8 +654,8 @@ function QuoteEditor({
         <Alert>
           <AlertDescription>
             Your business details and logo are not set, so the From block will be empty.
-            <Button asChild size="sm" variant="outline" className="ml-3">
-              <Link href="/workspace/quotes/settings">Quote settings</Link>
+            <Button size="sm" variant="outline" className="ml-3" onClick={(event) => openSettings("quotes", event.currentTarget)}>
+              Quote settings
             </Button>
           </AlertDescription>
         </Alert>
@@ -929,6 +937,7 @@ type PricingTool = "paste" | "target" | "markup" | null
 
 /** One menu for the tools that price many lines at once. */
 function PricingMenu({ lines, rules, onChange }: { lines: QuoteLine[]; rules: PricingRules; onChange: (lines: QuoteLine[]) => void }) {
+  const openSettings = useOpenSettings()
   const [tool, setTool] = useState<PricingTool>(null)
   const costed = lines.some((line) => line.unit_cost_cents > 0)
   const setAll = (percent: number | null) =>
@@ -968,11 +977,9 @@ function PricingMenu({ lines, rules, onChange }: { lines: QuoteLine[]; rules: Pr
             Reset every line to tier markups
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link href="/workspace/quotes/settings">
-              <IconSettings />
-              Edit markup tiers
-            </Link>
+          <DropdownMenuItem onSelect={() => openSettings("quotes", null)}>
+            <IconSettings />
+            Edit markup tiers
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

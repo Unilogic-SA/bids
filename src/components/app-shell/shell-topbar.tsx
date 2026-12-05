@@ -1,7 +1,6 @@
 "use client";
 
 import Form from "next/form";
-import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
@@ -232,24 +231,25 @@ function UserMenu({
         <DropdownMenuGroup>
           <DropdownMenuItem
             className={item}
-            onSelect={() => openSettings("account", trigger.current)}
+            onSelect={() => openSettings("profile", trigger.current)}
           >
             <IconUserCircle />
             Account settings
           </DropdownMenuItem>
           <DropdownMenuItem
             className={item}
-            onSelect={() => openSettings("workspace", trigger.current)}
+            onSelect={() => openSettings("team", trigger.current)}
           >
             <IconUsers />
             Manage team
           </DropdownMenuItem>
           {quotes ? (
-            <DropdownMenuItem className={item} asChild>
-              <Link href="/workspace/quotes/settings">
-                <IconFileInvoice />
-                Quote settings
-              </Link>
+            <DropdownMenuItem
+              className={item}
+              onSelect={() => openSettings("quotes", trigger.current)}
+            >
+              <IconFileInvoice />
+              Quote settings
             </DropdownMenuItem>
           ) : null}
         </DropdownMenuGroup>

@@ -18,7 +18,9 @@ import { formatPercent, formatRands } from "@/lib/quotes/pricing"
 import { formatQuoteDate, isExpired, quoteLabel } from "@/lib/quotes/presentation"
 import { quoteExpiry } from "@/lib/quotes/expiry"
 import { QUOTE_STATUSES, type QuoteListPage } from "@/lib/quotes/types"
+import { useOpenSettings } from "@/components/app-shell/settings-context"
 import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
+import { useQuoteSettingsEvent } from "./quote-settings-events"
 import { QuotesHeading, QuotesShell } from "./quotes-shell"
 
 type ListResponse = QuoteListPage & { lowMarginPercent: number; configured: boolean; owner: boolean }
@@ -39,6 +41,9 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
   const [retry, setRetry] = useState(0)
   const [creating, setCreating] = useState(false)
   const key = `${companyId}|${q}|${status}|${page}|${retry}`
+  const openSettings = useOpenSettings()
+  // Saving quote settings can change whether business details are set up.
+  useQuoteSettingsEvent("openbids:quote-profile-saved", companyId, () => setRetry((value) => value + 1))
 
   useEffect(() => {
     const controller = new AbortController()
@@ -87,11 +92,9 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
         title="Quotes"
         actions={
           <>
-            <Button asChild size="sm" variant="outline" className="h-10 sm:h-8">
-              <Link href="/workspace/quotes/settings">
-                <IconSettings />
-                Quote settings
-              </Link>
+            <Button size="sm" variant="outline" className="h-10 sm:h-8" onClick={(event) => openSettings("quotes", event.currentTarget)}>
+              <IconSettings />
+              Quote settings
             </Button>
             <Button size="sm" className="h-10 sm:h-8" onClick={newQuote} disabled={creating}>
               {creating ? <Spinner /> : <IconPlus />}
@@ -107,8 +110,8 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
               ? "Add your business details and logo once, so every quote shows them."
               : "The workspace owner has not added the business details that appear on quotes yet."}
             {owner ? (
-              <Button asChild size="sm" variant="outline" className="ml-3">
-                <Link href="/workspace/quotes/settings">Add details</Link>
+              <Button size="sm" variant="outline" className="ml-3" onClick={(event) => openSettings("quotes", event.currentTarget)}>
+                Add details
               </Button>
             ) : null}
           </AlertDescription>

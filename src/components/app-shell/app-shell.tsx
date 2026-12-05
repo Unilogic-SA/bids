@@ -11,7 +11,7 @@ import { PublicAppHeader, hidesHeader } from "@/components/public-app-header"
 import { cn } from "@/lib/utils"
 import { ShellSidebar } from "./shell-sidebar"
 import { ShellTopbar } from "./shell-topbar"
-import { SettingsContext, type SettingsTab } from "./settings-context"
+import { SettingsContext, isSettingsTab, type SettingsTab } from "./settings-context"
 import { SHELL_HINT_KEY } from "./shell-hint"
 
 const AccountWorkspaceDialog = dynamic(
@@ -57,6 +57,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [account.status, signedIn])
 
   const openSettings = useCallback((tab: SettingsTab, opener: HTMLElement | null) => setSettings({ tab, opener }), [])
+
+  // `?settings=<group>` opens the settings dialog, so old links and emails land in the right place.
+  useEffect(() => {
+    if (!signedIn) return
+    const frame = requestAnimationFrame(() => {
+      const url = new URL(window.location.href)
+      const tab = url.searchParams.get("settings")
+      if (!tab) return
+      url.searchParams.delete("settings")
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`)
+      if (isSettingsTab(tab)) openSettings(tab, null)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [pathname, signedIn, openSettings])
 
   if (hidesHeader(pathname)) return children
 

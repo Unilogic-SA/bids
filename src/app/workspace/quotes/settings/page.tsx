@@ -1,10 +1,6 @@
-import type { Metadata } from "next"
-import { QuoteSettingsPage } from "@/components/quotes/quote-settings"
-export const dynamic = "force-dynamic"
-export const metadata: Metadata = {
-  title: "Quote settings",
-  robots: { index: false, follow: false }
-}
+import { redirect } from "next/navigation"
+
+/** Quote settings live in the settings dialog; old links open it over the quotes list. */
 export default function QuoteSettingsRoute() {
-  return <QuoteSettingsPage />
+  redirect("/workspace/quotes?settings=quotes")
 }
