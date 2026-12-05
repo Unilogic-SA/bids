@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { IconBookmark, IconBook2, IconCompass, IconMenu2, IconX } from "@tabler/icons-react"
 
 import { Button } from "@/components/ui/button"
@@ -40,6 +40,61 @@ const NAV_ITEMS: NavItem[] = [
 function isCurrent(pathname: string, href: string) {
   if (href === "/") return pathname === "/" || pathname === "/tenders" || pathname.startsWith("/tenders/")
   return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+// Where the underline last sat. The header remounts on navigation, so this lets
+// the underline slide from the previous section to the new one.
+let lastUnderline: { left: number; width: number } | null = null
+
+/** A primary underline directly under the current section's label. */
+function SectionUnderline({ pathname }: { pathname: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [style, setStyle] = useState<{ left: number; width: number; visible: boolean; animate: boolean } | null>(null)
+
+  useLayoutEffect(() => {
+    const nav = ref.current?.parentElement
+    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!current) {
+      lastUnderline = null
+      setStyle(null)
+      return
+    }
+    // Match the label, not the padded hit area.
+    const padding = parseFloat(getComputedStyle(current).paddingLeft) || 0
+    const target = { left: current.offsetLeft + padding, width: current.offsetWidth - padding * 2 }
+    const from = lastUnderline
+    if (!from) {
+      // First appearance: grow out from the centre of the label.
+      setStyle({ ...target, visible: false, animate: false })
+    } else {
+      setStyle({ ...from, visible: true, animate: false })
+    }
+    const frame = requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        lastUnderline = target
+        setStyle({ ...target, visible: true, animate: true })
+      })
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [pathname])
+
+  return (
+    <span
+      ref={ref}
+      aria-hidden="true"
+      className="pointer-events-none absolute bottom-1 left-0 h-0.5 origin-center rounded-full bg-primary data-[animate=true]:transition-[transform,width,opacity] data-[animate=true]:duration-300 data-[animate=true]:ease-out motion-reduce:transition-none! dark:bg-sidebar-primary"
+      data-animate={style?.animate ?? false}
+      style={
+        style
+          ? {
+              width: style.width,
+              transform: `translateX(${style.left}px) scaleX(${style.visible ? 1 : 0})`,
+              opacity: style.visible ? 1 : 0,
+            }
+          : { opacity: 0, width: 0 }
+      }
+    />
+  )
 }
 
 // One root-layout island persists across navigation, without adding the public
@@ -94,7 +149,7 @@ function AppHeader({
         <div className="mx-auto flex h-12 w-full max-w-7xl items-center gap-6 px-4 md:px-6">
           <BrandLogo onClick={() => setOpenMenu(null)} />
 
-          <nav aria-label="App navigation" className="hidden items-center gap-0.5 md:flex">
+          <nav aria-label="App navigation" className="relative hidden items-center gap-0.5 md:flex">
             {items.map((item) => {
               const current = isCurrent(pathname, item.href)
               return (
@@ -102,9 +157,7 @@ function AppHeader({
                   key={item.href}
                   asChild
                   variant="ghost"
-                  // The current section: near-black text over a primary underline
-                  // that sits on the header's bottom border.
-                  className="relative text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-2 aria-[current=page]:after:-bottom-[10px] aria-[current=page]:after:h-0.5 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-primary dark:aria-[current=page]:after:bg-sidebar-primary"
+                  className="text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground"
                 >
                   <Link href={item.href} aria-current={current ? "page" : undefined}>
                     {item.label}
@@ -112,6 +165,7 @@ function AppHeader({
                 </Button>
               )
             })}
+            <SectionUnderline pathname={pathname} />
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-1">
