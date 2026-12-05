@@ -7,7 +7,7 @@ import { getPublicTenderDetail } from "@/lib/tenders/public-detail"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { cache, type ReactNode } from "react"
-import { IconAlertTriangle, IconArrowLeft, IconClock, IconDatabaseOff } from "@tabler/icons-react"
+import { IconAlertTriangle, IconClock, IconDatabaseOff } from "@tabler/icons-react"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -39,7 +39,7 @@ import {
   publicRobots,
   isTenderIndexable,
 } from "@/lib/seo"
-import { TenderListingBackLink } from "@/components/tender-listing-return-link"
+import { PageTrail } from "@/components/navigation/page-trail"
 import { getRelatedTenders } from "@/lib/tenders/query"
 import type { TenderDetail, TenderDocument } from "@/lib/tenders/types"
 import { formatClosingUrgency, normalizeTenderTitle } from "@/lib/tenders/presentation"
@@ -115,12 +115,13 @@ export default async function TenderPage({ params }: TenderPageProps) {
   if (!tender) {
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-4 px-4 py-4 md:px-6">
-        <Button asChild className="min-h-11 w-fit" variant="outline">
-          <TenderListingBackLink>
-            <IconArrowLeft data-icon="inline-start" />
-            Tenders
-          </TenderListingBackLink>
-        </Button>
+        <PageTrail
+          listingRoot
+          items={[
+            { name: "Discover", path: "/" },
+            { name: "Tender unavailable", path: `/tenders/${encodeURIComponent(ocid)}` },
+          ]}
+        />
         <Alert>
           <IconDatabaseOff />
           <AlertTitle>Tender data unavailable</AlertTitle>
@@ -158,6 +159,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
       <header className="border-b bg-background">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:py-6 md:px-6">
           <SeoBreadcrumbs
+            listingRoot
             items={[
               { name: "Discover", path: "/" },
               ...(provinceCollection
@@ -165,31 +167,25 @@ export default async function TenderPage({ params }: TenderPageProps) {
                 : [{ name: "Browse tenders", path: "/tenders" }]),
               { name: tender.tender_no || "Tender notice", path: canonicalPath },
             ]}
+            actions={
+              <>
+                <TenderBookmarkButton ocid={tender.ocid} secondary={closed} />
+                <TenderCalendarAction
+                  tender={{
+                    ocid: tender.ocid,
+                    tenderNumber: getMeaningfulText(tender.tender_no) || "Tender notice",
+                    description,
+                    buyer,
+                    canonicalUrl,
+                    closingAt: tender.closing_at,
+                    briefingAt: hasBriefing ? tender.briefing_datetime : null,
+                    briefingVenue: getMeaningfulText(tender.briefing_venue),
+                    briefingCompulsory: tender.compulsory_briefing,
+                  }}
+                />
+              </>
+            }
           />
-          <div className="flex items-center justify-between gap-2">
-            <Button asChild className="h-8 w-fit px-1 sm:h-7" size="sm" variant="ghost">
-              <TenderListingBackLink>
-                <IconArrowLeft data-icon="inline-start" />
-                Tenders
-              </TenderListingBackLink>
-            </Button>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <TenderBookmarkButton ocid={tender.ocid} secondary={closed} />
-              <TenderCalendarAction
-                tender={{
-                  ocid: tender.ocid,
-                  tenderNumber: getMeaningfulText(tender.tender_no) || "Tender notice",
-                  description,
-                  buyer,
-                  canonicalUrl,
-                  closingAt: tender.closing_at,
-                  briefingAt: hasBriefing ? tender.briefing_datetime : null,
-                  briefingVenue: getMeaningfulText(tender.briefing_venue),
-                  briefingCompulsory: tender.compulsory_briefing,
-                }}
-              />
-            </div>
-          </div>
 
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex min-w-0 max-w-4xl flex-col gap-2">
