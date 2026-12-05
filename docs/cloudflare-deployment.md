@@ -88,6 +88,12 @@ so this cache, and the regional page cache, only take effect on the custom domai
   to the limit, so it moved to R2: the free tier allows 1 million writes
   (Class A) and 10 million reads (Class B) a month, and 10 GB of storage. The
   KV namespace `openbid-next-inc-cache` is kept, unbound, as a rollback target.
+- Each deploy writes its cached pages under a new build ID prefix
+  (`incremental-cache/<build id>/`), and earlier builds' copies are never read
+  again. A bucket lifecycle rule ("Expire page cache objects after 14 days",
+  added 5 December 2026) deletes objects under `incremental-cache/` 14 days after
+  they were written. Without it the bucket grew about 300 MB a day towards the
+  10 GB free storage. A deleted page is simply rendered again on its next view.
 - Static files (JavaScript, CSS, fonts, images, `opengraph-image.png`) are
   Workers static assets. They are free, unlimited, and do not count as Worker
   requests.
