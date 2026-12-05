@@ -123,7 +123,7 @@ Pages get it by default; only routes in `HEADERLESS_PREFIXES`
 
 Navigation has two jobs and one component each. The header (signed out) and
 sidebar (signed in) mark the current main section: near-black text over a
-primary underline in the header, a `sidebar-primary` tinted pill in the sidebar.
+primary underline directly under the label in the header, sliding between sections, a `sidebar-primary` tinted pill in the sidebar.
 Every page below a main section starts with `PageTrail`
 (`src/components/navigation/page-trail.tsx`): a back control that returns to
 the page the visitor actually came from (filters, page and scroll intact),
