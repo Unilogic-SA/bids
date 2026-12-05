@@ -39,3 +39,6 @@ export function accountNavigationRefresh(previous: string, next: string): "none"
 export function resolveWorkspace(workspaces: AccountWorkspace[], selected?: string) {
   return workspaces.find(workspace => workspace.id === selected) || workspaces.find(workspace => workspace.role === "owner") || workspaces[0]
 }
+
+/** Shown on signup and password recovery; enforced by passwordSchema and hosted Auth. */
+export const PASSWORD_RULE = "Use at least 8 characters, with uppercase and lowercase letters and a number."

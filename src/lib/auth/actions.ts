@@ -5,7 +5,7 @@ import { PENDING_INVITATION_COOKIE, pendingInvitationCookieOptions } from "@/lib
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { createServerAuthClient, hasSupabasePublicConfig } from "@/lib/supabase/server"
-import type { CustomerActionState } from "./account-state"
+import { PASSWORD_RULE, type CustomerActionState } from "./account-state"
 import { runCustomerFlow } from "./flows"
 import { getSafePublicNextPath } from "./redirects"
 import { formString, passwordSchema } from "./validation"
@@ -56,7 +56,9 @@ export async function updateRecoveryPassword(_state: CustomerActionState, form: 
       ? readRecoveryProof(store.get(RECOVERY_COOKIE)?.value, user.id, claims.data.claims.session_id) : null
     if (!proof || !isVerifiedCustomer(user)) return failure("This recovery link has expired. Request a new password reset email.")
     const updated = await supabase.auth.updateUser({ password: password.data })
-    if (updated.error) return failure("Your password could not be updated. Check the password requirements and try again.")
+    if (updated.error?.code === "weak_password") return failure(PASSWORD_RULE)
+    if (updated.error?.code === "same_password") return failure("Choose a password you have not used for this account.")
+    if (updated.error) return failure("Your password could not be updated. Please try again.")
     // Keep the bounded proof until navigation/expiry: deleting it here would
     // make Next's action rerender redirect before success feedback is shown.
     // Workspace failures do not undo password recovery or invalidate the session.

@@ -11,7 +11,7 @@ function adapter(overrides: Record<string, unknown> = {}, bootstrap = true) {
   const deps: FlowDependencies = { auth, bootstrap: async u => { calls.push({ method: "bootstrap", args: u.id }); return bootstrap }, callbackUrl: (kind, next) => `https://preview.example.test/${kind}?next=${encodeURIComponent(next || "/")}` }
   return { deps, calls }
 }
-const input = { email: "a@example.test", password: "  exact password  ", confirmation: "  exact password  ", next: "/?q=chairs#result-2" }
+const input = { email: "a@example.test", password: "  Exact passw0rd  ", confirmation: "  Exact passw0rd  ", next: "/?q=chairs#result-2" }
 
 test("email signup without session yields confirmation only, never workspace or password state", async () => {
   const { deps, calls } = adapter()
@@ -34,6 +34,15 @@ test("duplicate email signup and recovery retain generic responses; immediate si
   assert.equal(existing.calls.some(c => c.method === "bootstrap"), false)
   const missing = adapter({ resetPasswordForEmail: { error: { code: "user_not_found" } } })
   assert.equal((await runCustomerFlow("forgot", input, missing.deps)).state.message, (await runCustomerFlow("forgot", input, normal.deps)).state.message)
+})
+test("signup explains the password policy instead of a generic failure", async () => {
+  const weak = adapter({ signUp: { data: { session: null }, error: { code: "weak_password", status: 422 } } })
+  const result = await runCustomerFlow("signup", input, weak.deps)
+  assert.equal(result.state.status, "error")
+  assert.match(result.state.message, /uppercase and lowercase letters and a number/)
+  const local = adapter()
+  assert.match((await runCustomerFlow("signup", { ...input, password: "password1", confirmation: "password1" }, local.deps)).state.message, /uppercase/)
+  assert.equal(local.calls.length, 0)
 })
 test("password sign-in verifies fresh identity before bootstrapping and preserves safe original destination", async () => {
   const { deps, calls } = adapter()
@@ -91,7 +100,10 @@ test("confirmation accepts only approved token-hash types, ignoring arbitrary OT
   const token = "a".repeat(64)
   for (const type of ["signup", "recovery", "email_change"]) assert.equal(parseConfirmation(new URL(`https://preview.example.test/auth/confirm?token_hash=${token}&type=${type}`))?.type, type)
   for (const type of ["email", "magiclink", "invite", "sms", "unknown"]) assert.equal(parseConfirmation(new URL(`https://preview.example.test/auth/confirm?token_hash=${token}&type=${type}`)), null)
-  for (const token of ["", "abc", "not-hex", "%00"]) assert.equal(parseConfirmation(new URL(`https://preview.example.test/auth/confirm?token_hash=${token}&type=signup`)), null)
+  // Server clients use the PKCE flow, so Supabase prefixes email token hashes with "pkce_".
+  const pkce = `pkce_${"b".repeat(56)}`
+  for (const type of ["signup", "recovery"]) assert.equal(parseConfirmation(new URL(`https://preview.example.test/auth/confirm?token_hash=${pkce}&type=${type}`))?.token_hash, pkce)
+  for (const token of ["", "abc", "not-hex", "%00", "pkce_", "pkce_abc", "PKCE_" + "b".repeat(56), "pkce_pkce_" + "b".repeat(56), "otp_" + "b".repeat(56)]) assert.equal(parseConfirmation(new URL(`https://preview.example.test/auth/confirm?token_hash=${token}&type=signup`)), null)
 })
 test("ordinary sign-out uses local scope and safe public redirect", async () => {
   const { deps, calls } = adapter()

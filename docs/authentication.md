@@ -15,6 +15,22 @@ authentication wiring request, the public header also exposes sign-in, signup,
 verified identity, workspace retry and local sign-out through the existing
 shared provider. Settings and completion prompts remain #50/#51.
 
+## Email link fix: 5 December 2026
+
+Every email confirmation and password reset link failed from launch until this
+fix. Server clients from `@supabase/ssr` use the PKCE flow, so Supabase writes
+`{{ .TokenHash }}` as `pkce_<56 hex>`. `parseConfirmation` only accepted bare
+hex, so `/auth/confirm` rejected real links as "expired" without calling
+Supabase. Only Google sign-ups had confirmed since October. A live check on
+5 December confirmed that hosted Auth verifies a `pkce_` token hash with no code
+verifier, so links also work across devices.
+
+Hosted password policy, observed through the public signup API on the same
+day: at least 6 characters (app requires 8), with lowercase, uppercase and a
+digit; passwords over 72 bytes are rejected. `passwordSchema` now mirrors it
+and the forms show the rule. Previously a password such as `password1` passed
+the app and failed in Supabase with a generic "try again later" message.
+
 ## Hosted activation: 8 October 2026
 
 The GitHub, Supabase, Vercel and Resend connectors were available for this inspection.
