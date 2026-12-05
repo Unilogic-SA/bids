@@ -128,7 +128,7 @@ function BackControl({
         <Button
           asChild
           variant="ghost"
-          className="-ml-2 h-8 max-w-[70vw] gap-1.5 px-2 text-muted-foreground hover:text-foreground sm:-ml-1.5 sm:size-7 sm:max-w-none sm:px-0"
+          className="-ml-2 h-8 min-w-0 shrink gap-1.5 px-2 text-muted-foreground hover:text-foreground sm:-ml-1.5 sm:size-7 sm:max-w-none sm:px-0"
         >
           <Link href={target.href} onClick={onClick} aria-label={`Back to ${target.label}`}>
             <IconArrowLeft aria-hidden="true" />
