@@ -121,6 +121,16 @@ The header is a single 48px row: logo, primary navigation, account controls.
 Pages get it by default; only routes in `HEADERLESS_PREFIXES`
 (`src/components/public-app-header.tsx`) opt out.
 
+Navigation has two jobs and one component each. The header (signed out) and
+sidebar (signed in) mark the current main section: near-black text over a
+primary underline in the header, a `sidebar-primary` tinted pill in the sidebar.
+Every page below a main section starts with `PageTrail`
+(`src/components/navigation/page-trail.tsx`): a back control that returns to
+the page the visitor actually came from (filters, page and scroll intact),
+or to the parent after a direct visit, followed by the breadcrumb from `sm` up.
+Main-section pages (Discover, Guides, Bids, Quotes) have no trail. Use
+`SeoBreadcrumbs` for indexable public pages; it adds the schema.org markup.
+
 Collections are **rows, not cards**: `TenderResultList` renders one bordered,
 divided surface with a fixed deadline column at `sm` and above. Use cards only
 for things acted on as a unit.

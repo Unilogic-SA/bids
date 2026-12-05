@@ -102,7 +102,9 @@ function AppHeader({
                   key={item.href}
                   asChild
                   variant="ghost"
-                  className="text-muted-foreground hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
+                  // The current section: near-black text over a primary underline
+                  // that sits on the header's bottom border.
+                  className="relative text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-2 aria-[current=page]:after:-bottom-[10px] aria-[current=page]:after:h-0.5 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-primary dark:aria-[current=page]:after:bg-sidebar-primary"
                 >
                   <Link href={item.href} aria-current={current ? "page" : undefined}>
                     {item.label}
@@ -120,49 +122,6 @@ function AppHeader({
               </div>
             ) : signedIn ? (
               <>
-                <DropdownMenu
-                  modal={false}
-                  open={navigationOpen}
-                  onOpenChange={(open) => changeMenu("navigation", open)}
-                >
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      aria-label={navigationOpen ? "Close navigation" : "Open navigation"}
-                      variant="ghost"
-                      size="icon"
-                      className="size-11 rounded-full data-[state=open]:bg-accent md:hidden"
-                    >
-                      {navigationOpen ? <IconX /> : <IconMenu2 />}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    aria-labelledby={undefined}
-                    aria-label="App navigation"
-                    align="end"
-                    sideOffset={8}
-                    collisionPadding={16}
-                    className="w-56 max-w-[calc(100vw-2rem)] md:hidden"
-                  >
-                    <DropdownMenuGroup>
-                      {items.map((item) => (
-                        <DropdownMenuItem
-                          key={item.href}
-                          asChild
-                          className="min-h-11 gap-3 px-3 aria-[current=page]:bg-muted aria-[current=page]:font-medium"
-                          onSelect={() => setOpenMenu(null)}
-                        >
-                          <Link
-                            href={item.href}
-                            aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
-                          >
-                            <item.icon />
-                            {item.label}
-                          </Link>
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuGroup>
-                  </DropdownMenuContent>
-                </DropdownMenu>
                 <ActivityMenu
                   open={openMenu === "activity"}
                   onOpenChange={(open) => changeMenu("activity", open)}
@@ -200,6 +159,49 @@ function AppHeader({
                 ))}
               </div>
             )}
+            <DropdownMenu
+              modal={false}
+              open={navigationOpen}
+              onOpenChange={(open) => changeMenu("navigation", open)}
+            >
+              <DropdownMenuTrigger asChild>
+                <Button
+                  aria-label={navigationOpen ? "Close navigation" : "Open navigation"}
+                  variant="ghost"
+                  size="icon"
+                  className="size-11 rounded-full data-[state=open]:bg-accent md:hidden"
+                >
+                  {navigationOpen ? <IconX /> : <IconMenu2 />}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                aria-labelledby={undefined}
+                aria-label="App navigation"
+                align="end"
+                sideOffset={8}
+                collisionPadding={16}
+                className="w-56 max-w-[calc(100vw-2rem)] md:hidden"
+              >
+                <DropdownMenuGroup>
+                  {items.map((item) => (
+                    <DropdownMenuItem
+                      key={item.href}
+                      asChild
+                      className="min-h-11 gap-3 px-3 aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:[&_svg]:text-primary"
+                      onSelect={() => setOpenMenu(null)}
+                    >
+                      <Link
+                        href={item.href}
+                        aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
+                      >
+                        <item.icon />
+                        {item.label}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>
