@@ -9,6 +9,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { useAccount } from "@/components/account/account-provider"
 import { PublicAppHeader, hidesHeader } from "@/components/public-app-header"
 import { cn } from "@/lib/utils"
+import { useTrackShownPage } from "@/components/navigation/navigation-history"
 import { ShellSidebar } from "./shell-sidebar"
 import { ShellTopbar } from "./shell-topbar"
 import { SettingsContext, isSettingsTab, type SettingsTab } from "./settings-context"
@@ -42,6 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<{ tab: SettingsTab; opener: HTMLElement | null } | null>(null)
   const signedIn = account.status === "signed-in"
   const app = signedIn || (account.status === "loading" && hinted)
+  useTrackShownPage()
 
   useEffect(() => {
     const root = document.documentElement

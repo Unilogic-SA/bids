@@ -1,5 +1,6 @@
 "use client"
 import Link from "next/link"
+import { PageTrail } from "@/components/navigation/page-trail"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
@@ -28,14 +29,6 @@ import { toast } from "sonner"
 import { useOpenSettings } from "@/components/app-shell/settings-context"
 import { useQuoteSettingsEvent } from "./quote-settings-events"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator
-} from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -378,9 +371,13 @@ function QuoteEditor({
   }
 
   /** Leave for another page only after pending edits are saved. */
+  const leave = async () => {
+    if (await flush()) return true
+    toast.error("Your changes are not saved yet. Retry the save before leaving.")
+    return false
+  }
   const go = async (href: string) => {
-    if (await flush()) router.push(href)
-    else toast.error("Your changes are not saved yet. Retry the save before leaving.")
+    if (await leave()) router.push(href)
   }
 
   const linkBid = (next: QuoteBidLink | null) => {
@@ -473,27 +470,13 @@ function QuoteEditor({
   return (
     <div className="space-y-5 pb-24 lg:pb-0">
       <div className="space-y-3">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link
-                  href="/workspace/quotes"
-                  onClick={(event) => {
-                    event.preventDefault()
-                    void go("/workspace/quotes")
-                  }}
-                >
-                  Quotes
-                </Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>Quote {quoteLabel(draft)}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <PageTrail
+          items={[
+            { name: "Quotes", path: "/workspace/quotes" },
+            { name: `Quote ${quoteLabel(draft)}`, path: `/workspace/quotes/${draft.id}` },
+          ]}
+          beforeLeave={leave}
+        />
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
             <h1 className="text-2xl font-semibold tracking-tight tabular-nums">Quote {quoteLabel(draft)}</h1>

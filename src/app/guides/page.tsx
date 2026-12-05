@@ -1,8 +1,7 @@
 import { GuideCard } from "@/components/guide-card"
 import { PublicFooter } from "@/components/public-footer"
-import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { GUIDES, guidePath } from "@/lib/tenders/guides"
-import { absoluteUrl, pageMetadata, stringifyJsonLd, SITE_NAME } from "@/lib/seo"
+import { absoluteUrl, breadcrumbJsonLd, pageMetadata, stringifyJsonLd, SITE_NAME } from "@/lib/seo"
 
 const title = "Tender preparation guides"
 const description =
@@ -41,11 +40,17 @@ export default function Page() {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
         />
-        <SeoBreadcrumbs
-          items={[
-            { name: "Discover", path: "/" },
-            { name: "Guides", path: "/guides" },
-          ]}
+        {/* Guides is a main section, so the navigation marks it; no visible trail. */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: stringifyJsonLd(
+              breadcrumbJsonLd([
+                { name: "Discover", path: "/" },
+                { name: "Guides", path: "/guides" },
+              ])
+            ),
+          }}
         />
         <header className="max-w-2xl space-y-2">
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{title}</h1>
