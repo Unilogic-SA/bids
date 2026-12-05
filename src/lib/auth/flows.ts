@@ -1,5 +1,5 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js"
-import type { CustomerActionState } from "./account-state"
+import { PASSWORD_RULE, type CustomerActionState } from "./account-state"
 import { customerCallbackUrl, getSafePublicNextPath } from "./redirects"
 import { credentialsSchema, emailSchema, signInSchema } from "./validation"
 import { isVerifiedCustomer } from "./workspace"
@@ -54,6 +54,7 @@ export async function runCustomerFlow(kind: "signup" | "signin" | "resend" | "fo
       if (input.confirmation !== input.password) return failure("The passwords do not match.", email)
       const { data, error } = await deps.auth.signUp({ email, password: input.password!, options: { emailRedirectTo: callback("signup", next) } })
       if (error && error.status === 429) return failure("Too many requests. Wait a minute before trying again.", email)
+      if (error?.code === "weak_password") return failure(PASSWORD_RULE, email)
       if (error && !["user_already_exists", "email_exists"].includes(error.code || "")) return failure("We could not create an account. Please try again later.", email)
       // Email confirmation must remain enabled; never treat immediate signup as verified login.
       if (data.session) {
@@ -72,7 +73,7 @@ export async function runCustomerFlow(kind: "signup" | "signin" | "resend" | "fo
 export function parseConfirmation(url: URL) {
   const type = url.searchParams.get("type")
   const token = url.searchParams.get("token_hash")
-  if (!token || !/^[a-fA-F0-9]{32,128}$/.test(token) || !["signup", "recovery", "email_change"].includes(type || "")) return null
+  if (!token || !/^(?:pkce_)?[a-fA-F0-9]{32,128}$/.test(token) || !["signup", "recovery", "email_change"].includes(type || "")) return null
   return { type: type as "signup" | "recovery" | "email_change", token_hash: token, next: getSafePublicNextPath(url.searchParams.get("next")) }
 }
 

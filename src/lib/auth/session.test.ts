@@ -44,6 +44,15 @@ test("customer confirmation/callback responses retain cookies, clean credentials
     assert.ok(response.cookies.getAll().some(c => c.name.includes("auth-token")))
     verifyHeaders(response)
   })
+  await t.test("PKCE-prefixed token_hash from real Supabase emails reaches verify and signs the user in", async () => {
+    const pkce = `pkce_${"c".repeat(56)}`
+    const before = calls.length
+    const response = await confirm.GET(request(`/auth/confirm?next=%2F&type=signup&token_hash=${pkce}`))
+    assert.equal(response.headers.get("Location"), "http://127.0.0.1:3000/")
+    assert.ok(calls.slice(before).some(url => url.includes("/auth/v1/verify")))
+    assert.ok(response.cookies.getAll().some(c => c.name.includes("auth-token")))
+    assert.ok(!response.headers.get("Location")?.includes(pkce))
+  })
   await t.test("recovery consumes the approved token and issues session-bound server proof only for update-password", async () => {
     const response = await confirm.GET(request(`/auth/confirm?type=recovery&token_hash=${token}&next=/admin`))
     assert.equal(response.headers.get("Location"), "http://127.0.0.1:3000/account/update-password")
@@ -60,6 +69,8 @@ test("customer confirmation/callback responses retain cookies, clean credentials
     assert.equal(response.cookies.get(RECOVERY_COOKIE), undefined)
     verifyHeaders(response)
     rejectToken = false
+    const malformed = await confirm.GET(request(`/auth/confirm?type=recovery&token_hash=not-a-token`))
+    assert.match(malformed.headers.get("Location")!, /forgot-password.*error=expired/)
     const before = calls.length
     await confirm.GET(request(`/auth/confirm?type=magiclink&token_hash=${token}`))
     assert.equal(calls.length, before)

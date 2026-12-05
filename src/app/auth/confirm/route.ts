@@ -9,7 +9,7 @@ import { createRecoveryProof, RECOVERY_COOKIE, RECOVERY_TTL } from "@/lib/auth/r
 export async function GET(request: NextRequest) {
   const input = parseConfirmation(request.nextUrl)
   const next = getSafePublicNextPath(request.nextUrl.searchParams.get("next"))
-  const failed = `${authPageHref(input?.type === "recovery" ? "/forgot-password" : "/sign-in", next)}&error=expired`
+  const failed = `${authPageHref(request.nextUrl.searchParams.get("type") === "recovery" ? "/forgot-password" : "/sign-in", next)}&error=expired`
   if (!input) return customerRedirect(failed)
   if (!hasSupabasePublicConfig()) return customerRedirect(`${authPageHref("/sign-in", next)}&error=configuration`)
   try {
