@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { signUpCustomer, signInCustomerWithGoogle } from "@/lib/auth/actions"
-import { initialCustomerActionState } from "@/lib/auth/account-state"
+import { initialCustomerActionState, PASSWORD_RULE } from "@/lib/auth/account-state"
 import { authPageHref } from "@/lib/auth/redirects"
 import { AuthNotice, ConfirmationNotice, ContinueBrowsing, PasswordControl, WorkspaceRetry } from "./auth-controls"
 
@@ -36,7 +36,7 @@ export function SignupForm({ next, configured }: { next: string; configured: boo
           <Field data-invalid={state.status === "error"}>
             <FieldLabel htmlFor="signup-password">Password</FieldLabel>
             <PasswordControl id="signup-password" autoComplete="new-password" minLength={8} disabled={busy || !configured} invalid={state.status === "error"} describedBy="signup-password-note" />
-            <FieldDescription id="signup-password-note">Use at least 8 characters.</FieldDescription>
+            <FieldDescription id="signup-password-note">{PASSWORD_RULE}</FieldDescription>
           </Field>
           <Field>
             <FieldLabel htmlFor="confirm-password">Confirm password</FieldLabel>

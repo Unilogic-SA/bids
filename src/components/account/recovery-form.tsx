@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { requestCustomerRecovery, updateRecoveryPassword } from "@/lib/auth/actions"
-import { initialCustomerActionState } from "@/lib/auth/account-state"
+import { initialCustomerActionState, PASSWORD_RULE } from "@/lib/auth/account-state"
 import { authPageHref } from "@/lib/auth/redirects"
 import { AuthNotice, ContinueBrowsing, PasswordControl } from "./auth-controls"
 import { useAccount } from "./account-provider"
@@ -38,7 +38,7 @@ export function UpdatePasswordForm({ next }: { next: string }) {
   const { refreshAccount } = useAccount()
   useEffect(() => { if (state.status === "success") refreshAccount() }, [state.status, refreshAccount])
   return <Card>
-    <CardHeader><CardTitle><h1>Choose a new password</h1></CardTitle><CardDescription>Use at least 8 characters.</CardDescription></CardHeader>
+    <CardHeader><CardTitle><h1>Choose a new password</h1></CardTitle><CardDescription>{PASSWORD_RULE}</CardDescription></CardHeader>
     <CardContent><form action={action} aria-busy={pending}><FieldGroup>
       <AuthNotice state={state} />
       {state.status !== "success" ? <><Field><FieldLabel htmlFor="new-password">New password</FieldLabel><PasswordControl id="new-password" autoComplete="new-password" minLength={8} disabled={pending} invalid={state.status === "error"} describedBy={state.message ? "auth-message" : undefined} /></Field><Button disabled={pending}>{pending ? "Updating password…" : "Update password"}</Button></> : null}
