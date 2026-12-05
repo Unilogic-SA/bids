@@ -8,10 +8,14 @@ test("email is validated, names are optional and bounded, passwords remain exact
   assert.equal(optionalNameSchema.parse("  Jane  "), "Jane")
   assert.equal(optionalNameSchema.parse("  "), null)
   assert.equal(optionalNameSchema.safeParse("x".repeat(101)).success, false)
-  const password = "  pasted pass phrase 🔒  "
+  const password = "  Pasted pass phrase 9 🔒  "
   assert.equal(credentialsSchema.parse({ email: "a@example.test", password }).password, password)
-  assert.equal(passwordSchema.safeParse("1234567").success, false)
-  assert.equal(passwordSchema.parse("x".repeat(10000)).length, 10000)
+  // Mirrors hosted Supabase Auth: 8+ characters, lower, upper and digit, at most 72 bytes.
+  assert.equal(passwordSchema.safeParse("Abcdef1").success, false)
+  for (const weak of ["password1", "PASSWORD1", "Password"]) assert.equal(passwordSchema.safeParse(weak).success, false)
+  assert.equal(passwordSchema.safeParse("Password1").success, true)
+  assert.equal(passwordSchema.safeParse("Aa1" + "x".repeat(69)).success, true)
+  assert.equal(passwordSchema.safeParse("Aa1" + "x".repeat(70)).success, false)
 })
 test("file uploads cannot supply a trusted string form value", () => {
   const form = new FormData()
