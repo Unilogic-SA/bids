@@ -44,9 +44,11 @@
   "preview_urls": true,
   // Non-secret runtime configuration. Secrets are set with `wrangler secret put`
   // (see docs/cloudflare-deployment.md) and are never committed.
+  // Invitations also need the RESEND_API_KEY secret; without it they stay
+  // unavailable (src/lib/workspace/invitation-configuration.ts).
   "vars": {
     "CUSTOMER_AUTH_SITE_URL": "https://www.openbid.co.za",
-    "WORKSPACE_INVITATIONS_ENABLED": "false",
+    "WORKSPACE_INVITATIONS_ENABLED": "true",
     "WORKSPACE_INVITE_FROM": "OpenBids <no-reply@openbid.co.za>"
   },
   // Pull request Previews (see .github/workflows/preview-cloudflare.yml).

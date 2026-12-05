@@ -149,8 +149,9 @@ value, so it is never echoed or stored in shell history.
 | `CUSTOMER_AUTH_RECOVERY_SECRET` | Yes: password recovery | Any random value of at least 32 bytes. Rotating it only invalidates recovery links in flight |
 | `RESEND_API_KEY` | Only for workspace invitations | Resend dashboard → API Keys (sending access, domain `openbid.co.za`) |
 
-Workspace invitations stay disabled (`WORKSPACE_INVITATIONS_ENABLED=false`) until
-`RESEND_API_KEY` is set. Then set the variable to `"true"` in `wrangler.jsonc`.
+Production sets `WORKSPACE_INVITATIONS_ENABLED="true"`. Invitations still show as
+unavailable until the `RESEND_API_KEY` secret is set on the Worker, because the
+app checks for both. Previews keep the flag off and have no key.
 
 ### GitHub Actions secrets
 

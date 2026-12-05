@@ -1,17 +1,9 @@
 "use client"
-import Link from "next/link"
+import { PageTrail } from "@/components/navigation/page-trail"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { IconAlertTriangle, IconPlus, IconTrash, IconUpload } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator
-} from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -229,19 +221,12 @@ function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName:
   return (
     <>
       <div className="space-y-3">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href="/workspace/quotes">Quotes</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>Settings</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <PageTrail
+          items={[
+            { name: "Quotes", path: "/workspace/quotes" },
+            { name: "Settings", path: "/workspace/quotes/settings" },
+          ]}
+        />
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">Quote settings</h1>
           <p className="text-sm text-muted-foreground">Your business details, pricing rules and VAT, used on every quote in this workspace.</p>
