@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react"
-import { IconAddressBook, IconBuilding, IconChevronLeft, IconChevronRight, IconFileInvoice, IconUserCircle, IconUsers, IconX } from "@tabler/icons-react"
+import { IconAddressBook, IconBell, IconBuilding, IconChevronLeft, IconChevronRight, IconFileInvoice, IconUserCircle, IconUsers, IconX } from "@tabler/icons-react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
@@ -13,6 +13,7 @@ import { ClientsSettings, QuoteSettingsPanel } from "@/components/quotes/quote-s
 import { useAccount } from "./account-provider"
 import { ConfirmDialog } from "./settings/confirm-dialog"
 import { SettingsDirtyContext } from "./settings/settings-layout"
+import { NotificationSettings } from "./settings/notification-settings"
 import { ProfileSettings } from "./settings/profile-settings"
 import { TeamSettings } from "./settings/team-settings"
 import { WorkspaceSettings } from "./settings/workspace-settings"
@@ -23,10 +24,11 @@ const ACCOUNT_ITEMS: Item[] = [{ id: "profile", label: "Profile", hint: "Name, p
 const WORKSPACE_ITEMS: Item[] = [
   { id: "workspace", label: "General", hint: "Name, role and switching", icon: IconBuilding },
   { id: "team", label: "Team", hint: "Members and invitations", icon: IconUsers },
+  { id: "notifications", label: "Notifications", hint: "What you’re alerted about here", icon: IconBell },
   { id: "quotes", label: "Quotes", hint: "Business details, pricing and VAT", icon: IconFileInvoice },
   { id: "clients", label: "Clients", hint: "Saved clients for quotes", icon: IconAddressBook },
 ]
-const NAMES: Record<SettingsTab, string> = { profile: "Profile", workspace: "General", team: "Team", quotes: "Quotes", clients: "Clients" }
+const NAMES: Record<SettingsTab, string> = { profile: "Profile", workspace: "General", team: "Team", notifications: "Notifications", quotes: "Quotes", clients: "Clients" }
 
 function initials(value: string) {
   const words = value.trim().split(/[\s._@-]+/).filter(Boolean)
@@ -161,7 +163,7 @@ export function AccountWorkspaceDialog({
               <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">{nav}</div>
             </aside>
           )}
-          <DialogDescription className="sr-only">Manage your profile, your workspace, its team and its quote settings.</DialogDescription>
+          <DialogDescription className="sr-only">Manage your profile, your workspace, its team, your notifications and its quote settings.</DialogDescription>
 
           {listScreen ? (
             <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
@@ -200,6 +202,7 @@ export function AccountWorkspaceDialog({
                 {id === "profile" ? <ProfileSettings /> : null}
                 {id === "workspace" ? <WorkspaceSettings otherChanges={unsaved.some((section) => section !== "workspace")} /> : null}
                 {id === "team" ? <TeamSettings /> : null}
+                {id === "notifications" ? <NotificationSettings companyId={companyId} /> : null}
                 {id === "quotes" ? <QuoteSettingsPanel companyId={companyId} owner={owner} /> : null}
                 {id === "clients" ? <ClientsSettings companyId={companyId} /> : null}
               </div>

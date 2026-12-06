@@ -34,9 +34,13 @@ test("activity captures meaningful transitions and preserves personal, membershi
   await db.exec("reset role")
   const original = (await db.query("select to_jsonb(b) as bid from workspace_bids b order by id")).rows
   await db.exec(await readFile("supabase/migrations/20261020184000_activity_inbox.sql", "utf8"))
+  await db.exec(await readFile("supabase/migrations/20261206090000_notification_preferences.sql", "utf8"))
   assert.deepEqual((await db.query("select to_jsonb(b) as bid from workspace_bids b order by id")).rows, original)
   const feed = (id = company, page = 1, view = "inbox") => scalar<ActivityPage>("public.list_workspace_activity($1,$2,$3)", [id, page, view])
   const action = (bid: string, keys: string[], value: string) => scalar("public.update_workspace_activity($1,$2,$3,$4)", [company, bid, keys, value])
+  const count = () => scalar<number>("public.count_workspace_activity($1)", [company])
+  const prefs = (changes: boolean, cancellations: boolean, reminders: boolean, briefings: boolean, lead = 24) =>
+    scalar("public.set_workspace_activity_preferences($1,$2,$3,$4,$5,$6)", [company, changes, cancellations, reminders, briefings, lead])
   const source = async (sql: string) => { await db.exec("reset role;" + sql); await login(A) }
 
   await t.test("baseline and routine imports stay silent; actual source changes group by bid", async () => {
@@ -70,6 +74,9 @@ test("activity captures meaningful transitions and preserves personal, membershi
     await action(changes.id, newer.reasons.map(r => r.key), "unsnooze")
     assert.equal((await feed()).total, 1)
     await action(changes.id, newer.reasons.map(r => r.key), "dismiss")
+    assert.equal((await feed()).total, 0)
+    // Returning to the date the team planned around needs no attention.
+    await source("update tenders set closing_at=closing_at-interval '1 day',captured_at=now() where ocid='changes'")
     assert.equal((await feed()).total, 0)
     await source("update tenders set closing_at=closing_at-interval '1 day',captured_at=now() where ocid='changes'")
     assert.equal((await feed()).unread, 1)
@@ -109,16 +116,54 @@ test("activity captures meaningful transitions and preserves personal, membershi
   await t.test("preferences are personal and ended bids do not revive old source notifications", async () => {
     await source("update tenders set closing_at=closing_at-interval '1 hour',captured_at=now() where ocid='changes'")
     assert.equal((await feed()).total, 1)
-    await scalar("public.set_workspace_activity_preferences($1,false,true)", [company])
+    await prefs(false, true, true, true)
     assert.equal((await feed()).total, 0)
+    assert.equal((await feed()).preferences.changes, false)
     await login(B)
     assert.equal((await feed()).total, 1)
     await login(A)
-    await scalar("public.set_workspace_activity_preferences($1,true,true)", [company])
+    await prefs(true, true, true, true)
     await db.query("update workspace_bids set archived_at=now() where id=$1", [changes.id])
     assert.equal((await feed()).total, 0)
     await db.query("update workspace_bids set archived_at=null where id=$1", [changes.id])
     assert.equal((await feed()).total, 0)
+  })
+  await t.test("acknowledgement, checklist and lead time decide what is still worth showing", async () => {
+    await source(`insert into tenders(ocid,title,closing_at,compulsory_briefing,briefing_datetime) values
+      ('ack','Ack tender',now()+interval '10 days',false,null),('brief','Briefing tender',now()+interval '20 days',true,now()+interval '2 days')`)
+    const ack = await scalar<{ id: string }>("to_jsonb(public.save_workspace_bid($1,$2))", [company, "ack"])
+    const brief = await scalar<{ id: string }>("to_jsonb(public.save_workspace_bid($1,$2))", [company, "brief"])
+    await source("update tenders set closing_at=closing_at-interval '1 day',captured_at=now() where ocid='ack'")
+    assert.equal(await count(), 1)
+    // Anyone accepting the new date on the bid resolves the change for the whole team.
+    await source(`update workspace_bids set acknowledged_closing_at=(select closing_at from tenders where ocid='ack') where id='${ack.id}'`)
+    assert.equal((await feed()).total, 0)
+    // Briefings only remind active pursuit, inside the chosen lead time.
+    await db.query("update workspace_bids set stage='reviewing' where id=$1", [brief.id])
+    assert.equal((await feed()).total, 0)
+    await assert.rejects(prefs(true, true, true, true, 48), /Invalid preferences/)
+    await prefs(true, true, true, true, 72)
+    const briefing = (await feed()).items[0]
+    assert.equal(briefing.bidId, brief.id)
+    assert.equal(briefing.reasons[0].kind, "briefing")
+    await prefs(true, true, true, false, 72)
+    assert.equal((await feed()).total, 0)
+    await prefs(true, true, true, true, 72)
+    // Mark all as read only consumes what the reader had been shown.
+    const seen = await feed()
+    await source("update tenders set closing_at=closing_at-interval '1 hour',captured_at=now() where ocid='ack'")
+    assert.equal(await count(), 2)
+    await scalar("public.read_all_workspace_activity($1,$2)", [company, seen.asOf])
+    assert.equal(await count(), 1)
+    assert.equal((await feed()).items.find(i => i.unread)?.bidId, ack.id)
+    // Ticking the briefing off the checklist resolves its reminder.
+    await db.query("update workspace_bids set stage='preparing' where id=$1", [brief.id])
+    assert.equal((await feed()).items.filter(i => i.bidId === brief.id).length, 1)
+    await db.query(`update workspace_bids set checklist=(select jsonb_agg(case when x->>'kind'='compulsory_briefing' then jsonb_set(x,'{completed}','true') else x end) from jsonb_array_elements(checklist) x) where id=$1`, [brief.id])
+    assert.equal((await feed()).items.filter(i => i.bidId === brief.id).length, 0)
+    await prefs(true, true, true, true)
+    await db.query("update workspace_bids set archived_at=now() where id=any($1)", [[ack.id, brief.id]])
+    assert.equal(await count(), 0)
   })
   await t.test("pagination and unread count cover the whole workspace, not just the visible page", async () => {
     await source("insert into tenders(ocid,title,closing_at) select 'bulk-'||i,'Bulk '||i,now()+interval '5 days' from generate_series(1,23) i")

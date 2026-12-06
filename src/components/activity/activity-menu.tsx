@@ -2,70 +2,142 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { IconBell, IconCheck, IconDots, IconSettings, IconX } from "@tabler/icons-react"
+import {
+  IconAlertTriangle,
+  IconArrowRight,
+  IconBan,
+  IconBell,
+  IconBellOff,
+  IconCalendar,
+  IconCalendarRepeat,
+  IconChecks,
+  IconChevronLeft,
+  IconChevronRight,
+  IconClock,
+  IconSettings,
+  IconX,
+} from "@tabler/icons-react"
 import { useAccount } from "@/components/account/account-provider"
+import { useOpenSettings } from "@/components/app-shell/settings-context"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { activityBidHref, activityMessage, type ActivityAction, type ActivityItem, type ActivityPage, type ActivityPreferences } from "@/lib/activity/types"
+import { cn } from "@/lib/utils"
+import {
+  ACTIVITY_CHANGED_EVENT,
+  activityBidHref,
+  activityMessage,
+  ago,
+  type ActivityAction,
+  type ActivityItem,
+  type ActivityPage,
+  type ActivityReason,
+  type ActivityTone,
+} from "@/lib/activity/types"
+
+/** The bell only asks for a number; the list loads when it is opened. */
+const COUNT_INTERVAL = 5 * 60_000
+const OPEN_INTERVAL = 60_000
+const FOCUS_THROTTLE = 30_000
+const PAGE_SIZE = 20
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void }
 export function ActivityMenu(props: Props) {
   const { account } = useAccount()
-  if (account.status !== "signed-in") return <Button variant="ghost" size="icon" disabled aria-label="Activity unavailable"><IconBell /></Button>
-  return <ActivityInbox key={account.user.id + ":" + account.workspace.id} {...props} companyId={account.workspace.id} workspaceName={account.workspace.name || "Your workspace"} />
+  if (account.status !== "signed-in")
+    return (
+      <Button variant="ghost" size="icon" disabled aria-label="Notifications unavailable">
+        <IconBell />
+      </Button>
+    )
+  return (
+    <ActivityInbox
+      key={account.user.id + ":" + account.workspace.id}
+      {...props}
+      companyId={account.workspace.id}
+      workspaceName={account.workspace.name || "Your workspace"}
+    />
+  )
 }
 
 function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props & { companyId: string; workspaceName: string }) {
   const mobile = useIsMobile()
   const router = useRouter()
   const workspace = useWorkspace()
+  const openSettings = useOpenSettings()
   const { refreshAccount } = useAccount()
   const [page, setPage] = useState(1)
-  const [view, setView] = useState<"inbox" | "snoozed">("inbox")
-  const [settings, setSettings] = useState(false)
-  const [result, setResult] = useState<{ key: string; data: ActivityPage } | null>(null)
-  const [failure, setFailure] = useState<{ key: string; message: string } | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [count, setCount] = useState(0)
+  const [result, setResult] = useState<{ page: number; data: ActivityPage } | null>(null)
+  const [failure, setFailure] = useState<{ page: number; message: string } | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
   const alive = useRef(true)
   const locked = useRef(false)
   const sequence = useRef(0)
+  const lastCount = useRef(0)
   const readRequest = useRef<AbortController | null>(null)
   const writes = useRef(new Set<AbortController>())
   const trigger = useRef<HTMLButtonElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
-  const key = view + ":" + page
-  const data = result?.key === key ? result.data : null
-  const error = failure?.key === key ? failure.message : null
+  const data = result?.page === page ? result.data : null
+  const error = failure?.page === page ? failure.message : null
 
-  const load = useCallback(async () => {
+  const request = useCallback(
+    async (query: string, signal: AbortSignal) => {
+      const response = await fetch(`/api/activity?company=${companyId}&${query}`, { cache: "no-store", credentials: "same-origin", signal })
+      if (response.status === 403) refreshAccount()
+      if (!response.ok) throw new Error("Notifications are temporarily unavailable. Please retry.")
+      return response.json()
+    },
+    [companyId, refreshAccount]
+  )
+
+  const loadCount = useCallback(
+    async (force = false) => {
+      if (document.visibilityState !== "visible") return
+      if (!force && Date.now() - lastCount.current < FOCUS_THROTTLE) return
+      lastCount.current = Date.now()
+      try {
+        const value = (await request("view=count", new AbortController().signal)) as { unread: number }
+        if (alive.current) setCount(value.unread)
+      } catch {
+        // The bell keeps its last number; the list shows errors when opened.
+      }
+    },
+    [request]
+  )
+
+  const loadList = useCallback(async () => {
     if (document.visibilityState !== "visible") return
     readRequest.current?.abort()
     const controller = new AbortController()
     readRequest.current = controller
-    const request = ++sequence.current
+    const id = ++sequence.current
     try {
-      const response = await fetch("/api/activity?company=" + companyId + "&page=" + page + "&view=" + view, {
-        cache: "no-store", credentials: "same-origin", signal: controller.signal,
-      })
-      if (response.status === 403) refreshAccount()
-      if (!response.ok) throw new Error("Activity is temporarily unavailable. Please retry.")
-      const value = await response.json() as ActivityPage
-      if (!alive.current || request !== sequence.current) return
-      setResult({ key: view + ":" + page, data: value })
+      const value = (await request(`view=inbox&page=${page}`, controller.signal)) as ActivityPage
+      if (!alive.current || id !== sequence.current) return
+      setResult({ page, data: value })
+      setCount(value.unread)
+      lastCount.current = Date.now()
       setFailure(null)
     } catch (cause) {
-      if (controller.signal.aborted || !alive.current || request !== sequence.current) return
-      setFailure({ key: view + ":" + page, message: !navigator.onLine ? "You are offline. Reconnect to refresh activity." : cause instanceof Error ? cause.message : "Activity could not be loaded." })
+      if (controller.signal.aborted || !alive.current || id !== sequence.current) return
+      setFailure({
+        page,
+        message: !navigator.onLine
+          ? "You’re offline. Reconnect to refresh notifications."
+          : cause instanceof Error
+            ? cause.message
+            : "Notifications could not be loaded.",
+      })
     }
-  }, [companyId, page, view, refreshAccount])
+  }, [page, request])
 
   useEffect(() => {
     alive.current = true
@@ -76,141 +148,361 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
       for (const controller of controllers) controller.abort()
     }
   }, [])
+
+  // Closed: a cheap count on a slow cadence, and when the tab comes back.
   useEffect(() => {
-    const refresh = () => { void load() }
-    const initial = window.setTimeout(refresh, 0)
-    const poll = window.setInterval(refresh, open ? 30000 : 60000)
+    if (open) return
+    const initial = window.setTimeout(() => void loadCount(true), 0)
+    const poll = window.setInterval(() => void loadCount(true), COUNT_INTERVAL)
+    const refresh = () => void loadCount()
+    const changed = () => void loadCount(true)
     window.addEventListener("focus", refresh)
-    window.addEventListener("online", refresh)
+    window.addEventListener("online", changed)
+    window.addEventListener(ACTIVITY_CHANGED_EVENT, changed)
     document.addEventListener("visibilitychange", refresh)
     return () => {
       window.clearTimeout(initial)
       window.clearInterval(poll)
       window.removeEventListener("focus", refresh)
-      window.removeEventListener("online", refresh)
+      window.removeEventListener("online", changed)
+      window.removeEventListener(ACTIVITY_CHANGED_EVENT, changed)
       document.removeEventListener("visibilitychange", refresh)
+    }
+  }, [open, loadCount])
+
+  // Open: the list itself, kept fresh while it is on screen.
+  useEffect(() => {
+    if (!open) return
+    const refresh = () => void loadList()
+    const initial = window.setTimeout(refresh, 0)
+    const poll = window.setInterval(refresh, OPEN_INTERVAL)
+    window.addEventListener(ACTIVITY_CHANGED_EVENT, refresh)
+    return () => {
+      window.clearTimeout(initial)
+      window.clearInterval(poll)
+      window.removeEventListener(ACTIVITY_CHANGED_EVENT, refresh)
       readRequest.current?.abort()
     }
-  }, [load, open])
+  }, [open, loadList])
 
-  async function mutate(body: object) {
+  async function mutate(body: object, label: string) {
     if (locked.current) return false
     locked.current = true
-    setBusy(true)
+    setBusy(label)
     const controller = new AbortController()
     writes.current.add(controller)
     try {
       const response = await fetch("/api/activity", {
-        method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...body, companyId }), signal: controller.signal,
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...body, companyId }),
+        signal: controller.signal,
       })
       if (response.status === 403) refreshAccount()
-      if (!response.ok) throw new Error("Activity could not be updated. Please retry.")
+      if (!response.ok) throw new Error()
       if (!alive.current) return false
-      await load()
+      await loadList()
       return true
     } catch {
-      if (alive.current && !controller.signal.aborted) setFailure({ key, message: "Activity could not be updated. Please retry." })
+      if (alive.current && !controller.signal.aborted) setFailure({ page, message: "Notifications could not be updated. Please retry." })
       return false
     } finally {
       writes.current.delete(controller)
       locked.current = false
-      if (alive.current) setBusy(false)
+      if (alive.current) setBusy(null)
     }
   }
   function update(item: ActivityItem, action: ActivityAction) {
-    return mutate({ type: "item", bidId: item.bidId, keys: item.reasons.map(reason => reason.key), action })
+    return mutate({ type: "item", bidId: item.bidId, keys: item.reasons.map((reason) => reason.key), action }, item.bidId)
   }
   async function review(item: ActivityItem) {
     const current = workspace.accountGuard()
     try {
-      if (!await workspace.prepareToLeave()) {
-        setFailure({ key, message: "Your checklist could not be saved. Retry saving it before opening another bid." })
+      if (!(await workspace.prepareToLeave())) {
+        setFailure({ page, message: "Your checklist could not be saved. Retry saving it before opening another bid." })
         return
       }
-      await update(item, "read")
+      if (item.unread) await update(item, "read")
       if (!alive.current || !current()) return
       onOpenChange(false)
       router.push(activityBidHref(item.bidId))
     } catch {
-      if (alive.current) setFailure({ key, message: "This bid could not be opened. Please retry." })
-    } finally { workspace.releaseSwitch() }
+      if (alive.current) setFailure({ page, message: "This bid could not be opened. Please retry." })
+    } finally {
+      workspace.releaseSwitch()
+    }
   }
-  function preferences(patch: Partial<ActivityPreferences>) {
-    if (data) void mutate({ type: "preferences", ...data.preferences, ...patch })
+  function settings() {
+    onOpenChange(false)
+    openSettings("notifications", trigger.current)
   }
-  const count = result?.data.unread || 0
-  const button = <Button ref={trigger} aria-label={count ? "Activity, " + count + " bids with unread updates" : "Activity"} variant="ghost" size="icon" className="relative size-11 rounded-full data-[state=open]:bg-accent md:size-8">
-    <IconBell aria-hidden="true" />
-    {count > 0 ? <span aria-hidden="true" className="absolute top-2 right-2 size-1.5 rounded-full bg-primary md:top-1 md:right-1" /> : null}
-  </Button>
-  const content = <>
-    <div className="flex items-center justify-between gap-2 px-4 pb-3">
-      <div className="flex gap-1">
-        <Button size="sm" variant={view === "inbox" ? "secondary" : "ghost"} aria-pressed={view === "inbox"} disabled={busy} onClick={() => { setView("inbox"); setPage(1) }}>For you</Button>
-        <Button size="sm" variant={view === "snoozed" ? "secondary" : "ghost"} aria-pressed={view === "snoozed"} disabled={busy} onClick={() => { setView("snoozed"); setPage(1) }}>Snoozed</Button>
-      </div>
-      <Button size="icon-sm" variant="ghost" aria-label="Activity preferences" aria-expanded={settings} onClick={() => setSettings(value => !value)}><IconSettings /></Button>
-    </div>
-    {settings && data ? <fieldset className="space-y-3 border-y px-4 py-3 text-xs">
-      <legend className="sr-only">Activity preferences for this workspace</legend>
-      <label className="flex cursor-pointer items-center gap-2"><Checkbox checked={data.preferences.changes} disabled={busy} onCheckedChange={value => preferences({ changes: value === true })} />Material tender changes</label>
-      <label className="flex cursor-pointer items-center gap-2"><Checkbox checked={data.preferences.reminders} disabled={busy} onCheckedChange={value => preferences({ reminders: value === true })} />24-hour submission reminders</label>
-      <p className="text-muted-foreground">Applies to you in this workspace. In-app only.</p>
-    </fieldset> : null}
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-busy={busy || (!data && !error)}>
-      {error ? <div role="alert" className="space-y-2 px-4 py-3 text-sm"><p>{error}</p><Button size="sm" variant="outline" onClick={() => void load()}>Retry</Button></div> : null}
-      {!data && !error ? <div role="status" aria-label="Loading activity" className="space-y-5 p-4">{[1, 2, 3].map(value => <div key={value} className="space-y-2"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-1/2" /></div>)}</div> : null}
-      {data?.items.length ? <ul className="divide-y">{data.items.map(item => <li key={item.bidId} className="px-4 py-4">
-        <div className="flex items-start justify-between gap-3">
-          <p className="min-w-0 wrap-anywhere text-sm font-medium">
-            {item.unread ? <span aria-label="Unread" className="mr-2 inline-block size-1.5 rounded-full bg-primary align-middle" /> : null}
-            {item.reference || item.title}
-          </p>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild><Button size="icon-sm" variant="ghost" aria-label={"Actions for " + (item.reference || item.title)} disabled={busy}><IconDots /></Button></DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {item.unread ? <DropdownMenuItem onSelect={() => void update(item, "read")}><IconCheck />Mark as read</DropdownMenuItem> : null}
-              <DropdownMenuItem onSelect={() => void update(item, view === "snoozed" ? "unsnooze" : "snooze")}>{view === "snoozed" ? "Return to inbox" : "Snooze for 1 hour"}</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => void update(item, "dismiss")}><IconX />Dismiss this update</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+
+  const off = data && !data.preferences.changes && !data.preferences.cancellations && !data.preferences.reminders && !data.preferences.briefings
+  const badge = count > 9 ? "9+" : String(count)
+  const button = (
+    <Button
+      ref={trigger}
+      aria-label={count ? `Notifications, ${count} unread` : "Notifications"}
+      variant="ghost"
+      size="icon"
+      className="relative size-11 rounded-full data-[state=open]:bg-accent md:size-8"
+    >
+      <IconBell aria-hidden="true" />
+      {count > 0 ? (
+        <span
+          aria-hidden="true"
+          className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-semibold text-primary-foreground tabular-nums ring-2 ring-sidebar md:-top-0.5 md:-right-1"
+        >
+          {badge}
+        </span>
+      ) : null}
+    </Button>
+  )
+
+  const header = (
+    <div className="flex items-start justify-between gap-3 border-b px-4 pt-3.5 pb-3">
+      {mobile ? (
+        <div className="grid min-w-0">
+          <DrawerTitle ref={title} tabIndex={-1} className="text-base outline-none">
+            Notifications
+          </DrawerTitle>
+          <DrawerDescription className="truncate text-xs">{workspaceName}</DrawerDescription>
         </div>
-        {item.reference ? <p className="mt-1 wrap-anywhere text-xs text-muted-foreground">{item.title}</p> : null}
-        <div className="mt-3 space-y-3">{item.reasons.map(reason => {
-          const message = activityMessage(reason)
-          return <div key={reason.key}>
-            <p className="text-xs font-medium">{message.title}</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{message.detail}</p>
-            {view === "snoozed" && reason.snoozedUntil ? <p className="mt-1 text-xs text-muted-foreground">Returns {new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(reason.snoozedUntil))} SAST</p> : null}
-          </div>
-        })}</div>
-        <Button size="sm" variant="outline" className="mt-3" disabled={busy || workspace.switching} onClick={() => void review(item)}>Review bid</Button>
-      </li>)}</ul> : data && !error ? <Empty className="gap-2 px-5 py-8">
-        <EmptyHeader><EmptyMedia variant="icon"><IconCheck /></EmptyMedia><EmptyTitle className="text-sm">{view === "snoozed" ? "No snoozed updates" : "Nothing needs your attention"}</EmptyTitle>
-          <EmptyDescription className="text-xs">{view === "snoozed" ? "Updates you snooze will appear here until they return." : "Important tender changes and submission reminders will appear here."}</EmptyDescription>
-        </EmptyHeader>
-      </Empty> : null}
+      ) : (
+        <div className="grid min-w-0">
+          <h2 className="font-heading text-sm font-semibold">Notifications</h2>
+          <p className="truncate text-xs text-muted-foreground">{workspaceName}</p>
+        </div>
+      )}
+      {data && data.unread > 0 ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="-mr-2 h-10 shrink-0 text-primary hover:text-primary md:h-7 dark:text-chart-1 dark:hover:text-chart-1"
+          disabled={Boolean(busy)}
+          onClick={() => void mutate({ type: "all", seenAt: data.asOf }, "all")}
+        >
+          {busy === "all" ? <Spinner /> : <IconChecks />}
+          Mark all as read
+        </Button>
+      ) : null}
     </div>
-    {data && (page > 1 || data.total > 20) ? <div className="flex shrink-0 items-center justify-between border-t px-4 py-3 text-xs">
-      <Button size="sm" variant="ghost" disabled={page === 1 || busy} onClick={() => setPage(value => value - 1)}>Previous</Button>
-      <span>Page {page}</span>
-      <Button size="sm" variant="ghost" disabled={page * 20 >= data.total || busy} onClick={() => setPage(value => value + 1)}>Next</Button>
-    </div> : null}
-  </>
-  if (mobile) return <Drawer open={open} onOpenChange={onOpenChange}>
-    <DrawerTrigger asChild>{button}</DrawerTrigger>
-    <DrawerContent className="max-h-[85dvh] data-[vaul-drawer-direction=bottom]:max-h-[85dvh] [&_button]:min-h-10" onOpenAutoFocus={event => { event.preventDefault(); title.current?.focus() }} onCloseAutoFocus={event => { event.preventDefault(); trigger.current?.focus() }}>
-      <DrawerHeader className="text-left"><DrawerTitle ref={title} tabIndex={-1}>Activity</DrawerTitle><DrawerDescription className="wrap-anywhere text-xs">{workspaceName}</DrawerDescription></DrawerHeader>
-      {content}
-      <Button variant="outline" className="mx-4 my-3 shrink-0" onClick={() => onOpenChange(false)}>Close</Button>
-    </DrawerContent>
-  </Drawer>
-  return <Popover open={open} onOpenChange={onOpenChange}>
-    <Tooltip><TooltipTrigger asChild><PopoverTrigger asChild>{button}</PopoverTrigger></TooltipTrigger><TooltipContent>Activity</TooltipContent></Tooltip>
-    <PopoverContent align="end" sideOffset={8} collisionPadding={16} aria-label="Activity" className="flex max-h-[min(75dvh,40rem)] w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden p-0">
-      <div className="px-4 pt-4 pb-3"><h2 className="font-heading text-base font-medium">Activity</h2><p className="mt-1 wrap-anywhere text-xs text-muted-foreground">{workspaceName}</p></div>
-      {content}
-    </PopoverContent>
-  </Popover>
+  )
+
+  const body = (
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-busy={Boolean(busy) || (!data && !error)}>
+      {error ? (
+        <div role="alert" className="flex items-center justify-between gap-3 border-b bg-destructive/5 px-4 py-2.5 text-xs text-destructive">
+          <p>{error}</p>
+          <Button size="sm" variant="outline" className="shrink-0" onClick={() => void loadList()}>
+            Retry
+          </Button>
+        </div>
+      ) : null}
+      {!data && !error ? (
+        <div role="status" aria-label="Loading notifications" className="divide-y">
+          {[1, 2, 3].map((value) => (
+            <div key={value} className="flex gap-3 px-4 py-3.5">
+              <Skeleton className="size-8 shrink-0 rounded-md" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-2/3" />
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-1/3" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {data?.items.length ? (
+        <ul className="divide-y">
+          {data.items.map((item) => (
+            <Row
+              key={item.bidId}
+              item={item}
+              disabled={Boolean(busy) || workspace.switching}
+              pending={busy === item.bidId}
+              onOpen={() => void review(item)}
+              onDismiss={() => void update(item, "dismiss")}
+            />
+          ))}
+        </ul>
+      ) : data && !error ? (
+        <Empty className="gap-3 border-0 px-6 py-10">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">{off ? <IconBellOff /> : <IconChecks />}</EmptyMedia>
+            <EmptyTitle className="text-sm">{off ? "Notifications are off" : "You’re all caught up"}</EmptyTitle>
+            <EmptyDescription className="text-xs text-balance">
+              {off
+                ? "You won’t be alerted about changes or deadlines on bids in this workspace."
+                : "We’ll only tell you when a saved tender changes, or a deadline or compulsory briefing on an active bid is close."}
+            </EmptyDescription>
+          </EmptyHeader>
+          {off ? (
+            <EmptyContent>
+              <Button size="sm" onClick={settings}>
+                Choose notifications
+              </Button>
+            </EmptyContent>
+          ) : null}
+        </Empty>
+      ) : null}
+    </div>
+  )
+
+  const footer = (
+    <div className="flex shrink-0 items-center justify-between gap-2 border-t px-2 py-1.5">
+      <Button size="sm" variant="ghost" className="h-10 text-muted-foreground md:h-7" onClick={settings}>
+        <IconSettings />
+        Notification settings
+      </Button>
+      {data && (page > 1 || data.total > PAGE_SIZE) ? (
+        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+          <span className="px-1 tabular-nums">
+            {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, data.total)} of {data.total}
+          </span>
+          <Button size="icon-sm" variant="ghost" aria-label="Previous page" disabled={page === 1 || Boolean(busy)} onClick={() => setPage((value) => value - 1)}>
+            <IconChevronLeft />
+          </Button>
+          <Button size="icon-sm" variant="ghost" aria-label="Next page" disabled={page * PAGE_SIZE >= data.total || Boolean(busy)} onClick={() => setPage((value) => value + 1)}>
+            <IconChevronRight />
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  )
+
+  if (mobile)
+    return (
+      <Drawer open={open} onOpenChange={onOpenChange}>
+        <DrawerTrigger asChild>{button}</DrawerTrigger>
+        <DrawerContent
+          className="max-h-[85dvh] data-[vaul-drawer-direction=bottom]:max-h-[85dvh]"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault()
+            title.current?.focus()
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            trigger.current?.focus()
+          }}
+        >
+          {header}
+          {body}
+          <div className="pb-[env(safe-area-inset-bottom)]">{footer}</div>
+        </DrawerContent>
+      </Drawer>
+    )
+  return (
+    <Popover open={open} onOpenChange={onOpenChange}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>{button}</PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent>Notifications</TooltipContent>
+      </Tooltip>
+      <PopoverContent
+        align="end"
+        sideOffset={8}
+        collisionPadding={16}
+        aria-label="Notifications"
+        className="flex max-h-[min(75dvh,36rem)] w-96 max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden p-0"
+      >
+        {header}
+        {body}
+        {footer}
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+const TONE: Record<ActivityTone, string> = {
+  destructive: "bg-destructive/10 text-destructive",
+  warning: "bg-warning-subtle text-warning dark:bg-warning/15",
+  muted: "bg-muted text-muted-foreground",
+}
+function KindIcon({ reason, tone }: { reason: ActivityReason; tone: ActivityTone }) {
+  const props = { className: "size-4", "aria-hidden": true } as const
+  if (reason.kind === "cancelled") return <IconBan {...props} />
+  if (reason.kind === "briefing") return <IconCalendar {...props} />
+  if (reason.kind === "closing") return <IconClock {...props} />
+  return tone === "warning" ? <IconAlertTriangle {...props} /> : <IconCalendarRepeat {...props} />
+}
+
+/**
+ * One bid, however many things happened to it. The lead reason sets the icon
+ * and the next step; anything else that applies is listed underneath.
+ */
+function Row({
+  item,
+  disabled,
+  pending,
+  onOpen,
+  onDismiss,
+}: {
+  item: ActivityItem
+  disabled: boolean
+  pending: boolean
+  onOpen: () => void
+  onDismiss: () => void
+}) {
+  const [lead, ...rest] = item.reasons
+  const message = activityMessage(lead)
+  const subject = item.reference ? `${item.reference} · ${item.title}` : item.title
+  return (
+    <li className="group/row relative">
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={onOpen}
+        className="flex w-full gap-3 px-4 py-3.5 text-left transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-inset disabled:cursor-default"
+      >
+        <span className={cn("relative flex size-8 shrink-0 items-center justify-center rounded-md", TONE[message.tone])}>
+          <KindIcon reason={lead} tone={message.tone} />
+        </span>
+        <span className="grid min-w-0 flex-1 gap-0.5">
+          <span className="flex items-baseline gap-2">
+            <span className={cn("min-w-0 flex-1 text-[13px] leading-snug", item.unread ? "font-semibold" : "font-medium text-muted-foreground")}>
+              {item.unread ? <span className="sr-only">Unread: </span> : null}
+              {message.title}
+            </span>
+            <time dateTime={item.detectedAt} className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+              {ago(item.detectedAt)}
+            </time>
+          </span>
+          <span className="truncate text-xs text-foreground/80" title={subject}>
+            {subject}
+          </span>
+          <span className="text-xs leading-relaxed text-muted-foreground">{message.detail}</span>
+          {rest.map((reason) => (
+            <span key={reason.key} className="text-xs leading-relaxed text-muted-foreground">
+              <span className="font-medium text-foreground/80">Also: </span>
+              {activityMessage(reason).title}
+            </span>
+          ))}
+          <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary dark:text-chart-1">
+            {pending ? <Spinner className="size-3" /> : null}
+            {message.action}
+            <IconArrowRight className="size-3 transition-transform group-hover/row:translate-x-0.5" aria-hidden="true" />
+          </span>
+        </span>
+      </button>
+      {item.unread ? <span aria-hidden="true" className="pointer-events-none absolute top-[1.35rem] left-1.5 size-1.5 rounded-full bg-primary dark:bg-chart-1" /> : null}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={`Dismiss: ${message.title}, ${item.reference || item.title}`}
+            disabled={disabled}
+            onClick={onDismiss}
+            className="absolute right-2 bottom-2.5 text-muted-foreground opacity-100 group-focus-within/row:opacity-100 group-hover/row:opacity-100 md:opacity-0"
+          >
+            <IconX />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>Dismiss</TooltipContent>
+      </Tooltip>
+    </li>
+  )
 }
