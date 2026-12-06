@@ -9,6 +9,7 @@ import { SHELL_HINT_SCRIPT } from "@/components/app-shell/shell-hint"
 import { WorkspaceProvider } from "@/components/workspace/workspace-provider"
 import { AccountProvider } from "@/components/account/account-provider"
 import { GoogleAnalytics } from "@/components/google-analytics"
+import { Toaster } from "@/components/ui/sonner"
 
 const inter = localFont({
   src: "./fonts/inter.woff2",
@@ -113,6 +114,7 @@ export default function RootLayout({
             <AppShell>{children}</AppShell>
           </WorkspaceProvider>
         </AccountProvider>
+        <Toaster />
       </body>
       <Script
         data-website-id="628e3929-8181-451a-b427-8f5746434e4c"

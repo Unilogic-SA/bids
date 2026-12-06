@@ -21,7 +21,13 @@ export async function finishCustomerLogin(deps: FlowDependencies, next: string):
   return { state: { status: "success", message: "Signed in.", email: "" }, redirect: getSafePublicNextPath(next) }
 }
 
-export async function runCustomerFlow(kind: "signup" | "signin" | "resend" | "forgot" | "google" | "retry" | "signout", input: { email?: string; password?: string; confirmation?: string; next: string }, deps: FlowDependencies): Promise<FlowResult> {
+export type OAuthProvider = "google" | "facebook"
+const providerLabel: Record<OAuthProvider, string> = { google: "Google", facebook: "Facebook" }
+// Supabase adds its own required scopes per provider (Facebook: email). Email stays required:
+// "allow users without email" is off, so Supabase rejects a provider account that shares none.
+const providerScopes: Partial<Record<OAuthProvider, string>> = { google: "openid email profile" }
+
+export async function runCustomerFlow(kind: "signup" | "signin" | "resend" | "forgot" | OAuthProvider | "retry" | "signout", input: { email?: string; password?: string; confirmation?: string; next: string }, deps: FlowDependencies): Promise<FlowResult> {
   const next = getSafePublicNextPath(input.next)
   const callback = deps.callbackUrl ?? customerCallbackUrl
   try {
@@ -30,10 +36,10 @@ export async function runCustomerFlow(kind: "signup" | "signin" | "resend" | "fo
       const { error } = await deps.auth.signOut({ scope: "local" })
       return error ? failure("Sign out failed. Try again.") : { state: { status: "success", message: "Signed out.", email: "" }, redirect: next }
     }
-    if (kind === "google") {
-      const { data, error } = await deps.auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback("oauth", next), skipBrowserRedirect: true, scopes: "openid email profile" } })
-      if (error || !data.url) return failure("Google sign-in is unavailable. Try email and password.")
-      return { state: { status: "success", message: "Continuing to Google.", email: "" }, redirect: data.url }
+    if (kind === "google" || kind === "facebook") {
+      const { data, error } = await deps.auth.signInWithOAuth({ provider: kind, options: { redirectTo: callback("oauth", next), skipBrowserRedirect: true, ...(providerScopes[kind] ? { scopes: providerScopes[kind] } : {}) } })
+      if (error || !data.url) return failure(`${providerLabel[kind]} sign-in is unavailable. Try email and password.`)
+      return { state: { status: "success", message: `Continuing to ${providerLabel[kind]}.`, email: "" }, redirect: data.url }
     }
     const parsed = (kind === "signup" ? credentialsSchema : kind === "signin" ? signInSchema : emailSchema).safeParse(kind === "signup" || kind === "signin" ? { email: input.email, password: input.password } : input.email)
     if (!parsed.success) return failure(parsed.error.issues[0].message, input.email?.trim() || "")
@@ -77,9 +83,21 @@ export function parseConfirmation(url: URL) {
   return { type: type as "signup" | "recovery" | "email_change", token_hash: token, next: getSafePublicNextPath(url.searchParams.get("next")) }
 }
 
+/**
+ * Why a provider returned to the callback without a code. Supabase reports a provider
+ * account with no email (common on Facebook phone-only accounts) as a server_error whose
+ * description mentions the email; a user who closes the consent screen is access_denied.
+ */
+export function oauthFailureReason(url: URL): "email" | "cancelled" | null {
+  const error = url.searchParams.get("error")
+  if (!error) return null
+  if (/\bemail\b/i.test(url.searchParams.get("error_description") || "")) return "email"
+  return error === "access_denied" ? "cancelled" : null
+}
+
 export async function completeCustomerCallback(url: URL, deps: FlowDependencies): Promise<FlowResult> {
   const next = getSafePublicNextPath(url.searchParams.get("next"))
-  if (url.searchParams.has("error") || !url.searchParams.get("code")) return failure("Google sign-in was cancelled or the link expired. Please try again.")
+  if (url.searchParams.has("error") || !url.searchParams.get("code")) return failure("Sign-in was cancelled or the link expired. Please try again.")
   try {
     const { error } = await deps.auth.exchangeCodeForSession(url.searchParams.get("code")!)
     if (error) return failure("This sign-in link has expired. Please try again.")

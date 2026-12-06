@@ -44,7 +44,6 @@ import {
   TooltipTrigger
 } from "@/components/ui/tooltip"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { Toaster } from "@/components/ui/sonner"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "./workspace-provider"
 import { GuestImportPrompt } from "./guest-import-prompt"
@@ -79,7 +78,8 @@ import { boardRounds, mergeBoardPages } from "@/lib/workspace/board"
 import {
   fromSastInput,
   sastInput,
-  workspaceMutationMessage
+  workspaceMutationMessage,
+  workspaceUndoPatch
 } from "@/lib/workspace/presentation"
 const WorkspaceBoard = dynamic(
   () => import("./workspace-board").then((module) => module.WorkspaceBoard),
@@ -296,7 +296,8 @@ export function WorkspaceClient() {
   async function patch(
     bid: WorkspaceEntry,
     changes: BidPatch,
-    version = bid.version
+    version = bid.version,
+    undoable = true
   ): Promise<MutationResult> {
     if (patchLocks.current.has(bid.id))
       return {
@@ -333,8 +334,8 @@ export function WorkspaceClient() {
         return next
       })
       const updated = result.ok ? result.bid : result.bid
-      if (updated) {
-        const entry = { ...bid, ...updated }
+      const entry = updated ? { ...bid, ...updated } : null
+      if (entry) {
         setPage((previous) => ({
           ...previous,
           items: previous.items.map((item) =>
@@ -350,7 +351,12 @@ export function WorkspaceClient() {
         toast.error(result.message)
         setRefresh((previous) => previous + 1)
       } else if (!changes.checklist) {
-        toast.success(workspaceMutationMessage(changes))
+        const undo = undoable && entry ? workspaceUndoPatch(bid, changes) : null
+        toast.success(workspaceMutationMessage(changes), {
+          action: undo && entry
+            ? { label: "Undo", onClick: () => void patch(entry, undo, entry.version, false) }
+            : undefined
+        })
       }
     }
     return result
@@ -478,7 +484,6 @@ export function WorkspaceClient() {
     <TooltipProvider delayDuration={250}>
       <BidQuotesProvider refreshKey={`${identity}:${revision}:${refresh}`}>
       <main inert={workspace.switching} className="mx-auto w-full min-w-0 space-y-5 px-4 py-6 md:px-6 [&_button:not([data-workspace-control]):not([data-workspace-open]):not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed">
-        <Toaster position="top-center" duration={2000} visibleToasts={1} />
         <h1 className="text-2xl font-semibold tracking-tight">Bids</h1>
         <GuestImportPrompt />
         <form

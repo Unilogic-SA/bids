@@ -49,16 +49,22 @@ export function GuestImportPrompt({ compact = false }: { compact?: boolean }) {
         (result) =>
           result.status === "inserted" || result.status === "already_exists"
       ).length
-      toast(
-        done
-          ? `${done} saved tender${done === 1 ? "" : "s"} connected to your workspace${done < captured.length ? ". Unavailable or failed items remain on this device." : "."}`
-          : "No tenders imported. Your device saves are kept; please retry."
-      )
+      if (done)
+        toast.success(`${done} saved tender${done === 1 ? "" : "s"} added to ${name}`, {
+          description:
+            done < captured.length
+              ? "The rest could not be added and stay saved on this device."
+              : undefined
+        })
+      else
+        toast.error("No saved tenders were added", {
+          description: "They stay saved on this device. Try again."
+        })
     } catch {
       if (current())
-        toast.error(
-          "Import could not be completed. Your device saves are kept. Please retry."
-        )
+        toast.error("Import did not finish", {
+          description: "Your saves stay on this device. Try again."
+        })
     } finally {
       setBusy(false)
     }

@@ -327,7 +327,7 @@ export function DataTable({ data }: { data: AdminDashboardRow[] }) {
     link.download = `openbids-operations-${new Date().toISOString().slice(0, 10)}.csv`
     link.click()
     URL.revokeObjectURL(url)
-    toast.success(`CSV download started for ${rows.length} operations`)
+    toast.success(`Exported ${rows.length} operation${rows.length === 1 ? "" : "s"} to CSV`)
   }
 
   const counts = {
