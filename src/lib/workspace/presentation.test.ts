@@ -5,7 +5,8 @@ import {
   closingUrgency,
   compactWorkspaceDate,
   workspaceDate,
-  workspaceMutationMessage
+  workspaceMutationMessage,
+  workspaceUndoPatch
 } from "./presentation"
 import {
   clearWorkspaceFilters,
@@ -129,4 +130,18 @@ test("filter clearing preserves view, record state and open bid; stored stages a
   assert.equal(preferredBoardStage("preparing"), "preparing")
   assert.equal(preferredBoardStage("unknown"), "saved")
   assert.equal(preferredBoardStage(null), "saved")
+})
+test("undo is offered only for one-step stage moves and archiving", () => {
+  const preparing = { stage: "preparing", archived_at: null } as const
+  assert.deepEqual(workspaceUndoPatch(preparing, { stage: "reviewing" }), { stage: "preparing" })
+  assert.deepEqual(workspaceUndoPatch(preparing, { archive: true }), { archive: false })
+  assert.deepEqual(
+    workspaceUndoPatch({ stage: "preparing", archived_at: "2026-10-01T00:00:00Z" }, { archive: false }),
+    { archive: true }
+  )
+  assert.equal(workspaceUndoPatch(preparing, { stage: "preparing" }), null)
+  assert.equal(workspaceUndoPatch(preparing, { stage: "submitted" }), null)
+  assert.equal(workspaceUndoPatch({ stage: "submitted", archived_at: null }, { stage: "preparing" }), null)
+  assert.equal(workspaceUndoPatch(preparing, { outcome: "won" }), null)
+  assert.equal(workspaceUndoPatch(preparing, { checklist: [] }), null)
 })

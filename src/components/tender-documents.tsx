@@ -33,7 +33,6 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
-import { toast } from "sonner"
 import { formatDate } from "@/lib/tenders/format"
 import type { TenderDetail, TenderDocument } from "@/lib/tenders/types"
 import { cn } from "@/lib/utils"
@@ -296,9 +295,6 @@ function DocumentPreviewDialog({
                   }
                   download={selectedDocument.file_name || undefined}
                   href={selectedDocument.document_url}
-                  onClick={() =>
-                    toast("Opening download", { id: "document-download" })
-                  }
                   rel="noreferrer"
                   target="_blank"
                 >

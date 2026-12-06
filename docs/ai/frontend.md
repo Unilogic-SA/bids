@@ -439,6 +439,15 @@ Mutation feedback should be timely and unambiguous.
 
 Do not show success before the underlying operation has actually succeeded.
 
+### Toasts
+
+Toasts use Sonner through the single `Toaster` in `src/app/layout.tsx`. Do not mount another one; its position (bottom right on desktop, top centre on phones), five-second duration, theme colours and brand-blue action button are set once in `src/components/ui/sonner.tsx`.
+
+- Toast an action whose result is not already visible where the user is looking, or that the user may want to reverse or follow: a stage move, an archive, a copy, an export, a workspace switch.
+- Use `toast.success` for a completed change, `toast.error` for a failure, and plain `toast` for neutral information. Keep the title short, in sentence case, naming the thing that changed. Put any second sentence in `description`.
+- Add one action when it has real utility: `Undo` for a reversible change, `View` or `Open` to follow the result, `Retry` when retrying is safe. Never add a toast that only echoes a visible change.
+- Do not toast a message that is already shown inline, and do not toast inside the settings dialog, which reports beside the control and in its footer save bar.
+
 ## 17. Frontend verification
 
 For meaningful UI changes:

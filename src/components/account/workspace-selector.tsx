@@ -5,7 +5,7 @@ import { switchCustomerWorkspace } from "@/lib/auth/settings-actions";
 import { useWorkspace } from "@/components/workspace/workspace-provider";
 import { useAccount } from "./account-provider";
 /** Switches the active workspace after any unsaved bid work is settled. */
-export function useWorkspaceSwitch(onSwitched?: () => void) {
+export function useWorkspaceSwitch(onSwitched?: (id: string) => void) {
   const { account, refreshAccount } = useAccount();
   const workspace = useWorkspace();
   const router = useRouter();
@@ -32,7 +32,7 @@ export function useWorkspaceSwitch(onSwitched?: () => void) {
           router.replace("/workspace", { scroll: true });
         refreshAccount();
         router.refresh();
-        onSwitched?.();
+        onSwitched?.(id);
       } catch {
         setError("Workspace could not be switched. Retry.");
       } finally {

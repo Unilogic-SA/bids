@@ -60,7 +60,7 @@ export function TenderBookmarkButton({ ocid, secondary = false }: { ocid: string
         ocid
       )
       setSession(persisted ? null : { ocid, value: true })
-      toast(persisted ? "Saved on this device" : "Saved for this visit", {
+      toast.success(persisted ? "Saved on this device" : "Saved for this visit", {
         action: {
           label: "Sign in",
           onClick: () =>
@@ -90,7 +90,7 @@ export function TenderBookmarkButton({ ocid, secondary = false }: { ocid: string
       return
     }
     if (result.bid)
-      toast(`Saved to ${destination}`, {
+      toast.success(`Saved to ${destination}`, {
         action: {
           label: "View",
           onClick: () => router.push(`/workspace?bid=${result.bid!.id}`)

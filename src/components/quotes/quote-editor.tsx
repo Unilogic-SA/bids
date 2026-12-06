@@ -962,8 +962,11 @@ function PricingMenu({ lines, rules, onChange }: { lines: QuoteLine[]; rules: Pr
           <DropdownMenuItem
             disabled={!lines.length || lines.every((line) => line.pricing === "tier")}
             onSelect={() => {
+              const previous = lines
               setAll(null)
-              toast.success("Every line now uses your tier markups")
+              toast.success("Every line now uses your tier markups", {
+                action: { label: "Undo", onClick: () => onChange(previous) }
+              })
             }}
           >
             <IconArrowBackUp />
