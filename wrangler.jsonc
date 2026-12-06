@@ -51,7 +51,7 @@
     "WORKSPACE_INVITATIONS_ENABLED": "true",
     "WORKSPACE_INVITE_FROM": "OpenBids <no-reply@openbid.co.za>"
   },
-  // Pull request Previews (see .github/workflows/preview-cloudflare.yml).
+  // Pull request Previews (see the Quality job in .github/workflows/ci.yml).
   // Previews do not inherit production settings. They deliberately get:
   // - no secrets, so no service-role key or other production credential;
   // - no R2 binding, so they never touch the production page cache (OpenNext
