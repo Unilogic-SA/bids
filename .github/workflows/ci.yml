@@ -1,73 +1,128 @@
-{
-  "name": "CI",
-  "on": {
-    "pull_request": {
-      "branches": [
-        "main"
-      ]
-    },
-    "push": {
-      "branches": [
-        "main"
-      ]
-    },
-    "workflow_dispatch": {}
-  },
-  "permissions": {
-    "contents": "read"
-  },
-  "concurrency": {
-    "group": "ci-${{ github.event.pull_request.number || github.ref }}",
-    "cancel-in-progress": true
-  },
-  "jobs": {
-    "quality": {
-      "name": "Quality",
-      "if": "github.repository == 'Unilogic-SA/bids'",
-      "runs-on": "ubuntu-latest",
-      "timeout-minutes": 15,
-      "steps": [
-        {
-          "uses": "actions/checkout@v4",
-          "with": {
-            "persist-credentials": false
-          }
-        },
-        {
-          "uses": "actions/setup-node@v4",
-          "with": {
-            "node-version": "24",
-            "cache": "npm"
-          }
-        },
-        {
-          "name": "Install locked dependencies",
-          "run": "npm ci"
-        },
-        {
-          "name": "Test",
-          "run": "npm test"
-        },
-        {
-          "name": "Lint",
-          "run": "npm run lint"
-        },
-        {
-          "name": "Typecheck",
-          "run": "npm run typecheck"
-        },
-        {
-          "name": "Production build (Cloudflare Worker bundle)",
-          "run": "npm run cf:build",
-          "env": {
-            "NEXT_TELEMETRY_DISABLED": "1"
-          }
-        },
-        {
-          "name": "Worker size within the Workers Free limit",
-          "run": "npm run cf:size"
-        }
-      ]
-    }
-  }
-}
+name: CI
+
+# One workflow per pull request. The "Quality" job (the required check on
+# main) runs the checks, builds the Cloudflare Worker bundle once, and deploys
+# that same bundle as the PR's Preview. The Preview runs with no secrets and no
+# page-cache binding (see the "previews" block in wrangler.jsonc), so it cannot
+# touch production data or the production page cache.
+# Production deploys live in deploy-cloudflare.yml, which re-runs the checks on
+# main before deploying, so CI does not run on push to main as well.
+# Requires repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+# See docs/cloudflare-deployment.md#pull-request-previews.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality
+    if: github.repository == 'Unilogic-SA/bids' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Forked and Dependabot PRs get no Cloudflare credentials, so they get
+      # the checks but no Preview.
+      DEPLOY_PREVIEW: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Production build (Cloudflare Worker bundle)
+        run: npm run cf:build
+
+      - name: Worker size within the Workers Free limit
+        run: npm run cf:size
+
+      - id: preview
+        name: Deploy the PR Preview
+        if: env.DEPLOY_PREVIEW == 'true'
+        run: |
+          set -o pipefail
+          output="$(npx wrangler preview --name "pr-${PR_NUMBER}" --json)"
+          printf '%s\n' "$output"
+          # Wrangler prints asset-upload progress before the JSON document.
+          json="$(printf '%s\n' "$output" | sed -n '/^{/,$p')"
+          preview_url="$(printf '%s' "$json" | jq -r '.preview.urls[0] // empty')"
+          if [ -z "$preview_url" ]; then
+            echo "::error::The Preview deployed but has no URL. Turn on Preview URLs for the openbid Worker (Workers & Pages > openbid > Domains > Worker URL > Preview), or merge to main so the production deploy applies preview_urls from wrangler.jsonc. Then re-run this job."
+            exit 1
+          fi
+          echo "preview_url=$preview_url" >> "$GITHUB_OUTPUT"
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Comment the Preview URL
+        if: env.DEPLOY_PREVIEW == 'true'
+        run: |
+          body="**Cloudflare Preview** for ${HEAD_SHA:0:7}: ${PREVIEW_URL}
+
+          Runs this PR's code with no secrets and no page cache. Public pages are edge-cached for up to 5 minutes, so allow a moment after a push."
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body "$body" --edit-last --create-if-none
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PREVIEW_URL: ${{ steps.preview.outputs.preview_url }}
+
+  cleanup:
+    name: Delete PR Preview
+    if: >-
+      github.event.action == 'closed' &&
+      github.repository == 'Unilogic-SA/bids' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Delete the Preview
+        run: npx wrangler preview delete --name "pr-${PR_NUMBER}" --skip-confirmation
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -98,6 +98,27 @@ so this cache, and the regional page cache, only take effect on the custom domai
   Workers static assets. They are free, unlimited, and do not count as Worker
   requests.
 
+## Deploys and tabs left open
+
+Each deploy replaces the `/_next/static` files; the previous build's chunks are
+no longer served. A tab opened before the deploy still runs the old build, so its
+next client-side navigation can fail with a `ChunkLoadError` (a `404` on an old
+chunk), and its Server Actions get `409 Server Action unavailable`. On
+6 December 2026 real visitors hit these within minutes of each deploy and saw
+the error page.
+
+The error boundaries (`src/app/error.tsx`, `src/app/global-error.tsx`,
+`src/app/workspace/error.tsx`) reload the page once when the error is a chunk
+load failure (`src/lib/stale-deployment.ts`), which loads the current build. The
+quote editor stops autosaving and asks for a reload when its save action is
+unknown, instead of retrying every 5 seconds. OpenNext's skew protection would
+serve old builds instead, but it is experimental and needs a Cloudflare API
+token at deploy time, so it is not used.
+
+Every deploy also empties the edge cache (keys include the deployment ID) and
+starts a new page-cache prefix in R2, so the first views after a deploy are full
+renders. Batching merges into fewer deploys keeps pages fast.
+
 ## Firewall rule for scanners
 
 On the first production day, about 70% of Worker requests were vulnerability
@@ -156,7 +177,8 @@ app checks for both. Previews keep the flag off and have no key.
 ### GitHub Actions secrets
 
 `.github/workflows/deploy-cloudflare.yml` deploys every push to `main` after
-tests, lint and typecheck pass. It needs:
+tests, lint and typecheck pass. CI does not run again on `main`: the deploy job's
+own checks are the gate. It needs:
 
 - `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the "Edit Cloudflare
   Workers" template, scoped to this account and the `openbid.co.za` zone.
@@ -193,10 +215,14 @@ npm run cf:size     # check the compressed Worker size against the budget
 
 ## Pull request previews
 
-`.github/workflows/preview-cloudflare.yml` deploys every same-repository pull
-request as a [Worker Preview](https://developers.cloudflare.com/workers/previews/)
-named `pr-<number>`, comments its URL on the PR, updates it on each push and
-deletes it when the PR closes. Forked PRs are skipped and never get credentials.
+The `Quality` job in `.github/workflows/ci.yml` (the required check on `main`)
+runs the checks, builds the Worker bundle once, and deploys that bundle as a
+[Worker Preview](https://developers.cloudflare.com/workers/previews/) named
+`pr-<number>`. It comments the URL on the PR, updates it on each push, and a
+cleanup job deletes it when the PR closes. Forked and Dependabot PRs get the
+checks but no Preview, because they never get Cloudflare credentials. A Preview
+that fails to deploy fails the required check, which also catches a bundle that
+production would reject.
 
 - URL: `https://pr-<number>-openbid.<account-subdomain>.workers.dev`. Cloudflare
   adds `X-Robots-Tag: noindex` to workers.dev Preview URLs.

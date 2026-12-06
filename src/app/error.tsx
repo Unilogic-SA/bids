@@ -5,6 +5,7 @@ import Link from "next/link"
 import { IconAlertTriangle } from "@tabler/icons-react"
 
 import { Button } from "@/components/ui/button"
+import { reloadIfStaleDeployment } from "@/lib/stale-deployment"
 import {
   Empty,
   EmptyContent,
@@ -22,6 +23,9 @@ export default function Error({
   unstable_retry: () => void
 }) {
   useEffect(() => {
+    // A tab left open across a deploy asks for chunks that no longer exist;
+    // loading the page again picks up the current build.
+    if (reloadIfStaleDeployment(error)) return
     console.error(error)
   }, [error])
 
