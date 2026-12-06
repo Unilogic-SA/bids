@@ -1,116 +1,281 @@
-"use client";
-import { useRef, useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerDescription,
-} from "@/components/ui/drawer";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { AccountProfileForm } from "./account-profile-form";
-import { WorkspaceMembers } from "./workspace-members";
+"use client"
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react"
+import { IconAddressBook, IconBuilding, IconChevronLeft, IconChevronRight, IconFileInvoice, IconUserCircle, IconUsers, IconX } from "@tabler/icons-react"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { workspaceLabel } from "@/lib/auth/account-state"
+import { cn } from "@/lib/utils"
+import type { SettingsTab } from "@/components/app-shell/settings-context"
+import { ClientsSettings, QuoteSettingsPanel } from "@/components/quotes/quote-settings"
+import { useAccount } from "./account-provider"
+import { ConfirmDialog } from "./settings/confirm-dialog"
+import { SettingsDirtyContext } from "./settings/settings-layout"
+import { ProfileSettings } from "./settings/profile-settings"
+import { TeamSettings } from "./settings/team-settings"
+import { WorkspaceSettings } from "./settings/workspace-settings"
+
+type Item = { id: SettingsTab; label: string; hint: string; icon: ComponentType<{ className?: string }> }
+
+const ACCOUNT_ITEMS: Item[] = [{ id: "profile", label: "Profile", hint: "Name, password and sign-out", icon: IconUserCircle }]
+const WORKSPACE_ITEMS: Item[] = [
+  { id: "workspace", label: "General", hint: "Name, role and switching", icon: IconBuilding },
+  { id: "team", label: "Team", hint: "Members and invitations", icon: IconUsers },
+  { id: "quotes", label: "Quotes", hint: "Business details, pricing and VAT", icon: IconFileInvoice },
+  { id: "clients", label: "Clients", hint: "Saved clients for quotes", icon: IconAddressBook },
+]
+const NAMES: Record<SettingsTab, string> = { profile: "Profile", workspace: "General", team: "Team", quotes: "Quotes", clients: "Clients" }
+
+function initials(value: string) {
+  const words = value.trim().split(/[\s._@-]+/).filter(Boolean)
+  return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? "")).toUpperCase() || "?"
+}
+
+/**
+ * Every account and workspace setting in one dialog. Desktop shows a contained
+ * sidebar beside the open group; phones show the groups as a list and open
+ * each one full screen. Groups keep their drafts while you move between them,
+ * and closing with unsaved changes asks first.
+ */
 export function AccountWorkspaceDialog({
   onClose,
   opener,
-  initialTab = "workspace",
+  initialTab = "profile",
 }: {
-  onClose: () => void;
-  opener: HTMLElement | null;
-  initialTab?: "workspace" | "account";
+  onClose: () => void
+  opener: HTMLElement | null
+  initialTab?: SettingsTab
 }) {
-  const title = useRef<HTMLHeadingElement>(null);
-  const mobile = useIsMobile();
-  const [tab, setTab] = useState<string>(initialTab);
-  const restoreFocus = (event: Event) => {
-    if (opener?.isConnected) {
-      event.preventDefault();
-      opener.focus();
-    }
-  };
-  const content = (
-    <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1 gap-4">
-      <TabsList className="mx-4 h-10 shrink-0 sm:mx-6 sm:h-8">
-        <TabsTrigger value="workspace" className="px-4">
-          Workspace
-        </TabsTrigger>
-        <TabsTrigger value="account" className="px-4">
-          Account
-        </TabsTrigger>
-      </TabsList>
-      <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-6 sm:px-6">
-        <TabsContent value="account">
-          <AccountProfileForm />
-        </TabsContent>
-        <TabsContent value="workspace">
-          <WorkspaceMembers />
-        </TabsContent>
-      </div>
-    </Tabs>
-  );
-  if (mobile)
-    return (
-      <Drawer
-        open
-        onOpenChange={(open) => {
-          if (!open) onClose();
-        }}
-      >
-        <DrawerContent
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-            title.current?.focus();
-          }}
-          onCloseAutoFocus={restoreFocus}
-          className="max-h-[90dvh] data-[vaul-drawer-direction=bottom]:max-h-[90dvh] [&_button]:min-h-10 [&_input]:h-10"
-        >
-          <DrawerHeader className="shrink-0 text-left">
-            <DrawerTitle ref={title} tabIndex={-1}>
-              Account & workspace
-            </DrawerTitle>
-            <DrawerDescription>
-              Manage your details and workspace access.
-            </DrawerDescription>
-          </DrawerHeader>
-          {content}
-          <Button
-            className="mx-4 mb-4 shrink-0"
-            variant="outline"
-            onClick={onClose}
-          >
-            Close
-          </Button>
-        </DrawerContent>
-      </Drawer>
-    );
+  const { account } = useAccount()
+  const mobile = useIsMobile()
+  const signedIn = account.status === "signed-in"
+  const quotes = signedIn && Boolean(account.workspace.quotesEnabled)
+  const workspaceItems = useMemo(() => WORKSPACE_ITEMS.filter((item) => quotes || (item.id !== "quotes" && item.id !== "clients")), [quotes])
+  const available = useMemo(() => [...ACCOUNT_ITEMS, ...workspaceItems].map((item) => item.id), [workspaceItems])
+  const start = available.includes(initialTab) ? initialTab : "profile"
+  const [active, setActive] = useState<SettingsTab>(start)
+  // On phones the group list is its own screen; a deep link opens the group directly.
+  const [showList, setShowList] = useState(false)
+  const [visited, setVisited] = useState<SettingsTab[]>([start])
+  const [dirty, setDirty] = useState<Partial<Record<SettingsTab, boolean>>>({})
+  const [confirmClose, setConfirmClose] = useState(false)
+  const body = useRef<HTMLDivElement>(null)
+
+  const report = useCallback((section: SettingsTab, value: boolean) => {
+    setDirty((current) => (Boolean(current[section]) === value ? current : { ...current, [section]: value }))
+  }, [])
+  const unsaved = available.filter((id) => dirty[id])
+
+  useEffect(() => {
+    if (!unsaved.length) return
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [unsaved.length])
+
+  // A group can disappear (quotes turned off, workspace switched); fall back to Profile.
+  const current = available.includes(active) ? active : "profile"
+
+  const open = (id: SettingsTab) => {
+    setActive(id)
+    setShowList(false)
+    setVisited((list) => (list.includes(id) ? list : [...list, id]))
+    requestAnimationFrame(() => body.current?.querySelector<HTMLElement>("[data-settings-panel]:not([hidden])")?.focus({ preventScroll: true }))
+  }
+
+  const requestClose = () => {
+    if (unsaved.length) setConfirmClose(true)
+    else onClose()
+  }
+
+  if (account.status !== "signed-in") return null
+  const name = account.profile.displayName?.trim() || account.user.email
+  const companyId = account.workspace.id
+  const owner = account.workspace.role === "owner"
+  const listScreen = mobile && showList
+
+  const nav = (
+    <nav aria-label="Settings" className="space-y-5">
+      <NavGroup label="Account" items={ACCOUNT_ITEMS} active={listScreen ? null : current} dirty={dirty} onSelect={open} mobile={mobile} />
+      <NavGroup label={workspaceLabel(account.workspace.name)} caption="Workspace" items={workspaceItems} active={listScreen ? null : current} dirty={dirty} onSelect={open} mobile={mobile} />
+    </nav>
+  )
+
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <DialogContent
-        className="flex max-h-[85dvh] flex-col gap-5 overflow-hidden px-0 pb-0 sm:max-w-lg"
-        onCloseAutoFocus={restoreFocus}
-      >
-        <DialogHeader className="shrink-0 px-6 pr-10">
-          <DialogTitle>Account & workspace</DialogTitle>
-          <DialogDescription>
-            Manage your details and workspace access.
-          </DialogDescription>
-        </DialogHeader>
-        {content}
-      </DialogContent>
-    </Dialog>
-  );
+    <SettingsDirtyContext.Provider value={report}>
+      <Dialog open onOpenChange={(next) => !next && requestClose()}>
+        <DialogContent
+          showCloseButton={false}
+          onOpenAutoFocus={(event) => {
+            // Start on the open group, not on the first sidebar link.
+            event.preventDefault()
+            body.current?.querySelector<HTMLElement>("[data-settings-panel]:not([hidden])")?.focus({ preventScroll: true })
+          }}
+          onCloseAutoFocus={(event) => {
+            if (opener?.isConnected) {
+              event.preventDefault()
+              opener.focus()
+            }
+          }}
+          className={cn(
+            "flex flex-col gap-0 overflow-hidden p-0 text-sm",
+            mobile
+              ? "inset-0 h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 rounded-none ring-0 data-open:zoom-in-100 data-closed:zoom-out-100"
+              : "h-[min(46rem,calc(100dvh-4rem))] max-w-[calc(100%-4rem)] flex-row sm:max-w-[60rem]"
+          )}
+        >
+          {mobile ? (
+            <header className="flex h-14 shrink-0 items-center gap-1 border-b px-2 pt-[env(safe-area-inset-top)]">
+              {listScreen ? (
+                <DialogTitle className="flex-1 px-2 text-base font-semibold">Settings</DialogTitle>
+              ) : (
+                <>
+                  <Button variant="ghost" size="icon" className="size-10 shrink-0" aria-label="All settings" onClick={() => setShowList(true)}>
+                    <IconChevronLeft className="size-5" />
+                  </Button>
+                  <DialogTitle className="flex-1 truncate text-base font-semibold">{NAMES[current]}</DialogTitle>
+                </>
+              )}
+              <DialogClose asChild>
+                <Button variant="ghost" size="icon" className="size-10 shrink-0" aria-label="Close settings" onClick={(event) => {
+                  event.preventDefault()
+                  requestClose()
+                }}>
+                  <IconX className="size-4" />
+                </Button>
+              </DialogClose>
+            </header>
+          ) : (
+            <aside className="flex w-60 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground">
+              <div className="flex items-center gap-2.5 px-4 pt-5 pb-4">
+                <Avatar className="size-8">
+                  <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">{initials(name)}</AvatarFallback>
+                </Avatar>
+                <div className="grid min-w-0">
+                  <DialogTitle className="truncate text-sm font-semibold">Settings</DialogTitle>
+                  <span className="truncate text-xs text-muted-foreground">{account.user.email}</span>
+                </div>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">{nav}</div>
+            </aside>
+          )}
+          <DialogDescription className="sr-only">Manage your profile, your workspace, its team and its quote settings.</DialogDescription>
+
+          {listScreen ? (
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+              <div className="mb-5 flex items-center gap-3 px-1">
+                <Avatar className="size-10">
+                  <AvatarFallback className="bg-primary/10 text-sm font-medium text-primary">{initials(name)}</AvatarFallback>
+                </Avatar>
+                <div className="grid min-w-0">
+                  <span className="truncate text-sm font-medium">{account.profile.displayName?.trim() || "Your account"}</span>
+                  <span className="truncate text-xs text-muted-foreground">{account.user.email}</span>
+                </div>
+              </div>
+              {nav}
+            </div>
+          ) : null}
+
+          <div ref={body} key={companyId} className={cn("relative flex min-h-0 min-w-0 flex-1 flex-col", listScreen && "hidden")}>
+            {!mobile ? (
+              <DialogClose asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="absolute top-4 right-4 z-10 text-muted-foreground"
+                  aria-label="Close settings"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    requestClose()
+                  }}
+                >
+                  <IconX />
+                </Button>
+              </DialogClose>
+            ) : null}
+            {visited.filter((id) => available.includes(id)).map((id) => (
+              <div key={id} data-settings-panel tabIndex={-1} hidden={id !== current} className="flex min-h-0 flex-1 flex-col outline-none">
+                {id === "profile" ? <ProfileSettings /> : null}
+                {id === "workspace" ? <WorkspaceSettings otherChanges={unsaved.some((section) => section !== "workspace")} /> : null}
+                {id === "team" ? <TeamSettings /> : null}
+                {id === "quotes" ? <QuoteSettingsPanel companyId={companyId} owner={owner} /> : null}
+                {id === "clients" ? <ClientsSettings companyId={companyId} /> : null}
+              </div>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+      <ConfirmDialog
+        open={confirmClose}
+        title="Discard unsaved changes?"
+        description={`You have unsaved changes in ${unsaved.map((id) => NAMES[id]).join(", ")}. Closing settings discards them.`}
+        confirm="Discard changes"
+        cancel="Keep editing"
+        onConfirm={() => {
+          setConfirmClose(false)
+          onClose()
+        }}
+        onCancel={() => setConfirmClose(false)}
+      />
+    </SettingsDirtyContext.Provider>
+  )
+}
+
+function NavGroup({
+  label,
+  caption,
+  items,
+  active,
+  dirty,
+  onSelect,
+  mobile,
+}: {
+  label: string
+  caption?: string
+  items: Item[]
+  active: SettingsTab | null
+  dirty: Partial<Record<SettingsTab, boolean>>
+  onSelect: (id: SettingsTab) => void
+  mobile: boolean
+}) {
+  return (
+    <div className="space-y-1">
+      <p className="truncate px-2 text-[11px] font-medium text-muted-foreground" title={caption ? `${caption}: ${label}` : label}>
+        {caption ? <span className="sr-only">{caption}: </span> : null}
+        {label}
+      </p>
+      <ul className={cn(mobile ? "divide-y rounded-lg border bg-background" : "space-y-0.5")}>
+        {items.map((item) => {
+          const selected = item.id === active
+          return (
+            <li key={item.id}>
+              <Button
+                type="button"
+                variant="ghost"
+                aria-current={selected ? "page" : undefined}
+                onClick={() => onSelect(item.id)}
+                className={cn(
+                  "w-full justify-start gap-2.5 text-left font-normal active:translate-y-0",
+                  mobile ? "h-auto min-h-14 rounded-none px-3 text-sm in-[li:first-child]:rounded-t-lg in-[li:last-child]:rounded-b-lg" : "h-8 px-2 text-[13px] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                  selected && "bg-sidebar-primary/10 font-medium text-sidebar-primary hover:bg-sidebar-primary/15 hover:text-sidebar-primary dark:bg-sidebar-primary/20 dark:text-sidebar-primary-foreground"
+                )}
+              >
+                <item.icon className={cn("size-4 shrink-0", !selected && "text-muted-foreground")} />
+                <span className="grid min-w-0 flex-1">
+                  <span className="truncate">{item.label}</span>
+                  {mobile ? <span className="truncate text-xs font-normal text-muted-foreground">{item.hint}</span> : null}
+                </span>
+                {dirty[item.id] ? (
+                  <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-label="Unsaved changes" role="img" />
+                ) : null}
+                {mobile ? <IconChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" /> : null}
+              </Button>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
 }

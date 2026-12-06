@@ -224,7 +224,7 @@ function WorkspaceSwitcher({ loading }: { loading: boolean }) {
               })}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => openSettings("workspace", trigger.current)} className="min-h-8 gap-2">
+            <DropdownMenuItem onSelect={() => openSettings("team", trigger.current)} className="min-h-8 gap-2">
               <IconUsers />
               Manage team
             </DropdownMenuItem>

@@ -1,7 +1,7 @@
 "use client"
-import Link from "next/link"
 import { IconAlertTriangle, IconCircleCheck, IconCircleX } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
+import { useOpenSettings } from "@/components/app-shell/settings-context"
 import {
   Dialog,
   DialogContent,
@@ -34,6 +34,7 @@ export function ReadinessDialog({
   onConfirm: () => void
   onClose: () => void
 }) {
+  const openSettings = useOpenSettings()
   const blocked = readiness.blockers.length > 0
   const clean = !blocked && readiness.warnings.length === 0
   const send = intent === "send"
@@ -67,9 +68,12 @@ export function ReadinessDialog({
                 {issue.id === "vat-number" || issue.id === "business" ? (
                   <>
                     {" "}
-                    <Link href="/workspace/quotes/settings" className="font-medium underline underline-offset-4">
+                    <Button variant="link" className="h-auto p-0 text-sm font-medium text-foreground underline underline-offset-4" onClick={() => {
+                        onClose()
+                        openSettings("quotes", null)
+                      }}>
                       Quote settings
-                    </Link>
+                    </Button>
                   </>
                 ) : null}
               </span>

@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
-import { deleteQuoteClient, saveQuoteClient } from "@/lib/quotes/actions"
+import { saveQuoteClient } from "@/lib/quotes/actions"
 import { formatPercent, formatQuantity, formatRands, parseRandsToCents, priceLine, type PricingRules } from "@/lib/quotes/pricing"
 import { parsePastedLines, priceToTarget } from "@/lib/quotes/tools"
 import type { QuoteBidLink, QuoteClient, QuoteLine } from "@/lib/quotes/types"
@@ -300,68 +300,3 @@ export function TargetTotal({ lines, rules, open, onOpenChange, onApply }: { lin
   )
 }
 
-/** Saved clients in settings: everyone in the workspace can add and remove them. */
-export function SavedClients({ companyId, clients, onChange }: { companyId: string; clients: QuoteClient[]; onChange: (clients: QuoteClient[]) => void }) {
-  const [draft, setDraft] = useState({ name: "", email: "", address: "" })
-  const [busy, setBusy] = useState<string | null>(null)
-  const sorted = (list: QuoteClient[]) => [...list].sort((a, b) => a.name.localeCompare(b.name))
-  const add = async () => {
-    if (!draft.name.trim() || busy) return
-    setBusy("add")
-    const result = await saveQuoteClient(companyId, draft).catch(() => ({ ok: false as const, message: "The client could not be saved. Please retry." }))
-    setBusy(null)
-    if (!result.ok) return void toast.error(result.message)
-    onChange(sorted([...clients.filter((item) => item.id !== result.client.id), result.client]))
-    setDraft({ name: "", email: "", address: "" })
-    toast.success(`${result.client.name} saved`)
-  }
-  const remove = async (client: QuoteClient) => {
-    setBusy(client.id)
-    const result = await deleteQuoteClient(companyId, client.id).catch(() => ({ ok: false, message: "The client could not be removed. Please retry." }))
-    setBusy(null)
-    if (!result.ok) return void toast.error(result.message || "The client could not be removed.")
-    onChange(clients.filter((item) => item.id !== client.id))
-  }
-  return (
-    <div className="space-y-4">
-      {clients.length ? (
-        <ul className="divide-y rounded-md border">
-          {clients.map((client) => (
-            <li key={client.id} className="flex items-start justify-between gap-3 px-3 py-2 text-sm">
-              <div className="min-w-0">
-                <p className="font-medium wrap-anywhere">{client.name}</p>
-                <p className="text-xs text-muted-foreground wrap-anywhere">{[client.email, client.address.split(/\r?\n/).filter(Boolean).join(", ")].filter(Boolean).join(" · ") || "No email or address"}</p>
-              </div>
-              <Button type="button" size="sm" variant="ghost" className="h-8 shrink-0 text-muted-foreground hover:text-destructive" onClick={() => remove(client)} disabled={busy !== null} aria-label={`Remove ${client.name}`}>
-                {busy === client.id ? <Spinner /> : null}
-                Remove
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-sm text-muted-foreground">No saved clients yet. Save one from a quote, or add one here.</p>
-      )}
-      <div className="grid gap-3 rounded-md border border-dashed p-3 sm:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label htmlFor="new-client-name">Client name</Label>
-          <Input id="new-client-name" value={draft.name} maxLength={200} onChange={(event) => setDraft({ ...draft, name: event.target.value })} className="h-10 sm:h-8" />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="new-client-email">Email</Label>
-          <Input id="new-client-email" type="email" value={draft.email} maxLength={254} onChange={(event) => setDraft({ ...draft, email: event.target.value })} className="h-10 sm:h-8" />
-        </div>
-        <div className="grid gap-1.5 sm:col-span-2">
-          <Label htmlFor="new-client-address">Address</Label>
-          <Textarea id="new-client-address" rows={3} value={draft.address} maxLength={1000} onChange={(event) => setDraft({ ...draft, address: event.target.value })} placeholder="One line per row" />
-        </div>
-        <div className="sm:col-span-2">
-          <Button type="button" size="sm" variant="outline" onClick={add} disabled={!draft.name.trim() || busy !== null}>
-            {busy === "add" ? <Spinner /> : <IconUserPlus />}
-            Add client
-          </Button>
-        </div>
-      </div>
-    </div>
-  )
-}
