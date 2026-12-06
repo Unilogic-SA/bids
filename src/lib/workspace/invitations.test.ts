@@ -22,6 +22,17 @@ test("transactional template escapes labels and keeps operational sharing/accept
   assert.ok(!email.html.includes('<img onerror="bad">')); assert.match(email.html, /&lt;img/); assert.match(email.html, /A &amp; B/); assert.match(email.html, /lang="en"/)
   assert.match(email.text, /explicit acceptance/); assert.match(email.text, /seven days/); assert.match(email.text, /other workspaces stay private/)
 })
+test("invitation without a display name says a teammate invited you and never shows the inviter email", () => {
+  const url = `https://app.example.test/join/${id}#token=opaque`
+  for (const inviterName of ["owner@example.test", "  ", ""]) {
+    const email = workspaceInvitationEmail({ workspaceName: "Test team", inviterName, url })
+    for (const part of [email.subject, email.text, email.html]) assert.ok(!part.includes("owner@example.test"))
+    assert.match(email.text, /^A teammate has invited you to join Test team\n/)
+    assert.match(email.html, /A teammate has invited you to join <strong[^>]*>Test team<\/strong>\./)
+  }
+  const named = workspaceInvitationEmail({ workspaceName: "Test team", inviterName: "Alice", url })
+  assert.match(named.text, /^Alice invited you to Test team\n/); assert.match(named.html, /Alice invited you to <strong/)
+})
 test("Resend transport retries identical generation and payload, permanent failures do not loop, unknown outcome remains truthful", async t => {
   const oldKey = process.env.RESEND_API_KEY, oldFrom = process.env.WORKSPACE_INVITE_FROM
   process.env.RESEND_API_KEY = "test-only"; process.env.WORKSPACE_INVITE_FROM = "OpenBids <test@example.test>"

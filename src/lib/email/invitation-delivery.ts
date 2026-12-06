@@ -5,7 +5,13 @@ export function workspaceInvitationEmail(input: {
   inviterName: string;
   url: string;
 }) {
-  const title = `${input.inviterName} invited you to ${input.workspaceName}`;
+  // The invite RPC falls back to the inviter's email when there is no display
+  // name. Never put an email address in the message; use a neutral subject.
+  const name = input.inviterName.trim();
+  const inviter = name && !name.includes("@") ? name : null;
+  const title = inviter
+    ? `${inviter} invited you to ${input.workspaceName}`
+    : `A teammate has invited you to join ${input.workspaceName}`;
   const detail =
     "Join to work together on all existing and future saved bids, checklists and submission records in this workspace. Your other workspaces stay private. This invitation expires in seven days.";
   return {
@@ -13,7 +19,7 @@ export function workspaceInvitationEmail(input: {
     text: `${title}\n\n${detail}\n\nReview invitation: ${input.url}\n\nSign in with the email address this invitation was sent to. Joining requires your explicit acceptance.`,
     html: transactionalEmail({
       title: "You're invited to a workspace",
-      body: emailParagraph(`${escapeHtml(input.inviterName)} invited you to <strong style="font-weight:600;color:#171717;">${escapeHtml(input.workspaceName)}</strong>.`)
+      body: emailParagraph(`${inviter ? `${escapeHtml(inviter)} invited you to` : "A teammate has invited you to join"} <strong style="font-weight:600;color:#171717;">${escapeHtml(input.workspaceName)}</strong>.`)
         + emailParagraph(detail),
       action: "Review invitation",
       href: escapeHtml(input.url),
