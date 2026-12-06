@@ -1,26 +1,27 @@
 "use client"
-import { PageTrail } from "@/components/navigation/page-trail"
-import { useEffect, useRef, useState, type ReactNode } from "react"
-import { IconAlertTriangle, IconPlus, IconTrash, IconUpload } from "@tabler/icons-react"
-import { toast } from "sonner"
+import { useEffect, useRef, useState } from "react"
+import { IconAlertTriangle, IconPlus, IconRefresh, IconTrash, IconUpload, IconUserPlus } from "@tabler/icons-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
-import { saveQuoteProfile } from "@/lib/quotes/actions"
+import { deleteQuoteClient, saveQuoteClient, saveQuoteProfile } from "@/lib/quotes/actions"
 import { formatWholeRands, parsePercent, parseRandsToCents } from "@/lib/quotes/pricing"
 import type { QuoteClient, QuoteProfile, QuoteProfileInput } from "@/lib/quotes/types"
-import { SavedClients } from "./quote-editor-parts"
-import { QuotesShell } from "./quotes-shell"
-
-export function QuoteSettingsPage() {
-  return <QuotesShell next="/workspace/quotes/settings">{(context) => <QuoteSettings key={context.companyId} {...context} />}</QuotesShell>
-}
+import { ConfirmDialog } from "@/components/account/settings/confirm-dialog"
+import {
+  InlineStatus,
+  SaveBar,
+  SettingsPanel,
+  SettingsSection,
+  useReportDirty,
+  type SaveStatus
+} from "@/components/account/settings/settings-layout"
+import { emitQuoteSettings } from "./quote-settings-events"
 
 type TierDraft = { key: number; upTo: string; percent: string }
 type Draft = {
@@ -140,61 +141,101 @@ function readLogo(file: File) {
   })
 }
 
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
-  return (
-    <section className="grid gap-4 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-8">
-      <div className="space-y-1">
-        <h2 className="text-sm font-semibold">{title}</h2>
-        {description ? <p className="text-xs leading-5 text-muted-foreground">{description}</p> : null}
-      </div>
-      <div className="grid min-w-0 gap-4">{children}</div>
-    </section>
-  )
-}
-
 function TextField({ id, label, value, onChange, ...props }: { id: string; label: string; value: string; onChange: (value: string) => void } & Omit<React.ComponentProps<"input">, "onChange" | "value" | "id">) {
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} value={value} onChange={(event) => onChange(event.target.value)} className="h-10 sm:h-8" {...props} />
+      <Input id={id} value={value} onChange={(event) => onChange(event.target.value)} className="h-10 md:h-8" {...props} />
     </div>
   )
 }
 
-function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName: string; owner: boolean }) {
-  const [state, setState] = useState<{ draft: Draft | null; error: boolean }>({ draft: null, error: false })
-  const [retry, setRetry] = useState(0)
-  const [saving, setSaving] = useState(false)
-  const [dirty, setDirty] = useState(false)
-  const [clients, setClients] = useState<QuoteClient[]>([])
-  const fileInput = useRef<HTMLInputElement>(null)
 
+type Loaded = { profile: QuoteProfile; clients: QuoteClient[] }
+
+/** Reads the workspace's quote profile and saved clients for the settings dialog. */
+function useQuoteSettingsData(companyId: string) {
+  const [state, setState] = useState<Loaded | "error" | null>(null)
+  const [retry, setRetry] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
     fetch(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, settings: "1" })}`, { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Settings unavailable")
         const body = (await response.json()) as { profile: QuoteProfile; clients?: QuoteClient[] }
-        setState({ draft: toDraft(body.profile), error: false })
-        setClients(body.clients ?? [])
+        setState({ profile: body.profile, clients: body.clients ?? [] })
       })
       .catch(() => {
-        if (!controller.signal.aborted) setState({ draft: null, error: true })
+        if (!controller.signal.aborted) setState("error")
       })
     return () => controller.abort()
   }, [companyId, retry])
+  return {
+    state,
+    setState,
+    reload: () => {
+      setState(null)
+      setRetry((value) => value + 1)
+    }
+  }
+}
 
-  useEffect(() => {
-    if (!dirty) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
-    window.addEventListener("beforeunload", warn)
-    return () => window.removeEventListener("beforeunload", warn)
-  }, [dirty])
+function LoadState({ error, what, onRetry }: { error: boolean; what: string; onRetry: () => void }) {
+  if (error)
+    return (
+      <Alert>
+        <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+          <span>{what} could not be loaded. Check your connection and retry.</span>
+          <Button size="sm" variant="outline" onClick={onRetry}>
+            <IconRefresh />
+            Retry
+          </Button>
+        </AlertDescription>
+      </Alert>
+    )
+  return (
+    <div className="space-y-6" aria-busy="true">
+      <span className="sr-only" role="status">
+        Loading {what.toLowerCase()}…
+      </span>
+      {[1, 2].map((value) => (
+        <div key={value} className="max-w-md space-y-3" aria-hidden="true">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-full" />
+        </div>
+      ))}
+    </div>
+  )
+}
 
-  const draft = state.draft
+const FORM = "settings-quotes-form"
+
+/** Business details, numbering, pricing and VAT used on every quote in the workspace. */
+export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; owner: boolean }) {
+  const { state, reload } = useQuoteSettingsData(companyId)
+  const [saved, setSaved] = useState<QuoteProfile | null>(null)
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [dirty, setDirty] = useState(false)
+  const [status, setStatus] = useState<SaveStatus>(null)
+  const [logoError, setLogoError] = useState("")
+  const fileInput = useRef<HTMLInputElement>(null)
+  useReportDirty("quotes", owner && dirty)
+
+  const [seen, setSeen] = useState<QuoteProfile | null>(null)
+  const loaded = state && state !== "error" ? state.profile : null
+  if (loaded && loaded !== seen) {
+    setSeen(loaded)
+    setSaved(loaded)
+    setDraft(toDraft(loaded))
+    setDirty(false)
+  }
+
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDirty(true)
-    setState((current) => (current.draft ? { ...current, draft: { ...current.draft, [key]: value } } : current))
+    setStatus(null)
+    setDraft((current) => (current ? { ...current, [key]: value } : current))
   }
   const setTier = (key: number, patch: Partial<TierDraft>) =>
     draft && set("tiers", draft.tiers.map((tier) => (tier.key === key ? { ...tier, ...patch } : tier)))
@@ -203,130 +244,131 @@ function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName:
     if (!draft || saving) return
     const input = fromDraft(draft)
     if (typeof input === "string") {
-      toast.error(input)
+      setStatus({ kind: "error", message: input })
       return
     }
     setSaving(true)
-    const result = await saveQuoteProfile(companyId, input)
+    const result = await saveQuoteProfile(companyId, input).catch(() => ({ ok: false as const, message: "Quote settings could not be saved. Retry." }))
     setSaving(false)
     if (!result.ok) {
-      toast.error(result.message)
+      setStatus({ kind: "error", message: result.message })
       return
     }
+    setSaved(result.profile)
+    setDraft(toDraft(result.profile))
     setDirty(false)
-    setState({ draft: toDraft(result.profile), error: false })
-    toast.success("Quote settings saved")
+    setStatus({ kind: "saved", message: "Quote settings saved" })
+    emitQuoteSettings("openbids:quote-profile-saved", { companyId, profile: result.profile })
   }
 
+  const vatMissing = Boolean(draft?.vat_registered && !draft.vat_number.trim())
+
   return (
-    <>
-      <div className="space-y-3">
-        <PageTrail
-          items={[
-            { name: "Quotes", path: "/workspace/quotes" },
-            { name: "Settings", path: "/workspace/quotes/settings" },
-          ]}
-        />
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Quote settings</h1>
-          <p className="text-sm text-muted-foreground">Your business details, pricing rules and VAT, used on every quote in this workspace.</p>
-        </div>
-      </div>
-      {state.error ? (
-        <Alert>
-          <AlertDescription>
-            Quote settings could not be loaded.
-            <Button size="sm" variant="outline" className="ml-2" onClick={() => setRetry((value) => value + 1)}>
-              Retry
-            </Button>
-          </AlertDescription>
-        </Alert>
-      ) : !draft ? (
-        <div className="space-y-4" aria-busy="true">
-          <span className="sr-only" role="status">Loading quote settings…</span>
-          <Skeleton className="h-8 w-full max-w-lg" />
-          <Skeleton className="h-8 w-full max-w-lg" />
-          <Skeleton className="h-24 w-full max-w-lg" />
-        </div>
+    <SettingsPanel
+      title="Quotes"
+      description="Your business details, pricing rules and VAT, used on every quote in this workspace."
+      footer={
+        owner && draft ? (
+          <SaveBar
+            form={FORM}
+            dirty={dirty}
+            saving={saving}
+            status={status}
+            blocked={vatMissing ? "Add your VAT number, or untick VAT registered." : undefined}
+            onDiscard={() => {
+              if (saved) setDraft(toDraft(saved))
+              setDirty(false)
+              setStatus(null)
+              setLogoError("")
+            }}
+          />
+        ) : undefined
+      }
+    >
+      {!draft ? (
+        <LoadState error={state === "error"} what="Quote settings" onRetry={reload} />
       ) : (
         <form
-          className="max-w-4xl space-y-8 pb-8"
+          id={FORM}
           onSubmit={(event) => {
             event.preventDefault()
             void save()
           }}
         >
           {!owner ? (
-            <Alert>
-              <AlertDescription>Only the workspace owner can change these settings.</AlertDescription>
+            <Alert className="mb-6">
+              <AlertDescription>Only the workspace owner can change quote settings. You can see what prints on every quote.</AlertDescription>
             </Alert>
           ) : null}
-          <fieldset disabled={!owner || saving} className="space-y-8">
-            <Section title="Your business" description="Printed in the From block and top-right corner of every quote.">
-              <TextField id="business-name" label="Business name" value={draft.business_name} onChange={(value) => set("business_name", value)} maxLength={200} autoComplete="organization" />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <TextField id="registration-number" label="Registration number" value={draft.registration_number} onChange={(value) => set("registration_number", value)} maxLength={100} />
-                <TextField id="vat-number" label="VAT number" value={draft.vat_number} onChange={(value) => set("vat_number", value)} maxLength={50} placeholder="Leave blank if not registered" aria-invalid={draft.vat_registered && !draft.vat_number.trim() ? true : undefined} />
-                <TextField id="business-email" label="Email" type="email" value={draft.email} onChange={(value) => set("email", value)} maxLength={254} autoComplete="email" />
-                <TextField id="business-phone" label="Phone" type="tel" value={draft.phone} onChange={(value) => set("phone", value)} maxLength={50} autoComplete="tel" />
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="business-address">Address</Label>
-                <Textarea id="business-address" value={draft.address} onChange={(event) => set("address", event.target.value)} maxLength={1000} rows={4} placeholder={"One line per row, as it should print"} />
-              </div>
-              <div className="grid gap-2">
-                <Label>Logo</Label>
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex size-20 items-center justify-center overflow-hidden rounded-md border bg-background">
-                    {draft.logo_data_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- a local data URL preview
-                      <img src={draft.logo_data_url} alt="Current logo" className="max-h-full max-w-full object-contain" />
-                    ) : (
-                      <span className="text-xs text-muted-foreground">No logo</span>
-                    )}
-                  </div>
-                  <input
-                    ref={fileInput}
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    className="sr-only"
-                    tabIndex={-1}
-                    aria-hidden="true"
-                    onChange={async (event) => {
-                      const file = event.target.files?.[0]
-                      event.target.value = ""
-                      if (!file) return
-                      try {
-                        set("logo_data_url", await readLogo(file))
-                      } catch (error) {
-                        toast.error(error instanceof Error ? error.message : "The logo could not be read.")
-                      }
-                    }}
-                  />
-                  <Button type="button" size="sm" variant="outline" onClick={() => fileInput.current?.click()}>
-                    <IconUpload />
-                    {draft.logo_data_url ? "Replace logo" : "Upload logo"}
-                  </Button>
-                  {draft.logo_data_url ? (
-                    <Button type="button" size="sm" variant="ghost" onClick={() => set("logo_data_url", null)}>
-                      Remove
-                    </Button>
-                  ) : null}
+          <fieldset disabled={!owner || saving} className="m-0 min-w-0 space-y-8 border-0 p-0">
+            <SettingsSection title="Your business" description="Printed in the From block and top-right corner of every quote." labelledBy="settings-quotes-business">
+              <div className="grid max-w-xl gap-4">
+                <TextField id="business-name" label="Business name" value={draft.business_name} onChange={(value) => set("business_name", value)} maxLength={200} autoComplete="organization" />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <TextField id="registration-number" label="Registration number" value={draft.registration_number} onChange={(value) => set("registration_number", value)} maxLength={100} />
+                  <TextField id="vat-number" label="VAT number" value={draft.vat_number} onChange={(value) => set("vat_number", value)} maxLength={50} placeholder="Leave blank if not registered" aria-invalid={vatMissing ? true : undefined} />
+                  <TextField id="business-email" label="Email" type="email" value={draft.email} onChange={(value) => set("email", value)} maxLength={254} autoComplete="email" />
+                  <TextField id="business-phone" label="Phone" type="tel" value={draft.phone} onChange={(value) => set("phone", value)} maxLength={50} autoComplete="tel" />
                 </div>
-                <p className="text-xs text-muted-foreground">PNG or JPEG. Square logos print best.</p>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="business-address">Address</Label>
+                  <Textarea id="business-address" value={draft.address} onChange={(event) => set("address", event.target.value)} maxLength={1000} rows={3} placeholder="One line per row, as it should print" />
+                </div>
+                <div className="grid gap-2">
+                  <span className="text-xs font-medium">Logo</span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex size-16 items-center justify-center overflow-hidden rounded-md border bg-background">
+                      {draft.logo_data_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- a local data URL preview
+                        <img src={draft.logo_data_url} alt="Current logo" className="max-h-full max-w-full object-contain" />
+                      ) : (
+                        <span className="text-[11px] text-muted-foreground">No logo</span>
+                      )}
+                    </div>
+                    <input
+                      ref={fileInput}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="sr-only"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      onChange={async (event) => {
+                        const file = event.target.files?.[0]
+                        event.target.value = ""
+                        if (!file) return
+                        try {
+                          setLogoError("")
+                          set("logo_data_url", await readLogo(file))
+                        } catch (error) {
+                          setLogoError(error instanceof Error ? error.message : "The logo could not be read.")
+                        }
+                      }}
+                    />
+                    <Button type="button" variant="outline" className="h-10 md:h-8" onClick={() => fileInput.current?.click()}>
+                      <IconUpload />
+                      {draft.logo_data_url ? "Replace logo" : "Upload logo"}
+                    </Button>
+                    {draft.logo_data_url ? (
+                      <Button type="button" variant="ghost" className="h-10 text-muted-foreground md:h-8" onClick={() => set("logo_data_url", null)}>
+                        Remove
+                      </Button>
+                    ) : null}
+                  </div>
+                  {logoError ? <InlineStatus status={{ kind: "error", message: logoError }} /> : <p className="text-xs text-muted-foreground">PNG or JPEG. Square logos print best.</p>}
+                </div>
               </div>
-            </Section>
-            <Separator />
-            <Section title="Numbering" description="New quotes take the next free number. Numbers already used are skipped.">
-              <div className="grid gap-4 sm:grid-cols-2">
+            </SettingsSection>
+
+            <SettingsSection title="Numbering" description="New quotes take the next free number. Numbers already used are skipped." labelledBy="settings-quotes-numbering">
+              <div className="grid max-w-xl gap-4 sm:grid-cols-2">
                 <TextField id="next-number" label="Next quote number" inputMode="numeric" value={draft.next_number} onChange={(value) => set("next_number", value)} />
                 <TextField id="validity-days" label="Days a quote stays valid" inputMode="numeric" value={draft.validity_days} onChange={(value) => set("validity_days", value)} />
               </div>
-            </Section>
-            <Separator />
-            <Section title="Markup tiers" description="The default markup for a line, chosen by its unit cost. You can override it on any line.">
+            </SettingsSection>
+
+            <SettingsSection title="Markup tiers" description="The default markup for a line, chosen by its unit cost. You can override it on any line." labelledBy="settings-quotes-markup">
               <div className="w-full max-w-md overflow-hidden rounded-md border">
-                <div className="grid grid-cols-[minmax(0,14rem)_6rem_2rem] items-center gap-2 border-b bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+                <div className="grid grid-cols-[minmax(0,1fr)_6rem_2rem] items-center gap-2 border-b bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
                   <span>Unit cost up to</span>
                   <span>Markup</span>
                   <span className="sr-only">Remove</span>
@@ -335,24 +377,26 @@ function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName:
                   const last = index === draft.tiers.length - 1
                   const previous = index === 0 ? null : parseRandsToCents(draft.tiers[index - 1].upTo)
                   return (
-                    <div key={tier.key} className="grid grid-cols-[minmax(0,14rem)_6rem_2rem] items-center gap-2 border-b px-3 py-2 last:border-b-0">
+                    <div key={tier.key} className="grid grid-cols-[minmax(0,1fr)_6rem_2rem] items-center gap-2 border-b px-3 py-2 last:border-b-0">
                       {last ? (
                         <span className="text-sm text-muted-foreground">{previous ? `${formatWholeRands(previous)} and above` : "Any cost"}</span>
                       ) : (
                         <div className="flex items-center gap-2">
                           <span className="text-sm text-muted-foreground">R</span>
-                          <Input aria-label={`Tier ${index + 1} upper limit in rands`} inputMode="decimal" value={tier.upTo} onChange={(event) => setTier(tier.key, { upTo: event.target.value })} className="h-9 tabular-nums sm:h-8" />
+                          <Input aria-label={`Tier ${index + 1} upper limit in rands`} inputMode="decimal" value={tier.upTo} onChange={(event) => setTier(tier.key, { upTo: event.target.value })} className="h-9 tabular-nums md:h-8" />
                         </div>
                       )}
                       <div className="flex items-center gap-1">
-                        <Input aria-label={`Tier ${index + 1} markup percent`} inputMode="decimal" value={tier.percent} onChange={(event) => setTier(tier.key, { percent: event.target.value })} className="h-9 tabular-nums sm:h-8" />
+                        <Input aria-label={`Tier ${index + 1} markup percent`} inputMode="decimal" value={tier.percent} onChange={(event) => setTier(tier.key, { percent: event.target.value })} className="h-9 tabular-nums md:h-8" />
                         <span className="text-sm text-muted-foreground">%</span>
                       </div>
                       {draft.tiers.length > 1 ? (
-                        <Button type="button" size="icon-sm" variant="ghost" aria-label={`Remove tier ${index + 1}`} onClick={() => set("tiers", draft.tiers.filter((item) => item.key !== tier.key))}>
+                        <Button type="button" size="icon-sm" variant="ghost" className="text-muted-foreground hover:text-destructive" aria-label={`Remove tier ${index + 1}`} onClick={() => set("tiers", draft.tiers.filter((item) => item.key !== tier.key))}>
                           <IconTrash />
                         </Button>
-                      ) : <span />}
+                      ) : (
+                        <span />
+                      )}
                     </div>
                   )
                 })}
@@ -360,16 +404,15 @@ function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName:
               {draft.tiers.length < 8 ? (
                 <Button
                   type="button"
-                  size="sm"
                   variant="outline"
-                  className="w-fit"
+                  className="h-10 w-fit md:h-8"
                   onClick={() => set("tiers", [...draft.tiers.slice(0, -1), { key: ++tierKey, upTo: "", percent: draft.tiers.at(-1)?.percent || "" }, draft.tiers.at(-1) as TierDraft])}
                 >
                   <IconPlus />
                   Add tier
                 </Button>
               ) : null}
-              <div className="flex items-start gap-3">
+              <div className="flex max-w-xl items-start gap-3">
                 <Checkbox id="tier-floor" checked={draft.tier_floor} onCheckedChange={(checked) => set("tier_floor", checked === true)} className="mt-0.5" />
                 <div className="grid gap-1">
                   <Label htmlFor="tier-floor">No step-down at tier limits</Label>
@@ -385,9 +428,9 @@ function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName:
               <div className="max-w-56">
                 <TextField id="low-margin" label="Warn when margin is below (%)" inputMode="decimal" value={draft.low_margin_percent} onChange={(value) => set("low_margin_percent", value)} />
               </div>
-            </Section>
-            <Separator />
-            <Section title="VAT" description="When on, new quotes add VAT to the total. You can switch it off on a single quote.">
+            </SettingsSection>
+
+            <SettingsSection title="VAT" description="When on, new quotes add VAT to the total. You can switch it off on a single quote." labelledBy="settings-quotes-vat">
               <div className="flex items-start gap-3">
                 <Checkbox id="vat-registered" checked={draft.vat_registered} onCheckedChange={(checked) => set("vat_registered", checked === true)} className="mt-0.5" />
                 <Label htmlFor="vat-registered">My business is VAT registered</Label>
@@ -397,47 +440,163 @@ function QuoteSettings({ companyId, owner }: { companyId: string; workspaceName:
                   <TextField id="vat-rate" label="VAT rate (%)" inputMode="decimal" value={draft.vat_rate} onChange={(value) => set("vat_rate", value)} />
                 </div>
               ) : null}
-              {draft.vat_registered && !draft.vat_number.trim() ? (
+              {vatMissing ? (
                 <p role="alert" className="flex items-start gap-1.5 text-xs text-destructive">
                   <IconAlertTriangle className="mt-px size-3.5 shrink-0" aria-hidden />
                   <span>
                     Add your VAT number under{" "}
-                    <a href="#vat-number" className="font-medium underline underline-offset-4">Your business</a>
+                    <a
+                      href="#vat-number"
+                      className="font-medium underline underline-offset-4"
+                      onClick={(event) => {
+                        event.preventDefault()
+                        document.getElementById("vat-number")?.focus()
+                      }}
+                    >
+                      Your business
+                    </a>
                     , or untick this. A quote that adds VAT must show your VAT number.
                   </span>
                 </p>
               ) : null}
-            </Section>
-            <Separator />
-            <Section title="Printed under the total" description="Optional. Left blank, the quote prints exactly as before.">
-              <div className="grid gap-1.5">
-                <Label htmlFor="payment-details">Payment details</Label>
-                <Textarea id="payment-details" value={draft.payment_details} onChange={(event) => set("payment_details", event.target.value)} maxLength={1000} rows={3} placeholder="Bank, account number, branch code" />
+            </SettingsSection>
+
+            <SettingsSection title="Printed under the total" description="Optional. Left blank, the quote prints exactly as before." labelledBy="settings-quotes-printed">
+              <div className="grid max-w-xl gap-4">
+                <div className="grid gap-1.5">
+                  <Label htmlFor="payment-details">Payment details</Label>
+                  <Textarea id="payment-details" value={draft.payment_details} onChange={(event) => set("payment_details", event.target.value)} maxLength={1000} rows={3} placeholder="Bank, account number, branch code" />
+                </div>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="default-notes">Default notes for new quotes</Label>
+                  <Textarea id="default-notes" value={draft.default_notes} onChange={(event) => set("default_notes", event.target.value)} maxLength={2000} rows={3} placeholder="For example: delivery lead time or payment terms" />
+                </div>
               </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="default-notes">Default notes for new quotes</Label>
-                <Textarea id="default-notes" value={draft.default_notes} onChange={(event) => set("default_notes", event.target.value)} maxLength={2000} rows={3} placeholder="For example: delivery lead time or payment terms" />
-              </div>
-            </Section>
+            </SettingsSection>
           </fieldset>
-          {owner && (dirty || saving) ? (
-            <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur md:mx-0 md:rounded-lg md:border">
-              <span className="text-xs text-muted-foreground">Unsaved changes</span>
-              <Button type="submit" size="sm" className="h-10 sm:h-8" disabled={saving || !dirty || (draft.vat_registered && !draft.vat_number.trim())}>
-                {saving ? <Spinner /> : null}
-                Save settings
-              </Button>
-            </div>
-          ) : null}
         </form>
       )}
-      {draft ? (
-        <div className="max-w-4xl border-t pt-8">
-          <Section title="Saved clients" description="Pick these on any quote to fill in the client. Everyone in the workspace can add and remove them.">
-            <SavedClients companyId={companyId} clients={clients} onChange={setClients} />
-          </Section>
-        </div>
-      ) : null}
-    </>
+    </SettingsPanel>
+  )
+}
+
+const sortClients = (list: QuoteClient[]) => [...list].sort((a, b) => a.name.localeCompare(b.name))
+
+/** Saved clients anyone in the workspace can pick on a quote. Changes apply at once. */
+export function ClientsSettings({ companyId }: { companyId: string }) {
+  const { state, setState, reload } = useQuoteSettingsData(companyId)
+  const [draft, setDraft] = useState({ name: "", email: "", address: "" })
+  const [busy, setBusy] = useState<string | null>(null)
+  const [status, setStatus] = useState<SaveStatus>(null)
+  const [confirm, setConfirm] = useState<QuoteClient | null>(null)
+  const [confirmError, setConfirmError] = useState("")
+  const started = Boolean(draft.name.trim() || draft.email.trim() || draft.address.trim())
+  useReportDirty("clients", started)
+  const clients = state && state !== "error" ? state.clients : null
+
+  const update = (next: QuoteClient[]) => {
+    setState((current) => (current && current !== "error" ? { ...current, clients: next } : current))
+    emitQuoteSettings("openbids:quote-clients-changed", { companyId, clients: next })
+  }
+
+  const add = async () => {
+    if (!clients || !draft.name.trim() || busy) return
+    setBusy("add")
+    setStatus(null)
+    const result = await saveQuoteClient(companyId, draft).catch(() => ({ ok: false as const, message: "The client could not be saved. Retry." }))
+    setBusy(null)
+    if (!result.ok) return setStatus({ kind: "error", message: result.message })
+    update(sortClients([...clients.filter((item) => item.id !== result.client.id), result.client]))
+    setDraft({ name: "", email: "", address: "" })
+    setStatus({ kind: "saved", message: `${result.client.name} added` })
+  }
+
+  const remove = async (client: QuoteClient) => {
+    if (!clients) return
+    setBusy(client.id)
+    setConfirmError("")
+    const result = await deleteQuoteClient(companyId, client.id).catch(() => ({ ok: false, message: "The client could not be removed. Retry." }))
+    setBusy(null)
+    if (!result.ok) return setConfirmError(result.message || "The client could not be removed. Retry.")
+    update(clients.filter((item) => item.id !== client.id))
+    setConfirm(null)
+    setStatus({ kind: "saved", message: `${client.name} removed` })
+  }
+
+  return (
+    <SettingsPanel title="Clients" description="Saved clients fill in the To block on a quote. Everyone in the workspace can add and remove them.">
+      {!clients ? (
+        <LoadState error={state === "error"} what="Clients" onRetry={reload} />
+      ) : (
+        <>
+          <SettingsSection title="Add a client" labelledBy="settings-clients-add">
+            <form
+              className="grid max-w-xl gap-4 sm:grid-cols-2"
+              onSubmit={(event) => {
+                event.preventDefault()
+                void add()
+              }}
+            >
+              <TextField id="new-client-name" label="Client name" value={draft.name} maxLength={200} onChange={(name) => setDraft({ ...draft, name })} />
+              <TextField id="new-client-email" label="Email" type="email" value={draft.email} maxLength={254} onChange={(email) => setDraft({ ...draft, email })} />
+              <div className="grid gap-1.5 sm:col-span-2">
+                <Label htmlFor="new-client-address">Address</Label>
+                <Textarea id="new-client-address" rows={3} value={draft.address} maxLength={1000} onChange={(event) => setDraft({ ...draft, address: event.target.value })} placeholder="One line per row, as it should print" />
+              </div>
+              <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+                <Button type="submit" className="h-10 md:h-8" disabled={!draft.name.trim() || busy !== null}>
+                  {busy === "add" ? <Spinner /> : <IconUserPlus />}
+                  Add client
+                </Button>
+                <InlineStatus status={status} />
+              </div>
+            </form>
+          </SettingsSection>
+          <SettingsSection title="Saved clients" description={clients.length ? `${clients.length} saved` : undefined} labelledBy="settings-clients-list">
+            {clients.length ? (
+              <ul className="divide-y rounded-lg border">
+                {clients.map((client) => (
+                  <li key={client.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">{client.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {[client.email, client.address.split(/\r?\n/).filter(Boolean).join(", ")].filter(Boolean).join(" · ") || "No email or address"}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="h-10 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive md:h-7"
+                      disabled={busy !== null}
+                      aria-label={`Remove ${client.name}`}
+                      onClick={() => {
+                        setConfirmError("")
+                        setConfirm(client)
+                      }}
+                    >
+                      Remove
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+                No saved clients yet. Add one above, or save a client from any quote.
+              </p>
+            )}
+          </SettingsSection>
+        </>
+      )}
+      <ConfirmDialog
+        open={confirm !== null}
+        title={`Remove ${confirm?.name ?? "this client"}?`}
+        description="It disappears from the client picker for everyone. Quotes already made for this client keep their details."
+        confirm="Remove client"
+        pending={busy !== null && busy === confirm?.id}
+        error={confirmError}
+        onConfirm={() => confirm && void remove(confirm)}
+        onCancel={() => setConfirm(null)}
+      />
+    </SettingsPanel>
   )
 }
