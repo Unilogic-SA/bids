@@ -411,3 +411,16 @@ References: [Supabase SSR](https://supabase.com/docs/guides/auth/server-side/nex
 [identity linking](https://supabase.com/docs/guides/auth/auth-identity-linking),
 [Resend SMTP](https://resend.com/docs/send-with-supabase-smtp),
 [shadcn CLI](https://ui.shadcn.com/docs/cli).
+
+## Social sign-in buttons
+
+Google and Facebook sit above the email form on `/sign-in` and `/sign-up`
+because most new accounts use them; Google comes first. Both buttons live in
+`src/components/account/social-sign-in.tsx`, each with its own server action
+and `useActionState`, and post the same hidden `next` field as the email form
+so invitation links keep working. They follow the providers' published rules:
+Google's light (`#FFFFFF` fill, `#747775` stroke, `#1F1F1F` text) and dark
+(`#131314`, `#8E918F`, `#E3E3E3`) themes with the unaltered multicolour "G",
+and Facebook's "f" mark in `#1877F2` on the same neutral surface. Callback
+messages for `error`/`reason` are shared by both pages in
+`src/components/account/auth-callback-notice.ts`.
