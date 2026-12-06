@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import { PageTrail } from "@/components/navigation/page-trail"
-import { useRouter } from "next/navigation"
+import { unstable_isUnrecognizedActionError, useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   IconAdjustmentsDollar,
@@ -240,7 +240,17 @@ function QuoteEditor({
         setSaveState("error")
         if (result.code === "invalid") toast.error(result.message)
         return false
-      } catch {
+      } catch (error) {
+        // After a deploy, this tab's Server Actions no longer exist (HTTP 409).
+        // Retrying every 5 seconds can never succeed, so stop and ask for a reload.
+        if (unstable_isUnrecognizedActionError(error)) {
+          stuck.current = true
+          toast.error("OpenBids was updated while this quote was open. Reload the page to keep saving.", {
+            id: "stale-deployment",
+            duration: Infinity,
+            action: { label: "Reload", onClick: () => window.location.reload() }
+          })
+        }
         setSaveState("error")
         return false
       } finally {

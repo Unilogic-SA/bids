@@ -98,6 +98,27 @@ so this cache, and the regional page cache, only take effect on the custom domai
   Workers static assets. They are free, unlimited, and do not count as Worker
   requests.
 
+## Deploys and tabs left open
+
+Each deploy replaces the `/_next/static` files; the previous build's chunks are
+no longer served. A tab opened before the deploy still runs the old build, so its
+next client-side navigation can fail with a `ChunkLoadError` (a `404` on an old
+chunk), and its Server Actions get `409 Server Action unavailable`. On
+6 December 2026 real visitors hit these within minutes of each deploy and saw
+the error page.
+
+The error boundaries (`src/app/error.tsx`, `src/app/global-error.tsx`,
+`src/app/workspace/error.tsx`) reload the page once when the error is a chunk
+load failure (`src/lib/stale-deployment.ts`), which loads the current build. The
+quote editor stops autosaving and asks for a reload when its save action is
+unknown, instead of retrying every 5 seconds. OpenNext's skew protection would
+serve old builds instead, but it is experimental and needs a Cloudflare API
+token at deploy time, so it is not used.
+
+Every deploy also empties the edge cache (keys include the deployment ID) and
+starts a new page-cache prefix in R2, so the first views after a deploy are full
+renders. Batching merges into fewer deploys keeps pages fast.
+
 ## Firewall rule for scanners
 
 On the first production day, about 70% of Worker requests were vulnerability

@@ -17,6 +17,10 @@ export default function robots(): MetadataRoute.Robots {
       // CPU-limit failures (30 Nov 2026). ChatGPT search (OAI-SearchBot) and
       // user-initiated fetches (ChatGPT-User) are separate agents and stay allowed.
       { userAgent: "GPTBot", disallow: "/" },
+      // Meta's AI training crawler: from 5 December 2026 about 60% of all Worker
+      // requests and half of CPU-limit failures. Link previews
+      // (facebookexternalhit) and Meta's search indexer are separate agents.
+      { userAgent: "meta-externalagent", disallow: "/" },
     ],
     sitemap: absoluteUrl("/sitemap.xml"),
   }
