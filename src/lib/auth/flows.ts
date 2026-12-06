@@ -27,7 +27,7 @@ const providerLabel: Record<OAuthProvider, string> = { google: "Google", faceboo
 // "allow users without email" is off, so Supabase rejects a provider account that shares none.
 const providerScopes: Partial<Record<OAuthProvider, string>> = { google: "openid email profile" }
 
-export async function runCustomerFlow(kind: "signup" | "signin" | "resend" | "forgot" | OAuthProvider | "retry" | "signout", input: { email?: string; password?: string; confirmation?: string; next: string }, deps: FlowDependencies): Promise<FlowResult> {
+export async function runCustomerFlow(kind: "signup" | "signin" | "resend" | "forgot" | OAuthProvider | "retry" | "signout", input: { email?: string; password?: string; next: string }, deps: FlowDependencies): Promise<FlowResult> {
   const next = getSafePublicNextPath(input.next)
   const callback = deps.callbackUrl ?? customerCallbackUrl
   try {
@@ -57,7 +57,6 @@ export async function runCustomerFlow(kind: "signup" | "signin" | "resend" | "fo
       return checkEmail(email)
     }
     if (kind === "signup") {
-      if (input.confirmation !== input.password) return failure("The passwords do not match.", email)
       const { data, error } = await deps.auth.signUp({ email, password: input.password!, options: { emailRedirectTo: callback("signup", next) } })
       if (error && error.status === 429) return failure("Too many requests. Wait a minute before trying again.", email)
       if (error?.code === "weak_password") return failure(PASSWORD_RULE, email)
