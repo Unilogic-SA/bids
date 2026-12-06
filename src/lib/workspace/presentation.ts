@@ -158,6 +158,30 @@ export function closingUrgency(bid: WorkspaceEntry, now: number) {
         ? "2 days left"
         : null
 }
+/**
+ * The change that puts a one-step board edit back, offered as the toast's
+ * Undo. Submissions, outcomes and checklist edits have their own confirm
+ * steps or inline saves, so they get none.
+ */
+export function workspaceUndoPatch(
+  before: Pick<WorkspaceEntry, "stage" | "archived_at">,
+  changes: BidPatch
+): BidPatch | null {
+  const keys = Object.keys(changes)
+  if (keys.length !== 1) return null
+  if (changes.archive !== undefined)
+    return Boolean(before.archived_at) === changes.archive
+      ? null
+      : { archive: !changes.archive }
+  if (
+    changes.stage &&
+    changes.stage !== "submitted" &&
+    before.stage !== "submitted" &&
+    before.stage !== changes.stage
+  )
+    return { stage: before.stage }
+  return null
+}
 export function workspaceMutationMessage(changes: BidPatch) {
   if (changes.checklist) return "Checklist saved"
   if (changes.archive !== undefined)

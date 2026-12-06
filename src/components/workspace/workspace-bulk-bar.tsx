@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog"
 import {
   BID_STAGES,
+  STAGE_LABELS,
   type BidStage,
   type WorkspaceEntry
 } from "@/lib/workspace/types"
@@ -75,12 +76,14 @@ export function WorkspaceBulkBar({
       if (!result || !current()) return
       const { succeeded, updated, failed, message } = result
       if (updated)
-        toast.success(`${updated} bid${updated === 1 ? "" : "s"} updated`)
-      if (failed) {
-        const text = `${failed} tender${failed === 1 ? "" : "s"} could not be updated. ${message || "Please retry."}`
-        setFailure(text)
-        toast.error(text)
-      }
+        toast.success(
+          `${updated} bid${updated === 1 ? "" : "s"} moved to ${STAGE_LABELS[stage].toLowerCase()}`
+        )
+      // Failures stay inline beside the selection, which remains in place.
+      if (failed)
+        setFailure(
+          `${failed} tender${failed === 1 ? "" : "s"} could not be updated. ${message || "Please retry."}`
+        )
       setConfirming(false)
       onComplete(succeeded)
     } finally {

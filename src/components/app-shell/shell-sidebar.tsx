@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef } from "react"
+import { toast } from "sonner"
 import {
   IconBook2,
   IconBookmark,
@@ -158,7 +159,10 @@ function NavGroup({
 function WorkspaceSwitcher({ loading }: { loading: boolean }) {
   const { account } = useAccount()
   const { isMobile } = useSidebar()
-  const { switchTo, pending, error } = useWorkspaceSwitch()
+  const { switchTo, pending, error } = useWorkspaceSwitch((id) => {
+    const next = account.status === "signed-in" ? account.workspaces.find((item) => item.id === id) : null
+    if (next) toast.success(`Switched to ${workspaceLabel(next.name)}`)
+  })
   const openSettings = useOpenSettings()
   const trigger = useRef<HTMLButtonElement>(null)
 

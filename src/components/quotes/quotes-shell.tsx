@@ -5,7 +5,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
@@ -93,7 +92,6 @@ export function QuotesShell({
   return (
     <TooltipProvider delayDuration={250}>
       <main inert={workspace.switching} className="mx-auto w-full min-w-0 space-y-5 px-4 py-6 md:px-6">
-        <Toaster position="top-center" duration={2000} visibleToasts={1} />
         {children({
           companyId: account.workspace.id,
           workspaceName: workspaceLabel(account.workspace.name),
