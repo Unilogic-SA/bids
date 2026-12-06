@@ -1,0 +1,54 @@
+-- Compulsory briefing reminders also cover Ready bids: the settings promise
+-- Reviewing, Preparing and Ready, and a Ready bid can still have the briefing
+-- unticked. Same function as 20261206090000 with 'ready' added to the stages.
+create or replace function app_private.workspace_activity_candidates(p_company_id uuid)
+returns table(bid_id uuid,event_key text,kind text,payload jsonb,priority integer,detected_at timestamptz,title text,reference text,unread boolean,snoozed_until timestamptz)
+language sql stable security invoker set search_path='' as $$
+ with scope as (
+  select b.id,b.company_id,b.stage,b.created_at,b.checklist,b.acknowledged_closing_at,t.closing_at,t.status,
+   t.briefing_datetime,coalesce(t.compulsory_briefing,false) as compulsory_briefing,
+   coalesce((b.tender_snapshot->>'closing_at')::timestamptz,t.closing_at) as initial_closing_at,
+   coalesce(nullif(t.bid_description,''),nullif(t.title_snippet,''),t.title,'Saved tender') as title,t.tender_no as reference,
+   m.created_at as joined_at,coalesce(p.changes,true) as changes,coalesce(p.cancellations,true) as cancellations,
+   coalesce(p.reminders,true) as reminders,coalesce(p.briefings,true) as briefings,
+   make_interval(hours=>coalesce(p.lead_hours,24)) as lead,
+   lower(coalesce(t.status,'')) in ('cancelled','canceled','withdrawn') as ended
+  from public.workspace_bids b join public.tenders t on t.ocid=b.tender_ocid
+  join public.company_memberships m on m.company_id=b.company_id and m.user_id=(select auth.uid())
+  left join public.workspace_activity_preferences p on p.company_id=b.company_id and p.user_id=(select auth.uid())
+  where b.company_id=p_company_id and b.archived_at is null and b.outcome is null and (select app_private.workspace_customer_verified())
+ ), candidates as (
+  select s.id,'event:'||e.id::text as event_key,e.kind,e.payload,
+   case when e.kind='cancelled' then 0 when (e.payload->>'current')::timestamptz < (e.payload->>'previous')::timestamptz then 1 else 2 end as priority,
+   e.detected_at,s.title,s.reference
+  from scope s join public.workspace_activity_events e on e.bid_id=s.id and e.company_id=s.company_id
+  where e.detected_at>=s.joined_at
+   and ((e.kind='cancelled' and s.cancellations and s.ended)
+    or (e.kind='deadline' and s.changes and s.stage<>'submitted' and not s.ended
+     and s.closing_at=(e.payload->>'current')::timestamptz
+     -- Resolved for everyone once the team accepts the new date on the bid.
+     and s.acknowledged_closing_at is distinct from s.closing_at))
+  union all
+  select s.id,'closing:'||extract(epoch from s.closing_at)::text,'closing',
+   jsonb_build_object('closingAt',s.closing_at,'passed',s.closing_at<=now()),3,
+   s.closing_at-s.lead,s.title,s.reference
+  from scope s where s.reminders and s.stage in ('reviewing','preparing','ready')
+   and s.closing_at<=now()+s.lead and s.closing_at>now()-interval '7 days' and s.created_at<s.initial_closing_at
+   and not s.ended
+  union all
+  -- Missing a compulsory briefing disqualifies the bid, so it is worth a reminder
+  -- until it happens or the team ticks it off the checklist.
+  select s.id,'briefing:'||extract(epoch from s.briefing_datetime)::text,'briefing',
+   jsonb_build_object('briefingAt',s.briefing_datetime),2,
+   greatest(s.briefing_datetime-s.lead,s.created_at),s.title,s.reference
+  from scope s where s.briefings and s.compulsory_briefing and s.stage in ('reviewing','preparing','ready')
+   and s.briefing_datetime>now() and s.briefing_datetime<=now()+s.lead and not s.ended
+   and not exists(select 1 from jsonb_array_elements(s.checklist) x
+    where x->>'kind'='compulsory_briefing' and (x->>'completed')::boolean)
+ )
+ select c.id,c.event_key,c.kind,c.payload,c.priority,c.detected_at,c.title,c.reference,
+  r.read_at is null as unread,r.snoozed_until
+ from candidates c left join public.workspace_activity_state r on r.company_id=p_company_id
+  and r.user_id=(select auth.uid()) and r.bid_id=c.id and r.event_key=c.event_key
+ where not coalesce(r.dismissed,false);
+$$;

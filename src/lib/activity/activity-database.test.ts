@@ -35,6 +35,7 @@ test("activity captures meaningful transitions and preserves personal, membershi
   const original = (await db.query("select to_jsonb(b) as bid from workspace_bids b order by id")).rows
   await db.exec(await readFile("supabase/migrations/20261020184000_activity_inbox.sql", "utf8"))
   await db.exec(await readFile("supabase/migrations/20261206090000_notification_preferences.sql", "utf8"))
+  await db.exec(await readFile("supabase/migrations/20261206120000_briefing_reminders_ready_bids.sql", "utf8"))
   assert.deepEqual((await db.query("select to_jsonb(b) as bid from workspace_bids b order by id")).rows, original)
   const feed = (id = company, page = 1, view = "inbox") => scalar<ActivityPage>("public.list_workspace_activity($1,$2,$3)", [id, page, view])
   const action = (bid: string, keys: string[], value: string) => scalar("public.update_workspace_activity($1,$2,$3,$4)", [company, bid, keys, value])
@@ -156,8 +157,9 @@ test("activity captures meaningful transitions and preserves personal, membershi
     await scalar("public.read_all_workspace_activity($1,$2)", [company, seen.asOf])
     assert.equal(await count(), 1)
     assert.equal((await feed()).items.find(i => i.unread)?.bidId, ack.id)
-    // Ticking the briefing off the checklist resolves its reminder.
+    // Ready bids still need the briefing; ticking it off the checklist resolves the reminder.
     await db.query("update workspace_bids set stage='preparing' where id=$1", [brief.id])
+    await db.query("update workspace_bids set stage='ready' where id=$1", [brief.id])
     assert.equal((await feed()).items.filter(i => i.bidId === brief.id).length, 1)
     await db.query(`update workspace_bids set checklist=(select jsonb_agg(case when x->>'kind'='compulsory_briefing' then jsonb_set(x,'{completed}','true') else x end) from jsonb_array_elements(checklist) x) where id=$1`, [brief.id])
     assert.equal((await feed()).items.filter(i => i.bidId === brief.id).length, 0)
