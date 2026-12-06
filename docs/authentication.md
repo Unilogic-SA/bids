@@ -15,6 +15,27 @@ authentication wiring request, the public header also exposes sign-in, signup,
 verified identity, workspace retry and local sign-out through the existing
 shared provider. Settings and completion prompts remain #50/#51.
 
+## Facebook sign-in and OAuth failure reasons: 6 December 2026
+
+`runCustomerFlow("facebook")` and `signInCustomerWithFacebook` reuse the Google
+path: same `/auth/customer/callback`, same PKCE code exchange, same verified-email
+check and `bootstrap_customer_workspace`, and the same safe `next` (so a pending
+workspace invitation continues after either provider). Supabase requests the
+`email` scope for Facebook itself and marks Facebook emails as verified, so a
+Facebook account with the same email as an existing password or Google account
+is linked to that user rather than creating a second one.
+
+"Allow users without email" stays off. A Facebook account with no email (phone-only)
+is rejected by Supabase, which returns `error=server_error` with an email
+description. The callback now adds `reason=email` to `/sign-in?error=callback`,
+and `reason=cancelled` when the consent screen is closed (`access_denied`), so the
+sign-in page can show a specific message. Unknown failures keep `error=callback`.
+
+Live provider checks on 6 December: Google's authorize request reaches Google with
+the expected client and `https://eanhpdxlskwxplglprrt.supabase.co/auth/v1/callback`.
+The consent screen says "continue to eanhpdxlskwxplglprrt.supabase.co" until Google
+brand verification is complete (free); a Supabase custom auth domain is a paid add-on.
+
 ## Email link fix: 5 December 2026
 
 Every email confirmation and password reset link failed from launch until this

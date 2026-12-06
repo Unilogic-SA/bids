@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { User } from "@supabase/supabase-js"
-import { completeCustomerCallback, finishCustomerLogin, parseConfirmation, runCustomerFlow, type FlowDependencies } from "./flows"
+import { completeCustomerCallback, finishCustomerLogin, oauthFailureReason, parseConfirmation, runCustomerFlow, type FlowDependencies } from "./flows"
 
 const user = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", email: "a@example.test", email_confirmed_at: "2026-10-08", is_anonymous: false } as User
 function adapter(overrides: Record<string, unknown> = {}, bootstrap = true) {
@@ -83,6 +83,29 @@ test("Google uses only its customer callback and never an admin claim", async ()
   assert.equal(oauth.options.scopes, "openid email profile")
   assert.equal((await completeCustomerCallback(new URL("https://preview.example.test/auth/customer/callback?code=one&next=%2Fadmin"), deps)).redirect, "/")
   assert.deepEqual(calls.slice(1).map(c => c.method), ["exchangeCodeForSession", "getUser", "bootstrap"])
+})
+test("Facebook uses the same customer callback, keeps Supabase's default email scope and bootstraps like Google", async () => {
+  const { deps, calls } = adapter()
+  const result = await runCustomerFlow("facebook", input, deps)
+  assert.equal(result.redirect, "https://provider.example.test/oauth")
+  assert.equal(result.state.message, "Continuing to Facebook.")
+  const oauth = calls.find(c => c.method === "signInWithOAuth")!.args as { provider: string; options: { redirectTo: string; scopes?: string; skipBrowserRedirect: boolean } }
+  assert.equal(oauth.provider, "facebook")
+  assert.match(oauth.options.redirectTo, /^https:\/\/preview.example.test\/oauth\?next=/)
+  assert.equal(oauth.options.scopes, undefined)
+  assert.equal(oauth.options.skipBrowserRedirect, true)
+  const unavailable = adapter({ signInWithOAuth: { data: { url: null }, error: { code: "validation_failed" } } })
+  assert.equal((await runCustomerFlow("facebook", input, unavailable.deps)).state.message, "Facebook sign-in is unavailable. Try email and password.")
+  assert.equal((await completeCustomerCallback(new URL("https://preview.example.test/auth/customer/callback?code=one&next=%2Fworkspace"), deps)).redirect, "/workspace")
+  assert.deepEqual(calls.slice(1).map(c => c.method), ["exchangeCodeForSession", "getUser", "bootstrap"])
+})
+test("OAuth failure reasons separate a missing provider email from cancellation without echoing details", () => {
+  const at = (query: string) => oauthFailureReason(new URL("https://preview.example.test/auth/customer/callback" + query))
+  assert.equal(at("?error=server_error&error_description=Error+getting+user+email+from+external+provider"), "email")
+  assert.equal(at("?error=access_denied&error_description=Permissions+error"), "cancelled")
+  assert.equal(at("?error=server_error&error_description=Unable+to+exchange+external+code"), null)
+  assert.equal(at("?code=one"), null)
+  assert.equal(at(""), null)
 })
 test("OAuth cancellation/malformed/expired callbacks do not bootstrap or echo auth query data", async () => {
   for (const query of ["?error=access_denied&error_description=private", "", "?next=//evil.test"]) {
