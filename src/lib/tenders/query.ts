@@ -265,22 +265,24 @@ export async function getTenderDetail(ocid: string) {
     }
   }
 
-  const supabase = createPublicClient()
-  const [{ data: tender, error }, { data: documents, error: documentsError }] = await Promise.all([
-    supabase.from("tenders").select(DETAIL_COLUMNS).eq("ocid", ocid).maybeSingle(),
-    supabase
-      .from("tender_documents")
-      .select(DOCUMENT_COLUMNS)
-      .eq("tender_ocid", ocid)
-      .order("document_index", { ascending: true }),
-  ])
+  // One request for the tender and its documents (embedded through the
+  // tender_documents foreign key): every API request is a Supabase log line,
+  // and tender pages are the most rendered route.
+  const { data, error } = await createPublicClient()
+    .from("tenders")
+    .select(`${DETAIL_COLUMNS},tender_documents(${DOCUMENT_COLUMNS})`)
+    .eq("ocid", ocid)
+    .order("document_index", { referencedTable: "tender_documents", ascending: true })
+    .maybeSingle()
 
   if (error) throw new Error(error.message)
-  if (documentsError) throw new Error(documentsError.message)
+
+  const { tender_documents: documents, ...tender } =
+    (data || {}) as unknown as TenderDetail & { tender_documents?: TenderDocument[] }
 
   return {
-    tender: tender as unknown as TenderDetail | null,
-    documents: (documents || []) as unknown as TenderDocument[],
+    tender: data ? (tender as TenderDetail) : null,
+    documents: documents || [],
     configMissing: false,
   }
 }

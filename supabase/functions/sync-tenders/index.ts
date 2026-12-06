@@ -7,7 +7,7 @@ import {
   mergeDocuments,
   fetchJsonWithRetry as fetchSourceJson
 } from "../_shared/ingestion.ts"
-import { changedTenderOcids } from "../_shared/sync-diff.ts"
+import { changedTenderOcids, tenderFingerprints } from "../_shared/sync-diff.ts"
 import "jsr:@supabase/functions-js@2.117.1/edge-runtime.d.ts"
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.105.4"
 
@@ -257,27 +257,8 @@ async function runTenderSync(
       }))
       await archiveSources(service, rows)
     }
-    phase = "read_existing_catalog"
-    const existing = new Map<string, Record<string, unknown> & { release_id: string; raw_release: unknown; raw_tender: unknown }>()
-    if (fallback) {
-      for (let index = 0; index < releases.length; index += 100) {
-        const { data, error } = await service.from("tenders")
-          .select("*")
-          .in("ocid", releases.slice(index, index + 100).map(release => release.ocid!))
-        if (error) throw new Error(error.message)
-        for (const row of data || []) existing.set(row.ocid, row)
-      }
-    }
-    const tenders = releases.map((release) => {
-      const row = mapReleaseToTender(release, startedAt, portalTendersById.get(readTenderId(release) || ""))
-      if (fallback) {
-        const prior = existing.get(release.ocid!)
-        // Portal adapters are not OCDS releases. Keep the last original OCDS payload intact.
-        preserveOcdsPayload(row, prior, portalTendersById.get(readTenderId(release) || "")!)
-        row.original_source_url = `${ETENDERS_PORTAL_BASE_URL}/Home/Details/${readTenderId(release)}`
-      }
-      return row
-    })
+    // Map first; fallback rows are completed from the stored rows below.
+    const mapped = releases.map(release => mapReleaseToTender(release, startedAt, portalTendersById.get(readTenderId(release) || "")))
     const documents = releases.flatMap((release) =>
       mapReleaseToDocuments(
         release,
@@ -292,28 +273,51 @@ async function runTenderSync(
       isReleaseOpen(release, startedAt)
     ).length
 
-    // Skip tenders whose row and documents are unchanged since the last run.
-    // Only in portal fallback mode, where the stored rows are already read
-    // above; the OCDS window path writes everything, as before.
+    // Portal fallback mode skips tenders whose fingerprint (mapped row and
+    // documents) matches the one stored after their last complete write; see
+    // _shared/sync-diff.ts. The OCDS window path writes everything, as before,
+    // and clears the fingerprint so the next fallback run rewrites those rows.
     // Skipped rows keep their older captured_at, so an older run still in
     // progress could pass keep_newer_tender_capture and overwrite them. When
     // another run overlaps this one, write everything with this (newer)
     // capture time, exactly as before, so the older run's writes are rejected.
-    let writeTenders = tenders
     let writeOcids = releaseOcids
-    phase = "check_overlapping_runs"
-    const { count: overlapping, error: overlapError } = await service.from("tender_sync_runs")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "running").neq("id", syncRun.id)
-    if (overlapError) throw new Error(overlapError.message)
-    if (fallback && !overlapping) {
-      phase = "read_existing_documents"
-      const priorDocuments = await readStoredDocuments(service, releaseOcids)
-      const changed = changedTenderOcids({ tenders, documents, priorTenders: existing, priorDocuments })
-      writeTenders = tenders.filter(tender => changed.has(tender.ocid as string))
-      writeOcids = releaseOcids.filter(ocid => changed.has(ocid))
+    let fingerprints = new Map<string, string>()
+    if (fallback) {
+      fingerprints = await tenderFingerprints(mapped, documents)
+      phase = "check_overlapping_runs"
+      const { count: overlapping, error: overlapError } = await service.from("tender_sync_runs")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "running").neq("id", syncRun.id)
+      if (overlapError) throw new Error(overlapError.message)
+      if (!overlapping) {
+        phase = "read_sync_fingerprints"
+        const changed = changedTenderOcids(fingerprints, await readSyncFingerprints(service, releaseOcids))
+        writeOcids = releaseOcids.filter(ocid => changed.has(ocid))
+      }
     }
-    const unchangedTenderCount = tenders.length - writeTenders.length
+    const writeSet = new Set(writeOcids)
+
+    // Only rows that will be written need their stored values: fallback rows
+    // keep the original OCDS payload and richer OCDS fields.
+    phase = "read_existing_catalog"
+    const existing = fallback && mapped.length && writeOcids.length
+      ? await readStoredTenders(service, writeOcids, Object.keys(mapped[0]))
+      : new Map<string, StoredTender>()
+    const writeTenders: TenderUpsert[] = []
+    releases.forEach((release, index) => {
+      const row = mapped[index]
+      if (!writeSet.has(release.ocid!)) return
+      if (!fallback) {
+        writeTenders.push({ ...row, sync_hash: null })
+        return
+      }
+      // Portal adapters are not OCDS releases. Keep the last original OCDS payload intact.
+      preserveOcdsPayload(row, existing.get(release.ocid!), portalTendersById.get(readTenderId(release) || "")!)
+      row.original_source_url = `${ETENDERS_PORTAL_BASE_URL}/Home/Details/${readTenderId(release)}`
+      writeTenders.push(row)
+    })
+    const unchangedTenderCount = mapped.length - writeTenders.length
 
     phase = "upsert_catalog"
     await upsertInChunks(service, "tenders", writeTenders, "ocid", 50, async count => {
@@ -335,6 +339,17 @@ async function runTenderSync(
       })
       if (error) throw new Error(error.message)
     }
+    // Record fingerprints last, and only on rows this run wrote, so a run that
+    // stops part-way is retried in full by the next one.
+    if (fallback && writeOcids.length) {
+      phase = "record_sync_fingerprints"
+      const { error } = await service.rpc("set_tender_sync_hashes", {
+        p_ocids: writeOcids,
+        p_hashes: writeOcids.map(ocid => fingerprints.get(ocid)!),
+        p_captured_at: startedAt.toISOString(),
+      })
+      if (error) throw new Error(error.message)
+    }
 
     const { error: documentProgressError } = await service.from("tender_sync_runs")
       .update({ open_count: openCount, upserted_document_count: documents.length }).eq("id", syncRun.id)
@@ -347,7 +362,7 @@ async function runTenderSync(
       status: "completed",
       fetchedCount: fallback ? releases.length : fetchedReleases.length,
       openCount,
-      upsertedTenderCount: tenders.length,
+      upsertedTenderCount: mapped.length,
       upsertedDocumentCount: documents.length,
       startedAt: startedAt.toISOString(),
       completedAt: completedAt.toISOString(),
@@ -368,7 +383,7 @@ async function runTenderSync(
         status: "completed",
         fetched_count: fallback ? releases.length : fetchedReleases.length,
         open_count: openCount,
-        upserted_tender_count: tenders.length,
+        upserted_tender_count: mapped.length,
         upserted_document_count: documents.length,
         completed_at: completedAt.toISOString(),
         raw_summary: result,
@@ -651,21 +666,27 @@ function isReleaseOpen(release: OcdsRelease, now: Date) {
   return closingAt.getTime() >= now.getTime()
 }
 
-// The stored document columns that reconcile_tender_documents writes, keyed by tender.
-async function readStoredDocuments(service: SupabaseClient, ocids: string[]) {
-  const byOcid = new Map<string, Record<string, unknown>[]>()
+type StoredTender = Record<string, unknown> & { release_id: string; raw_release: unknown; raw_tender: unknown }
+
+// Stored fingerprints (tenders.sync_hash) for the given tenders, in one call.
+// The function returns a single JSON object, so PostgREST's row limit does not apply.
+async function readSyncFingerprints(service: SupabaseClient, ocids: string[]) {
+  const { data, error } = await service.rpc("tender_sync_hashes", { p_ocids: ocids })
+  if (error) throw new Error(error.message)
+  return new Map(Object.entries((data || {}) as Record<string, string | null>))
+}
+
+// The stored values of the columns the sync writes, for the tenders it will write.
+async function readStoredTenders(service: SupabaseClient, ocids: string[], columns: string[]) {
+  const stored = new Map<string, StoredTender>()
   for (let index = 0; index < ocids.length; index += 100) {
-    const { data, error } = await service.from("tender_documents")
-      .select("tender_ocid,document_url,tender_no,detail_url,document_index,document_title,file_name,file_extension,document_source,date_published,date_modified")
-      .in("tender_ocid", ocids.slice(index, index + 100))
+    const { data, error } = await service.from("tenders")
+      .select(columns.join(","))
+      .in("ocid", ocids.slice(index, index + 100))
     if (error) throw new Error(error.message)
-    for (const row of data || []) {
-      const list = byOcid.get(row.tender_ocid)
-      if (list) list.push(row)
-      else byOcid.set(row.tender_ocid, [row])
-    }
+    for (const row of (data || []) as unknown as StoredTender[]) stored.set(row.ocid as string, row)
   }
-  return byOcid
+  return stored
 }
 
 async function upsertInChunks(

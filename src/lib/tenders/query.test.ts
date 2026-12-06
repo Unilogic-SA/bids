@@ -133,3 +133,37 @@ test("permission and operational RPC errors remain visible without fallback", as
   assert.equal(requests.length, 4)
   assert.ok(requests.every(request => request.url.pathname.includes("/rpc/")))
 })
+
+test("a tender and its documents load in one request", async t => {
+  const originalFetch = globalThis.fetch
+  const urls: URL[] = []
+  globalThis.fetch = async input => {
+    urls.push(new URL(new Request(input).url))
+    return Response.json({
+      ocid: "ocds-1", title: "Cleaning",
+      tender_documents: [{ id: "d1", tender_ocid: "ocds-1", document_index: 1 }],
+    })
+  }
+  t.after(() => { globalThis.fetch = originalFetch })
+  const { getTenderDetail } = await import("./query")
+
+  const result = await getTenderDetail("ocds-1")
+
+  assert.equal(urls.length, 1)
+  assert.equal(urls[0].pathname, "/rest/v1/tenders")
+  assert.match(urls[0].searchParams.get("select") || "", /,tender_documents\(id,tender_ocid,/)
+  assert.equal(urls[0].searchParams.get("tender_documents.order"), "document_index.asc")
+  assert.deepEqual(result.tender, { ocid: "ocds-1", title: "Cleaning" })
+  assert.deepEqual(result.documents, [{ id: "d1", tender_ocid: "ocds-1", document_index: 1 }])
+  assert.equal(result.configMissing, false)
+})
+
+test("a missing tender is null with no documents", async t => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => Response.json([])
+  t.after(() => { globalThis.fetch = originalFetch })
+  const { getTenderDetail } = await import("./query")
+  const result = await getTenderDetail("missing")
+  assert.equal(result.tender, null)
+  assert.deepEqual(result.documents, [])
+})
