@@ -8,7 +8,7 @@ export function workspaceInvitationEmail(input: {
   // The invite RPC falls back to the inviter's email when there is no display
   // name. Never put an email address in the message; use a neutral subject.
   const name = input.inviterName.trim();
-  const inviter = name && !name.includes("@") ? name : null;
+  const inviter = name && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name) ? name : null;
   const title = inviter
     ? `${inviter} invited you to ${input.workspaceName}`
     : `A teammate has invited you to join ${input.workspaceName}`;

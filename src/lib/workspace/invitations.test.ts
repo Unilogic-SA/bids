@@ -32,6 +32,7 @@ test("invitation without a display name says a teammate invited you and never sh
   }
   const named = workspaceInvitationEmail({ workspaceName: "Test team", inviterName: "Alice", url })
   assert.match(named.text, /^Alice invited you to Test team\n/); assert.match(named.html, /Alice invited you to <strong/)
+  assert.match(workspaceInvitationEmail({ workspaceName: "Test team", inviterName: "@alex", url }).text, /^@alex invited you to Test team\n/)
 })
 test("Resend transport retries identical generation and payload, permanent failures do not loop, unknown outcome remains truthful", async t => {
   const oldKey = process.env.RESEND_API_KEY, oldFrom = process.env.WORKSPACE_INVITE_FROM
