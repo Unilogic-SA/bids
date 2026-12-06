@@ -15,6 +15,27 @@ authentication wiring request, the public header also exposes sign-in, signup,
 verified identity, workspace retry and local sign-out through the existing
 shared provider. Settings and completion prompts remain #50/#51.
 
+## Facebook sign-in and OAuth failure reasons: 6 December 2026
+
+`runCustomerFlow("facebook")` and `signInCustomerWithFacebook` reuse the Google
+path: same `/auth/customer/callback`, same PKCE code exchange, same verified-email
+check and `bootstrap_customer_workspace`, and the same safe `next` (so a pending
+workspace invitation continues after either provider). Supabase requests the
+`email` scope for Facebook itself and marks Facebook emails as verified, so a
+Facebook account with the same email as an existing password or Google account
+is linked to that user rather than creating a second one.
+
+"Allow users without email" stays off. A Facebook account with no email (phone-only)
+is rejected by Supabase, which returns `error=server_error` with an email
+description. The callback now adds `reason=email` to `/sign-in?error=callback`,
+and `reason=cancelled` when the consent screen is closed (`access_denied`), so the
+sign-in page can show a specific message. Unknown failures keep `error=callback`.
+
+Live provider checks on 6 December: Google's authorize request reaches Google with
+the expected client and `https://eanhpdxlskwxplglprrt.supabase.co/auth/v1/callback`.
+The consent screen says "continue to eanhpdxlskwxplglprrt.supabase.co" until Google
+brand verification is complete (free); a Supabase custom auth domain is a paid add-on.
+
 ## Email link fix: 5 December 2026
 
 Every email confirmation and password reset link failed from launch until this
@@ -390,3 +411,16 @@ References: [Supabase SSR](https://supabase.com/docs/guides/auth/server-side/nex
 [identity linking](https://supabase.com/docs/guides/auth/auth-identity-linking),
 [Resend SMTP](https://resend.com/docs/send-with-supabase-smtp),
 [shadcn CLI](https://ui.shadcn.com/docs/cli).
+
+## Social sign-in buttons
+
+Google and Facebook sit above the email form on `/sign-in` and `/sign-up`
+because most new accounts use them; Google comes first. Both buttons live in
+`src/components/account/social-sign-in.tsx`, each with its own server action
+and `useActionState`, and post the same hidden `next` field as the email form
+so invitation links keep working. They follow the providers' published rules:
+Google's light (`#FFFFFF` fill, `#747775` stroke, `#1F1F1F` text) and dark
+(`#131314`, `#8E918F`, `#E3E3E3`) themes with the unaltered multicolour "G",
+and Facebook's "f" mark in `#1877F2` on the same neutral surface. Callback
+messages for `error`/`reason` are shared by both pages in
+`src/components/account/auth-callback-notice.ts`.
