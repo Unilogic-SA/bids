@@ -177,7 +177,8 @@ app checks for both. Previews keep the flag off and have no key.
 ### GitHub Actions secrets
 
 `.github/workflows/deploy-cloudflare.yml` deploys every push to `main` after
-tests, lint and typecheck pass. It needs:
+tests, lint and typecheck pass. CI does not run again on `main`: the deploy job's
+own checks are the gate. It needs:
 
 - `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the "Edit Cloudflare
   Workers" template, scoped to this account and the `openbid.co.za` zone.
@@ -214,10 +215,14 @@ npm run cf:size     # check the compressed Worker size against the budget
 
 ## Pull request previews
 
-`.github/workflows/preview-cloudflare.yml` deploys every same-repository pull
-request as a [Worker Preview](https://developers.cloudflare.com/workers/previews/)
-named `pr-<number>`, comments its URL on the PR, updates it on each push and
-deletes it when the PR closes. Forked PRs are skipped and never get credentials.
+The `Quality` job in `.github/workflows/ci.yml` (the required check on `main`)
+runs the checks, builds the Worker bundle once, and deploys that bundle as a
+[Worker Preview](https://developers.cloudflare.com/workers/previews/) named
+`pr-<number>`. It comments the URL on the PR, updates it on each push, and a
+cleanup job deletes it when the PR closes. Forked and Dependabot PRs get the
+checks but no Preview, because they never get Cloudflare credentials. A Preview
+that fails to deploy fails the required check, which also catches a bundle that
+production would reject.
 
 - URL: `https://pr-<number>-openbid.<account-subdomain>.workers.dev`. Cloudflare
   adds `X-Robots-Tag: noindex` to workers.dev Preview URLs.
