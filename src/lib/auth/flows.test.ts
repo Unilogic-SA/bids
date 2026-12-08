@@ -11,7 +11,7 @@ function adapter(overrides: Record<string, unknown> = {}, bootstrap = true) {
   const deps: FlowDependencies = { auth, bootstrap: async u => { calls.push({ method: "bootstrap", args: u.id }); return bootstrap }, callbackUrl: (kind, next) => `https://preview.example.test/${kind}?next=${encodeURIComponent(next || "/")}` }
   return { deps, calls }
 }
-const input = { email: "a@example.test", password: "  Exact passw0rd  ", confirmation: "  Exact passw0rd  ", next: "/?q=chairs#result-2" }
+const input = { email: "a@example.test", password: "  Exact passw0rd  ", next: "/?q=chairs#result-2" }
 
 test("email signup without session yields confirmation only, never workspace or password state", async () => {
   const { deps, calls } = adapter()
@@ -41,7 +41,7 @@ test("signup explains the password policy instead of a generic failure", async (
   assert.equal(result.state.status, "error")
   assert.match(result.state.message, /uppercase and lowercase letters and a number/)
   const local = adapter()
-  assert.match((await runCustomerFlow("signup", { ...input, password: "password1", confirmation: "password1" }, local.deps)).state.message, /uppercase/)
+  assert.match((await runCustomerFlow("signup", { ...input, password: "password1" }, local.deps)).state.message, /uppercase/)
   assert.equal(local.calls.length, 0)
 })
 test("password sign-in verifies fresh identity before bootstrapping and preserves safe original destination", async () => {

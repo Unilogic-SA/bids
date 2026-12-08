@@ -414,13 +414,13 @@ References: [Supabase SSR](https://supabase.com/docs/guides/auth/server-side/nex
 
 ## Social sign-in buttons
 
-Google and Facebook sit above the email form on `/sign-in` and `/sign-up`
-because most new accounts use them; Google comes first. Both buttons live in
-`src/components/account/social-sign-in.tsx`, each with its own server action
-and `useActionState`, and post the same hidden `next` field as the email form
-so invitation links keep working. They follow the providers' published rules:
-Google's light (`#FFFFFF` fill, `#747775` stroke, `#1F1F1F` text) and dark
-(`#131314`, `#8E918F`, `#E3E3E3`) themes with the unaltered multicolour "G",
-and Facebook's "f" mark in `#1877F2` on the same neutral surface. Callback
-messages for `error`/`reason` are shared by both pages in
+Sign-in and sign-up use the shadcn login-04 layout (`auth-shell.tsx`): one card
+with the form beside a cover image on desktop, the form alone on phones.
+Google and Facebook sit side by side above the email form, Google first,
+as compact outline `Button`s; only the unaltered provider logos carry brand
+colour. Each button is its own form with its own server action and
+`useActionState`, posting the same hidden `next` field as the email form so
+invitation links keep working. Sign-up asks for the password once (with a
+show/hide toggle); there is no confirmation field. Callback messages for
+`error`/`reason` are shared by both pages in
 `src/components/account/auth-callback-notice.ts`.

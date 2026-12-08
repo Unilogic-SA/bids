@@ -16,8 +16,7 @@ async function perform(kind: Parameters<typeof runCustomerFlow>[0], form: FormDa
   if (!hasSupabasePublicConfig()) return { status: "unavailable", message: "Account access is temporarily unavailable. You can continue browsing.", email: "" }
   const supabase = await createServerAuthClient()
   const result = await runCustomerFlow(kind, {
-    email: formString(form, "email"), password: formString(form, "password"),
-    confirmation: formString(form, "confirm-password"), next: getSafePublicNextPath(formString(form, "next")),
+    email: formString(form, "email"), password: formString(form, "password"), next: getSafePublicNextPath(formString(form, "next")),
   }, { auth: supabase.auth, bootstrap: ensureCustomerWorkspace })
   if (kind === "signout" && result.redirect) {
     ;(await cookies()).set(SELECTED_WORKSPACE_COOKIE, "", { ...workspaceCookieOptions, maxAge: 0 })
