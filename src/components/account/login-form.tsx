@@ -20,9 +20,9 @@ export function LoginForm({ next, configured, error = "", reason = "" }: { next:
   const busy = pending || social.pending
   const notice = callbackNotice(error, reason)
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-col items-center gap-1 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
+        <h1 className="text-xl font-semibold tracking-tight">Welcome back</h1>
         <p className="text-sm text-balance text-muted-foreground">Sign in to your saved tenders and bids.</p>
       </div>
       <div>
@@ -31,7 +31,7 @@ export function LoginForm({ next, configured, error = "", reason = "" }: { next:
               {!configured ? <AuthNotice state={{ status: "unavailable", email: "", message: "Account access is temporarily unavailable. You can continue browsing." }} />
                 : notice && !state.message && !social.pending ? <AuthNotice state={notice} id="callback-message" /> : null}
               <SocialSignIn social={social} next={next} mode="sign-in" disabled={busy || !configured} />
-              <FieldSeparator>or sign in with email</FieldSeparator>
+              <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">or with email</FieldSeparator>
               <form action={action} aria-busy={busy} onSubmit={() => setEditing(false)}>
                 <input type="hidden" name="next" value={next} />
                 <FieldGroup>
@@ -48,7 +48,7 @@ export function LoginForm({ next, configured, error = "", reason = "" }: { next:
                     <PasswordControl id="login-password" autoComplete="current-password" disabled={busy || !configured} invalid={state.status === "error"} describedBy={state.message ? "auth-message" : undefined} />
                   </Field>
                   <Field>
-                    <Button type="submit" variant="secondary" disabled={busy || !configured}>{pending ? "Signing in…" : "Sign in with email"}</Button>
+                    <Button type="submit" disabled={busy || !configured}>{pending ? "Signing in…" : "Sign in"}</Button>
                   </Field>
                 </FieldGroup>
               </form>
