@@ -131,6 +131,13 @@ and `swagger.json`. A free Cloudflare WAF custom rule on the `openbid.co.za` zon
 (`/.git`, `/.env`) except `/.well-known/`. Blocked requests get a `403` from
 Cloudflare and never count as Worker requests.
 
+A second rule ("Block Meta AI training crawler (meta-externalagent) except
+robots.txt", added 8 December 2026) blocks that user agent everywhere except
+`/robots.txt`, which also disallows it. From 5 December it made about 60% of
+Worker requests and half of the CPU-limit failures. Meta's link previews
+(`facebookexternalhit`) and search indexer (`meta-webindexer`) are not blocked.
+To undo it, disable the rule in Security → WAF → Custom rules.
+
 No OpenBids route, slug or OCID matches these patterns. If a new route ever
 needs one (for example a `.php` path), update the rule first in
 Security → WAF → Custom rules.
