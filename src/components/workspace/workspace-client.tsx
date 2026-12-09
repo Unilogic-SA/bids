@@ -47,6 +47,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "./workspace-provider"
 import { GuestImportPrompt } from "./guest-import-prompt"
+import { ProfilePrompt } from "./profile-prompt"
 import { BidQuotesProvider } from "@/components/quotes/bid-quote-chip"
 import { WorkspaceList } from "./workspace-list"
 import { BidPanelLoading } from "./bid-panel-loading"
@@ -486,6 +487,7 @@ export function WorkspaceClient() {
       <main inert={workspace.switching} className="mx-auto w-full min-w-0 space-y-5 px-4 py-6 md:px-6 [&_button:not([data-workspace-control]):not([data-workspace-open]):not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed">
         <h1 className="text-2xl font-semibold tracking-tight">Bids</h1>
         <GuestImportPrompt />
+        <ProfilePrompt />
         <form
           className="flex flex-wrap items-center gap-x-3 gap-y-3"
           onSubmit={(event) => {
