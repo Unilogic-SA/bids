@@ -4,6 +4,9 @@ import {
   isListingSort,
   isRegion,
   isTenderTypeFilter,
+  INDUSTRY_FILTERS,
+  REGION_OPTIONS,
+  TENDER_TYPE_FILTERS,
 } from "@/lib/tenders/filters"
 import type { ListingSearchParams } from "@/lib/tenders/types"
 
@@ -58,6 +61,73 @@ export function buildListingHref(
 
   const query = next.toString()
   return query ? `/?${query}` : "/"
+}
+
+export type ActiveListingFilter = {
+  key: "q" | "region" | "buyer" | "industry" | "tenderType"
+  label: string
+  /** Same listing without this filter, back on page 1, as the sidebar does. */
+  removeHref: string
+}
+
+/** Active Discover filters, in sidebar order, each with a link that removes it. */
+export function getActiveListingFilters(
+  params: ListingSearchParams,
+  buildHref: typeof buildListingHref = buildListingHref
+): ActiveListingFilter[] {
+  const active: ActiveListingFilter[] = []
+  const remove = (patch: Partial<ListingSearchParams>) => buildHref(params, { ...patch, page: 1 })
+
+  if (params.q)
+    active.push({
+      key: "q",
+      label: `“${params.q}”`,
+      // Best match only makes sense with keywords, so fall back to the default order.
+      removeHref: remove(
+        params.sort === "relevance" ? { q: undefined, sortExplicit: false } : { q: undefined }
+      ),
+    })
+  if (params.region)
+    active.push({
+      key: "region",
+      label: labelFor(REGION_OPTIONS, params.region),
+      removeHref: remove({ region: undefined }),
+    })
+  if (params.buyer)
+    active.push({
+      key: "buyer",
+      label: `Buyer: ${params.buyer}`,
+      removeHref: remove({ buyer: undefined }),
+    })
+  if (params.industry)
+    active.push({
+      key: "industry",
+      label: labelFor(INDUSTRY_FILTERS, params.industry),
+      removeHref: remove({ industry: undefined }),
+    })
+  if (params.tenderType)
+    active.push({
+      key: "tenderType",
+      label: labelFor(TENDER_TYPE_FILTERS, params.tenderType),
+      removeHref: remove({ tenderType: undefined }),
+    })
+
+  return active
+}
+
+/** Drops every filter but keeps an explicit sort, unless it needs keywords. */
+export function buildClearedListingHref(
+  params: ListingSearchParams,
+  buildHref: typeof buildListingHref = buildListingHref
+) {
+  const keepSort = params.sortExplicit && params.sort !== "relevance"
+  return buildHref(
+    { sort: params.sort, sortExplicit: keepSort, page: 1 },
+  )
+}
+
+function labelFor(options: ReadonlyArray<{ value: string; label: string }>, value: string) {
+  return options.find((option) => option.value === value)?.label || value
 }
 
 export function getDefaultListingSort(q?: string): ListingSearchParams["sort"] {

@@ -21,9 +21,11 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination"
 import {
+  buildClearedListingHref,
   buildListingHref,
   buildTenderDetailHref,
   buildTenderResultId,
+  getActiveListingFilters,
   parseListingSearchParams,
 } from "@/lib/tenders/navigation"
 import { getTenderListing } from "@/lib/tenders/query"
@@ -135,7 +137,12 @@ async function TenderResults({
   const activeFilterCount = countActiveListingFilters(filters)
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <ListingResultCount isFiltered={activeFilterCount > 0} totalCount={listing.totalCount} />
+      <ListingResultCount
+        activeFilters={getActiveListingFilters(filters)}
+        clearHref={buildClearedListingHref(filters)}
+        isFiltered={activeFilterCount > 0}
+        totalCount={listing.totalCount}
+      />
 
       {listing.items.length > 0 ? (
         <TenderResultList label="Tender results">
