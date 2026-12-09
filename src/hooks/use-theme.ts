@@ -3,12 +3,17 @@
 import { useSyncExternalStore } from "react"
 import { THEME_EVENT, THEME_KEY, type Theme } from "@/lib/theme"
 
-function readTheme(): Theme {
+function storedTheme(): Theme {
   try {
     return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light"
   } catch {
     return "light"
   }
+}
+
+// What the page shows, so the switch stays right even when storage is blocked.
+function readTheme(): Theme {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light"
 }
 
 function applyTheme(theme: Theme) {
@@ -38,7 +43,7 @@ function subscribe(onChange: () => void) {
   // Another tab changing the theme applies here too.
   const onStorage = (event: StorageEvent) => {
     if (event.key !== THEME_KEY && event.key !== null) return
-    applyTheme(readTheme())
+    applyTheme(storedTheme())
     onChange()
   }
   window.addEventListener("storage", onStorage)
