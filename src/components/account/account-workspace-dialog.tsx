@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react"
-import { IconAddressBook, IconBell, IconBuilding, IconChevronLeft, IconChevronRight, IconFileInvoice, IconUserCircle, IconUsers, IconX } from "@tabler/icons-react"
+import { IconAddressBook, IconBell, IconBuilding, IconChevronLeft, IconChevronRight, IconFileInvoice, IconSunMoon, IconUserCircle, IconUsers, IconX } from "@tabler/icons-react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
@@ -13,6 +13,7 @@ import { ClientsSettings, QuoteSettingsPanel } from "@/components/quotes/quote-s
 import { useAccount } from "./account-provider"
 import { ConfirmDialog } from "./settings/confirm-dialog"
 import { SettingsDirtyContext } from "./settings/settings-layout"
+import { AppearanceSettings } from "./settings/appearance-settings"
 import { NotificationSettings } from "./settings/notification-settings"
 import { ProfileSettings } from "./settings/profile-settings"
 import { TeamSettings } from "./settings/team-settings"
@@ -20,7 +21,10 @@ import { WorkspaceSettings } from "./settings/workspace-settings"
 
 type Item = { id: SettingsTab; label: string; hint: string; icon: ComponentType<{ className?: string }> }
 
-const ACCOUNT_ITEMS: Item[] = [{ id: "profile", label: "Profile", hint: "Name, password and sign-out", icon: IconUserCircle }]
+const ACCOUNT_ITEMS: Item[] = [
+  { id: "profile", label: "Profile", hint: "Name, password and sign-out", icon: IconUserCircle },
+  { id: "appearance", label: "Appearance", hint: "Light or dark mode", icon: IconSunMoon },
+]
 const WORKSPACE_ITEMS: Item[] = [
   { id: "workspace", label: "General", hint: "Name, role and switching", icon: IconBuilding },
   { id: "team", label: "Team", hint: "Members and invitations", icon: IconUsers },
@@ -28,7 +32,7 @@ const WORKSPACE_ITEMS: Item[] = [
   { id: "quotes", label: "Quotes", hint: "Business details, pricing and VAT", icon: IconFileInvoice },
   { id: "clients", label: "Clients", hint: "Saved clients for quotes", icon: IconAddressBook },
 ]
-const NAMES: Record<SettingsTab, string> = { profile: "Profile", workspace: "General", team: "Team", notifications: "Notifications", quotes: "Quotes", clients: "Clients" }
+const NAMES: Record<SettingsTab, string> = { profile: "Profile", appearance: "Appearance", workspace: "General", team: "Team", notifications: "Notifications", quotes: "Quotes", clients: "Clients" }
 
 function initials(value: string) {
   const words = value.trim().split(/[\s._@-]+/).filter(Boolean)
@@ -163,7 +167,7 @@ export function AccountWorkspaceDialog({
               <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">{nav}</div>
             </aside>
           )}
-          <DialogDescription className="sr-only">Manage your profile, your workspace, its team, your notifications and its quote settings.</DialogDescription>
+          <DialogDescription className="sr-only">Manage your profile, appearance, your workspace, its team, your notifications and its quote settings.</DialogDescription>
 
           {listScreen ? (
             <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
@@ -200,6 +204,7 @@ export function AccountWorkspaceDialog({
             {visited.filter((id) => available.includes(id)).map((id) => (
               <div key={id} data-settings-panel tabIndex={-1} hidden={id !== current} className="flex min-h-0 flex-1 flex-col outline-none">
                 {id === "profile" ? <ProfileSettings /> : null}
+                {id === "appearance" ? <AppearanceSettings /> : null}
                 {id === "workspace" ? <WorkspaceSettings otherChanges={unsaved.some((section) => section !== "workspace")} /> : null}
                 {id === "team" ? <TeamSettings /> : null}
                 {id === "notifications" ? <NotificationSettings companyId={companyId} /> : null}
