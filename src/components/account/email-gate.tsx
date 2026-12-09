@@ -76,7 +76,13 @@ export function EmailGateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (open && step === "code" && intent && account.status === "signed-in") {
       track("verified", { surface: intent.kind, via: "link" })
-      queueMicrotask(() => { setStep("finishing"); setFinishing({ intent, newAccount: false }) })
+      // Only one tab may complete the action: whoever claims the stored intent.
+      // If the link's own tab (or this tab's runner) already took it, just close.
+      const claimed = claimEmailGateIntent(storage())
+      queueMicrotask(() => {
+        if (claimed) { setStep("finishing"); setFinishing({ intent, newAccount: false }) }
+        else setOpen(false)
+      })
     }
   }, [open, step, intent, account.status])
 
