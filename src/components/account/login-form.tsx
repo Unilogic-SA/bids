@@ -10,12 +10,14 @@ import { signInCustomer } from "@/lib/auth/actions"
 import { initialCustomerActionState } from "@/lib/auth/account-state"
 import { authPageHref } from "@/lib/auth/redirects"
 import { SocialSignIn, useSocialSignIn } from "./social-sign-in"
+import { useEmailGate } from "./email-gate"
 import { callbackNotice } from "./auth-callback-notice"
 import { AuthNotice, ConfirmationNotice, ContinueBrowsing, PasswordControl, SessionControls, WorkspaceRetry } from "./auth-controls"
 
 export function LoginForm({ next, configured, error = "", reason = "" }: { next: string; configured: boolean; error?: string; reason?: string }) {
   const [state, action, pending] = useActionState(signInCustomer, initialCustomerActionState)
   const social = useSocialSignIn()
+  const { requestAccount } = useEmailGate()
   const [editing, setEditing] = useState(false)
   const busy = pending || social.pending
   const notice = callbackNotice(error, reason)
@@ -49,6 +51,7 @@ export function LoginForm({ next, configured, error = "", reason = "" }: { next:
                   </Field>
                   <Field>
                     <Button type="submit" disabled={busy || !configured}>{pending ? "Signing in…" : "Sign in"}</Button>
+                    <Button type="button" variant="ghost" disabled={busy || !configured} onClick={() => requestAccount({ kind: "sign-in", next })}>Email me a sign-in code</Button>
                   </Field>
                 </FieldGroup>
               </form>

@@ -1,0 +1,285 @@
+"use client"
+
+// Email-only account gate for signed-out visitors (Save, Add to calendar, and
+// "email me a code" on /sign-in). One field, then a code; the original action
+// completes in place. See docs/authentication.md "Email-only sign-up".
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { createContext, useActionState, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
+import { useAccount } from "@/components/account/account-provider"
+import { useWorkspace } from "@/components/workspace/workspace-provider"
+import { initialCustomerActionState, workspaceLabel, type CustomerActionState } from "@/lib/auth/account-state"
+import { sendEmailSignInCode, verifyEmailSignInCode } from "@/lib/auth/actions"
+import { claimEmailGateIntent, clearEmailGateIntent, intentNext, storeEmailGateIntent, type EmailGateIntent } from "@/lib/auth/email-gate-intent"
+import { trackUmamiEvent } from "@/lib/analytics"
+import { readTenderBookmarks } from "@/lib/tenders/bookmarks"
+import { acknowledgeGuestImport, BOOKMARK_CHANGE_EVENT, browserBookmarkStorage } from "@/lib/workspace/import"
+import { SocialSignIn, useSocialSignIn } from "./social-sign-in"
+
+type Step = "email" | "code" | "finishing"
+type Finishing = { intent: EmailGateIntent; newAccount: boolean }
+type GateContext = {
+  requestAccount: (intent: EmailGateIntent) => void
+  finishing: Finishing | null
+  complete: () => void
+  calendarRequest: string | null
+  setCalendarRequest: (ocid: string | null) => void
+}
+const Context = createContext<GateContext>({ requestAccount: () => {}, finishing: null, complete: () => {}, calendarRequest: null, setCalendarRequest: () => {} })
+export function useEmailGate() { return useContext(Context) }
+
+const storage = () => { try { return window.localStorage } catch { return null } }
+// Funnel events. `surface` is save | calendar | sign-in; no email or code is ever sent.
+const track = (name: string, data: Record<string, string | boolean | undefined> = {}) => trackUmamiEvent(`tender_signup_${name}`, data)
+
+const copy: Record<EmailGateIntent["kind"], { title: string; description: string; working: string }> = {
+  save: { title: "Save this tender", description: "Enter your email to get a free workspace for the tenders you’re tracking. No password needed.", working: "Saving to your workspace…" },
+  calendar: { title: "Add it to your calendar", description: "Enter your email to get a free workspace and closing-date reminders in one place. No password needed.", working: "Setting up your workspace…" },
+  "sign-in": { title: "Sign in with an email code", description: "We’ll email you a code. No password needed.", working: "Signing you in…" },
+}
+
+export function EmailGateProvider({ children }: { children: ReactNode }) {
+  const { account, refreshAccount } = useAccount()
+  const [open, setOpen] = useState(false)
+  const [intent, setIntent] = useState<EmailGateIntent | null>(null)
+  const [step, setStep] = useState<Step>("email")
+  const [email, setEmail] = useState("")
+  const [resendAfter, setResendAfter] = useState(0)
+  const [finishing, setFinishing] = useState<Finishing | null>(null)
+  const [calendarRequest, setCalendarRequest] = useState<string | null>(null)
+
+  const requestAccount = useCallback((next: EmailGateIntent) => {
+    setIntent(next)
+    setStep("email")
+    setFinishing(null)
+    setOpen(true)
+    track("prompt_open", { surface: next.kind })
+  }, [])
+  const complete = useCallback(() => { setFinishing(null); setOpen(false) }, [])
+
+  const verified = useCallback((newAccount: boolean) => {
+    if (!intent) return
+    track("verified", { surface: intent.kind, is_new: newAccount })
+    setStep("finishing")
+    setFinishing({ intent, newAccount })
+    refreshAccount({ foreground: true })
+  }, [intent, refreshAccount])
+
+  // Signed in elsewhere while the code step was open: the emailed link in
+  // another tab. The account broadcast lands here; finish the same action.
+  useEffect(() => {
+    if (open && step === "code" && intent && account.status === "signed-in") {
+      track("verified", { surface: intent.kind, via: "link" })
+      queueMicrotask(() => { setStep("finishing"); setFinishing({ intent, newAccount: false }) })
+    }
+  }, [open, step, intent, account.status])
+
+  function onOpenChange(next: boolean) {
+    if (next || step === "finishing") return
+    // Keep the intent once a code was sent: the visitor may still tap the emailed link.
+    if (step === "email") clearEmailGateIntent(storage())
+    track("prompt_close", { surface: intent?.kind, step })
+    setOpen(false)
+  }
+
+  const text = intent ? copy[intent.kind] : copy.save
+  return (
+    <Context.Provider value={{ requestAccount, finishing, complete, calendarRequest, setCalendarRequest }}>
+      {children}
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="top-[calc(env(safe-area-inset-top)+4rem)] translate-y-0 gap-5 sm:top-[50%] sm:max-w-sm sm:translate-y-[-50%]" showCloseButton={step !== "finishing"}>
+          <DialogHeader>
+            <DialogTitle>{step === "email" ? text.title : "Check your email"}</DialogTitle>
+            <DialogDescription>
+              {step === "email" ? text.description : <>We sent a code to <span className="font-medium break-all text-foreground">{email}</span>.</>}
+            </DialogDescription>
+          </DialogHeader>
+          {!intent ? null : step === "email" ? (
+            <EmailStep intent={intent} email={email} onSent={(value, after) => {
+              setEmail(value)
+              setResendAfter(after)
+              storeEmailGateIntent(storage(), intent)
+              track("code_sent", { surface: intent.kind })
+              setStep("code")
+            }} />
+          ) : step === "code" ? (
+            <CodeStep intent={intent} email={email} resendAfter={resendAfter} onVerified={verified} onChangeEmail={() => { clearEmailGateIntent(storage()); setStep("email") }} />
+          ) : (
+            <FinishingStep label={text.working} failed={account.status === "unavailable"} onRetry={() => refreshAccount({ foreground: true })} />
+          )}
+        </DialogContent>
+      </Dialog>
+    </Context.Provider>
+  )
+}
+
+function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: string; onSent: (email: string, resendAfter: number) => void }) {
+  const [state, action, pending] = useActionState(sendEmailSignInCode, { ...initialCustomerActionState, email })
+  const social = useSocialSignIn()
+  const handled = useRef<CustomerActionState | null>(null)
+  useEffect(() => {
+    if (state.status !== "sent" || handled.current === state) return
+    handled.current = state
+    onSent(state.email, state.resendAfter || 0)
+  }, [state, onSent])
+  const busy = pending || social.pending
+  const invalid = state.status === "error" || state.status === "unavailable"
+  return (
+    <FieldGroup className="gap-4">
+      <form action={action} aria-busy={pending}>
+        <input type="hidden" name="next" value={intentNext(intent)} />
+        {/* Honeypot for simple bots; people never see or fill it. */}
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+        <FieldGroup className="gap-3">
+          <Field data-invalid={invalid}>
+            <FieldLabel htmlFor="email-gate-email" className="sr-only">Email</FieldLabel>
+            <Input id="email-gate-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@company.co.za" defaultValue={state.email} required autoFocus disabled={busy} aria-invalid={invalid} aria-describedby={invalid ? "email-gate-message" : undefined} className="h-10 sm:h-9" />
+            {invalid ? <FieldError id="email-gate-message">{state.message}</FieldError> : null}
+          </Field>
+          <Button type="submit" className="h-10 sm:h-9" disabled={busy}>
+            {pending ? <><Spinner aria-hidden="true" />Sending code…</> : "Continue with email"}
+          </Button>
+        </FieldGroup>
+      </form>
+      <FieldSeparator className="*:data-[slot=field-separator-content]:bg-background">or</FieldSeparator>
+      <div onSubmitCapture={(event) => {
+        const provider = (event.target as HTMLElement).closest("form")?.querySelector("[type=submit]")?.textContent?.toLowerCase().includes("facebook") ? "facebook" : "google"
+        storeEmailGateIntent(storage(), intent)
+        track("social", { surface: intent.kind, provider })
+      }}>
+        <SocialSignIn social={social} next={intentNext(intent)} mode="sign-up" disabled={busy} />
+      </div>
+      <FieldDescription className="text-center text-xs">
+        We’ll use your email for your account and sign-in only. By continuing you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.
+      </FieldDescription>
+    </FieldGroup>
+  )
+}
+
+function CodeStep({ intent, email, resendAfter, onVerified, onChangeEmail }: { intent: EmailGateIntent; email: string; resendAfter: number; onVerified: (newAccount: boolean) => void; onChangeEmail: () => void }) {
+  const [state, action, pending] = useActionState(verifyEmailSignInCode, initialCustomerActionState)
+  const [resend, resendAction, resending] = useActionState(sendEmailSignInCode, { ...initialCustomerActionState, resendAfter })
+  const [now, setNow] = useState(() => Date.now())
+  const handled = useRef<CustomerActionState | null>(null)
+  useEffect(() => {
+    if (state.status !== "success" || handled.current === state) return
+    handled.current = state
+    onVerified(Boolean(state.newAccount))
+  }, [state, onVerified])
+  const deadline = resend.resendAfter || 0
+  useEffect(() => {
+    if (deadline <= Date.now()) return
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [deadline])
+  useEffect(() => { if (resend.status === "sent" && resend !== initialCustomerActionState) track("code_resent", { surface: intent.kind }) }, [resend, intent.kind])
+  const seconds = Math.max(0, Math.ceil((deadline - now) / 1000))
+  const invalid = state.status === "error" || state.status === "unavailable"
+  const resendError = resend.status === "error" || resend.status === "unavailable" ? resend.message : ""
+  return (
+    <FieldGroup className="gap-4">
+      <form action={action} aria-busy={pending}>
+        <input type="hidden" name="email" value={email} />
+        <input type="hidden" name="next" value={intentNext(intent)} />
+        <FieldGroup className="gap-3">
+          <Field data-invalid={invalid}>
+            <FieldLabel htmlFor="email-gate-code">Code</FieldLabel>
+            <Input id="email-gate-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,12}" maxLength={12} placeholder="123456" required autoFocus disabled={pending} aria-invalid={invalid} aria-describedby={invalid ? "email-gate-code-message" : "email-gate-code-note"} className="h-10 font-mono tracking-[0.3em] tabular-nums sm:h-9" />
+            {invalid ? <FieldError id="email-gate-code-message">{state.message}</FieldError>
+              : <FieldDescription id="email-gate-code-note" className="text-xs">Or tap the link in the email. This page will carry on by itself.</FieldDescription>}
+          </Field>
+          <Button type="submit" className="h-10 sm:h-9" disabled={pending}>
+            {pending ? <><Spinner aria-hidden="true" />Checking…</> : "Continue"}
+          </Button>
+        </FieldGroup>
+      </form>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <Button type="button" variant="link" size="sm" className="h-auto px-0 text-muted-foreground" onClick={onChangeEmail} disabled={pending}>Use a different email</Button>
+        <form action={resendAction}>
+          <input type="hidden" name="email" value={email} />
+          <input type="hidden" name="next" value={intentNext(intent)} />
+          <Button type="submit" variant="link" size="sm" className="h-auto px-0" disabled={resending || pending || seconds > 0}>
+            {resending ? "Sending…" : seconds > 0 ? `Resend code in ${seconds}s` : "Resend code"}
+          </Button>
+        </form>
+      </div>
+      {resendError ? <FieldError>{resendError}</FieldError> : null}
+    </FieldGroup>
+  )
+}
+
+function FinishingStep({ label, failed, onRetry }: { label: string; failed: boolean; onRetry: () => void }) {
+  if (failed)
+    return (
+      <div className="flex flex-col gap-3" role="alert">
+        <p className="text-sm text-muted-foreground">You’re signed in, but your workspace isn’t ready yet.</p>
+        <Button type="button" variant="outline" onClick={onRetry}>Try again</Button>
+      </div>
+    )
+  return (
+    <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+      <Spinner aria-hidden="true" />{label}
+    </p>
+  )
+}
+
+/**
+ * Lives inside WorkspaceProvider (which remounts per signed-in identity) and
+ * finishes the visitor's original action once the new workspace is available:
+ * from this tab's dialog, or from an intent left by another tab or an OAuth return.
+ */
+export function EmailGateRunner() {
+  const gate = useEmailGate()
+  const workspace = useWorkspace()
+  const { account } = useAccount()
+  const router = useRouter()
+  const running = useRef(false)
+  const { finishing, complete, setCalendarRequest } = gate
+  useEffect(() => {
+    if (!workspace.identity || running.current || account.status !== "signed-in") return
+    const stored = claimEmailGateIntent(storage())
+    const target = finishing ?? (stored ? { intent: stored, newAccount: false } : null)
+    if (!target) return
+    running.current = true
+    const label = workspaceLabel(account.workspace.name)
+    void (async () => {
+      // Child effects run before WorkspaceProvider's own: wait a task so it has
+      // scoped itself to the new identity before mutating.
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      const { intent, newAccount } = target
+      // A brand-new, personal workspace can take this device's old saves without asking.
+      // Existing (possibly shared) workspaces keep the explicit import prompt.
+      const deviceSaves = readTenderBookmarks(browserBookmarkStorage())
+      if (newAccount && deviceSaves.length) {
+        const results = await workspace.importBids(deviceSaves).catch(() => [])
+        acknowledgeGuestImport(browserBookmarkStorage(), results, true)
+        window.dispatchEvent(new Event(BOOKMARK_CHANGE_EVENT))
+      }
+      if (intent.kind === "save") {
+        const result = await workspace.save(intent.ocid)
+        if (!result.ok) toast.error(result.message, { action: { label: "Try again", onClick: () => void workspace.save(intent.ocid) } })
+        else {
+          track("action_done", { surface: "save" })
+          toast.success(`Saved to ${label}`, {
+            description: newAccount ? "Your workspace is ready. Add your name any time in Settings." : undefined,
+            action: { label: "View", onClick: () => router.push(result.bid ? `/workspace?bid=${result.bid.id}` : "/workspace") },
+          })
+        }
+      } else if (intent.kind === "calendar") {
+        track("action_done", { surface: "calendar" })
+        setCalendarRequest(intent.ocid)
+      } else {
+        track("action_done", { surface: "sign-in" })
+        router.push(intentNext(intent))
+      }
+      complete()
+    })()
+  }, [workspace, account, finishing, complete, setCalendarRequest, router])
+  return null
+}

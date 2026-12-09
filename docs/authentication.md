@@ -15,6 +15,59 @@ authentication wiring request, the public header also exposes sign-in, signup,
 verified identity, workspace retry and local sign-out through the existing
 shared provider. Settings and completion prompts remain #50/#51.
 
+## Email-only sign-up on Save and Add to calendar: 9 December 2026
+
+Signed-out visitors no longer save tenders on the device. **Save** and **Add to
+calendar** open one small dialog (`src/components/account/email-gate.tsx`) that
+asks only for an email, then a 6-digit code (owner's choice on 9 December, over an
+instant unverified session or a link-only flow). The original action then
+completes in place: Save writes the bid and shows "Saved to … · View"; Add to
+calendar opens the date menu. `/sign-in` also offers "Email me a sign-in code".
+
+- **One path for new and existing emails.** `signInWithOtp({ shouldCreateUser: true })`
+  creates the user the first time and signs an existing user in after that, so an
+  email never gets a second account and the reply never reveals whether it was
+  registered. Google/Facebook/password accounts with the same email sign into the
+  same user. Passwordless users can set a password later through the reset email.
+- **Verified email stays mandatory.** `verifyOtp({ type: "email" })` confirms the
+  email; `finishCustomerLogin` still requires `isVerifiedCustomer` and bootstraps
+  the workspace server-side. No session is issued before the code is checked.
+- **The link in the email also works.** `emailRedirectTo` is
+  `/auth/confirm?type=email&next=/tenders/<ocid>`. With the token-hash templates
+  below it verifies on any device; with the default hosted Magic Link body it
+  returns a PKCE `code` that `/auth/confirm` exchanges (same browser only). The
+  intent (save/calendar + ocid, never the email) is kept in localStorage for an
+  hour so the other tab, or a Google/Facebook return, finishes the action once.
+- **Device saves.** A brand-new account imports this device's old saves silently
+  (its workspace is personal). An existing account keeps the explicit import
+  prompt, because its workspace may be shared.
+- **Abuse.** A hidden honeypot field short-circuits simple bots without sending.
+  Hosted Auth enforces the 60-second per-email interval, the project's email rate
+  limit and OTP expiry. Requests come from the Worker, so Supabase's per-IP limits
+  see Cloudflare egress IPs; Cloudflare Turnstile (free, supported by Supabase
+  Auth) is the recommended next step if bot sign-ups appear.
+- **Later profile.** Accounts start with only an email. Workspace shows a
+  dismissible "Add your name" prompt that opens Settings › Profile.
+- **Funnel events** (Umami; Google receives only the allowlisted `surface` and
+  `is_new` fields): `tender_signup_prompt_open`, `_code_sent`, `_code_resent`,
+  `_social`, `_verified`, `_action_done`, `_prompt_close` (with `step`). No email
+  or code is ever sent to analytics.
+
+### Hosted activation (owner or UI/UX PM, by hand)
+
+Until this is done the emails carry only the button, and the dialog still works
+through it. In Supabase → Authentication → Email Templates:
+
+1. **Confirm signup** body: paste `supabase/templates/confirmation.html` (adds the
+   `{{ .Token }}` code; the button and password sign-up are unchanged).
+2. **Magic link** body: paste `supabase/templates/magic-link.html`.
+3. Suggested subjects for both: `Your OpenBids code: {{ .Token }}` so the code
+   shows in phone notifications.
+4. Check Email OTP length (code input accepts 6 to 10 digits) and expiry
+   (default 1 hour), and the email rate limit under Rate Limits.
+5. Redirect allowlist: `https://www.openbid.co.za/auth/confirm\?**` already
+   covers `type=email`.
+
 ## Facebook sign-in and OAuth failure reasons: 6 December 2026
 
 `runCustomerFlow("facebook")` and `signInCustomerWithFacebook` reuse the Google
