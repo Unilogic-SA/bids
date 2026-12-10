@@ -11,6 +11,11 @@ export function emailParagraph(content: string, secondary = false) {
   return `<p style="margin:0 0 20px;color:${secondary ? "#666666" : "#404040"};font-size:${secondary ? "14" : "16"}px;line-height:1.6;overflow-wrap:anywhere;word-break:break-word;">${content}</p>`;
 }
 
+/** A one-time code set large and spaced so it reads (and copies) at a glance. */
+export function emailCode(code: string) {
+  return `<p style="margin:0 0 24px;padding:16px 20px;background-color:#f5f5f5;border-radius:7px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:28px;line-height:1.2;font-weight:600;letter-spacing:6px;color:#171717;">${code}</p>`;
+}
+
 /** Arguments are trusted HTML; escape dynamic labels and URLs before passing. */
 export function transactionalEmail(input: {
   title: string;
