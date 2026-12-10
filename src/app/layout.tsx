@@ -6,8 +6,10 @@ import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, publicRobots, stringifyJsonLd
 import { cn } from "@/lib/utils"
 import { AppShell } from "@/components/app-shell/app-shell"
 import { SHELL_HINT_SCRIPT } from "@/components/app-shell/shell-hint"
+import { THEME_SCRIPT } from "@/lib/theme"
 import { WorkspaceProvider } from "@/components/workspace/workspace-provider"
 import { AccountProvider } from "@/components/account/account-provider"
+import { EmailGateProvider, EmailGateRunner } from "@/components/account/email-gate"
 import { GoogleAnalytics } from "@/components/google-analytics"
 import { Toaster } from "@/components/ui/sonner"
 
@@ -81,7 +83,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      // The shell hint script sets data attributes before hydration.
+      // The shell hint and theme scripts set attributes before hydration.
       suppressHydrationWarning
       className={cn(
         "h-full",
@@ -92,7 +94,7 @@ export default function RootLayout({
       )}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: SHELL_HINT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + SHELL_HINT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
         <script
@@ -110,9 +112,12 @@ export default function RootLayout({
         />
         <GoogleAnalytics />
         <AccountProvider>
-          <WorkspaceProvider>
-            <AppShell>{children}</AppShell>
-          </WorkspaceProvider>
+          <EmailGateProvider>
+            <WorkspaceProvider>
+              <AppShell>{children}</AppShell>
+              <EmailGateRunner />
+            </WorkspaceProvider>
+          </EmailGateProvider>
         </AccountProvider>
         <Toaster />
       </body>

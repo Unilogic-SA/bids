@@ -6,7 +6,7 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { createServerAuthClient, hasSupabasePublicConfig } from "@/lib/supabase/server"
 import { PASSWORD_RULE, type CustomerActionState } from "./account-state"
-import { runCustomerFlow } from "./flows"
+import { runCustomerFlow, sendCustomerEmailCode, verifyCustomerEmailCode } from "./flows"
 import { getSafePublicNextPath } from "./redirects"
 import { formString, passwordSchema } from "./validation"
 import { ensureCustomerWorkspace, isVerifiedCustomer } from "./workspace"
@@ -65,4 +65,23 @@ export async function updateRecoveryPassword(_state: CustomerActionState, form: 
     await ensureCustomerWorkspace(user).catch(() => false)
     return { status: "success", message: "Your password has been updated. You can continue browsing.", email: "" }
   } catch { return failure("Your password could not be updated. Please try again.") }
+}
+
+const emailAccessUnavailable: CustomerActionState = { status: "unavailable", message: "Account access is temporarily unavailable. You can continue browsing.", email: "" }
+
+/** Step one of the email-only gate. A filled honeypot gets the same reply but sends nothing. */
+export async function sendEmailSignInCode(_state: CustomerActionState, form: FormData): Promise<CustomerActionState> {
+  if (!hasSupabasePublicConfig()) return emailAccessUnavailable
+  const email = formString(form, "email")
+  if (formString(form, "website")) return { status: "sent", message: "", email: email.trim().toLowerCase(), resendAfter: Date.now() + 60_000 }
+  const supabase = await createServerAuthClient()
+  return (await sendCustomerEmailCode({ email, next: formString(form, "next") }, { auth: supabase.auth, bootstrap: ensureCustomerWorkspace })).state
+}
+
+/** Step two: verifying the code signs in (or creates) the account and prepares its workspace. No redirect: the caller finishes the original action in place. */
+export async function verifyEmailSignInCode(_state: CustomerActionState, form: FormData): Promise<CustomerActionState> {
+  if (!hasSupabasePublicConfig()) return emailAccessUnavailable
+  const supabase = await createServerAuthClient()
+  const result = await verifyCustomerEmailCode({ email: formString(form, "email"), code: formString(form, "code"), next: formString(form, "next") }, { auth: supabase.auth, bootstrap: ensureCustomerWorkspace })
+  return { ...result.state, newAccount: result.newAccount }
 }

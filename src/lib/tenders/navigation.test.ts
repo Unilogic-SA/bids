@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import {
+  buildClearedListingHref,
+  getActiveListingFilters,
   buildListingHref,
   buildTenderDetailHref,
   parseListingReturnHref,
@@ -98,4 +100,37 @@ test("search sort, pagination and return state round trip", () => {
   const detailHref = buildTenderDetailHref("/tenders/example", filters, 3)
   const returnValue = new URL(detailHref, "https://example.test").searchParams.get("from")
   assert.equal(parseListingReturnHref(returnValue ?? undefined), `${buildListingHref(filters)}#tender-result-3`)
+})
+
+test("active filter chips name each filter and remove only that one, back on page 1", () => {
+  const filters = parseListingSearchParams({
+    region: "Gauteng",
+    industry: "ict",
+    sort: "published_at_desc",
+    page: "2",
+  })
+
+  assert.deepEqual(getActiveListingFilters(filters), [
+    {
+      key: "region",
+      label: "Gauteng",
+      removeHref: "/?industry=ict&sort=published_at_desc",
+    },
+    {
+      key: "industry",
+      label: "ICT",
+      removeHref: "/?region=Gauteng&sort=published_at_desc",
+    },
+  ])
+  assert.equal(buildClearedListingHref(filters), "/?sort=published_at_desc")
+})
+
+test("removing the keyword chip drops the keyword-only Best match sort", () => {
+  const filters = parseListingSearchParams({ q: "roads", region: "Limpopo", sort: "relevance" })
+  const [keyword] = getActiveListingFilters(filters)
+
+  assert.equal(keyword.label, "“roads”")
+  assert.equal(keyword.removeHref, "/?region=Limpopo")
+  assert.equal(buildClearedListingHref(filters), "/")
+  assert.deepEqual(getActiveListingFilters(parseListingSearchParams({})), [])
 })

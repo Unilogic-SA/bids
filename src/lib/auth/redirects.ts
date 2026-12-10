@@ -75,7 +75,7 @@ export function getTrustedAuthOrigin(value = process.env.CUSTOMER_AUTH_SITE_URL)
 }
 
 export function customerCallbackUrl(
-  kind: "oauth" | "signup" | "recovery" | "email_change",
+  kind: "oauth" | "signup" | "recovery" | "email_change" | "email",
   next?: string | null
 ) {
   const url = new URL(

@@ -11,6 +11,8 @@ export type CustomerActionState = {
   message: string
   email: string
   resendAfter?: number
+  /** Email-code sign-in only: the account was created by this sign-in (best effort, for the funnel). */
+  newAccount?: boolean
 }
 export const initialCustomerActionState: CustomerActionState = { status: "idle", message: "", email: "" }
 

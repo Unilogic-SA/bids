@@ -1,5 +1,5 @@
 "use client"
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react"
+import { useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { IconBookmark, IconArrowRight } from "@tabler/icons-react"
@@ -8,11 +8,7 @@ import { Button } from "@/components/ui/button"
 import { workspaceLabel } from "@/lib/auth/account-state"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
-import { readTenderBookmarks, setTenderBookmark } from "@/lib/tenders/bookmarks"
-import {
-  browserBookmarkStorage,
-  BOOKMARK_CHANGE_EVENT
-} from "@/lib/workspace/import"
+import { useEmailGate } from "@/components/account/email-gate"
 import { trackUmamiEvent } from "@/lib/analytics"
 
 // `secondary` demotes Save on closed tenders, where saving is for reference only.
@@ -20,56 +16,21 @@ export function TenderBookmarkButton({ ocid, secondary = false }: { ocid: string
   const { account } = useAccount()
   const workspace = useWorkspace()
   const router = useRouter()
-  const [session, setSession] = useState<{
-    ocid: string
-    value: boolean
-  } | null>(null)
-  const subscribe = useCallback((onChange: () => void) => {
-    const change = () => {
-      setSession(null)
-      onChange()
-    }
-    window.addEventListener("storage", change)
-    window.addEventListener(BOOKMARK_CHANGE_EVENT, change)
-    return () => {
-      window.removeEventListener("storage", change)
-      window.removeEventListener(BOOKMARK_CHANGE_EVENT, change)
-    }
-  }, [])
-  const guestSaved = useSyncExternalStore(
-    subscribe,
-    () => readTenderBookmarks(browserBookmarkStorage()).includes(ocid),
-    () => false
-  )
+  const gate = useEmailGate()
   const { register } = workspace
   useEffect(() => register(ocid), [register, ocid])
   const remote = workspace.status(ocid)
-  const destination = account.status === "signed-in" ? workspaceLabel(account.workspace.name) : "this device"
+  const destination = account.status === "signed-in" ? workspaceLabel(account.workspace.name) : "your workspace"
   const signedIn = account.status === "signed-in"
   const guest = account.status === "signed-out"
-  const bookmarked = signedIn
-    ? Boolean(remote.bid && !remote.bid.archived_at)
-    : guest && (session?.ocid === ocid ? session.value : guestSaved)
+  const bookmarked = signedIn && Boolean(remote.bid && !remote.bid.archived_at)
   const disabled =
     (!guest && !signedIn) || remote.pending || (signedIn && !remote.ready)
   async function save() {
+    // Signed-out visitors get an account (email only) instead of a device-only save;
+    // the gate saves this tender once the workspace exists.
     if (guest) {
-      setTenderBookmark(browserBookmarkStorage(), ocid, true)
-      window.dispatchEvent(new Event(BOOKMARK_CHANGE_EVENT))
-      const persisted = readTenderBookmarks(browserBookmarkStorage()).includes(
-        ocid
-      )
-      setSession(persisted ? null : { ocid, value: true })
-      toast.success(persisted ? "Saved on this device" : "Saved for this visit", {
-        action: {
-          label: "Sign in",
-          onClick: () =>
-            router.push(
-              `/sign-in?next=${encodeURIComponent(`/tenders/${ocid}`)}`
-            )
-        }
-      })
-      trackUmamiEvent("tender_bookmark_added", { ocid })
+      gate.requestAccount({ kind: "save", ocid })
       return
     }
     if (!signedIn) return
@@ -89,6 +50,7 @@ export function TenderBookmarkButton({ ocid, secondary = false }: { ocid: string
       })
       return
     }
+    trackUmamiEvent("tender_bookmark_added", { ocid })
     if (result.bid)
       toast.success(`Saved to ${destination}`, {
         action: {

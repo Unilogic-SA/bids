@@ -1,12 +1,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { User } from "@supabase/supabase-js"
-import { completeCustomerCallback, finishCustomerLogin, oauthFailureReason, parseConfirmation, runCustomerFlow, type FlowDependencies } from "./flows"
+import { completeCustomerCallback, finishCustomerLogin, oauthFailureReason, parseConfirmation, runCustomerFlow, sendCustomerEmailCode, verifyCustomerEmailCode, type FlowDependencies } from "./flows"
 
 const user = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", email: "a@example.test", email_confirmed_at: "2026-10-08", is_anonymous: false } as User
 function adapter(overrides: Record<string, unknown> = {}, bootstrap = true) {
   const calls: Array<{ method: string; args: unknown }> = []
-  const values: Record<string, unknown> = { getUser: { data: { user }, error: null }, signUp: { data: { user, session: null }, error: null }, signInWithPassword: { data: { user }, error: null }, signInWithOAuth: { data: { url: "https://provider.example.test/oauth" }, error: null }, exchangeCodeForSession: { data: { user }, error: null }, resend: { error: null }, resetPasswordForEmail: { error: null }, signOut: { error: null }, ...overrides }
+  const values: Record<string, unknown> = { getUser: { data: { user }, error: null }, signUp: { data: { user, session: null }, error: null }, signInWithPassword: { data: { user }, error: null }, signInWithOAuth: { data: { url: "https://provider.example.test/oauth" }, error: null }, exchangeCodeForSession: { data: { user }, error: null }, resend: { error: null }, resetPasswordForEmail: { error: null }, signOut: { error: null }, signInWithOtp: { data: {}, error: null }, verifyOtp: { data: { user: { ...user, created_at: "2026-12-09T12:00:00Z" } }, error: null }, ...overrides }
   const auth = Object.fromEntries(Object.entries(values).map(([method, value]) => [method, async (args: unknown) => { calls.push({ method, args }); return value }])) as unknown as FlowDependencies["auth"]
   const deps: FlowDependencies = { auth, bootstrap: async u => { calls.push({ method: "bootstrap", args: u.id }); return bootstrap }, callbackUrl: (kind, next) => `https://preview.example.test/${kind}?next=${encodeURIComponent(next || "/")}` }
   return { deps, calls }
@@ -121,8 +121,8 @@ test("OAuth cancellation/malformed/expired callbacks do not bootstrap or echo au
 })
 test("confirmation accepts only approved token-hash types, ignoring arbitrary OTP/login methods", () => {
   const token = "a".repeat(64)
-  for (const type of ["signup", "recovery", "email_change"]) assert.equal(parseConfirmation(new URL(`https://preview.example.test/auth/confirm?token_hash=${token}&type=${type}`))?.type, type)
-  for (const type of ["email", "magiclink", "invite", "sms", "unknown"]) assert.equal(parseConfirmation(new URL(`https://preview.example.test/auth/confirm?token_hash=${token}&type=${type}`)), null)
+  for (const type of ["signup", "recovery", "email_change", "email"]) assert.equal(parseConfirmation(new URL(`https://preview.example.test/auth/confirm?token_hash=${token}&type=${type}`))?.type, type)
+  for (const type of ["magiclink", "invite", "sms", "unknown"]) assert.equal(parseConfirmation(new URL(`https://preview.example.test/auth/confirm?token_hash=${token}&type=${type}`)), null)
   // Server clients use the PKCE flow, so Supabase prefixes email token hashes with "pkce_".
   const pkce = `pkce_${"b".repeat(56)}`
   for (const type of ["signup", "recovery"]) assert.equal(parseConfirmation(new URL(`https://preview.example.test/auth/confirm?token_hash=${pkce}&type=${type}`))?.token_hash, pkce)
@@ -134,4 +134,40 @@ test("ordinary sign-out uses local scope and safe public redirect", async () => 
   assert.deepEqual(calls, [{ method: "signOut", args: { scope: "local" } }])
   const failed = adapter({ signOut: { error: { code: "failed" } } })
   assert.equal((await runCustomerFlow("signout", { next: "/" }, failed.deps)).redirect, undefined)
+})
+
+test("email code request creates or signs in through one generic path and links back to the safe destination", async () => {
+  const { deps, calls } = adapter()
+  const result = await sendCustomerEmailCode({ email: " A@Example.test ", next: "//evil.example" }, deps)
+  assert.equal(result.state.status, "sent")
+  assert.equal(result.state.email, "a@example.test")
+  const args = calls.find(c => c.method === "signInWithOtp")!.args as { email: string; options: { shouldCreateUser: boolean; emailRedirectTo: string } }
+  assert.equal(args.email, "a@example.test")
+  assert.equal(args.options.shouldCreateUser, true)
+  assert.equal(args.options.emailRedirectTo, "https://preview.example.test/email?next=%2F")
+  assert.equal(calls.some(c => c.method === "bootstrap"), false)
+  const invalid = adapter()
+  assert.equal((await sendCustomerEmailCode({ email: "not-an-email", next: "/" }, invalid.deps)).state.status, "error")
+  assert.equal(invalid.calls.length, 0)
+  const limited = adapter({ signInWithOtp: { data: {}, error: { status: 429 } } })
+  assert.match((await sendCustomerEmailCode({ email: "a@example.test", next: "/" }, limited.deps)).state.message, /Too many/)
+})
+test("email code verification signs in, prepares the workspace and reports whether the account is new", async () => {
+  const now = Date.parse("2026-12-09T12:05:00Z")
+  const { deps, calls } = adapter()
+  const result = await verifyCustomerEmailCode({ email: "a@example.test", code: " 123 456 ", next: "/tenders/ocds-1" }, deps, now)
+  assert.equal(result.state.status, "success")
+  assert.equal(result.newAccount, true)
+  assert.deepEqual(calls.map(c => c.method), ["verifyOtp", "getUser", "bootstrap"])
+  assert.deepEqual(calls[0].args, { email: "a@example.test", token: "123456", type: "email" })
+  assert.equal((await verifyCustomerEmailCode({ email: "a@example.test", code: "123456", next: "/" }, adapter().deps, now + 3_600_000)).newAccount, false)
+  const wrong = adapter({ verifyOtp: { data: { user: null }, error: { code: "otp_expired", status: 403 } } })
+  const failed = await verifyCustomerEmailCode({ email: "a@example.test", code: "123456", next: "/" }, wrong.deps, now)
+  assert.equal(failed.state.status, "error")
+  assert.equal(wrong.calls.some(c => c.method === "bootstrap"), false)
+  const malformed = adapter()
+  assert.equal((await verifyCustomerEmailCode({ email: "a@example.test", code: "12ab", next: "/" }, malformed.deps)).state.status, "error")
+  assert.equal(malformed.calls.length, 0)
+  const unverified = adapter({ getUser: { data: { user: { ...user, email_confirmed_at: null } }, error: null } })
+  assert.equal((await verifyCustomerEmailCode({ email: "a@example.test", code: "123456", next: "/" }, unverified.deps, now)).state.status, "error")
 })

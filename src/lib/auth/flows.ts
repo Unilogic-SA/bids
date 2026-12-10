@@ -4,7 +4,7 @@ import { customerCallbackUrl, getSafePublicNextPath } from "./redirects"
 import { credentialsSchema, emailSchema, signInSchema } from "./validation"
 import { isVerifiedCustomer } from "./workspace"
 
-type CustomerAuth = Pick<SupabaseClient["auth"], "signUp" | "signInWithPassword" | "getUser" | "resend" | "resetPasswordForEmail" | "signInWithOAuth" | "exchangeCodeForSession" | "verifyOtp" | "signOut">
+type CustomerAuth = Pick<SupabaseClient["auth"], "signUp" | "signInWithPassword" | "getUser" | "resend" | "resetPasswordForEmail" | "signInWithOAuth" | "exchangeCodeForSession" | "verifyOtp" | "signOut" | "signInWithOtp">
 export type FlowDependencies = { auth: CustomerAuth; bootstrap: (user: User) => Promise<boolean>; callbackUrl?: typeof customerCallbackUrl }
 export type FlowResult = { state: CustomerActionState; redirect?: string }
 export const workspaceFailure = "Your account is signed in, but your workspace could not be prepared. Retry account setup or continue browsing."
@@ -75,11 +75,47 @@ export async function runCustomerFlow(kind: "signup" | "signin" | "resend" | "fo
   } catch { return unavailable() }
 }
 
+/**
+ * Passwordless email: one code (and a fallback link) for new and existing
+ * customers alike. Supabase creates the user on first use and signs an
+ * existing one in, so an email never produces a second account and the
+ * response never says whether the email was already registered.
+ */
+export async function sendCustomerEmailCode(input: { email?: string; next: string }, deps: FlowDependencies): Promise<FlowResult> {
+  const parsed = emailSchema.safeParse(input.email)
+  if (!parsed.success) return failure(parsed.error.issues[0].message, input.email?.trim() || "")
+  const email = parsed.data
+  const callback = deps.callbackUrl ?? customerCallbackUrl
+  try {
+    const { error } = await deps.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: callback("email", getSafePublicNextPath(input.next)) } })
+    if (error && error.status === 429) return failure("Too many requests. Wait a minute before trying again.", email)
+    if (error) return failure("We could not send a code to this email. Check it and try again.", email)
+    return { state: { status: "sent", message: "", email, resendAfter: Date.now() + 60_000 } }
+  } catch { return unavailable() }
+}
+
+export const EMAIL_CODE_PATTERN = /^[0-9]{6,10}$/
+export async function verifyCustomerEmailCode(input: { email?: string; code?: string; next: string }, deps: FlowDependencies, now = Date.now()): Promise<FlowResult & { newAccount?: boolean }> {
+  const parsed = emailSchema.safeParse(input.email)
+  if (!parsed.success) return failure(parsed.error.issues[0].message)
+  const code = (input.code || "").replace(/\s+/g, "")
+  if (!EMAIL_CODE_PATTERN.test(code)) return failure("Enter the code from the email.", parsed.data)
+  try {
+    const { data, error } = await deps.auth.verifyOtp({ email: parsed.data, token: code, type: "email" })
+    if (error && error.status === 429) return failure("Too many attempts. Wait a minute before trying again.", parsed.data)
+    if (error || !data.user) return failure("That code is incorrect or has expired. Check the latest email or send a new code.", parsed.data)
+    const result = await finishCustomerLogin(deps, input.next)
+    // Best-effort funnel signal only: an account created in the last 15 minutes is new.
+    const created = Date.parse(data.user.created_at || "")
+    return { ...result, newAccount: Number.isFinite(created) && now - created < 15 * 60_000 }
+  } catch { return unavailable() }
+}
+
 export function parseConfirmation(url: URL) {
   const type = url.searchParams.get("type")
   const token = url.searchParams.get("token_hash")
-  if (!token || !/^(?:pkce_)?[a-fA-F0-9]{32,128}$/.test(token) || !["signup", "recovery", "email_change"].includes(type || "")) return null
-  return { type: type as "signup" | "recovery" | "email_change", token_hash: token, next: getSafePublicNextPath(url.searchParams.get("next")) }
+  if (!token || !/^(?:pkce_)?[a-fA-F0-9]{32,128}$/.test(token) || !["signup", "recovery", "email_change", "email"].includes(type || "")) return null
+  return { type: type as "signup" | "recovery" | "email_change" | "email", token_hash: token, next: getSafePublicNextPath(url.searchParams.get("next")) }
 }
 
 /**
