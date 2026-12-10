@@ -21,6 +21,8 @@ import {
   type TenderCalendarEventType,
 } from "@/lib/tenders/calendar"
 import { detectCalendarDevice } from "@/lib/tenders/calendar-device"
+import { useAccount } from "@/components/account/account-provider"
+import { useEmailGate } from "@/components/account/email-gate"
 
 const labels = { closing: "Closing date", briefing: "Briefing date" }
 
@@ -31,6 +33,18 @@ export function TenderCalendarAction({
 }) {
   const [now, setNow] = useState<Date | null>(null)
   const compact = useSyncExternalStore(subscribeCompact, getCompact, () => false)
+  const { account } = useAccount()
+  const { requestAccount, calendarRequest, setCalendarRequest } = useEmailGate()
+  const [open, setOpen] = useState(false)
+  const ready = now !== null
+
+  // Signed-out visitors create an account (email only) first; the menu opens
+  // as soon as the gate finishes so they can pick the date.
+  useEffect(() => {
+    if (!ready || calendarRequest !== tender.ocid) return
+    setCalendarRequest(null)
+    queueMicrotask(() => setOpen(true))
+  }, [ready, calendarRequest, tender.ocid, setCalendarRequest])
 
   useEffect(() => {
     const refresh = () => setNow(new Date())
@@ -66,7 +80,16 @@ export function TenderCalendarAction({
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      open={open}
+      onOpenChange={(next) => {
+        if (next && account.status === "signed-out") {
+          requestAccount({ kind: "calendar", ocid: tender.ocid })
+          return
+        }
+        setOpen(next)
+      }}
+    >
       <DropdownMenuTrigger asChild>
         <Button
           className="h-8 sm:h-7"
