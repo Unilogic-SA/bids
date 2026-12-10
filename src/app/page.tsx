@@ -1,9 +1,7 @@
 import { PublicFooter } from "@/components/public-footer"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
 import { Suspense } from "react"
 import { DiscoverResultsSkeleton } from "@/components/discover-skeleton"
-import { IconFileSearch, IconLayoutGrid } from "@tabler/icons-react"
+import { IconFileSearch } from "@tabler/icons-react"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
@@ -83,21 +81,19 @@ export default async function Home({ searchParams }: HomeProps) {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b">
+      {/* Signed-in people go straight to search and filters. The page HTML is
+          shared by everyone (edge cache), so the intro is hidden with the
+          `data-shell` hint set before first paint, not on the server. The
+          heading stays for screen readers. */}
+      <header className="border-b [html[data-shell=app]_&]:sr-only">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-6 md:px-6 md:py-8">
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
             South African public tenders
           </h1>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground [html[data-shell=app]_&]:hidden">
             Open tenders from the National Treasury eTenders portal. Search, check the
             documents and track your bid through to submission.
           </p>
-          <Button asChild variant="link" className="h-auto w-fit px-0 text-sm has-data-[icon=inline-start]:pl-0">
-            <Link href="/tenders">
-              <IconLayoutGrid data-icon="inline-start" />
-              Browse by province, industry or buyer
-            </Link>
-          </Button>
         </div>
       </header>
       <script
