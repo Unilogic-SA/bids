@@ -162,3 +162,28 @@ async function notify(request: ServiceRequestEmailInput) {
   if (customerOutcome.status !== "sent")
     console.warn("service_request_customer_email_failed", { status: customerOutcome.status, code: customerOutcome.code })
 }
+
+export type MyServiceRequest = { id: string; slug: string; createdAt: string; status: string }
+
+/** The signed-in customer's own requests, newest first (RLS keeps it to their rows). Never throws. */
+export async function listMyServiceRequests(): Promise<MyServiceRequest[]> {
+  try {
+    const client = await verifiedCustomer()
+    if (!client) return []
+    const { data, error } = await client.supabase
+      .from("service_requests")
+      .select("id,service_slug,created_at,status")
+      .eq("user_id", client.user.id)
+      .order("created_at", { ascending: false })
+      .limit(20)
+    if (error || !data) return []
+    return data.map((row) => ({
+      id: row.id as string,
+      slug: row.service_slug as string,
+      createdAt: row.created_at as string,
+      status: row.status as string,
+    }))
+  } catch {
+    return []
+  }
+}

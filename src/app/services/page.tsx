@@ -1,4 +1,5 @@
 import { PublicFooter } from "@/components/public-footer"
+import { MyServiceRequests } from "@/components/services/my-service-requests"
 import { ServiceCard } from "@/components/services/service-card"
 import { ServiceGroupTabs } from "@/components/services/service-group-tabs"
 import { SERVICE_GROUPS, servicePath, servicesInGroup, SERVICES } from "@/lib/services/catalogue"
@@ -50,6 +51,7 @@ export default function Page() {
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{title}</h1>
           <p className="text-sm leading-6 text-muted-foreground md:text-base md:leading-7">{lead}</p>
         </header>
+        <MyServiceRequests />
         <ServiceGroupTabs groups={groups.map(({ id, name }) => ({ id, name }))} />
         <div className="flex flex-col gap-12 pt-8">
           {groups.map((group) => (
