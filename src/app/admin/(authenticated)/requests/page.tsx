@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 }
 
 export default async function AdminRequestsPage({ searchParams }: { searchParams: Promise<{ request?: string }> }) {
-  await requireAdminSession()
+  await requireAdminSession("/admin/requests")
   const [{ requests, counts, failed }, params] = await Promise.all([listServiceRequests(), searchParams])
   const open = requests.filter((request) => request.status !== "done" && request.status !== "closed").length
 

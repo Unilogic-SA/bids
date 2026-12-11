@@ -1,3 +1,5 @@
+import "server-only"
+
 import { cache } from "react"
 import type { User } from "@supabase/supabase-js"
 import { redirect } from "next/navigation"
@@ -13,6 +15,12 @@ import {
   ADMIN_LOGIN_PATH,
   getSafeAdminNextPath,
 } from "@/lib/admin/redirects"
+import {
+  type AdminAccessReason,
+  amrIncludesPassword,
+  amrIncludesTotp,
+  decideAdminAccess,
+} from "@/lib/admin/access"
 
 export { ADMIN_HOME_PATH, ADMIN_LOGIN_PATH, getSafeAdminNextPath }
 
@@ -27,20 +35,34 @@ export type AdminSession = {
   admin: AdminUserRow
 }
 
-export async function requireAdminSession(): Promise<AdminSession> {
-  const session = await getAdminSession()
+export type AdminAccess =
+  | { ok: true; session: AdminSession }
+  | { ok: false; reason: AdminAccessReason; user: User | null }
 
-  if (!session) {
-    redirect(`${ADMIN_LOGIN_PATH}?next=${encodeURIComponent(ADMIN_HOME_PATH)}`)
+/**
+ * Every admin page calls this with its own path, so a sign-in or a code
+ * step returns to the page that was asked for.
+ */
+export async function requireAdminSession(path: string = ADMIN_HOME_PATH): Promise<AdminSession> {
+  const access = await getAdminAccess()
+
+  if (!access.ok) {
+    redirect(`${ADMIN_LOGIN_PATH}?next=${encodeURIComponent(getSafeAdminNextPath(path))}`)
   }
 
-  return session
+  return access.session
+}
+
+/** The admin session only when it has passed the authenticator code (aal2). */
+export async function getAdminSession(): Promise<AdminSession | null> {
+  const access = await getAdminAccess()
+  return access.ok ? access.session : null
 }
 
 // Layout and page share one verified read per server render, never across requests.
-export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
+export const getAdminAccess = cache(async (): Promise<AdminAccess> => {
   if (!hasSupabasePublicConfig() || !hasSupabaseServiceRoleConfig()) {
-    return null
+    return { ok: false, reason: "signed-out", user: null }
   }
 
   const supabase = await createServerAuthClient()
@@ -49,13 +71,29 @@ export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
     error,
   } = await supabase.auth.getUser()
 
-  if (error || !user?.email) return null
+  if (error || !user?.email) return { ok: false, reason: "signed-out", user: null }
 
   const admin = await getAllowedAdminUser(user)
-  if (!admin) return null
+  if (!admin) return { ok: false, reason: "not-admin", user }
 
-  return { user, admin }
+  const { data: claimsData } = await supabase.auth.getClaims().catch(() => ({ data: null }))
+  const claims = claimsData?.claims
+  const sameUser = claims?.sub === user.id
+  const decision = decideAdminAccess({
+    signedIn: true,
+    isAdmin: true,
+    aal: sameUser ? claims?.aal : null,
+    verifiedFactorCount: countVerifiedTotpFactors(user),
+    signedInWithPassword: sameUser && amrIncludesPassword(claims?.amr),
+    passedTotp: sameUser && amrIncludesTotp(claims?.amr),
+  })
+
+  return decision.ok ? { ok: true, session: { user, admin } } : { ok: false, reason: decision.reason, user }
 })
+
+export function countVerifiedTotpFactors(user: Pick<User, "factors">) {
+  return (user.factors ?? []).filter((factor) => factor.factor_type === "totp" && factor.status === "verified").length
+}
 
 export async function getAllowedAdminUser(
   user: Pick<User, "id" | "email">
