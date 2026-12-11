@@ -81,13 +81,17 @@ export function ListingFilterIsland({ filters }: ListingFilterIslandProps) {
   )
 }
 
-export function MobileListingControls({ filters }: ListingFilterIslandProps) {
+/**
+ * Phone controls. On Discover the header search is hidden, so `search` puts a
+ * search field above Filters and Sort, and the Filters sheet drops its own.
+ */
+export function MobileListingControls({ filters, search = false }: ListingFilterIslandProps & { search?: boolean }) {
   const searchTitleRef = useRef<HTMLHeadingElement>(null)
   const sortTitleRef = useRef<HTMLHeadingElement>(null)
   const activeFilterCount = countActiveFilters({
     buyer: filters.buyer,
     industry: filters.industry,
-    q: filters.q,
+    q: search ? undefined : filters.q,
     region: filters.region,
     tenderType: filters.tenderType,
   })
@@ -95,7 +99,7 @@ export function MobileListingControls({ filters }: ListingFilterIslandProps) {
     SORT_OPTIONS.find((option) => option.value === filters.sort) ||
     SORT_OPTIONS.find((option) => option.value === DEFAULT_LISTING_SORT)
 
-  return (
+  const controls = (
     <div className="grid grid-cols-[1fr_auto_1fr] overflow-hidden rounded-md border bg-card">
       <Sheet>
         <SheetTrigger asChild>
@@ -150,8 +154,9 @@ export function MobileListingControls({ filters }: ListingFilterIslandProps) {
                 filters.sortExplicit ? filters.sort : undefined
               }
             />
+            {search ? <HiddenInput name="q" value={filters.q} /> : null}
             <div className="min-h-0 overflow-y-auto overscroll-contain px-4">
-              <SearchFilterFields filters={filters} idPrefix="mobile-filter" />
+              <SearchFilterFields filters={filters} idPrefix="mobile-filter" includeSearch={!search} />
             </div>
             <SheetFooter className="shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <Button asChild variant="outline">
@@ -246,24 +251,43 @@ export function MobileListingControls({ filters }: ListingFilterIslandProps) {
       </Sheet>
     </div>
   )
+  if (!search) return controls
+  return (
+    <div className="grid gap-2">
+      <Form
+        action="/"
+        role="search"
+        onSubmit={(event) => trackFilterApply("mobile_inline_search", event.currentTarget)}
+      >
+        <PreservedFilterInputs filters={filters} omitQuery />
+        <HiddenInput name="sort" value={filters.sortExplicit ? filters.sort : undefined} />
+        <TenderSearchInput id="mobile-inline-q" label="Search tenders" defaultValue={filters.q} />
+      </Form>
+      {controls}
+    </div>
+  )
 }
 
 function SearchFilterFields({
   filters,
   includeSort,
+  includeSearch = true,
   idPrefix,
 }: ListingFilterIslandProps & {
   includeSort?: boolean
+  includeSearch?: boolean
   idPrefix: string
 }) {
   return (
     <FieldSet>
       <FieldLegend className="sr-only">Tender filters</FieldLegend>
       <FieldGroup className="gap-3">
-        <Field>
-          <FieldLabel htmlFor={`${idPrefix}-q`}>Search</FieldLabel>
-          <TenderSearchInput id={`${idPrefix}-q`} defaultValue={filters.q} />
-        </Field>
+        {includeSearch ? (
+          <Field>
+            <FieldLabel htmlFor={`${idPrefix}-q`}>Search</FieldLabel>
+            <TenderSearchInput id={`${idPrefix}-q`} defaultValue={filters.q} />
+          </Field>
+        ) : null}
 
         <Field>
           <FieldLabel htmlFor={`${idPrefix}-region`}>Region</FieldLabel>
@@ -371,10 +395,10 @@ function SortField({
   )
 }
 
-function PreservedFilterInputs({ filters }: ListingFilterIslandProps) {
+function PreservedFilterInputs({ filters, omitQuery = false }: ListingFilterIslandProps & { omitQuery?: boolean }) {
   return (
     <>
-      <HiddenInput name="q" value={filters.q} />
+      {omitQuery ? null : <HiddenInput name="q" value={filters.q} />}
       <HiddenInput name="region" value={filters.region} />
       <HiddenInput name="buyer" value={filters.buyer} />
       <HiddenInput name="industry" value={filters.industry} />
