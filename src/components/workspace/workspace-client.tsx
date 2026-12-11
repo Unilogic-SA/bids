@@ -52,6 +52,9 @@ import { useWorkspace } from "./workspace-provider"
 import { GuestImportPrompt } from "./guest-import-prompt"
 import { ProfilePrompt } from "./profile-prompt"
 import { BidQuotesProvider } from "@/components/quotes/bid-quote-chip"
+import { OutcomeQuoteField } from "@/components/quotes/outcome-quote-option"
+import { updateQuote } from "@/lib/quotes/actions"
+import { followOutcome, type outcomeQuoteOffer } from "@/lib/quotes/outcome"
 import { WorkspaceList } from "./workspace-list"
 import { BidPanelLoading } from "./bid-panel-loading"
 import { WorkspaceSkeleton, WorkspaceRowsSkeleton } from "./workspace-skeleton"
@@ -124,6 +127,10 @@ export function WorkspaceClient() {
   const [pending, setPending] = useState(new Set<string>())
   const [optimistic, setOptimistic] = useState<Record<string, BidStage>>({})
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+  // Recording an outcome can move the bid's sent quote along (#162).
+  const [quoteOffer, setQuoteOffer] = useState<ReturnType<typeof outcomeQuoteOffer>>(null)
+  const [followQuote, setFollowQuote] = useState(true)
+  const [quoteRefresh, setQuoteRefresh] = useState(0)
   const [submitted, setSubmitted] = useState(() => sastInput())
   const [reference, setReference] = useState("")
   const [now, setNow] = useState(() => Date.now())
@@ -429,6 +436,7 @@ export function WorkspaceClient() {
     void patch(bid, { stage: next })
   }
   function outcome(bid: WorkspaceEntry, value: BidOutcome | null) {
+    setFollowQuote(true)
     setConfirmation({ bid, kind: "outcome", outcome: value })
   }
   async function confirm() {
@@ -465,8 +473,18 @@ export function WorkspaceClient() {
           : kind === "backward"
             ? { stage: confirmation.stage }
             : { outcome: confirmation.outcome ?? null }
+      // The offer the dialog showed, taken before the dialog closes.
+      const offer = kind === "outcome" && followQuote ? quoteOffer : null
       const result = await patch(bid, changes)
       if (result.ok && current()) setConfirmation(null)
+      // The outcome is saved first; a quote that doesn't follow never undoes it.
+      if (result.ok && offer && workspace.companyId) {
+        const companyId = workspace.companyId
+        const failed = await followOutcome(offer, (id, version, status) => updateQuote(companyId, id, version, { status }))
+        if (!current()) return
+        if (failed) toast.error(failed)
+        setQuoteRefresh((previous) => previous + 1)
+      }
     } finally {
       confirmationLock.current = false
     }
@@ -538,7 +556,7 @@ export function WorkspaceClient() {
     )
   return (
     <TooltipProvider delayDuration={250}>
-      <BidQuotesProvider refreshKey={`${identity}:${revision}:${refresh}`}>
+      <BidQuotesProvider refreshKey={`${identity}:${revision}:${refresh}:${quoteRefresh}`}>
       <main inert={workspace.switching} className="mx-auto w-full min-w-0 space-y-5 px-4 py-6 md:px-6 [&_button:not([data-workspace-control]):not([data-workspace-open]):not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed">
         <h1 className="text-2xl font-semibold tracking-tight">Bids</h1>
         <GuestImportPrompt />
@@ -994,6 +1012,16 @@ export function WorkspaceClient() {
                   </p>
                 ) : null}
               </div>
+            ) : null}
+            {confirmation?.kind === "outcome" ? (
+              <OutcomeQuoteField
+                bidId={confirmation.bid.id}
+                outcome={confirmation.outcome ?? null}
+                checked={followQuote}
+                disabled={confirmationPending}
+                onCheckedChange={setFollowQuote}
+                onOffer={setQuoteOffer}
+              />
             ) : null}
             <DialogFooter>
               <Button

@@ -212,21 +212,21 @@ export async function readQuoteContext(client: QuotesClient, quote: Quote) {
 export async function readBidQuotes(client: QuotesClient, bidId: string): Promise<BidQuote[]> {
   const { data, error } = await client.supabase
     .from("workspace_quotes")
-    .select("id,number,revision,status,issue_date,valid_until,total_cents")
+    .select("id,number,revision,status,issue_date,valid_until,total_cents,version")
     .eq("company_id", client.companyId)
     .eq("workspace_bid_id", bidId)
     .order("number", { ascending: false })
     .order("revision", { ascending: false })
     .limit(50)
   if (error) throw new Error("Quotes could not be loaded")
-  return (data || []).map((row) => ({ ...row, number: Number(row.number), revision: Number(row.revision), total_cents: Number(row.total_cents) })) as BidQuote[]
+  return (data || []).map((row) => ({ ...row, number: Number(row.number), revision: Number(row.revision), total_cents: Number(row.total_cents), version: Number(row.version) })) as BidQuote[]
 }
 
 /** The latest quote on each bid, for chips on the board and list. */
 export async function readBidQuoteMap(client: QuotesClient): Promise<Record<string, BidQuote>> {
   const { data, error } = await client.supabase
     .from("workspace_quotes")
-    .select("id,number,revision,status,issue_date,valid_until,total_cents,workspace_bid_id")
+    .select("id,number,revision,status,issue_date,valid_until,total_cents,version,workspace_bid_id")
     .eq("company_id", client.companyId)
     .not("workspace_bid_id", "is", null)
     .order("number", { ascending: false })
@@ -237,7 +237,7 @@ export async function readBidQuoteMap(client: QuotesClient): Promise<Record<stri
   for (const row of data || []) {
     const bid = row.workspace_bid_id as string
     if (map[bid]) continue
-    map[bid] = { id: row.id, number: Number(row.number), revision: Number(row.revision), status: row.status, issue_date: row.issue_date, valid_until: row.valid_until, total_cents: Number(row.total_cents) } as BidQuote
+    map[bid] = { id: row.id, number: Number(row.number), revision: Number(row.revision), status: row.status, issue_date: row.issue_date, valid_until: row.valid_until, total_cents: Number(row.total_cents), version: Number(row.version) } as BidQuote
   }
   return map
 }

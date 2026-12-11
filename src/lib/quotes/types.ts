@@ -150,4 +150,4 @@ export type QuoteBidLink = {
 export type QuoteRevision = Pick<Quote, "id" | "revision" | "status" | "issue_date" | "total_cents">
 
 /** A quote as listed on a bid. */
-export type BidQuote = Pick<Quote, "id" | "number" | "revision" | "status" | "issue_date" | "valid_until" | "total_cents">
+export type BidQuote = Pick<Quote, "id" | "number" | "revision" | "status" | "issue_date" | "valid_until" | "total_cents" | "version">

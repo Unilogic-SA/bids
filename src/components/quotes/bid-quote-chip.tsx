@@ -34,6 +34,12 @@ export function BidQuotesProvider({ refreshKey, children }: { refreshKey: string
   return <BidQuotesContext.Provider value={quotes}>{children}</BidQuotesContext.Provider>
 }
 
+/** The bid's latest quote, from the nearest BidQuotesProvider. */
+export function useBidQuote(bidId: string | null | undefined): BidQuote | null {
+  const quotes = useContext(BidQuotesContext)
+  return bidId ? quotes[bidId] ?? null : null
+}
+
 // Same hues as the quote status pill (quote-status.tsx).
 const DOT = { draft: "bg-muted-foreground", sent: "bg-info", accepted: "bg-success", declined: "bg-destructive", expired: "bg-destructive" } as const
 

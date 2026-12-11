@@ -59,7 +59,7 @@ export function BidQuotes({
     if (!result.ok) return void toast.error(result.message)
     const created = result.quote
     posthog.capture("quote_created", { source: "bid" })
-    setQuotes((current) => [{ id: created.id, number: created.number, revision: created.revision, status: created.status, issue_date: created.issue_date, valid_until: created.valid_until, total_cents: created.total_cents }, ...(Array.isArray(current) ? current : [])])
+    setQuotes((current) => [{ id: created.id, number: created.number, revision: created.revision, status: created.status, issue_date: created.issue_date, valid_until: created.valid_until, total_cents: created.total_cents, version: created.version }, ...(Array.isArray(current) ? current : [])])
     navigate(`/workspace/quotes/${result.quote.id}`)
   }
 
