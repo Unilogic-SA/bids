@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { createAdminDashboard } from "./dashboard"
-import type { AdminMonitoringSnapshot } from "./monitoring"
+import type { AdminMonitoringSnapshot } from "./monitoring-types"
 
 function snapshot(): AdminMonitoringSnapshot {
   return {

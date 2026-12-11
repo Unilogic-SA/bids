@@ -9,7 +9,8 @@ import {
   collectionPath,
 } from "@/lib/tenders/directory"
 import { getBuyerDirectory } from "@/lib/tenders/buyer-query"
-import { GUIDES, guidePath } from "@/lib/tenders/guides"
+import { GUIDES } from "@/lib/content/guides"
+import { guidePath } from "@/lib/tenders/guides"
 import { SERVICES, servicePath } from "@/lib/services/catalogue"
 
 // Rebuilt at most once an hour instead of on every crawler request.

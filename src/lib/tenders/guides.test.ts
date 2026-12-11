@@ -1,7 +1,8 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { findService } from "../services/catalogue"
-import { findGuide, FOOTER_GUIDES, GUIDES } from "./guides"
+import { findGuide, GUIDES } from "../content/guides"
+import { FOOTER_GUIDES } from "./guides"
 
 const CHECKED_GUIDES = [
   "csd-registration",

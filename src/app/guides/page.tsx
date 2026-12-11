@@ -2,7 +2,8 @@ import { GuideCard } from "@/components/guide-card";
 import { PageHeader, PAGE_CONTAINER } from "@/components/page-header";
 import { cn } from "@/lib/utils";
 import { PublicFooter } from "@/components/public-footer";
-import { GUIDES, guidePath } from "@/lib/tenders/guides";
+import { GUIDES } from "@/lib/content/guides";
+import { guidePath } from "@/lib/tenders/guides";
 import {
   absoluteUrl,
   breadcrumbJsonLd,
@@ -10,10 +11,10 @@ import {
   stringifyJsonLd,
   SITE_NAME,
 } from "@/lib/seo";
+import { copy } from "@/lib/content/copy";
 
 const title = "Tender preparation guides";
-const description =
-  "Practical guides to reading public procurement notices, preparing a response and keeping track of deadlines.";
+const description = copy("guides.intro");
 export const metadata = pageMetadata(title, description, "/guides");
 
 // The checklist is the guide most visitors need first, so it leads the list.

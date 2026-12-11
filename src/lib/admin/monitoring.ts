@@ -1,7 +1,11 @@
-import { createPublicClient, hasSupabasePublicConfig } from "@/lib/supabase/server"
+import "server-only"
 
-export const SYNC_FRESHNESS_WINDOW_HOURS = 26
-export const STUCK_SYNC_AFTER_MINUTES = 10
+import { createServiceRoleClient, hasSupabaseServiceRoleConfig } from "@/lib/supabase/server"
+
+import { STUCK_SYNC_AFTER_MINUTES, SYNC_FRESHNESS_WINDOW_HOURS, type AdminMonitoringSnapshot, type AdminSyncRun } from "./monitoring-types"
+
+export { STUCK_SYNC_AFTER_MINUTES, SYNC_FRESHNESS_WINDOW_HOURS }
+export type { AdminMonitoringSnapshot, AdminSyncRun }
 
 const SYNC_RUN_COLUMNS = [
   "id",
@@ -20,49 +24,10 @@ const SYNC_RUN_COLUMNS = [
   "raw_summary",
 ].join(",")
 
-export type AdminSyncRun = {
-  id: string
-  mode: string
-  status: string
-  date_from: string | null
-  date_to: string | null
-  page_size: number | null
-  fetched_count: number
-  open_count: number
-  upserted_tender_count: number
-  upserted_document_count: number
-  started_at: string
-  completed_at: string | null
-  message: string | null
-  raw_summary?: { sourceMode?: string; coverage?: string; warnings?: string[]; portalTenderCount?: number }
-}
-
-export type AdminMonitoringSnapshot = {
-  checkedAt: string
-  configMissing: boolean
-  queryErrors: string[]
-  latestRuns: AdminSyncRun[]
-  latestSuccessfulRun: AdminSyncRun | null
-  latestRun: AdminSyncRun | null
-  metrics: {
-    totalTenderCount: number
-    expiredTenderCount: number
-    addedTenderCountLastDay: number
-    closingTenderCountNextDay: number
-    availableOpenTenderCount: number
-    availableOpenTenderWithDocumentCount: number
-    totalDocumentCount: number
-    runningSyncCount: number
-    stuckRunningSyncCount: number
-    completedSyncCountLastWindow: number
-    failedSyncCountLastWindow: number
-  }
-}
-
 export async function getAdminMonitoringSnapshot(checkedAtDate = new Date()): Promise<AdminMonitoringSnapshot> {
   const checkedAt = checkedAtDate.toISOString()
 
-  if (!hasSupabasePublicConfig()) {
+  if (!hasSupabaseServiceRoleConfig()) {
     return emptySnapshot({
       checkedAt,
       configMissing: true,
@@ -70,7 +35,8 @@ export async function getAdminMonitoringSnapshot(checkedAtDate = new Date()): Pr
     })
   }
 
-  const supabase = createPublicClient()
+  // Sync runs and their messages are admin-only, so read them with the service role.
+  const supabase = createServiceRoleClient()
   const freshnessCutoff = new Date(
     checkedAtDate.getTime() - SYNC_FRESHNESS_WINDOW_HOURS * 60 * 60 * 1_000
   ).toISOString()
