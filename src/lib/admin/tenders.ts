@@ -1,0 +1,48 @@
+import "server-only"
+
+import type { ServiceClient } from "@/lib/admin/guard"
+import type { AdminSyncRun } from "./monitoring-types"
+import { containsPattern, LOOKUP_LIMIT, SYNC_RUNS_SHOWN } from "./tenders-rules"
+
+const RUN_COLUMNS = "id,mode,status,date_from,date_to,page_size,fetched_count,open_count,upserted_tender_count,upserted_document_count,started_at,completed_at,message"
+
+export async function loadSyncRuns(service: ServiceClient): Promise<{ runs: AdminSyncRun[]; failed: boolean }> {
+  const { data, error } = await service.from("tender_sync_runs").select(RUN_COLUMNS).order("started_at", { ascending: false }).limit(SYNC_RUNS_SHOWN)
+  if (error) return { runs: [], failed: true }
+  return { runs: (data ?? []) as unknown as AdminSyncRun[], failed: false }
+}
+
+export type TenderHit = { ocid: string; tender_no: string; title: string | null; buyer_name: string | null; closing_at: string | null; derived_status: string }
+const HIT_COLUMNS = "ocid,tender_no,title,buyer_name,closing_at,derived_status"
+
+/** Find notices by exact OCID, part of a tender number, or words in the title. */
+export async function lookupTenders(service: ServiceClient, query: string): Promise<{ hits: TenderHit[]; failed: boolean }> {
+  const pattern = containsPattern(query)
+  const [byOcid, byNumber, byTitle] = await Promise.all([
+    service.from("tenders").select(HIT_COLUMNS).eq("ocid", query).limit(1),
+    service.from("tenders").select(HIT_COLUMNS).ilike("tender_no", pattern).order("closing_at", { ascending: false, nullsFirst: false }).limit(LOOKUP_LIMIT),
+    service.from("tenders").select(HIT_COLUMNS).ilike("title", pattern).order("closing_at", { ascending: false, nullsFirst: false }).limit(LOOKUP_LIMIT),
+  ])
+  if (byOcid.error && byNumber.error && byTitle.error) return { hits: [], failed: true }
+  const hits = new Map<string, TenderHit>()
+  for (const result of [byOcid, byNumber, byTitle]) for (const row of (result.data ?? []) as unknown as TenderHit[]) if (!hits.has(row.ocid)) hits.set(row.ocid, row)
+  return { hits: [...hits.values()].slice(0, LOOKUP_LIMIT), failed: false }
+}
+
+export type AdminTender = Record<string, unknown> & { ocid: string; tender_no: string; title: string | null }
+export type AdminTenderDocument = { document_title: string | null; document_url: string; file_name: string | null; date_published: string | null }
+
+/** Every stored field of one notice except the raw source payloads, plus its documents. */
+export async function loadTender(service: ServiceClient, ocid: string): Promise<{ tender: AdminTender | null; documents: AdminTenderDocument[]; failed: boolean }> {
+  const [tender, documents] = await Promise.all([
+    service.from("tenders").select("*").eq("ocid", ocid).maybeSingle(),
+    service.from("tender_documents").select("document_title,document_url,file_name,date_published").eq("tender_ocid", ocid).order("document_index").limit(100),
+  ])
+  if (tender.error) return { tender: null, documents: [], failed: true }
+  if (!tender.data) return { tender: null, documents: [], failed: false }
+  const { raw_release: _release, raw_tender: _raw, search_vector: _vector, ...fields } = tender.data as Record<string, unknown>
+  void _release
+  void _raw
+  void _vector
+  return { tender: fields as AdminTender, documents: (documents.data ?? []) as AdminTenderDocument[], failed: false }
+}

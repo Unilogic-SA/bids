@@ -307,35 +307,12 @@ export async function getTenderSitemapItems() {
   })
 }
 
-export async function getLatestSuccessfulSyncRun() {
+/** When the catalogue was last refreshed. Sync run details are admin-only. */
+export async function getCatalogueFreshness(): Promise<string | null> {
   if (!hasSupabasePublicConfig()) return null
-
-  const supabase = createPublicClient()
-  const { data } = await supabase
-    .from("tender_sync_runs")
-    .select("mode,status,completed_at,open_count,upserted_tender_count,message")
-    .eq("status", "completed")
-    .order("completed_at", { ascending: false })
-    .limit(1)
-    .maybeSingle()
-
-  return data
-}
-
-export async function getRecentSyncRuns() {
-  if (!hasSupabasePublicConfig()) return []
-
-  const supabase = createPublicClient()
-  const recentCutoff = new Date(Date.now() - 26 * 60 * 60 * 1_000).toISOString()
-  const { data } = await supabase
-    .from("tender_sync_runs")
-    .select("mode,status,date_from,date_to,completed_at,open_count,upserted_tender_count,message")
-    .in("status", ["completed", "failed"])
-    .gte("completed_at", recentCutoff)
-    .order("completed_at", { ascending: false })
-    .limit(100)
-
-  return data || []
+  const { data, error } = await createPublicClient().rpc("catalogue_freshness").maybeSingle()
+  if (error) return null
+  return (data as { last_refreshed_at: string | null } | null)?.last_refreshed_at ?? null
 }
 
 function getAvailabilityCutoff() {

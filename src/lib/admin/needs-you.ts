@@ -4,7 +4,7 @@
  */
 
 export type NeedsYouFacts = {
-  feed: { needsLook: boolean; title: string; detail: string; logsUrl: string | null }
+  feed: { needsLook: boolean; title: string; detail: string }
   newRequests: number
   failedInvitations: number | null
   lastPublish: { status: "committed" | "checking" | "merged" | "live" | "failed"; error: string | null } | null
@@ -27,9 +27,7 @@ export function needsYouRows(facts: NeedsYouFacts): NeedsYouRow[] {
       id: "feed",
       title: facts.feed.title,
       detail: facts.feed.detail,
-      action: facts.feed.logsUrl
-        ? { label: "Open sync logs", href: facts.feed.logsUrl, external: true }
-        : { label: "See data checks", href: "/admin#catalog-quality" },
+      action: { label: "Open Tenders", href: "/admin/tenders" },
     })
   }
 
