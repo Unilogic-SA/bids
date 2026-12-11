@@ -1,62 +1,27 @@
 "use client"
 
-import { IconExternalLink, IconListDetails } from "@tabler/icons-react"
 import Link from "next/link"
 
-import { Button } from "@/components/ui/button"
 import {
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 
-export function NavMain({
-  items,
-}: {
-  items: {
-    title: string
-    url: string
-    icon?: React.ReactNode
-    isActive?: boolean
-  }[]
-}) {
+export type NavItem = { title: string; url: string; icon?: React.ReactNode; isActive?: boolean }
+
+export function NavMain({ items, label }: { items: NavItem[]; label?: string }) {
   return (
     <SidebarGroup>
-      <SidebarGroupContent className="flex flex-col gap-2">
-        <SidebarMenu>
-          <SidebarMenuItem className="flex items-center gap-2">
-            <SidebarMenuButton
-              asChild
-              tooltip="View public site"
-              className="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
-            >
-              <Link href="/">
-                <IconExternalLink />
-                <span>View public site</span>
-              </Link>
-            </SidebarMenuButton>
-            <Button
-              asChild
-              size="icon-sm"
-              className="group-data-[collapsible=icon]:opacity-0"
-              variant="outline"
-            >
-              <Link href="/admin#operations-data" aria-label="View operations data">
-                <IconListDetails />
-              </Link>
-            </Button>
-          </SidebarMenuItem>
-        </SidebarMenu>
+      {label ? <SidebarGroupLabel>{label}</SidebarGroupLabel> : null}
+      <SidebarGroupContent>
         <SidebarMenu>
           {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton
-                asChild
-                tooltip={item.title}
-                isActive={item.isActive}
-              >
+            <SidebarMenuItem key={item.url}>
+              <SidebarMenuButton asChild tooltip={item.title} isActive={item.isActive}>
                 <Link href={item.url}>
                   {item.icon}
                   <span>{item.title}</span>
