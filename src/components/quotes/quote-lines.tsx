@@ -224,7 +224,7 @@ export function QuoteLines({
   )
 }
 
-/** One line's fields in a single column, with its actions at the bottom: the phone editor. */
+/** One line's fields in a single column (flex, so the item cell's grid span can't add a column), with its actions at the bottom: the phone editor. */
 export function LineDrawerBody({
   line,
   index,
@@ -255,7 +255,7 @@ export function LineDrawerBody({
         <DrawerTitle>Line {index + 1}</DrawerTitle>
         <DrawerDescription>{readOnly ? "This quote is locked, so its lines can't change." : "Changes save automatically."}</DrawerDescription>
       </DrawerHeader>
-      <fieldset disabled={readOnly} className={cn(READ_ONLY, "grid min-h-0 gap-3 overflow-y-auto px-4 pb-3")}>
+      <fieldset disabled={readOnly} className={cn(READ_ONLY, "flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pb-3")}>
         <LineFields line={line} label={label} rules={rules} lowMarginPercent={lowMarginPercent} readOnly={readOnly} update={update} />
       </fieldset>
       {readOnly ? null : (

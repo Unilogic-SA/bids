@@ -52,6 +52,7 @@ test("the drawer holds that line's values in one column, with its actions", () =
   const html = inDrawer(createElement(LineDrawerBody, { ...props, line: line({ item: "Mouse" }), readOnly: false }))
   assert.match(html, /value="Mouse"/)
   assert.match(html, /value="12 500,00"|value="12500,00"/)
+  assert.match(html, /<fieldset class="[^"]*flex-col[^"]*"/, "a flex column, so the item's col-span-2 can't open a second column")
   for (const action of ["Move up", "Move down", "Duplicate line", "Delete line"]) assert.ok(html.includes(action), action)
   const locked = inDrawer(createElement(LineDrawerBody, { ...props, line: line(), readOnly: true }))
   assert.match(locked, /<fieldset disabled=""/)
