@@ -32,6 +32,8 @@ const COLLECTION_ICONS: Record<string, Icon> = {
   transnet: IconTrain,
   "city-of-cape-town": IconBuildingSkyscraper,
   sita: IconServer,
+  "city-of-tshwane": IconBuildingSkyscraper,
+  ethekwini: IconBuildingSkyscraper,
 }
 
 /**

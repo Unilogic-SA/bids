@@ -13,7 +13,7 @@ enters that cache. Collections query current deadlines directly.
 
 `src/lib/tenders/directory.ts` is the deliberate publication registry: ten
 source-region collections (nine provinces plus National), two subject collections
-and four exact buyer identities. Unknown slugs do not create pages. Do not add
+and the buyer page rule below. Unknown slugs do not create pages. Do not add
 all possible intersections, city names or years. Before expanding, verify demand,
 repeat inventory, relevance and unique utility. Keep established useful pages
 when a collection temporarily has no open notices; do not switch indexing daily.
@@ -30,6 +30,37 @@ This caught re-advertisement, seismometer and mislabeled traffic-camera matches;
 regression fixtures and refined rules remove those errors. Province counts and
 buyer identities were checked against the live public catalog. This is not a
 claim of exhaustive coverage or permanent classification accuracy.
+
+### Buyer pages
+
+A buyer gets an indexable page at `/tenders/buyer/{slug}` and a place in the
+A to Z list at `/tenders/buyers` when it has **at least 5 notices open now or at
+least 20 notices published in the last 12 months**. The rule is
+`BUYER_PAGE_RULE` in `src/lib/tenders/directory.ts`; the counts come from
+`public.public_buyer_activity()` (migration `20261211210000`), which reads an
+index-only scan and stays around 10 ms. Its open count does not run the
+award-notice check (too slow across all rows, and it does not change who passes);
+the page itself lists notices through `browse_public_tenders`, which does.
+
+- Buyers below the rule still have a page, but it is noindex, out of the sitemap
+  and the A to Z list, and tender pages do not link to it.
+- A buyer with nothing open keeps its page while its 12-month count holds, so
+  pages do not switch indexing day to day.
+- Feed names become one buyer through `BUYER_IDENTITIES`, a reviewed mapping:
+  merge only names for the same organisation (for example "Airports Company of
+  South Africa" and "... Limited"), never a parent and its division or
+  subsidiary (Transnet National Ports Authority and Eskom's transmission company
+  keep their own pages). Every other feed name becomes its own buyer with a slug
+  made from the name. Mapped slugs keep the older URLs (`eskom`, `transnet`,
+  `city-of-cape-town`, `sita`). Capitalised feed names are shown with ordinary
+  capitals.
+- A buyer page is the trail, the H1 "{Buyer} tenders", one sentence with the open
+  count, the open notices as rows, and up to five notices that closed in the
+  last 12 months (award notices left out).
+- In December 2026 about 300 of roughly 700 feed names met the rule. They add
+  to the sitemap alongside open notices; keep the total under the 45,000-notice
+  budget below, and shard the sitemap before buyers and notices together get
+  close to 50,000 URLs.
 
 ### Metadata in `<head>` for crawlers
 

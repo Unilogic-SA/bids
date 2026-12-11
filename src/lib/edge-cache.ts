@@ -18,16 +18,16 @@ export const EDGE_MAX_STALE_SECONDS = { listing: 3600, tender: 6 * 3600 } as con
 // Header on stored copies: when the copy was rendered (milliseconds).
 export const EDGE_STORED_AT_HEADER = "X-OpenBids-Stored-At"
 
-// Discover ("/") and the buyer, industry and province directory pages. Their
-// HTML depends on the query string (search, filters, ?page=), so it is part of
-// the cache key.
-const LISTING_PATH = /^\/(?:tenders\/(?:buyer|industry|province)\/[^/]+)?$/
+// Discover ("/"), the buyer, industry and province directory pages, and the
+// A to Z buyers list. Their HTML depends on the query string (search, filters,
+// ?page=), so it is part of the cache key.
+const LISTING_PATH = /^\/(?:tenders\/(?:buyer|industry|province)\/[^/]+|tenders\/buyers)?$/
 
 // Tender detail pages (`/tenders/<ocid>`), not their sub-routes such as
 // `/calendar`. Their HTML does not depend on the query string (the `?from=` back
 // link is resolved in the browser), so the query is dropped from the cache key
 // and every visitor shares one copy per tender.
-const TENDER_DETAIL_PATH = /^\/tenders\/(?!buyer$|industry$|province$)[^/]+$/
+const TENDER_DETAIL_PATH = /^\/tenders\/(?!buyers?$|industry$|province$)[^/]+$/
 
 /**
  * The shared cache key for a request, or `null` when the request must not be

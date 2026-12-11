@@ -2,7 +2,13 @@ import type { MetadataRoute } from "next"
 import { absoluteUrl, getTenderLastModified, isTenderIndexable } from "@/lib/seo"
 import { buildTenderPath } from "@/lib/tenders/format"
 import { getTenderSitemapItems } from "@/lib/tenders/query"
-import { TENDER_COLLECTIONS, collectionPath } from "@/lib/tenders/directory"
+import {
+  BUYERS_INDEX_PATH,
+  TENDER_COLLECTIONS,
+  buyerPath,
+  collectionPath,
+} from "@/lib/tenders/directory"
+import { getBuyerDirectory } from "@/lib/tenders/buyer-query"
 import { GUIDES, guidePath } from "@/lib/tenders/guides"
 import { SERVICES, servicePath } from "@/lib/services/catalogue"
 
@@ -13,6 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Fail visibly instead of returning a successful, almost-empty sitemap.
   const tenders = await getTenderSitemapItems()
   if (!tenders.length) console.warn("seo_sitemap_empty_active_catalog")
+  // Only buyers that meet the page rule; the rest are noindex.
+  const buyers = (await getBuyerDirectory()).filter((buyer) => buyer.indexable)
   const staticPaths = [
     "/",
     "/tenders",
@@ -22,6 +30,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/privacy",
     "/terms",
     ...TENDER_COLLECTIONS.map(collectionPath),
+    BUYERS_INDEX_PATH,
+    ...buyers.map((buyer) => buyerPath(buyer.slug)),
     ...SERVICES.map((service) => servicePath(service.slug)),
   ]
   return [

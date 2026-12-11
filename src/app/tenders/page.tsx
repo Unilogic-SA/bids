@@ -9,7 +9,8 @@ import { CollectionMark } from "@/components/tender-collection-mark"
 import {
   INDUSTRY_COLLECTIONS,
   PROVINCE_COLLECTIONS,
-  BUYER_COLLECTIONS,
+  FEATURED_BUYERS,
+  BUYERS_INDEX_PATH,
   collectionPath,
 } from "@/lib/tenders/directory"
 import { pageMetadata } from "@/lib/seo"
@@ -24,7 +25,7 @@ export const metadata = pageMetadata(
 const GROUPS = [
   { id: "province", label: "By province", icon: IconMap2, items: PROVINCE_COLLECTIONS, compact: true },
   { id: "industry", label: "By industry", icon: IconTools, items: INDUSTRY_COLLECTIONS },
-  { id: "buyer", label: "By buyer", icon: IconBuildingCommunity, items: BUYER_COLLECTIONS },
+  { id: "buyer", label: "By buyer", icon: IconBuildingCommunity, items: FEATURED_BUYERS },
 ]
 
 export default function BrowseTenders() {
@@ -66,7 +67,6 @@ export default function BrowseTenders() {
               <h2 id={`browse-${group.id}`} className="text-sm font-semibold">
                 {group.label}
               </h2>
-              <span className="text-xs text-muted-foreground tabular-nums">{group.items.length}</span>
             </div>
             <ul className={cn("grid gap-2 sm:grid-cols-2 lg:grid-cols-3", group.compact && "grid-cols-2")}>
               {group.items.map((item) => (
@@ -97,6 +97,17 @@ export default function BrowseTenders() {
                 </li>
               ))}
             </ul>
+            {group.id === "buyer" ? (
+              <p className="text-sm">
+                <Link
+                  href={BUYERS_INDEX_PATH}
+                  className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"
+                >
+                  All buyers A to Z
+                  <IconArrowRight aria-hidden="true" className="size-3.5" />
+                </Link>
+              </p>
+            ) : null}
           </section>
         ))}
       </main>
