@@ -34,7 +34,7 @@ export default async function BuyersIndex() {
             ]}
           />
           <div className="flex max-w-2xl flex-col gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+            <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
               Government tender buyers A to Z
             </h1>
             <p className="text-sm leading-6 text-muted-foreground">
@@ -58,21 +58,21 @@ export default async function BuyersIndex() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-6 md:px-6 md:py-8">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
         {letters.map((letter) => (
           <section
             key={letter}
             id={`letter-${letter === "#" ? "0" : letter}`}
             aria-labelledby={`heading-${letter === "#" ? "0" : letter}`}
-            className="flex scroll-mt-20 flex-col gap-2"
+            className="flex scroll-mt-20 flex-col overflow-hidden rounded-xl border bg-card shadow-2xs"
           >
             <h2
               id={`heading-${letter === "#" ? "0" : letter}`}
-              className="text-sm font-semibold text-muted-foreground"
+              className="border-b px-4 py-3 text-base font-semibold md:px-5"
             >
               {letter}
             </h2>
-            <ul className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-x-6 gap-y-2 px-4 py-4 text-sm sm:grid-cols-2 md:px-5 lg:grid-cols-3">
               {groups.get(letter)?.map((buyer) => (
                 <li key={buyer.slug}>
                   <Link

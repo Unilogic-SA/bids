@@ -109,7 +109,7 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
           <div className="flex items-start gap-4">
             <CollectionMark collection={collection} size="lg" className="mt-0.5 hidden sm:flex" />
             <div className="flex min-w-0 flex-col gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{collection.heading}</h1>
+              <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{collection.heading}</h1>
               <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{collection.intro}</p>
               <p className="text-sm text-muted-foreground">{openSentence(listing.totalCount)}</p>
               {mainBuyers.length ? (

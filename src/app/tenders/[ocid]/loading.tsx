@@ -43,7 +43,7 @@ export default function TenderLoading() {
           ))}
           <Skeleton className="h-8 w-40" />
         </div>
-        <Card className="gap-0 self-start shadow-none lg:col-start-2 lg:row-start-1">
+        <Card className="gap-0 self-start lg:col-start-2 lg:row-start-1">
           <CardHeader>
             <Skeleton className="h-5 w-28" />
             <Skeleton className="h-3 w-5/6" />

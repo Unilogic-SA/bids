@@ -88,7 +88,7 @@ export default async function Home({ searchParams }: HomeProps) {
           heading stays for screen readers. */}
       <header className="border-b [html[data-shell=app]_&]:sr-only">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-6 md:px-6 md:py-8">
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+          <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
             {copy("home.hero.heading")}
           </h1>
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground [html[data-shell=app]_&]:hidden">
@@ -171,7 +171,7 @@ async function TenderResults({
           ))}
         </TenderResultList>
       ) : (
-          <div className="flex flex-col items-start gap-3 rounded-lg border px-4 py-6">
+          <div className="flex flex-col items-start gap-3 rounded-xl border bg-card px-4 py-6 shadow-2xs md:px-5">
             <div className="flex flex-col gap-1">
               <h2 className="text-sm font-medium">No open tenders match these filters</h2>
               <p className="text-sm text-muted-foreground">

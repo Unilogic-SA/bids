@@ -103,7 +103,7 @@ export async function BuyerPage(props: BuyerPageProps) {
             ]}
           />
           <div className="flex max-w-2xl flex-col gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{title}</h1>
+            <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{title}</h1>
             <p className="text-sm leading-6 text-muted-foreground">
               {summary(buyer, listing.totalCount)}
             </p>
