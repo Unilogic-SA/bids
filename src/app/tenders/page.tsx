@@ -1,10 +1,11 @@
 import Link from "next/link"
-import { IconBuildingCommunity, IconChevronRight, IconMap2, IconTools } from "@tabler/icons-react"
+import { IconArrowRight, IconBuildingCommunity, IconMap2, IconTools } from "@tabler/icons-react"
 
 import { Button } from "@/components/ui/button"
-import { Item, ItemActions, ItemContent, ItemTitle } from "@/components/ui/item"
+import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { PublicFooter } from "@/components/public-footer"
+import { CollectionMark } from "@/components/tender-collection-mark"
 import {
   INDUSTRY_COLLECTIONS,
   PROVINCE_COLLECTIONS,
@@ -12,6 +13,7 @@ import {
   collectionPath,
 } from "@/lib/tenders/directory"
 import { pageMetadata } from "@/lib/seo"
+import { cn } from "@/lib/utils"
 
 export const metadata = pageMetadata(
   "Browse South African government tenders",
@@ -20,23 +22,23 @@ export const metadata = pageMetadata(
 )
 
 const GROUPS = [
-  { label: "By province", icon: IconMap2, items: PROVINCE_COLLECTIONS },
-  { label: "By industry", icon: IconTools, items: INDUSTRY_COLLECTIONS },
-  { label: "By buyer", icon: IconBuildingCommunity, items: BUYER_COLLECTIONS },
+  { id: "province", label: "By province", icon: IconMap2, items: PROVINCE_COLLECTIONS, compact: true },
+  { id: "industry", label: "By industry", icon: IconTools, items: INDUSTRY_COLLECTIONS },
+  { id: "buyer", label: "By buyer", icon: IconBuildingCommunity, items: BUYER_COLLECTIONS },
 ]
 
 export default function BrowseTenders() {
   return (
     <>
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-6 md:px-6 md:py-8">
-        <div className="flex flex-col gap-4">
+      <header className="border-b">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
           <SeoBreadcrumbs
             items={[
               { name: "Discover", path: "/" },
               { name: "Browse tenders", path: "/tenders" },
             ]}
           />
-          <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="flex max-w-2xl flex-col gap-2">
               <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Browse tenders</h1>
               <p className="text-sm leading-6 text-muted-foreground">
@@ -47,27 +49,48 @@ export default function BrowseTenders() {
             <Button asChild variant="outline" className="w-fit">
               <Link href="/">Search all tenders</Link>
             </Button>
-          </header>
+          </div>
         </div>
+      </header>
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-6 md:px-6 md:py-8">
         {GROUPS.map((group) => (
-          <section key={group.label} aria-labelledby={`browse-${group.label}`} className="flex flex-col gap-3">
-            <h2
-              id={`browse-${group.label}`}
-              className="flex items-center gap-2 text-sm font-semibold"
-            >
-              <group.icon aria-hidden="true" className="size-4 text-muted-foreground" />
-              {group.label}
-            </h2>
-            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <section
+            key={group.id}
+            aria-labelledby={`browse-${group.id}`}
+            className="flex flex-col gap-3"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-6 items-center justify-center rounded-md bg-primary/10 text-primary dark:bg-primary/30 dark:text-chart-1">
+                <group.icon aria-hidden="true" className="size-3.5" />
+              </span>
+              <h2 id={`browse-${group.id}`} className="text-sm font-semibold">
+                {group.label}
+              </h2>
+              <span className="text-xs text-muted-foreground tabular-nums">{group.items.length}</span>
+            </div>
+            <ul className={cn("grid gap-2 sm:grid-cols-2 lg:grid-cols-3", group.compact && "grid-cols-2")}>
               {group.items.map((item) => (
                 <li key={collectionPath(item)}>
-                  <Item asChild variant="outline" className="hover:bg-muted/50">
+                  <Item
+                    asChild
+                    variant="outline"
+                    className="group bg-card hover:border-primary/30 [a]:hover:bg-primary/[0.03] dark:hover:border-chart-1/30 dark:[a]:hover:bg-primary/10"
+                  >
                     <Link href={collectionPath(item)}>
+                      <ItemMedia>
+                        <CollectionMark
+                          collection={item}
+                          className="group-hover:bg-primary group-hover:text-primary-foreground dark:group-hover:text-primary-foreground"
+                        />
+                      </ItemMedia>
                       <ItemContent>
-                        <ItemTitle>{item.name}</ItemTitle>
+                        <ItemTitle className="text-sm">{item.name}</ItemTitle>
                       </ItemContent>
-                      <ItemActions>
-                        <IconChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
+                      <ItemActions className={cn(group.compact && "max-sm:hidden")}>
+                        <IconArrowRight
+                          aria-hidden="true"
+                          className="size-4 text-muted-foreground transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-primary motion-reduce:transition-none dark:group-hover:text-chart-1"
+                        />
                       </ItemActions>
                     </Link>
                   </Item>
