@@ -2,7 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { addDays, dayBeforeClosing, dueAfterClosing, dueLabel, initials, isOverdue, sastToday } from "./todo-dates"
 
-// Thursday 11 December 2026, 23:30 SAST (21:30 UTC).
+// Friday 11 December 2026, 23:30 SAST (21:30 UTC).
 const now = Date.parse("2026-12-11T21:30:00Z")
 
 test("today is the SAST calendar day, even late in the evening UTC", () => {
