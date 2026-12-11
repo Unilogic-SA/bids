@@ -9,7 +9,6 @@ import {
   IconArrowRight,
   IconChevronDown,
   IconClipboardList,
-  IconClipboardText,
   IconCopy,
   IconDots,
   IconDownload,
@@ -44,6 +43,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -63,7 +63,7 @@ import { STAGE_LABELS } from "@/lib/workspace/types"
 import { canonicalLine, sameValue } from "@/lib/quotes/lines"
 import { customerQuote } from "@/lib/quotes/pdf"
 import { formatPercent, formatRands, isLowMargin, parsePercent, priceLine, quoteTotals, type PricingRules } from "@/lib/quotes/pricing"
-import { formatQuoteDate, isExpired, quoteBreakdown, quoteFileName, quoteLabel } from "@/lib/quotes/presentation"
+import { formatQuoteDate, isExpired, quoteFileName, quoteLabel } from "@/lib/quotes/presentation"
 import { looksLikeEmail, quoteReadiness } from "@/lib/quotes/readiness"
 import { quoteExpiry } from "@/lib/quotes/expiry"
 import {
@@ -336,15 +336,6 @@ function QuoteEditor({
     }
   }
 
-  const copyBreakdown = async () => {
-    try {
-      await navigator.clipboard.writeText(quoteBreakdown(draft, profile.markup_tiers))
-      toast.success("Breakdown copied")
-    } catch {
-      toast.error("The breakdown could not be copied.")
-    }
-  }
-
   const duplicate = async () => {
     if (busy) return
     setBusy("duplicate")
@@ -560,10 +551,6 @@ function QuoteEditor({
                   <IconCopy />
                   Duplicate as a new quote
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={copyBreakdown}>
-                  <IconClipboardText />
-                  Copy cost breakdown
-                </DropdownMenuItem>
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>
                     <IconProgress />
@@ -578,10 +565,14 @@ function QuoteEditor({
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}>
+                {/* What the client received stays: only drafts can be deleted. */}
+                <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)} disabled={draft.status !== "draft"}>
                   <IconTrash />
                   Delete quote
                 </DropdownMenuItem>
+                {draft.status !== "draft" ? (
+                  <DropdownMenuLabel className="pt-0 text-xs font-normal text-muted-foreground">Move back to draft to delete.</DropdownMenuLabel>
+                ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

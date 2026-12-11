@@ -8,7 +8,7 @@ const LINE = "11111111-1111-4111-8111-111111111111"
 const MIGRATIONS = [
   "20261008153243_customer_accounts.sql", "20261012112923_bid_workspace.sql", "20261015124223_shared_workspaces.sql",
   "20261201120000_workspace_quotes.sql", "20261201170000_stop_conflict_retry_loop.sql", "20261202090000_quotes_phase_two.sql",
-  "20261202180000_quotes_guard_rails.sql"
+  "20261202180000_quotes_guard_rails.sql", "20261211170000_quotes_safer_records.sql"
 ]
 
 test("sent quotes are locked and quotes from a bid take the tender's description and contact", async t => {
@@ -68,5 +68,47 @@ test("sent quotes are locked and quotes from a bid take the tender's description
     assert.equal(quote.sent_at, null)
     quote = await update(company, quote.id, quote.version, { lines: [{ ...lines[0], quantity: 2 }] })
     assert.equal((quote.lines as Array<{ quantity: number }>)[0].quantity, 2)
+  })
+
+  const lines = [{ id: LINE, item: "Laptop", description: "", quantity: 1, unit_cost_cents: 1000000, unit_price_cents: 1250000, markup_percent: 25, pricing: "tier" }]
+  const sent = async (patch: Record<string, unknown> = {}) => {
+    const quote = await create(company)
+    const priced = await update(company, quote.id, quote.version, { lines, client_name: "Health", ...patch })
+    return update(company, priced.id, priced.version, { status: "sent" })
+  }
+  const remove = (id: string, version: number) => scalar<boolean>("public.delete_workspace_quote($1::uuid,$2::uuid,$3::int)", [company, id, version])
+  const exists = (id: string) => scalar<boolean>("exists(select 1 from public.workspace_quotes where id = $1::uuid)", [id])
+
+  await t.test("only drafts can be deleted, through the function or the table", async () => {
+    for (const status of ["sent", "accepted", "declined"]) {
+      let quote = await sent()
+      if (status !== "sent") quote = await update(company, quote.id, quote.version, { status })
+      await assert.rejects(remove(quote.id, quote.version), (error: { message: string; code: string }) => error.message === "Quote is locked" && error.code === "22023")
+      await db.query("delete from public.workspace_quotes where id = $1::uuid", [quote.id])
+      assert.equal(await exists(quote.id), true, status)
+      // Back to draft, and delete works as before.
+      quote = await update(company, quote.id, quote.version, { status: "draft" })
+      assert.equal(await remove(quote.id, quote.version), true)
+      assert.equal(await exists(quote.id), false)
+    }
+    const draft = await create(company)
+    await assert.rejects(remove(draft.id, draft.version + 1), (error: { code: string }) => error.code === "PT409")
+    assert.equal(await remove(draft.id, draft.version), true)
+  })
+
+  await t.test("the list filters expired apart from sent", async () => {
+    const live = await sent({ issue_date: "2026-01-01", valid_until: "2099-01-01" })
+    const lapsed = await sent({ issue_date: "2026-01-01", valid_until: "2026-01-02" })
+    const open = await sent({ issue_date: "2026-01-01", valid_until: null })
+    const ids = async (status: string) =>
+      (await scalar<{ items: Array<{ id: string }> }>("public.list_workspace_quotes($1::uuid,'',$2,1)", [company, status])).items.map((item) => item.id)
+    const expired = await ids("expired")
+    const sentNow = await ids("sent")
+    assert.ok(expired.includes(lapsed.id))
+    assert.ok(!expired.includes(live.id) && !expired.includes(open.id))
+    assert.ok(sentNow.includes(live.id) && sentNow.includes(open.id))
+    assert.ok(!sentNow.includes(lapsed.id))
+    assert.ok((await ids("all")).includes(lapsed.id))
+    assert.ok(!(await ids("draft")).includes(lapsed.id))
   })
 })
