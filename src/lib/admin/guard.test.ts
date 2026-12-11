@@ -12,7 +12,25 @@ delete process.env.SUPABASE_SERVICE_ROLE_KEY
  * Every module of admin server actions. Each export must be built with
  * adminAction, because a server action can be called directly.
  */
-const ADMIN_ACTION_MODULES = ["@/lib/services/admin-actions"]
+const ADMIN_ACTION_MODULES = ["@/lib/services/admin-actions", "@/lib/content/publish-actions"]
+
+test("the list covers every server action module that uses adminAction", async () => {
+  const { readdir, readFile } = await import("node:fs/promises")
+  const { join } = await import("node:path")
+  const found: string[] = []
+  const walk = async (dir: string): Promise<void> => {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) await walk(path)
+      else if (/\.tsx?$/.test(entry.name) && !entry.name.includes(".test.")) {
+        const source = await readFile(path, "utf8")
+        if (/^["']use server["']/.test(source.trimStart()) && /\badminAction\s*[<(]/.test(source)) found.push(path.replace(/^src\//, "@/").replace(/\.tsx?$/, ""))
+      }
+    }
+  }
+  await walk("src")
+  assert.deepEqual(found.sort(), [...ADMIN_ACTION_MODULES].sort())
+})
 
 test("every exported admin action is built with adminAction", async t => {
   t.after(() => hooks.deregister())
