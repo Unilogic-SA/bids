@@ -38,7 +38,6 @@ export async function requestCustomerRecovery(_state: CustomerActionState, form:
   return perform("forgot", form)
 }
 export async function signInCustomerWithGoogle(_state: CustomerActionState, form: FormData) { return perform("google", form) }
-export async function signInCustomerWithFacebook(_state: CustomerActionState, form: FormData) { return perform("facebook", form) }
 export async function retryCustomerWorkspace(_state: CustomerActionState, form: FormData) { return perform("retry", form) }
 export async function signOutCustomer(_state: CustomerActionState, form: FormData) { return perform("signout", form) }
 

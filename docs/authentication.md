@@ -27,7 +27,7 @@ calendar opens the date menu. `/sign-in` also offers "Email me a sign-in code".
 - **One path for new and existing emails.** `signInWithOtp({ shouldCreateUser: true })`
   creates the user the first time and signs an existing user in after that, so an
   email never gets a second account and the reply never reveals whether it was
-  registered. Google/Facebook/password accounts with the same email sign into the
+  registered. Google and password accounts with the same email sign into the
   same user. Passwordless users can set a password later through the reset email.
 - **Verified email stays mandatory.** `verifyOtp({ type: "email" })` confirms the
   email; `finishCustomerLogin` still requires `isVerifiedCustomer` and bootstraps
@@ -37,7 +37,7 @@ calendar opens the date menu. `/sign-in` also offers "Email me a sign-in code".
   below it verifies on any device; with the default hosted Magic Link body it
   returns a PKCE `code` that `/auth/confirm` exchanges (same browser only). The
   intent (save/calendar + ocid, never the email) is kept in localStorage for an
-  hour so the other tab, or a Google/Facebook return, finishes the action once.
+  hour so the other tab, or a Google return, finishes the action once.
 - **Device saves.** A brand-new account imports this device's old saves silently
   (its workspace is personal). An existing account keeps the explicit import
   prompt, because its workspace may be shared.
@@ -68,7 +68,16 @@ through it. In Supabase → Authentication → Email Templates:
 5. Redirect allowlist: `https://www.openbid.co.za/auth/confirm\?**` already
    covers `type=email`.
 
-## Facebook sign-in and OAuth failure reasons: 6 December 2026
+## Facebook sign-in removed: 11 December 2026
+
+Facebook sign-in was taken out of the app on the owner's request: the button,
+`signInCustomerWithFacebook`, the `facebook` flow and its test are gone, and
+Google is the only social provider. Existing users who signed up with Facebook
+keep their account and can sign in with email (code or password) or Google on
+the same address. The Facebook provider in the Supabase dashboard is an account
+setting and is switched off there separately by the owner.
+
+## Facebook sign-in and OAuth failure reasons: 6 December 2026 (Facebook since removed)
 
 `runCustomerFlow("facebook")` and `signInCustomerWithFacebook` reuse the Google
 path: same `/auth/customer/callback`, same PKCE code exchange, same verified-email
@@ -469,10 +478,10 @@ References: [Supabase SSR](https://supabase.com/docs/guides/auth/server-side/nex
 
 Sign-in and sign-up use the shadcn login-04 layout (`auth-shell.tsx`): one card
 with the form beside a cover image on desktop, the form alone on phones.
-Google and Facebook sit side by side above the email form, Google first,
-as compact outline `Button`s; only the unaltered provider logos carry brand
-colour. Each button is its own form with its own server action and
-`useActionState`, posting the same hidden `next` field as the email form so
+One full-width Google button sits above the email form as an outline
+`Button` ("Sign in with Google" on sign-in, "Continue with Google" elsewhere);
+only the unaltered Google logo carries brand colour. The button is its own form
+with its own server action and `useActionState`, posting the same hidden `next` field as the email form so
 invitation links keep working. Sign-up asks for the password once (with a
 show/hide toggle); there is no confirmation field. Callback messages for
 `error`/`reason` are shared by both pages in
