@@ -4,7 +4,7 @@ import { getSafePublicNextPath } from "./redirects"
 /**
  * What a signed-out visitor was doing when the email gate opened. It is kept
  * (briefly) in localStorage so the action still completes when sign-in finishes
- * in another tab (the emailed link) or after a Google/Facebook round trip.
+ * in another tab (the emailed link) or after a Google round trip.
  */
 export type EmailGateIntent =
   | { kind: "save" | "calendar"; ocid: string }

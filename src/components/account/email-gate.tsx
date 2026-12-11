@@ -184,10 +184,9 @@ function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: 
         </FieldGroup>
       </form>
       <FieldSeparator className="*:data-[slot=field-separator-content]:bg-background">or</FieldSeparator>
-      <div onSubmitCapture={(event) => {
-        const provider = (event.target as HTMLElement).closest("form")?.querySelector("[type=submit]")?.textContent?.toLowerCase().includes("facebook") ? "facebook" : "google"
+      <div onSubmitCapture={() => {
         storeEmailGateIntent(storage(), intent)
-        track("social", { surface: intent.kind, provider })
+        track("social", { surface: intent.kind, provider: "google" })
       }}>
         <SocialSignIn social={social} next={intentNext(intent)} mode="sign-up" disabled={busy} />
       </div>

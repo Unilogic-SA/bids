@@ -11,6 +11,6 @@ const messages: Record<string, string> = {
 
 export function callbackNotice(error = "", reason = ""): CustomerActionState | null {
   if (error === "callback" && reason === "cancelled") return { status: "success", email: "", message: "Sign-in cancelled, try again." }
-  if (error === "callback" && reason === "email") return { status: "error", email: "", message: "Your Facebook account didn’t share an email address. Sign in with Google or email instead, or add an email to Facebook and try again." }
+  if (error === "callback" && reason === "email") return { status: "error", email: "", message: "That account didn’t share an email address. Try again, or continue with email." }
   return messages[error] ? { status: "error", email: "", message: messages[error] } : null
 }
