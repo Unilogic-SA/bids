@@ -173,7 +173,7 @@ export function TenderDocuments({
                 </EmptyDescription>
               </EmptyHeader>
               {sourceUrl ? (
-                <Button asChild size="sm" variant="outline">
+                <Button asChild size="sm">
                   <a
                     href={sourceUrl}
                     target="_blank"
@@ -245,7 +245,7 @@ function DocumentPreviewDialog({
                 <Button
                   aria-current={isSelected ? "true" : undefined}
                   className={cn(
-                    "h-auto w-full min-w-0 cursor-pointer flex-col items-start gap-1 rounded-none px-4 py-3 text-left text-sm whitespace-normal",
+                    "h-auto max-md:h-auto w-full min-w-0 cursor-pointer flex-col items-start gap-1 rounded-none px-4 py-3 text-left text-sm whitespace-normal",
                     isSelected && "bg-muted"
                   )}
                   key={document.id}
@@ -362,7 +362,7 @@ function DocumentSummary({
   return (
     <Button
       aria-label={`Preview ${getDocumentTitle(document)}`}
-      className="h-auto w-full min-w-0 cursor-pointer justify-start gap-2.5 px-2 py-3 text-left whitespace-normal"
+      className="h-auto max-md:h-auto w-full min-w-0 cursor-pointer justify-start gap-2.5 px-2 py-3 text-left whitespace-normal"
       onClick={onOpen}
       type="button"
       variant="ghost"

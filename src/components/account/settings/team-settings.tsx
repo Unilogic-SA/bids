@@ -141,13 +141,12 @@ export function TeamSettings() {
                 placeholder="colleague@company.co.za"
                 disabled={pending || !account.invitationsEnabled}
                 value={email}
-                className="h-10 md:h-8"
                 onChange={(event) => {
                   setEmail(event.target.value)
                   setInviteStatus(null)
                 }}
               />
-              <Button type="submit" className="h-10 shrink-0 md:h-8" disabled={pending || !account.invitationsEnabled || !email.trim()}>
+              <Button type="submit" className="shrink-0" disabled={pending || !account.invitationsEnabled || !email.trim()}>
                 {busy === "invite" ? <Spinner /> : <IconSend />}
                 {busy === "invite" ? "Sending…" : "Send invite"}
               </Button>
@@ -186,7 +185,6 @@ export function TeamSettings() {
               <span>Members could not be loaded. Check your connection and retry.</span>
               <Button
                 size="sm"
-                variant="outline"
                 onClick={() => {
                   setLoaded(false)
                   setRevision((value) => value + 1)
@@ -221,7 +219,7 @@ export function TeamSettings() {
                       <Button
                         type="button"
                         variant="ghost"
-                        className="h-10 text-muted-foreground hover:bg-destructive/10 hover:text-destructive md:h-7"
+                        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         disabled={pending}
                         aria-label={`Remove ${label}`}
                         onClick={() => {
@@ -260,8 +258,6 @@ export function TeamSettings() {
                   <div className="flex shrink-0 gap-1">
                     <Button
                       type="button"
-                      variant="outline"
-                      className="h-10 md:h-7"
                       disabled={pending || !account.invitationsEnabled}
                       aria-label={`Resend invitation to ${invite.email}`}
                       onClick={() => run(`resend:${invite.id}`, async () => {
@@ -276,7 +272,7 @@ export function TeamSettings() {
                     <Button
                       type="button"
                       variant="ghost"
-                      className="h-10 text-muted-foreground hover:bg-destructive/10 hover:text-destructive md:h-7"
+                      className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       disabled={pending}
                       aria-label={`Revoke invitation to ${invite.email}`}
                       onClick={() => run(`revoke:${invite.id}`, () => cancelWorkspaceInvitation(companyId, invite.id), setListStatus)}
@@ -290,7 +286,7 @@ export function TeamSettings() {
             })}
           </ul>
           {members.nextOffset !== null ? (
-            <Button type="button" size="sm" variant="ghost" className="h-10 md:h-7" disabled={pending} onClick={() => setOffset(members.nextOffset!)}>
+            <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => setOffset(members.nextOffset!)}>
               Show more invitations
             </Button>
           ) : null}

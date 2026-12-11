@@ -143,7 +143,7 @@ Motion should be subtle, purposeful, and non-blocking.
 
 Prefer progressive disclosure over displaying every available control simultaneously.
 
-Prefer one clear primary action over several competing primary actions.
+Every action button is solid primary blue (see `DESIGN.md`, Buttons). Keep the number of actions on a view small, so the next step stays obvious.
 
 ## 7. Design-refinement workflow
 

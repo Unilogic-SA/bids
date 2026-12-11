@@ -194,7 +194,7 @@ function AppHeader({
                     { path: "/sign-up", label: "Create account", variant: "default" },
                   ] as const
                 ).map(({ path, label, variant }) => (
-                  <Button key={path} asChild variant={variant} className="h-9 md:h-7">
+                  <Button key={path} asChild variant={variant}>
                     <a
                       href={authPageHref(path, pathname)}
                       onClick={(event) => {
@@ -224,7 +224,7 @@ function AppHeader({
                   aria-label={navigationOpen ? "Close navigation" : "Open navigation"}
                   variant="ghost"
                   size="icon"
-                  className="size-11 rounded-full data-[state=open]:bg-accent md:hidden"
+                  className="rounded-full data-[state=open]:bg-accent md:hidden"
                 >
                   {navigationOpen ? <IconX /> : <IconMenu2 />}
                 </Button>

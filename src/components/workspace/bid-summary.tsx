@@ -60,9 +60,15 @@ function Signal({ signal }: { signal: AttentionSignal }) {
 export type DeadlineActions = {
   disabled: boolean
   onRecordSubmission: () => void
-  onArchive: () => void
+  /** Left out where Archive already sits in the More menu (the bid modal). */
+  onArchive?: () => void
 }
-/** The two ways out of a missed deadline, shown on the row and in the modal. */
+/**
+ * The ways out of a missed deadline, shown on the row and in the modal.
+ * They sit inside a red alert, so each button sets its own text colour:
+ * recording a submission is the main action (primary blue) and archiving is
+ * not destructive, so it never inherits the alert's red.
+ */
 export function DeadlinePassedActions({
   disabled,
   onRecordSubmission,
@@ -74,8 +80,6 @@ export function DeadlinePassedActions({
         data-workspace-control
         type="button"
         size="sm"
-        variant="outline"
-        className="h-11 md:h-7"
         disabled={disabled}
         onClick={(event) => {
           event.stopPropagation()
@@ -84,20 +88,22 @@ export function DeadlinePassedActions({
       >
         Record submission
       </Button>
-      <Button
-        data-workspace-control
-        type="button"
-        size="sm"
-        variant="ghost"
-        className="h-11 md:h-7"
-        disabled={disabled}
-        onClick={(event) => {
-          event.stopPropagation()
-          onArchive()
-        }}
-      >
-        Archive
-      </Button>
+      {onArchive ? (
+        <Button
+          data-workspace-control
+          type="button"
+          size="sm"
+          variant="outline"
+          className="text-foreground"
+          disabled={disabled}
+          onClick={(event) => {
+            event.stopPropagation()
+            onArchive()
+          }}
+        >
+          Archive
+        </Button>
+      ) : null}
     </div>
   )
 }
@@ -126,7 +132,7 @@ export function BidSignals({
               data-workspace-control
               size="sm"
               variant="ghost"
-              className="h-6 shrink-0 px-1.5 text-xs"
+              className="shrink-0 px-1.5 text-xs"
               aria-label={`Show all ${signals.length} alerts`}
             >
               +{signals.length - 1} alert{signals.length > 2 ? "s" : ""}

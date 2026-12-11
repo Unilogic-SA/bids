@@ -48,7 +48,7 @@ export function QuotesShell({
         <Alert>
           <AlertDescription>
             {account.message}
-            <Button className="ml-3" size="sm" variant="outline" onClick={() => refreshAccount()}>
+            <Button className="ml-3" size="sm" onClick={() => refreshAccount()}>
               Retry account
             </Button>
           </AlertDescription>
@@ -82,7 +82,7 @@ export function QuotesShell({
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="flex-row flex-wrap items-start">
-            <Button asChild variant="outline">
+            <Button asChild>
               <Link href="/workspace">Go to bids</Link>
             </Button>
           </EmptyContent>

@@ -187,7 +187,7 @@ function LoadState({ error, what, onRetry }: { error: boolean; what: string; onR
       <Alert>
         <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
           <span>{what} could not be loaded. Check your connection and retry.</span>
-          <Button size="sm" variant="outline" onClick={onRetry}>
+          <Button size="sm" onClick={onRetry}>
             <IconRefresh />
             Retry
           </Button>
@@ -345,12 +345,12 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                         }
                       }}
                     />
-                    <Button type="button" variant="outline" className="h-10 md:h-8" onClick={() => fileInput.current?.click()}>
+                    <Button type="button" onClick={() => fileInput.current?.click()}>
                       <IconUpload />
                       {draft.logo_data_url ? "Replace logo" : "Upload logo"}
                     </Button>
                     {draft.logo_data_url ? (
-                      <Button type="button" variant="ghost" className="h-10 text-muted-foreground md:h-8" onClick={() => set("logo_data_url", null)}>
+                      <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => set("logo_data_url", null)}>
                         Remove
                       </Button>
                     ) : null}
@@ -405,8 +405,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
               {draft.tiers.length < 8 ? (
                 <Button
                   type="button"
-                  variant="outline"
-                  className="h-10 w-fit md:h-8"
+                  className="w-fit"
                   onClick={() => set("tiers", [...draft.tiers.slice(0, -1), { key: ++tierKey, upTo: "", percent: draft.tiers.at(-1)?.percent || "" }, draft.tiers.at(-1) as TierDraft])}
                 >
                   <IconPlus />
@@ -545,7 +544,7 @@ export function ClientsSettings({ companyId }: { companyId: string }) {
                 <Textarea id="new-client-address" rows={3} value={draft.address} maxLength={1000} onChange={(event) => setDraft({ ...draft, address: event.target.value })} placeholder="One line per row, as it should print" />
               </div>
               <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-                <Button type="submit" className="h-10 md:h-8" disabled={!draft.name.trim() || busy !== null}>
+                <Button type="submit" disabled={!draft.name.trim() || busy !== null}>
                   {busy === "add" ? <Spinner /> : <IconUserPlus />}
                   Add client
                 </Button>
@@ -567,7 +566,7 @@ export function ClientsSettings({ companyId }: { companyId: string }) {
                     <Button
                       type="button"
                       variant="ghost"
-                      className="h-10 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive md:h-7"
+                      className="shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       disabled={busy !== null}
                       aria-label={`Remove ${client.name}`}
                       onClick={() => {

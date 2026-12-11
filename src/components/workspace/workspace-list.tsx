@@ -129,7 +129,7 @@ export function WorkspaceList(props: Props) {
                           type="button"
                           data-workspace-open
                           variant="link"
-                          className="h-auto w-full cursor-pointer justify-start whitespace-normal break-words p-0 text-left text-sm font-medium leading-snug text-foreground hover:text-primary dark:hover:text-chart-1"
+                          className="h-auto max-md:h-auto w-full cursor-pointer justify-start whitespace-normal break-words p-0 text-left text-sm font-medium leading-snug text-foreground hover:text-primary dark:hover:text-chart-1"
                           onClick={(event) => {
                             event.stopPropagation()
                             props.onOpen(bid)

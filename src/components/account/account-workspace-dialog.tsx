@@ -138,14 +138,14 @@ export function AccountWorkspaceDialog({
                 <DialogTitle className="flex-1 px-2 text-base font-semibold">Settings</DialogTitle>
               ) : (
                 <>
-                  <Button variant="ghost" size="icon" className="size-10 shrink-0" aria-label="All settings" onClick={() => setShowList(true)}>
+                  <Button variant="ghost" size="icon" className="shrink-0" aria-label="All settings" onClick={() => setShowList(true)}>
                     <IconChevronLeft className="size-5" />
                   </Button>
                   <DialogTitle className="flex-1 truncate text-base font-semibold">{NAMES[current]}</DialogTitle>
                 </>
               )}
               <DialogClose asChild>
-                <Button variant="ghost" size="icon" className="size-10 shrink-0" aria-label="Close settings" onClick={(event) => {
+                <Button variant="ghost" size="icon" className="shrink-0" aria-label="Close settings" onClick={(event) => {
                   event.preventDefault()
                   requestClose()
                 }}>

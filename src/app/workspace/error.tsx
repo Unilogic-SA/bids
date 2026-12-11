@@ -15,7 +15,7 @@ export default function WorkspaceError({ error, reset }: { error: Error; reset: 
       <Alert>
         <AlertDescription>
           Your workspace could not be opened. Please retry.
-          <Button size="sm" variant="outline" className="ml-3" onClick={reset}>
+          <Button size="sm" className="ml-3" onClick={reset}>
             Retry
           </Button>
         </AlertDescription>

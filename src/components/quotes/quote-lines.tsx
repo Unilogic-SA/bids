@@ -109,9 +109,10 @@ export function QuoteLines({
             const row = lineRowSummary(line, lowMarginPercent)
             return (
               <li key={line.id}>
-                <button
+                <Button
                   type="button"
-                  className="flex w-full cursor-pointer items-start justify-between gap-3 px-3 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  variant="ghost"
+                  className="h-auto w-full cursor-pointer items-start justify-between gap-3 rounded-none px-3 py-3 text-left font-normal whitespace-normal max-md:h-auto"
                   aria-label={`Line ${index + 1}: ${row.name}, ${row.amount}. ${readOnly ? "View" : "Edit"} line`}
                   aria-haspopup="dialog"
                   onClick={() => setOpenId(line.id)}
@@ -124,7 +125,7 @@ export function QuoteLines({
                     <span className="block whitespace-nowrap text-sm font-medium tabular-nums">{row.amount}</span>
                     {row.low ? <span className="block text-xs font-medium text-warning">Low margin</span> : null}
                   </span>
-                </button>
+                </Button>
               </li>
             )
           })}
@@ -345,13 +346,14 @@ function LineFields({
             <>
               <span>{line.pricing === "markup" ? "Manual" : "From price"}</span>
               {readOnly ? null : (
-                <button
+                <Button
                   type="button"
-                  className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-chart-1"
+                  variant="link"
+                  className="h-auto p-0 text-xs dark:text-chart-1 max-md:h-auto"
                   onClick={() => update({ pricing: "tier" })}
                 >
                   Reset<span className="sr-only"> {label} to the tier markup</span>
-                </button>
+                </Button>
               )}
             </>
           )}
@@ -424,13 +426,13 @@ function ItemCell({ line, label, readOnly, onChange }: { line: QuoteLine; label:
       {readOnly || (description && supplier) ? null : (
         <div className="flex flex-wrap gap-x-3">
           {description ? null : (
-            <Button type="button" variant="link" size="sm" className="h-7 px-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowDescription(true)}>
+            <Button type="button" variant="link" size="sm" className="px-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowDescription(true)}>
               <IconPlus />
               Description
             </Button>
           )}
           {supplier ? null : (
-            <Button type="button" variant="link" size="sm" className="h-7 px-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowSupplier(true)}>
+            <Button type="button" variant="link" size="sm" className="px-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowSupplier(true)}>
               <IconPlus />
               Supplier note
             </Button>

@@ -208,7 +208,7 @@ export function ServiceRequestForm({ slug, name }: { slug: string; name: string 
           </p>
         ) : null}
         <Field orientation="horizontal" className="flex-wrap items-center gap-x-4 gap-y-2">
-          <Button type="submit" disabled={busy} className="h-10 sm:h-9">
+          <Button type="submit" disabled={busy}>
             {pending ? <Spinner data-icon="inline-start" /> : null}
             {pending ? "Sending…" : "Request"}
           </Button>

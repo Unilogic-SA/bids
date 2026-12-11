@@ -64,8 +64,7 @@ export function TenderBookmarkButton({ ocid, secondary = false }: { ocid: string
       <Button
         asChild
         size="sm"
-        variant="outline"
-        className="h-8 cursor-pointer sm:h-7"
+        className="cursor-pointer"
       >
         <Link
           href={
@@ -84,7 +83,7 @@ export function TenderBookmarkButton({ ocid, secondary = false }: { ocid: string
       aria-label={
         remote.bid?.archived_at ? `Restore to ${destination}` : `Save to ${destination}`
       }
-      className="h-8 min-w-18 cursor-pointer disabled:cursor-not-allowed sm:h-7 sm:min-w-28"
+      className="min-w-18 cursor-pointer disabled:cursor-not-allowed sm:min-w-28"
       onClick={() => void save()}
       disabled={disabled}
       size="sm"

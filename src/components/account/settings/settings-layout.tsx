@@ -118,11 +118,11 @@ export function SaveBar({
         ) : null}
       </div>
       {dirty ? (
-        <Button type="button" variant="ghost" className="h-10 md:h-8" disabled={saving} onClick={onDiscard}>
+        <Button type="button" variant="ghost" disabled={saving} onClick={onDiscard}>
           Discard
         </Button>
       ) : null}
-      <Button type="submit" form={form} className="h-10 md:h-8" disabled={!dirty || saving || Boolean(blocked)}>
+      <Button type="submit" form={form} disabled={!dirty || saving || Boolean(blocked)}>
         {saving ? <Spinner /> : null}
         {saving ? "Saving…" : label}
       </Button>

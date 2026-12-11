@@ -42,7 +42,7 @@ export function InvitationJoined({ workspaceName }: { workspaceName: string }) {
       </div>
       <div className="space-y-3">
         {/* A fresh navigation resolves the selected workspace and resets account scope. */}
-        <Button asChild className="h-11 w-full gap-2">
+        <Button asChild className="w-full gap-2">
           <a href="/workspace">Open workspace<IconArrowRight aria-hidden="true" /></a>
         </Button>
         <p className="text-xs text-muted-foreground">Your other workspaces stay private.</p>
@@ -66,7 +66,7 @@ export function InvitationExperience({ id, invitation, userEmail, wrongEmail }: 
         <h1 className="font-heading text-3xl font-semibold tracking-tight">Let’s find your invitation</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">Reopen the original invitation from your email. If it has expired or been cancelled, ask the owner for a new invitation.</p>
       </div>
-      <Button asChild variant="outline" className="h-11"><Link href="/">Browse tenders</Link></Button>
+      <Button asChild variant="outline"><Link href="/">Browse tenders</Link></Button>
     </InvitationSurface>
   );
   return (
@@ -89,7 +89,7 @@ export function InvitationExperience({ id, invitation, userEmail, wrongEmail }: 
           <form action={action} className="space-y-3">
             <input type="hidden" name="invitationId" value={id} />
             {state.message ? <p role="alert" className="text-sm text-destructive">{state.message}</p> : null}
-            <Button disabled={pending} type="submit" className="h-11 w-full gap-2">
+            <Button disabled={pending} type="submit" className="w-full gap-2">
               {pending ? "Joining workspace…" : "Accept invitation"}
               {!pending ? <IconArrowRight aria-hidden="true" /> : null}
             </Button>
@@ -97,8 +97,8 @@ export function InvitationExperience({ id, invitation, userEmail, wrongEmail }: 
           </form>
         ) : (
           <div className="space-y-3">
-            <Button asChild className="h-11 w-full"><Link href={authPageHref("/sign-in", `/invitations/${id}`)}>Sign in to review<IconArrowRight aria-hidden="true" /></Link></Button>
-            <p className="text-sm text-muted-foreground">New to OpenBids? <Button asChild variant="link" className="h-auto p-0 text-foreground"><Link href={authPageHref("/sign-up", `/invitations/${id}`)}>Create an account</Link></Button></p>
+            <Button asChild className="w-full"><Link href={authPageHref("/sign-in", `/invitations/${id}`)}>Sign in to review<IconArrowRight aria-hidden="true" /></Link></Button>
+            <p className="text-sm text-muted-foreground">New to OpenBids? <Button asChild variant="link" className="h-auto max-md:h-auto p-0 text-foreground"><Link href={authPageHref("/sign-up", `/invitations/${id}`)}>Create an account</Link></Button></p>
           </div>
         )}
         <p className="wrap-anywhere text-xs leading-relaxed text-muted-foreground">Sent to {invitation.maskedEmail}. Invitations expire after seven days. You’ll join only when you accept.</p>

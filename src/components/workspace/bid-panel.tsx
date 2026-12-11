@@ -187,7 +187,7 @@ export function BidPanel(props: Props) {
         onStage={props.onStage}
         onOutcome={props.onOutcome}
       />
-      <Button asChild size="sm" variant="ghost" className="h-11 md:h-8">
+      <Button asChild size="sm" variant="ghost">
         <Link
           href={tenderHref(props.bid.tender)}
           onClick={(event) => {
@@ -229,7 +229,7 @@ export function BidPanel(props: Props) {
           <Button
             size="sm"
             variant="ghost"
-            className="mt-1 h-6 px-0 text-xs"
+            className="mt-1 px-0 text-xs"
             aria-expanded={expanded}
             onClick={() => setExpanded((value) => !value)}
           >
@@ -368,7 +368,6 @@ function Preparation({
                     <DeadlinePassedActions
                       disabled={pending}
                       onRecordSubmission={() => onStage(bid, "submitted")}
-                      onArchive={() => void onPatch(bid, { archive: true })}
                     />
                   </div>
                 ) : null}
@@ -384,7 +383,6 @@ function Preparation({
                     </p>
                     <Button
                       size="sm"
-                      variant="outline"
                       disabled={pending}
                       onClick={() =>
                         void onPatch(bid, { acknowledge_deadline: true })
@@ -426,7 +424,7 @@ function Preparation({
                     <Button
                       size="sm"
                       variant="link"
-                      className="h-11 px-1 text-xs sm:h-7"
+                      className="px-1 text-xs"
                       disabled={pending || leaving}
                       aria-label="Undo briefing attended"
                       onClick={() =>
@@ -439,8 +437,7 @@ function Preparation({
                 ) : (
                   <Button
                     size="sm"
-                    variant="outline"
-                    className="h-11 text-xs sm:h-7"
+                    className="text-xs"
                     disabled={pending || leaving}
                     onClick={() =>
                       void onPatch(bid, {

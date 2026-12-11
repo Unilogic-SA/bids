@@ -248,7 +248,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
       aria-label={count ? `Notifications, ${count} unread` : "Notifications"}
       variant="ghost"
       size="icon"
-      className="relative size-11 rounded-full data-[state=open]:bg-accent md:size-8"
+      className="relative rounded-full data-[state=open]:bg-accent"
     >
       <IconBell aria-hidden="true" />
       {count > 0 ? (
@@ -281,7 +281,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
         <Button
           size="sm"
           variant="ghost"
-          className="-mr-2 h-10 shrink-0 text-primary hover:text-primary md:h-7 dark:text-chart-1 dark:hover:text-chart-1"
+          className="-mr-2 shrink-0 text-primary hover:text-primary dark:text-chart-1 dark:hover:text-chart-1"
           disabled={Boolean(busy)}
           onClick={() => void mutate({ type: "all", seenAt: data.asOf }, "all")}
         >
@@ -297,7 +297,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
       {error ? (
         <div role="alert" className="flex items-center justify-between gap-3 border-b bg-destructive/5 px-4 py-2.5 text-xs text-destructive">
           <p>{error}</p>
-          <Button size="sm" variant="outline" className="shrink-0" onClick={() => void loadList()}>
+          <Button size="sm" className="shrink-0" onClick={() => void loadList()}>
             Retry
           </Button>
         </div>
@@ -354,7 +354,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
 
   const footer = (
     <div className="flex shrink-0 items-center justify-between gap-2 border-t px-2 py-1.5">
-      <Button size="sm" variant="ghost" className="h-10 text-muted-foreground md:h-7" onClick={settings}>
+      <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={settings}>
         <IconSettings />
         Notification settings
       </Button>
@@ -458,11 +458,12 @@ function Row({
   const subject = item.reference ? `${item.reference} · ${item.title}` : item.title
   return (
     <li className="group/row relative">
-      <button
+      <Button
         type="button"
+        variant="ghost"
         disabled={disabled}
         onClick={onOpen}
-        className="flex w-full gap-3 px-4 py-3.5 text-left transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-inset disabled:cursor-default"
+        className="h-auto w-full items-start justify-start gap-3 rounded-none px-4 py-3.5 text-left font-normal whitespace-normal hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-inset disabled:cursor-default disabled:opacity-100 max-md:h-auto"
       >
         <span className={cn("relative flex size-8 shrink-0 items-center justify-center rounded-md", TONE[message.tone])}>
           <KindIcon reason={lead} tone={message.tone} />
@@ -498,7 +499,7 @@ function Row({
             <IconArrowRight className="size-3 transition-transform group-hover/row:translate-x-0.5" aria-hidden="true" />
           </span>
         </span>
-      </button>
+      </Button>
       {item.unread ? <span aria-hidden="true" className="pointer-events-none absolute top-[1.35rem] left-1.5 size-1.5 rounded-full bg-primary dark:bg-chart-1" /> : null}
       <Tooltip>
         <TooltipTrigger asChild>

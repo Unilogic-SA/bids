@@ -156,7 +156,7 @@ export function MyTodosView({
     return (
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm text-muted-foreground">Your to-dos couldn’t be loaded.</p>
-        <Button size="sm" variant="outline" className="h-11 md:h-8" onClick={() => void todos.reload()}>
+        <Button size="sm" onClick={() => void todos.reload()}>
           Retry
         </Button>
       </div>
@@ -207,13 +207,14 @@ export function MyTodosView({
                   </label>
                   <div className="min-w-0 flex-1 py-2.5">
                     <p className={cn("text-sm break-words", done && "line-through")}>{item.label}</p>
-                    <button
+                    <Button
                       type="button"
-                      className="mt-0.5 block max-w-full truncate text-left text-xs text-muted-foreground underline-offset-2 hover:underline"
+                      variant="link"
+                      className="mt-0.5 block h-auto max-w-full truncate p-0 text-left text-xs font-normal text-muted-foreground max-md:h-auto"
                       onClick={() => onOpenBid(item.bid_id)}
                     >
                       {title}
-                    </button>
+                    </Button>
                   </div>
                   {item.due_on ? (
                     <span
