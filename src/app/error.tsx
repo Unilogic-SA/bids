@@ -3,6 +3,7 @@
 import { useEffect } from "react"
 import Link from "next/link"
 import { IconAlertTriangle } from "@tabler/icons-react"
+import { posthog } from "@/lib/posthog"
 
 import { Button } from "@/components/ui/button"
 import { reloadIfStaleDeployment } from "@/lib/stale-deployment"
@@ -26,6 +27,7 @@ export default function Error({
     // A tab left open across a deploy asks for chunks that no longer exist;
     // loading the page again picks up the current build.
     if (reloadIfStaleDeployment(error)) return
+    posthog.captureException(error)
     console.error(error)
   }, [error])
 

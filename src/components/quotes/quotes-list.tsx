@@ -3,6 +3,7 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { IconPlus, IconSearch, IconSettings } from "@tabler/icons-react"
+import { posthog } from "@/lib/posthog"
 import { toast } from "sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -82,6 +83,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
     setCreating(true)
     const created = await createQuote(companyId)
     if (created.ok) {
+      posthog.capture("quote_created", { source: "blank" })
       router.push(`/workspace/quotes/${created.quote.id}`)
       return
     }

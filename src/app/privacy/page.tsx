@@ -32,7 +32,10 @@ export default function Page() {
       <section>
         <h2>Visit measurement</h2>
         <p>
-          OpenBids uses Umami for visit and interaction measurement. Google Analytics, where
+          OpenBids uses Umami and PostHog for visit and interaction measurement. When you are
+          signed in, PostHog links that activity and any errors you encounter to your account,
+          including your email address and name, so we can see how features are used and fix
+          problems. Google Analytics, where
           configured, follows the optional analytics choice shown in the application. Declining
           optional Google Analytics does not prevent you from browsing tenders.
         </p>
