@@ -9,6 +9,8 @@ type ListingResultCountProps = {
   activeFilters?: ActiveListingFilter[]
   clearHref?: string
   isFiltered: boolean
+  /** Shows "All times SAST" at the end of the row. */
+  timeZoneNote?: boolean
   totalCount: number
 }
 
@@ -16,17 +18,23 @@ export function ListingResultCount({
   activeFilters = [],
   clearHref,
   isFiltered,
+  timeZoneNote = false,
   totalCount,
 }: ListingResultCountProps) {
-  const label = isFiltered ? "Filtered open tenders" : "Open tenders"
+  const count = totalCount.toLocaleString("en-ZA")
+  const noun = totalCount === 1 ? "open tender" : "open tenders"
 
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <p className="text-sm font-medium text-muted-foreground max-sm:basis-full">
-          <span className="text-foreground">
-            {totalCount.toLocaleString("en-ZA")}
-          </span>{" "}
-          {label}
+          {totalCount === 0 ? (
+            "No open tenders match"
+          ) : (
+            <>
+              <span className="text-foreground">{count}</span> {noun}
+              {isFiltered ? (totalCount === 1 ? " matches" : " match") : null}
+            </>
+          )}
         </p>
         {activeFilters.length > 0 ? (
           <ul aria-label="Active filters" className="contents">
@@ -67,6 +75,9 @@ export function ListingResultCount({
               Clear all
             </Link>
           </Button>
+        ) : null}
+        {timeZoneNote ? (
+          <p className="ml-auto text-xs text-muted-foreground">All times SAST</p>
         ) : null}
     </div>
   )

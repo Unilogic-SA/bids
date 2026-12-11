@@ -49,9 +49,11 @@ import { trackUmamiEvent } from "@/lib/analytics"
 
 type ListingFilterIslandProps = {
   filters: ListingSearchParams
+  /** Where Reset goes: Discover, or the hub the filters belong to. */
+  resetHref?: string
 }
 
-export function ListingFilterIsland({ filters }: ListingFilterIslandProps) {
+export function ListingFilterIsland({ filters, resetHref = "/" }: ListingFilterIslandProps) {
   return (
     <Card size="sm">
       <Form
@@ -65,7 +67,7 @@ export function ListingFilterIsland({ filters }: ListingFilterIslandProps) {
         <CardFooter className="mt-4 justify-between gap-2">
           <Button asChild size="sm" variant="outline">
             <Link
-              href="/"
+              href={resetHref}
               onClick={() =>
                 trackUmamiEvent("tender_filter_reset", { surface: "desktop" })
               }
@@ -85,7 +87,7 @@ export function ListingFilterIsland({ filters }: ListingFilterIslandProps) {
  * Phone controls. On Discover the header search is hidden, so `search` puts a
  * search field above Filters and Sort, and the Filters sheet drops its own.
  */
-export function MobileListingControls({ filters, search = false }: ListingFilterIslandProps & { search?: boolean }) {
+export function MobileListingControls({ filters, resetHref = "/", search = false }: ListingFilterIslandProps & { search?: boolean }) {
   const searchTitleRef = useRef<HTMLHeadingElement>(null)
   const sortTitleRef = useRef<HTMLHeadingElement>(null)
   const activeFilterCount = countActiveFilters({
@@ -161,7 +163,7 @@ export function MobileListingControls({ filters, search = false }: ListingFilter
             <SheetFooter className="shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <Button asChild variant="outline">
                 <Link
-                  href="/"
+                  href={resetHref}
                   onClick={() =>
                     trackUmamiEvent("tender_filter_reset", {
                       surface: "mobile_search",

@@ -66,7 +66,7 @@ export default function Page() {
             ),
           }}
         />
-        <ul className="grid gap-10 lg:grid-cols-2 lg:gap-x-10 lg:gap-y-14">
+        <ul className="grid max-w-4xl divide-y rounded-lg border">
           {guides.map((guide) => (
             <li key={guide.slug}>
               <GuideCard guide={guide} />

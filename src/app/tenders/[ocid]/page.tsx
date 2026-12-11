@@ -233,7 +233,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
               <h2 id="about-heading" className="text-base font-semibold">
                 About this tender
               </h2>
-              <p className="max-w-prose break-words text-sm leading-6">{about.join(" ")}</p>
+              <p className="max-w-4xl break-words text-sm leading-6">{about.join(" ")}</p>
               {responseGuides.length ? (
                 <p className="text-sm leading-6 text-muted-foreground">
                   Usually needed to respond:{" "}
@@ -473,7 +473,7 @@ function TenderCriticalFacts({ tender }: { tender: TenderDetail }) {
           </dd>
           {isUrgent ? <p className={cn("text-xs font-medium", urgency.className)}>{urgency.label}</p> : null}
         </div>
-        {opening ? <DetailItem label="Opening date" value={opening} /> : null}
+        {opening && opening !== published ? <DetailItem label="Opening date" value={opening} /> : null}
         {published ? <DetailItem label="Published" value={published} /> : null}
       </dl>
       {isClosed ? (

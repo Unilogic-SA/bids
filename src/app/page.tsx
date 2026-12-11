@@ -1,14 +1,14 @@
+import Link from "next/link"
 import { PublicFooter } from "@/components/public-footer"
 import { Suspense } from "react"
 import { DiscoverResultsSkeleton } from "@/components/discover-skeleton"
-import { IconFileSearch } from "@tabler/icons-react"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
 import { ListingFilterIsland, MobileListingControls } from "@/components/listing-filter-island"
 import { ListingResultCount } from "@/components/listing-result-count"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+import { Button } from "@/components/ui/button"
 import {
   Pagination,
   PaginationContent,
@@ -137,6 +137,7 @@ async function TenderResults({
         activeFilters={getActiveListingFilters(filters)}
         clearHref={buildClearedListingHref(filters)}
         isFiltered={activeFilterCount > 0}
+        timeZoneNote
         totalCount={listing.totalCount}
       />
 
@@ -170,15 +171,23 @@ async function TenderResults({
           ))}
         </TenderResultList>
       ) : (
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <IconFileSearch />
-              </EmptyMedia>
-              <EmptyTitle>No tenders found</EmptyTitle>
-              <EmptyDescription>No open tenders match the current filters.</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <div className="flex flex-col items-start gap-3 rounded-lg border px-4 py-6">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-sm font-medium">No open tenders match these filters</h2>
+              <p className="text-sm text-muted-foreground">
+                Try another search, or clear the filters to see every open tender.
+              </p>
+            </div>
+            <Button asChild size="sm">
+              <Link
+                data-umami-event="tender_filter_reset"
+                data-umami-event-surface="empty_results"
+                href={buildClearedListingHref(filters)}
+              >
+                Clear filters
+              </Link>
+            </Button>
+          </div>
       )}
 
       {listing.pageCount > 1 ? (

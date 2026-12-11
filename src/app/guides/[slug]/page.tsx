@@ -10,6 +10,8 @@ import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs";
 import { PageHeader, PAGE_CONTAINER } from "@/components/page-header";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
+import { findService, servicePath } from "@/lib/services/catalogue";
 import {
   findGuide,
   formatGuideDate,
@@ -77,6 +79,11 @@ export default async function Page({ params }: Props) {
     publisher: { "@id": `${absoluteUrl("/")}#organization` },
   };
   const related = guide.related.flatMap((slug) => findGuide(slug) ?? []);
+  // Every guide ends with one blue next step: its matching service, or tenders.
+  const service = findService(guide.serviceSlug);
+  const next = service
+    ? { href: servicePath(service.slug), label: `Request ${service.name}` }
+    : { href: "/tenders", label: "Browse tenders" };
 
   return (
     <>
@@ -97,19 +104,22 @@ export default async function Page({ params }: Props) {
         title={guide.title}
         description={guide.answer ?? guide.description}
       >
-        <div className="flex items-center gap-3 pt-2">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full border bg-background">
-            <BrandMark className="size-4" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-sm font-medium">{SITE_NAME}</p>
-            <GuideMeta guide={guide} />
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2">
+          <div className="flex items-center gap-3">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full border bg-background">
+              <BrandMark className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-medium">{SITE_NAME}</p>
+              <GuideMeta guide={guide} />
+            </div>
           </div>
+          <GuideShareBar title={guide.title} url={url} />
         </div>
       </PageHeader>
       <main className={cn(PAGE_CONTAINER, "pt-8 pb-12")}>
         <article className="max-w-2xl">
-          <div className="mt-8 space-y-8 text-base leading-7">
+          <div className="space-y-8 text-base leading-7">
             {guide.sections.map((section) => (
               <section key={section.title} className="space-y-3">
                 <h2 className="text-xl font-semibold tracking-tight">
@@ -178,18 +188,15 @@ export default async function Page({ params }: Props) {
               </Link>
               .
             </p>
-            <p>
-              <Link href="/tenders">Browse current tenders</Link> or{" "}
-              <Link href="/workspace">open your Workspace</Link>.
-            </p>
           </footer>
+          <Button asChild className="mt-8">
+            <Link href={next.href}>{next.label}</Link>
+          </Button>
         </article>
 
         <div className="max-w-2xl">
-          <GuideShareBar title={guide.title} url={url} />
-
           {related.length ? (
-            <nav aria-labelledby="related-guides" className="mt-6">
+            <nav aria-labelledby="related-guides" className="mt-12">
               <h2 id="related-guides" className="text-sm font-semibold">
                 Related guides
               </h2>

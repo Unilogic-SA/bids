@@ -1,5 +1,5 @@
 "use client"
-import { useEffect } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { IconBookmark, IconArrowRight } from "@tabler/icons-react"
@@ -24,8 +24,13 @@ export function TenderBookmarkButton({ ocid, secondary = false }: { ocid: string
   const signedIn = account.status === "signed-in"
   const guest = account.status === "signed-out"
   const bookmarked = signedIn && Boolean(remote.bid && !remote.bid.archived_at)
-  const disabled =
-    (!guest && !signedIn) || remote.pending || (signedIn && !remote.ready)
+  // Save works while the account or saved state is still loading: the click is
+  // held and runs as soon as they arrive, so the button never sits faded.
+  const waiting = account.status === "loading" || (signedIn && !remote.ready)
+  const [queued, setQueued] = useState(false)
+  const disabled = account.status === "unavailable" || remote.pending || queued
+  const latestSave = useRef<() => Promise<void>>(async () => {})
+  const running = useRef(false)
   async function save() {
     // Signed-out visitors get an account (email only) instead of a device-only save;
     // the gate saves this tender once the workspace exists.
@@ -59,6 +64,25 @@ export function TenderBookmarkButton({ ocid, secondary = false }: { ocid: string
         }
       })
   }
+  useEffect(() => {
+    latestSave.current = save
+  })
+  useEffect(() => {
+    if (!queued || waiting || running.current) return
+    running.current = true
+    void (async () => {
+      try {
+        if (!bookmarked) await latestSave.current()
+      } finally {
+        running.current = false
+        setQueued(false)
+      }
+    })()
+  }, [queued, waiting, bookmarked])
+  function press() {
+    if (waiting) setQueued(true)
+    else void save()
+  }
   if (bookmarked && !remote.pending)
     return (
       <Button
@@ -84,14 +108,14 @@ export function TenderBookmarkButton({ ocid, secondary = false }: { ocid: string
         remote.bid?.archived_at ? `Restore to ${destination}` : `Save to ${destination}`
       }
       className="min-w-18 cursor-pointer disabled:cursor-not-allowed sm:min-w-28"
-      onClick={() => void save()}
+      onClick={press}
       disabled={disabled}
       size="sm"
       type="button"
       variant={secondary ? "outline" : "default"}
     >
       <IconBookmark data-icon="inline-start" />
-      {remote.pending
+      {remote.pending || queued
         ? "Saving…"
         : signedIn && remote.error
           ? "Retry save status"

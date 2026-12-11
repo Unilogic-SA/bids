@@ -82,11 +82,13 @@ export function TenderListItem({
   analytics,
 }: TenderListItemProps) {
   const Heading = headingLevel
-  const displayTitle = normalizeTenderTitle(cleanText(title)) || "Tender title not supplied"
+  const displayTenderNumber = cleanText(tenderNumber)
+  const displayTitle =
+    normalizeTenderTitle(cleanText(title)) ||
+    (displayTenderNumber ? `Untitled notice (${displayTenderNumber})` : "Untitled notice")
   const displayBuyer = cleanText(buyer) || "Buyer not supplied"
   const displayProvince = cleanText(province)
   const displayIndustry = cleanText(industry)
-  const displayTenderNumber = cleanText(tenderNumber)
   const closing = formatClosingUrgency(closingDate)
   const closingAt = parseTenderTimestamp(closingDate)
   const showDate = closingAt && (closing.tone === "urgent" || closing.tone === "soon")
