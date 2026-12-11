@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
   type ReactNode
 } from "react"
-import posthog from "posthog-js"
+import { posthog } from "@/lib/posthog"
 import { useAccount } from "@/components/account/account-provider"
 import { saveBid, updateBid, deleteBid, importGuestBids } from "@/lib/workspace/actions"
 import { summarizeBid } from "@/lib/workspace/presentation"

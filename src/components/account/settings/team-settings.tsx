@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react"
 import { IconRefresh, IconSend } from "@tabler/icons-react"
-import posthog from "posthog-js"
+import { posthog } from "@/lib/posthog"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"

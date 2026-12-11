@@ -2,7 +2,7 @@
 
 import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { usePathname, useSearchParams, useRouter } from "next/navigation"
-import posthog from "posthog-js"
+import { posthog } from "@/lib/posthog"
 import type { AccountState, AccountSnapshot } from "@/lib/auth/account-state"
 import { accountNavigationRefresh, accountRouteKey, isSameAccountAuthEvent } from "@/lib/auth/account-state"
 import { AccountTransition } from "@/lib/auth/account-transition"
@@ -40,7 +40,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       confirmed = state
       identityRef.current = state.status === "signed-in" ? state.user.id : null
       // Identify once per confirmed sign-in; reset only on leaving an identified session.
-      if (posthog.__loaded) {
+      if (posthog.loaded) {
         if (state.status === "signed-in" && identifiedUserId !== state.user.id) {
           if (identifiedUserId) posthog.reset()
           posthog.identify(state.user.id, { email: state.user.email, ...(state.profile.displayName ? { name: state.profile.displayName } : {}) })

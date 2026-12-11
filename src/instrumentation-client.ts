@@ -16,6 +16,8 @@ if (token && reportingHost) {
     // Turn on debug in development mode
     debug: process.env.NODE_ENV === "development",
   })
+  // The rest of the app uses this through src/lib/posthog.ts, keeping posthog-js out of the server bundle.
+  window.posthog = posthog
 } else if (!token && process.env.NODE_ENV === "development") {
   console.error(
     "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN is configured",

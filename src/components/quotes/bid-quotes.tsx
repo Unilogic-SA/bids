@@ -2,7 +2,7 @@
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { IconPlus } from "@tabler/icons-react"
-import posthog from "posthog-js"
+import { posthog } from "@/lib/posthog"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"

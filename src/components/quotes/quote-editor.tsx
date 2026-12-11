@@ -25,7 +25,7 @@ import {
   IconTrash,
   IconVersions
 } from "@tabler/icons-react"
-import posthog from "posthog-js"
+import { posthog } from "@/lib/posthog"
 import { toast } from "sonner"
 import { useOpenSettings } from "@/components/app-shell/settings-context"
 import { useQuoteSettingsEvent } from "./quote-settings-events"

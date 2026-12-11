@@ -1,6 +1,6 @@
 "use client"
 import { useEffect } from "react"
-import posthog from "posthog-js"
+import { posthog } from "@/lib/posthog"
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { reloadIfStaleDeployment } from "@/lib/stale-deployment"

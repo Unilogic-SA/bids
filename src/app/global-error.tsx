@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 import { IconAlertTriangle } from "@tabler/icons-react"
-import posthog from "posthog-js"
+import { posthog } from "@/lib/posthog"
 
 import { Button } from "@/components/ui/button"
 import { reloadIfStaleDeployment } from "@/lib/stale-deployment"
