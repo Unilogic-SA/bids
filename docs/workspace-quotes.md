@@ -99,7 +99,9 @@ Unsuccessful, Not bidding or Withdrawn, ticked by default. The outcome saves
 first; the quote then changes at the version the board read. If that fails
 (someone changed the quote meanwhile), the outcome stays and a toast says to
 open the quote. Drafts, settled quotes, bids without a quote and undoing an
-outcome leave the quote alone (`src/lib/quotes/outcome.ts`).
+outcome leave the quote alone (`src/lib/quotes/outcome.ts`). While the board's
+quote list is still loading, or if it failed to load, the dialog says it
+couldn't check the bid's quote instead of offering nothing.
 
 ## Editor tools
 

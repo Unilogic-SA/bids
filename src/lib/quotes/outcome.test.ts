@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { OutcomeQuoteOption } from "@/components/quotes/outcome-quote-option"
+import { OutcomeQuoteNote, OutcomeQuoteOption } from "@/components/quotes/outcome-quote-option"
 import { followOutcome, outcomeQuoteOffer } from "./outcome"
 import type { BidQuote, QuoteResult } from "./types"
 
@@ -36,6 +36,14 @@ test("the dialog shows one ticked checkbox for a sent quote, and nothing otherwi
   assert.match(html, /aria-checked="true"/)
   assert.match(html, /Also mark Quote 110958 as declined/)
   assert.equal(render(outcomeQuoteOffer("won", quote({ status: "draft" }))), "")
+})
+
+test("the dialog says so when the bid's quote isn't known yet or couldn't load", () => {
+  const note = (state: "off" | "loading" | "ready" | "error") => renderToStaticMarkup(createElement(OutcomeQuoteNote, { state }))
+  assert.match(note("loading"), /Checking this bid(&#x27;|')s quote/)
+  assert.match(note("error"), /couldn(&#x27;|')t be checked, so it won(&#x27;|')t change/)
+  assert.equal(note("ready"), "")
+  assert.equal(note("off"), "")
 })
 
 test("the quote follows at its version, and a failure keeps the outcome with a toast", async () => {
