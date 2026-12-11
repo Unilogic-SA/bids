@@ -369,7 +369,7 @@ function LineFields({
                 <Button
                   type="button"
                   variant="link"
-                  className="h-auto p-0 text-xs dark:text-chart-1 max-md:h-auto"
+                  className="h-auto p-0 text-sm dark:text-chart-1 max-md:h-auto"
                   onClick={() => update({ pricing: "tier" })}
                 >
                   Reset<span className="sr-only"> {label} to the tier markup</span>
@@ -392,7 +392,7 @@ function LineFields({
         {!readOnly && line.unit_cost_cents === 0 && line.unit_price_cents > 0 ? <p className="text-right text-xs text-muted-foreground">No cost entered</p> : null}
       </LineField>
       <LineField hiddenLabel={row} label="Amount">
-        <p className="flex h-7 items-center justify-end whitespace-nowrap text-sm font-medium tabular-nums max-md:h-9">{formatRands(lineAmount(line.quantity, line.unit_price_cents))}</p>
+        <p className="flex h-9 items-center justify-end whitespace-nowrap text-sm font-medium tabular-nums max-md:h-10">{formatRands(lineAmount(line.quantity, line.unit_price_cents))}</p>
       </LineField>
     </>
   )
@@ -447,13 +447,13 @@ function ItemCell({ line, label, readOnly, onChange }: { line: QuoteLine; label:
       {readOnly || (description && supplier) ? null : (
         <div className="flex flex-wrap gap-x-3">
           {description ? null : (
-            <Button type="button" variant="link" size="sm" className="px-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowDescription(true)}>
+            <Button type="button" variant="link" size="sm" className="px-0 text-sm text-muted-foreground hover:text-foreground" onClick={() => setShowDescription(true)}>
               <IconPlus />
               Description
             </Button>
           )}
           {supplier ? null : (
-            <Button type="button" variant="link" size="sm" className="px-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowSupplier(true)}>
+            <Button type="button" variant="link" size="sm" className="px-0 text-sm text-muted-foreground hover:text-foreground" onClick={() => setShowSupplier(true)}>
               <IconPlus />
               Supplier note
             </Button>

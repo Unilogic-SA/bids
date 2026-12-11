@@ -684,7 +684,7 @@ export function WorkspaceClient() {
                       </ToggleGroupItem>
                     ))}
                   </ToggleGroup>
-                  <div className="flex min-h-7 items-center gap-2 max-md:min-h-9 sm:px-1">
+                  <div className="flex min-h-9 items-center gap-2 max-md:min-h-10 sm:px-1">
                     <Checkbox
                       id="workspace-week"
                       checked={filters.week}
@@ -743,7 +743,7 @@ export function WorkspaceClient() {
                     </ToggleGroupItem>
                   ))}
                 </ToggleGroup>
-                <div className="flex min-h-7 items-center gap-2 max-md:min-h-9 sm:px-1">
+                <div className="flex min-h-9 items-center gap-2 max-md:min-h-10 sm:px-1">
                   <Checkbox
                     id="workspace-week"
                     checked={filters.week}

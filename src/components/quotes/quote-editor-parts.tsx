@@ -150,7 +150,7 @@ export function BidLink({
                   variant="ghost"
                   role="option"
                   aria-selected={item.id === bid?.id}
-                  className={cn("block h-auto w-full cursor-pointer px-2 py-1.5 text-left text-xs font-normal whitespace-normal max-md:h-auto", item.id === bid?.id && "bg-muted")}
+                  className={cn("block h-auto w-full cursor-pointer px-2 py-1.5 text-left text-sm font-normal whitespace-normal max-md:h-auto", item.id === bid?.id && "bg-muted")}
                   onClick={() => {
                     onChange(item)
                     setOpen(false)

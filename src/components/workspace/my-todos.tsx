@@ -226,7 +226,7 @@ export function MyTodosView({
                     <Button
                       type="button"
                       variant="link"
-                      className="mt-0.5 block h-auto max-w-full truncate p-0 text-left text-xs font-normal text-muted-foreground max-md:h-auto"
+                      className="mt-0.5 block h-auto max-w-full truncate p-0 text-left text-sm font-normal text-muted-foreground max-md:h-auto"
                       onClick={() => onOpenBid(item.bid_id)}
                     >
                       {title}

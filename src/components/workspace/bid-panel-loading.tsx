@@ -39,7 +39,7 @@ export function BidPanelLoading() {
   const body = (
     <div aria-busy="true" className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:px-6">
       <div className="flex items-center justify-between" aria-hidden="true">
-        <Skeleton className="h-7 w-32 max-md:h-9" />
+        <Skeleton className="h-9 w-32 max-md:h-10" />
         <Skeleton className="hidden h-7 w-28 md:block" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2" aria-hidden="true">

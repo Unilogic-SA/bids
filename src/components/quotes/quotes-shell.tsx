@@ -20,13 +20,13 @@ export function QuotesSkeleton() {
         <div className={cn(PAGE_CONTAINER, "flex flex-col gap-3 py-6 sm:flex-row sm:items-start sm:justify-between sm:gap-6 md:py-8")}>
           <Skeleton className="h-8 w-40 md:h-9" />
           <div className="flex gap-2">
-            <Skeleton className="h-7 w-32 max-md:h-9" />
-            <Skeleton className="h-7 w-28 max-md:h-9" />
+            <Skeleton className="h-9 w-32 max-md:h-10" />
+            <Skeleton className="h-9 w-28 max-md:h-10" />
           </div>
         </div>
       </div>
       <PageBody>
-      <Skeleton className="h-7 w-full max-w-md max-md:h-9" />
+      <Skeleton className="h-9 w-full max-w-md max-md:h-10" />
       <div className="divide-y border-y md:rounded-lg md:border" aria-hidden="true">
         {[1, 2, 3].map((value) => (
           <div key={value} className="space-y-3 px-3 py-4">
