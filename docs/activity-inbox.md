@@ -32,7 +32,7 @@ Nothing is sent by email, push, Slack, or another channel.
 
 ## To-do reasons (#147)
 
-Migration `20261211210000_todo_reminders.sql` adds two personal reasons:
+Migration `20261211220000_todo_reminders.sql` adds two personal reasons:
 
 - `todo_assigned`: someone else assigned you an open to-do. The to-do trigger
   stamps `assigned_by` and `assigned_at` whenever the assignee changes and clears

@@ -67,7 +67,7 @@ test("the bell tells people about to-dos assigned to them and due", async t => {
 
   await db.exec("reset role")
   const before = (await db.query("select id,assignee_id,due_on,label,completed_at,position from public.workspace_bid_todos order by id")).rows
-  await db.exec(await readFile("supabase/migrations/20261211210000_todo_reminders.sql", "utf8"))
+  await db.exec(await readFile("supabase/migrations/20261211220000_todo_reminders.sql", "utf8"))
   assert.deepEqual((await db.query("select id,assignee_id,due_on,label,completed_at,position from public.workspace_bid_todos order by id")).rows, before)
   assert.deepEqual((await db.query("select assigned_by,assigned_at from public.workspace_bid_todos")).rows, [{ assigned_by: null, assigned_at: null }])
 
