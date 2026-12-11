@@ -18,6 +18,11 @@ Nothing is sent by email, push, Slack, or another channel.
   The same deadline has the same reminder key before and after closing; passing
   closing time updates its message without making it unread again. Overdue
   reminders expire after seven days.
+- When the bid's latest quote revision is a draft and none of its quotes is sent
+  or accepted, the reminder's payload carries `draftQuote` (the quote's label,
+  "110958" or "110958 Rev 2") and the message adds "Quote 110958 is still a
+  draft." The key is unchanged, so the sentence comes and goes without making
+  the reminder unread (`20261211230000_quotes_bid_aware_dates.sql`, #161).
 - Related reasons group into one bid row. Cancellation supersedes deadline and
   submission reasons. Ended bids discard old source events.
 - Read, dismiss, one-hour snooze and preferences are personal, persisted across
@@ -102,3 +107,10 @@ Verify desktop/mobile keyboard and touch operation, focus restoration, long
 titles, loading/error/empty/offline states, cross-device read state, both workspace
 switching and checklist-save failure, and scope removal on the latest Preview.
 A successful CI/build does not establish rendered or real-auth verification.
+
+## Compulsory briefing reminders
+
+A compulsory briefing gets a reminder within the person's lead time for bids in
+Reviewing, Preparing or Ready, until the briefing starts or the team marks it
+attended on the bid. Migration `20261211233000_briefing_reminders_ready_bids.sql`
+added Ready (redo of #131), matching what the notification settings promise.

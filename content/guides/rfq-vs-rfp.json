@@ -1,0 +1,43 @@
+{
+  "slug": "rfq-vs-rfp",
+  "title": "RFQ vs RFP: what to check before responding",
+  "description": "A practical explanation of requests for quotation and requests for proposal, and how to use the actual tender pack to prepare a response.",
+  "published": "2026-10-21",
+  "updated": "2026-10-21",
+  "sections": [
+    {
+      "title": "RFQ: request for quotation",
+      "paragraphs": [
+        "An RFQ generally asks suppliers to quote against a described need. Look for the specification, quantities, delivery schedule and pricing format. The label alone does not mean a response needs only a price: the pack may require supporting forms and other evidence."
+      ]
+    },
+    {
+      "title": "RFP: request for proposal",
+      "paragraphs": [
+        "An RFP generally asks suppliers to explain an approach or solution as well as commercial terms. Read the scope and evaluation criteria carefully so that the proposed method, experience and pricing answer the buyer’s actual request."
+      ]
+    },
+    {
+      "title": "The notice controls the response",
+      "paragraphs": [
+        "Procurement labels and publication formats vary. Do not infer a monetary threshold, evaluation method or eligibility rule from the abbreviation alone. Use the official pack, amendments and buyer’s clarification process for the opportunity in front of you."
+      ]
+    },
+    {
+      "title": "Compare the work required",
+      "paragraphs": [
+        "Discover includes a procurement-type filter for RFQs, RFPs and other source classifications. Use it to narrow your search, then read each notice in full."
+      ],
+      "steps": [
+        "What exactly is being purchased?",
+        "Which technical and commercial documents are required?",
+        "How will the response be evaluated?",
+        "When, where and how must it be submitted?"
+      ]
+    }
+  ],
+  "related": [
+    "reading-a-tender-notice",
+    "tender-response-checklist"
+  ]
+}

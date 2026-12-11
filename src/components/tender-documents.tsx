@@ -128,22 +128,25 @@ export function TenderDocuments({
           {documents.length > 0 ? (
             <Dialog open={open} onOpenChange={setOpen}>
               <ScrollArea
-                aria-label="Bid documents"
                 className={cn(
                   "[&_[data-slot=scroll-area-viewport]]:overscroll-contain",
                   documents.length > 3 && "h-80 sm:h-96"
                 )}
                 type="always"
               >
-                <div className="flex flex-col gap-1 pr-2">
+                <ul
+                  aria-label="Bid documents"
+                  className="flex flex-col gap-1 pr-2"
+                >
                   {documents.map((document) => (
-                    <DocumentSummary
-                      document={document}
-                      key={document.id}
-                      onOpen={() => openDocument(document.id)}
-                    />
+                    <li key={document.id}>
+                      <DocumentSummary
+                        document={document}
+                        onOpen={() => openDocument(document.id)}
+                      />
+                    </li>
                   ))}
-                </div>
+                </ul>
               </ScrollArea>
 
               {selectedDocument ? (
@@ -173,7 +176,7 @@ export function TenderDocuments({
                 </EmptyDescription>
               </EmptyHeader>
               {sourceUrl ? (
-                <Button asChild size="sm" variant="outline">
+                <Button asChild size="sm">
                   <a
                     href={sourceUrl}
                     target="_blank"
@@ -245,7 +248,7 @@ function DocumentPreviewDialog({
                 <Button
                   aria-current={isSelected ? "true" : undefined}
                   className={cn(
-                    "h-auto w-full min-w-0 cursor-pointer flex-col items-start gap-1 rounded-none px-4 py-3 text-left text-sm whitespace-normal",
+                    "h-auto max-md:h-auto w-full min-w-0 cursor-pointer flex-col items-start gap-1 rounded-none px-4 py-3 text-left text-sm whitespace-normal",
                     isSelected && "bg-muted"
                   )}
                   key={document.id}
@@ -359,10 +362,11 @@ function DocumentSummary({
   document: TenderDocument
   onOpen: () => void
 }) {
+  // The whole row opens the preview; the blue name shows it can be clicked.
   return (
     <Button
       aria-label={`Preview ${getDocumentTitle(document)}`}
-      className="h-auto w-full min-w-0 cursor-pointer justify-start gap-2.5 px-2 py-3 text-left whitespace-normal"
+      className="group h-auto max-md:h-auto w-full min-w-0 cursor-pointer justify-start gap-2.5 px-2 py-3 text-left whitespace-normal"
       onClick={onOpen}
       type="button"
       variant="ghost"
@@ -372,7 +376,7 @@ function DocumentSummary({
         className="size-5 self-start text-primary"
       />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="line-clamp-3 break-words text-sm font-medium leading-5 text-primary">
+        <span className="line-clamp-3 break-words text-sm font-medium leading-5 text-primary underline-offset-2 group-hover:underline">
           {getDocumentTitle(document)}
         </span>
         <span className="text-xs font-normal leading-4 text-muted-foreground">
@@ -473,7 +477,7 @@ function DocumentPreview({
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-muted/50 p-6">
           <div
             aria-hidden="true"
-            className="flex w-full max-w-sm flex-col gap-4 rounded-lg bg-background p-6 ring-1 ring-border"
+            className="flex w-full max-w-sm flex-col gap-4 rounded-lg bg-card p-6 ring-1 ring-border"
           >
             <Skeleton className="h-4 w-2/3 motion-reduce:animate-none" />
             <Skeleton className="h-3 w-full motion-reduce:animate-none" />
@@ -500,7 +504,7 @@ function DocumentPreview({
           <img
             alt={title}
             className={cn(
-              "max-w-none rounded-lg bg-background ring-1 ring-border",
+              "max-w-none rounded-lg bg-card ring-1 ring-border",
               !loaded && "opacity-0"
             )}
             onLoad={() => setLoaded(true)}
@@ -513,7 +517,7 @@ function DocumentPreview({
       ) : (
         <iframe
           allow="fullscreen"
-          className={cn("h-full w-full bg-background", !loaded && "opacity-0")}
+          className={cn("h-full w-full bg-card", !loaded && "opacity-0")}
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
           referrerPolicy="no-referrer"

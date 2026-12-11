@@ -102,7 +102,7 @@ export function WorkspaceList(props: Props) {
                     }
                   }}
                 >
-                  <TableCell className="row-span-2 px-0 py-0 md:px-3 md:py-2.5">
+                  <TableCell className="row-span-3 px-0 py-0 md:px-3 md:py-2.5">
                     <Checkbox
                       className="relative mt-1 cursor-pointer before:absolute before:-inset-3.5 before:content-[''] md:mt-0 md:before:hidden"
                       aria-label={`Select ${bid.tender.title || bid.tender.tender_no || "saved tender"}`}
@@ -129,7 +129,7 @@ export function WorkspaceList(props: Props) {
                           type="button"
                           data-workspace-open
                           variant="link"
-                          className="h-auto w-full cursor-pointer justify-start whitespace-normal break-words p-0 text-left text-sm font-medium leading-snug text-foreground hover:text-primary dark:hover:text-chart-1"
+                          className="h-auto max-md:h-auto w-full cursor-pointer justify-start whitespace-normal break-words p-0 text-left text-sm font-medium leading-snug text-foreground hover:text-primary dark:hover:text-chart-1"
                           onClick={(event) => {
                             event.stopPropagation()
                             props.onOpen(bid)
@@ -181,7 +181,7 @@ export function WorkspaceList(props: Props) {
                       />
                     </div>
                   </TableCell>
-                  <TableCell className="col-start-2 px-0 py-1 md:px-3 md:py-2.5">
+                  <TableCell className="col-span-2 col-start-2 row-start-3 px-0 py-1 md:px-3 md:py-2.5">
                     <BidStageMenu
                       bid={bid}
                       disabled={busy || props.pending.has(bid.id)}
@@ -194,8 +194,8 @@ export function WorkspaceList(props: Props) {
                       </Badge>
                     ) : null}
                   </TableCell>
-                  <TableCell className="flex min-w-0 items-center whitespace-normal px-0 py-1 text-xs md:table-cell md:px-3 md:py-2.5">
-                    <BidDeadline bid={bid} now={props.now} mobile={mobile} />
+                  <TableCell className="col-span-2 col-start-2 row-start-2 flex min-w-0 items-center whitespace-normal px-0 py-0 text-xs md:table-cell md:px-3 md:py-2.5">
+                    <BidDeadline bid={bid} mobile={mobile} />
                   </TableCell>
                 </TableRow>
               )

@@ -64,7 +64,7 @@ export function CollectionMark({
       aria-hidden="true"
       data-slot="collection-mark"
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-md bg-primary/10 font-mono font-semibold tracking-tight text-primary transition-colors dark:bg-primary/30 dark:text-chart-1",
+        "flex shrink-0 items-center justify-center rounded-md border bg-card font-mono font-semibold tracking-tight text-muted-foreground",
         size === "sm" && "size-5 rounded-sm text-[9px] [&_svg]:size-3",
         size === "default" && "size-8 text-[11px] [&_svg]:size-4",
         size === "lg" && "size-11 rounded-lg text-sm [&_svg]:size-5",

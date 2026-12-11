@@ -1,0 +1,56 @@
+{
+  "slug": "tender-response-checklist",
+  "title": "A practical tender response checklist",
+  "description": "A working checklist for reading a public tender, preparing your response and checking it before submission.",
+  "published": "2026-10-21",
+  "updated": "2026-10-21",
+  "sections": [
+    {
+      "title": "Start with the official tender pack",
+      "paragraphs": [
+        "Match the reference number, buyer and procurement subject. Read the notice, every attachment and any amendment together. A listing summary helps you find an opportunity; it does not replace the buyer’s instructions."
+      ],
+      "steps": [
+        "Record the closing date, time and submission method.",
+        "Check whether a briefing is compulsory and whether you can still attend.",
+        "Identify the scope, delivery locations and contract period.",
+        "Find the evaluation criteria and all mandatory response requirements."
+      ]
+    },
+    {
+      "title": "Build the response around this tender",
+      "paragraphs": [
+        "Use a separate checklist for each opportunity. Only include requirements that apply to the notice you are answering; a generic checklist cannot establish eligibility."
+      ],
+      "steps": [
+        "List each required form and supporting document.",
+        "Check signature, date, certification and validity instructions where specified.",
+        "Prepare the technical response against the stated scope.",
+        "Complete the pricing schedule in the required format and check totals.",
+        "Assign time for a final check before the submission deadline."
+      ]
+    },
+    {
+      "title": "Check and submit through the specified channel",
+      "paragraphs": [
+        "Saving a tender or recording a Submitted stage in OpenBids does not send a bid to the buyer. Actual submission happens outside OpenBids."
+      ],
+      "steps": [
+        "Confirm that all files or physical documents are included and readable.",
+        "Check the reference number, file names and any packaging instructions.",
+        "Recheck amendments and the final closing time.",
+        "Submit through the buyer’s designated channel and keep proof where available."
+      ]
+    },
+    {
+      "title": "Keep preparation in one place",
+      "paragraphs": [
+        "Save the notice to Workspace, add to-dos from the tender pack, and track your stage as work progresses. If you use a shared workspace, check the preparation state together before recording submission."
+      ]
+    }
+  ],
+  "related": [
+    "reading-a-tender-notice",
+    "closing-dates-and-briefings"
+  ]
+}

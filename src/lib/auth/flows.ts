@@ -21,11 +21,9 @@ export async function finishCustomerLogin(deps: FlowDependencies, next: string):
   return { state: { status: "success", message: "Signed in.", email: "" }, redirect: getSafePublicNextPath(next) }
 }
 
-export type OAuthProvider = "google" | "facebook"
-const providerLabel: Record<OAuthProvider, string> = { google: "Google", facebook: "Facebook" }
-// Supabase adds its own required scopes per provider (Facebook: email). Email stays required:
-// "allow users without email" is off, so Supabase rejects a provider account that shares none.
-const providerScopes: Partial<Record<OAuthProvider, string>> = { google: "openid email profile" }
+// Google is the only social provider. Email stays required: "allow users without email"
+// is off, so Supabase rejects a provider account that shares none.
+export type OAuthProvider = "google"
 
 export async function runCustomerFlow(kind: "signup" | "signin" | "resend" | "forgot" | OAuthProvider | "retry" | "signout", input: { email?: string; password?: string; next: string }, deps: FlowDependencies): Promise<FlowResult> {
   const next = getSafePublicNextPath(input.next)
@@ -36,10 +34,10 @@ export async function runCustomerFlow(kind: "signup" | "signin" | "resend" | "fo
       const { error } = await deps.auth.signOut({ scope: "local" })
       return error ? failure("Sign out failed. Try again.") : { state: { status: "success", message: "Signed out.", email: "" }, redirect: next }
     }
-    if (kind === "google" || kind === "facebook") {
-      const { data, error } = await deps.auth.signInWithOAuth({ provider: kind, options: { redirectTo: callback("oauth", next), skipBrowserRedirect: true, ...(providerScopes[kind] ? { scopes: providerScopes[kind] } : {}) } })
-      if (error || !data.url) return failure(`${providerLabel[kind]} sign-in is unavailable. Try email and password.`)
-      return { state: { status: "success", message: `Continuing to ${providerLabel[kind]}.`, email: "" }, redirect: data.url }
+    if (kind === "google") {
+      const { data, error } = await deps.auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback("oauth", next), skipBrowserRedirect: true, scopes: "openid email profile" } })
+      if (error || !data.url) return failure("Google sign-in is unavailable. Try email and password.")
+      return { state: { status: "success", message: "Continuing to Google.", email: "" }, redirect: data.url }
     }
     const parsed = (kind === "signup" ? credentialsSchema : kind === "signin" ? signInSchema : emailSchema).safeParse(kind === "signup" || kind === "signin" ? { email: input.email, password: input.password } : input.email)
     if (!parsed.success) return failure(parsed.error.issues[0].message, input.email?.trim() || "")
@@ -120,7 +118,7 @@ export function parseConfirmation(url: URL) {
 
 /**
  * Why a provider returned to the callback without a code. Supabase reports a provider
- * account with no email (common on Facebook phone-only accounts) as a server_error whose
+ * account with no email as a server_error whose
  * description mentions the email; a user who closes the consent screen is access_denied.
  */
 export function oauthFailureReason(url: URL): "email" | "cancelled" | null {

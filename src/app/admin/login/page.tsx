@@ -1,26 +1,19 @@
-import { IconAlertCircle, IconShieldLock } from "@tabler/icons-react"
+import { IconAlertCircle } from "@tabler/icons-react"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/ui/alert"
+import { AdminCodeForm } from "@/components/admin/admin-code-form"
+import { AdminFactorSetupFlow } from "@/components/admin/admin-factor-setup"
 import { AdminLoginForm } from "@/components/admin-login-form"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { getAdminSession, getSafeAdminNextPath } from "@/lib/admin/auth"
+import { BrandLogo } from "@/components/brand-logo"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { getAdminAccess, getSafeAdminNextPath } from "@/lib/admin/auth"
 
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Admin Login",
+  title: "Admin sign-in",
   robots: {
     index: false,
     follow: false,
@@ -35,55 +28,48 @@ type AdminLoginPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-export default async function AdminLoginPage({
-  searchParams,
-}: AdminLoginPageProps) {
+export default async function AdminLoginPage({ searchParams }: AdminLoginPageProps) {
   const params = await searchParams
   const next = getSafeAdminNextPath(getFirstParam(params.next))
-  const session = await getAdminSession()
+  const access = await getAdminAccess()
 
-  if (session) {
+  if (access.ok) {
     redirect(next)
   }
 
   const error = getFirstParam(params.error)
+  const step = access.reason === "needs-code" ? "code" : access.reason === "needs-setup" ? "setup" : "password"
 
   return (
-    <main className="min-h-screen bg-background">
-      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-4 px-4 py-8">
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <IconShieldLock />
-              <CardTitle>Admin access</CardTitle>
-            </div>
-            <CardDescription>
-              Sign in with an authorized admin account.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            {error ? <LoginErrorAlert error={error} /> : null}
-            <AdminLoginForm defaultEmail="" next={next} />
-          </CardContent>
-        </Card>
-      </div>
+    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
+      <BrandLogo />
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle className="text-xl">Admin sign-in</CardTitle>
+          <CardDescription>
+            {step === "code"
+              ? "Enter the 6-digit code from your authenticator app."
+              : step === "setup"
+                ? "Set up an authenticator app. You'll enter a code from it each time you sign in."
+                : "Sign in with your email and password."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {error && step === "password" ? <LoginErrorAlert /> : null}
+          {step === "code" ? <AdminCodeForm next={next} /> : null}
+          {step === "setup" ? <AdminFactorSetupFlow next={next} /> : null}
+          {step === "password" ? <AdminLoginForm defaultEmail="" next={next} /> : null}
+        </CardContent>
+      </Card>
     </main>
   )
 }
 
-function LoginErrorAlert({ error }: { error: string }) {
-  const message =
-    error === "configuration"
-      ? "Admin login is not configured. Contact the site administrator."
-      : error === "not-authorized"
-      ? "This session is not authorized for admin access."
-      : "The sign-in link could not be verified."
-
+function LoginErrorAlert() {
   return (
     <Alert variant="destructive">
       <IconAlertCircle />
-      <AlertTitle>Sign-in failed</AlertTitle>
-      <AlertDescription>{message}</AlertDescription>
+      <AlertDescription>That sign-in didn&apos;t work. Try again with your email and password.</AlertDescription>
     </Alert>
   )
 }

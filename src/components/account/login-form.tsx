@@ -40,7 +40,7 @@ export function LoginForm({ next, configured, error = "", reason = "" }: { next:
                   {configured ? <AuthNotice state={state} /> : null}
                   <Field data-invalid={state.status === "error"}>
                     <FieldLabel htmlFor="login-email">Email</FieldLabel>
-                    <Input id="login-email" className="bg-background" name="email" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={state.email} required disabled={busy || !configured} aria-invalid={state.status === "error"} aria-describedby={state.message ? "auth-message" : undefined} />
+                    <Input id="login-email" className="bg-card" name="email" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={state.email} required disabled={busy || !configured} aria-invalid={state.status === "error"} aria-describedby={state.message ? "auth-message" : undefined} />
                   </Field>
                   <Field data-invalid={state.status === "error"}>
                     <div className="flex flex-wrap items-center gap-2">

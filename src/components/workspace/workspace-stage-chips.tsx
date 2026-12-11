@@ -34,7 +34,6 @@ export function WorkspaceStageChips({
     }))
   ]
   return (
-    <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
       <ToggleGroup
         type="single"
         variant="outline"
@@ -43,14 +42,14 @@ export function WorkspaceStageChips({
           if (value) onSelect(value as BidStage | "all")
         }}
         aria-label="Filter by bid stage"
-        className="flex-nowrap"
+        className="flex-wrap"
       >
         {chips.map(({ value, label, count }) => (
           <ToggleGroupItem
             key={value}
             value={value}
             aria-label={`${label}, ${count} bid${count === 1 ? "" : "s"}`}
-            className="h-11 rounded-full px-3 data-[state=on]:border-foreground/30 md:h-8"
+            className="rounded-full px-3 data-[state=on]:border-foreground/30"
           >
             {value !== "all" ? (
               <span
@@ -71,6 +70,5 @@ export function WorkspaceStageChips({
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-    </div>
   )
 }

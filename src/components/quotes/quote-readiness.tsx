@@ -68,7 +68,7 @@ export function ReadinessDialog({
                 {issue.id === "vat-number" || issue.id === "business" ? (
                   <>
                     {" "}
-                    <Button variant="link" className="h-auto p-0 text-sm font-medium text-foreground underline underline-offset-4" onClick={() => {
+                    <Button variant="link" className="h-auto max-md:h-auto p-0 text-sm font-medium text-foreground underline underline-offset-4" onClick={() => {
                         onClose()
                         openSettings("quotes", null)
                       }}>

@@ -22,6 +22,8 @@ import { QUOTE_LIST_FILTERS, type QuoteListPage } from "@/lib/quotes/types"
 import { isSettingsTab, useOpenSettings } from "@/components/app-shell/settings-context"
 import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
 import { useQuoteSettingsEvent } from "./quote-settings-events"
+import { PageBody } from "@/components/page-header"
+import { ActionPrompt } from "@/components/action-prompt"
 import { QuotesHeading, QuotesShell } from "./quotes-shell"
 
 type ListResponse = QuoteListPage & { lowMarginPercent: number; configured: boolean; owner: boolean }
@@ -97,31 +99,36 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
         title="Quotes"
         actions={
           <>
-            <Button size="sm" variant="outline" className="h-10 sm:h-8" onClick={(event) => openSettings("quotes", event.currentTarget)}>
+            <Button size="sm" variant="ghost" onClick={(event) => openSettings("quotes", event.currentTarget)}>
               <IconSettings />
               Quote settings
             </Button>
-            <Button size="sm" className="h-10 sm:h-8" onClick={newQuote} disabled={creating}>
+            <Button size="sm" onClick={newQuote} disabled={creating}>
               {creating ? <Spinner /> : <IconPlus />}
               New quote
             </Button>
           </>
         }
       />
+      <PageBody>
       {data && !data.configured ? (
-        <Alert>
-          <AlertDescription>
-            {owner
-              ? "Add your business details and logo once, so every quote shows them."
-              : "The workspace owner has not added the business details that appear on quotes yet."}
-            {owner ? (
-              <Button size="sm" variant="outline" className="ml-3" onClick={(event) => openSettings("quotes", event.currentTarget)}>
+        <ActionPrompt
+          title="Add your business details"
+          description={
+            owner
+              ? "Add your details and logo once, so every quote shows them."
+              : "The workspace owner has not added the business details that appear on quotes yet."
+          }
+          action={
+            owner ? (
+              <Button size="sm" onClick={(event) => openSettings("quotes", event.currentTarget)}>
                 Add details
               </Button>
-            ) : null}
-          </AlertDescription>
-        </Alert>
+            ) : null
+          }
+        />
       ) : null}
+      {!data || data.total > 0 || filtered ? (
       <form
         className="flex flex-wrap items-center gap-3"
         onSubmit={(event) => {
@@ -139,12 +146,12 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
             aria-label="Search quotes"
             aria-description="Press Enter to search"
             placeholder="Search number, client or subject"
-            className="h-10 pl-8 sm:h-8"
+            className="pl-8"
             maxLength={200}
           />
         </div>
         <Select value={status} onValueChange={(value) => navigate({ status: value === "all" ? "" : value })}>
-          <SelectTrigger className="h-10 w-full cursor-pointer sm:h-8 sm:w-40" aria-label="Filter by status">
+          <SelectTrigger className="w-full cursor-pointer sm:w-40" aria-label="Filter by status">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -164,11 +171,12 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
           </Button>
         ) : null}
       </form>
+      ) : null}
       {result?.error && !loading ? (
         <Alert>
           <AlertDescription>
             Your quotes could not be loaded.
-            <Button size="sm" variant="outline" className="ml-2" onClick={() => setRetry((value) => value + 1)}>
+            <Button size="sm" className="ml-2" onClick={() => setRetry((value) => value + 1)}>
               Retry
             </Button>
           </AlertDescription>
@@ -189,15 +197,14 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
             <EmptyTitle>{filtered ? "No matching quotes" : "No quotes yet"}</EmptyTitle>
             <EmptyDescription>
               {filtered
-                ? "Adjust your search or clear the filters."
-                : "Enter supplier costs, and the quote works out your selling price and margin. You can also start a quote from any bid in your workspace."}
+                ? "Nothing matches this search or status."
+                : "Press New quote to price your first job, or start one from any bid."}
             </EmptyDescription>
           </EmptyHeader>
-          {!filtered ? (
+          {filtered ? (
             <EmptyContent className="flex-row items-start">
-              <Button size="sm" onClick={newQuote} disabled={creating}>
-                {creating ? <Spinner /> : <IconPlus />}
-                New quote
+              <Button size="sm" onClick={() => { setDraft({ q: "", value: "" }); router.replace("/workspace/quotes", { scroll: false }) }}>
+                Clear filters
               </Button>
             </EmptyContent>
           ) : null}
@@ -220,6 +227,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
           </div>
         </div>
       ) : null}
+      </PageBody>
     </>
   )
 }

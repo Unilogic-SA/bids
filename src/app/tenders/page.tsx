@@ -32,7 +32,7 @@ export default function BrowseTenders() {
   return (
     <>
       <header className="border-b">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
           <SeoBreadcrumbs
             items={[
               { name: "Discover", path: "/" },
@@ -47,13 +47,13 @@ export default function BrowseTenders() {
                 Use Discover for keyword search and more filters.
               </p>
             </div>
-            <Button asChild variant="outline" className="w-fit">
+            <Button asChild className="w-fit">
               <Link href="/">Search all tenders</Link>
             </Button>
           </div>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-6 md:px-6 md:py-8">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-6 md:px-6 md:py-8">
         {GROUPS.map((group) => (
           <section
             key={group.id}
@@ -89,7 +89,7 @@ export default function BrowseTenders() {
                       <ItemActions className={cn(group.compact && "max-sm:hidden")}>
                         <IconArrowRight
                           aria-hidden="true"
-                          className="size-4 text-muted-foreground transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-primary motion-reduce:transition-none dark:group-hover:text-chart-1"
+                          className="size-4 text-muted-foreground transition-colors group-hover:text-primary dark:group-hover:text-chart-1"
                         />
                       </ItemActions>
                     </Link>

@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { verifiedWorkspaceActor } from "@/lib/workspace/membership-service";
 import { selectWorkspaceCookie } from "./workspace-selection";
+import { workspaceNameSchema } from "@/lib/workspace/management";
 import { workspaceClient } from "@/lib/workspace/query";
 export type SettingsResult = { ok: boolean; message: string };
 export async function updateCustomerName(
@@ -35,7 +36,7 @@ export async function renameWorkspace(
   companyId: string,
   name: string,
 ): Promise<SettingsResult> {
-  const parsed = z.string().trim().min(1).max(100).safeParse(name);
+  const parsed = workspaceNameSchema.safeParse(name);
   if (!z.uuid().safeParse(companyId).success || !parsed.success)
     return {
       ok: false,

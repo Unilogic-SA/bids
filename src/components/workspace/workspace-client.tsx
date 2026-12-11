@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import dynamic from "next/dynamic"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
   IconSearch,
@@ -9,6 +9,8 @@ import {
   IconAdjustmentsHorizontal
 } from "@tabler/icons-react"
 import { toast } from "sonner"
+import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -40,18 +42,16 @@ import {
   DrawerTitle,
   DrawerTrigger
 } from "@/components/ui/drawer"
-import {
-  Tooltip,
-  TooltipProvider,
-  TooltipContent,
-  TooltipTrigger
-} from "@/components/ui/tooltip"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "./workspace-provider"
 import { GuestImportPrompt } from "./guest-import-prompt"
 import { ProfilePrompt } from "./profile-prompt"
 import { BidQuotesProvider } from "@/components/quotes/bid-quote-chip"
+import { OutcomeQuoteField } from "@/components/quotes/outcome-quote-option"
+import { updateQuote } from "@/lib/quotes/actions"
+import { followOutcome, type outcomeQuoteOffer } from "@/lib/quotes/outcome"
 import { WorkspaceList } from "./workspace-list"
 import { BidPanelLoading } from "./bid-panel-loading"
 import { WorkspaceSkeleton, WorkspaceRowsSkeleton } from "./workspace-skeleton"
@@ -124,6 +124,10 @@ export function WorkspaceClient() {
   const [pending, setPending] = useState(new Set<string>())
   const [optimistic, setOptimistic] = useState<Record<string, BidStage>>({})
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+  // Recording an outcome can move the bid's sent quote along (#162).
+  const [quoteOffer, setQuoteOffer] = useState<ReturnType<typeof outcomeQuoteOffer>>(null)
+  const [followQuote, setFollowQuote] = useState(true)
+  const [quoteRefresh, setQuoteRefresh] = useState(0)
   const [submitted, setSubmitted] = useState(() => sastInput())
   const [reference, setReference] = useState("")
   const [now, setNow] = useState(() => Date.now())
@@ -191,6 +195,10 @@ export function WorkspaceClient() {
   }, [listQuery, identity, revision, refresh, accountGuard, router, filters, workspace.companyId, refreshAccount])
   // People who can be given a to-do, for the panel and the list's avatars.
   const [team, setTeam] = useState<{ company: string; members: TodoMember[] } | null>(null)
+  // The workspace whose roster couldn't be read, so pickers can say so instead of waiting.
+  const [teamFailed, setTeamFailed] = useState<string | null>(null)
+  // Bumped by the person picker's Try again.
+  const [teamAttempt, setTeamAttempt] = useState(0)
   useEffect(() => {
     const company = workspace.companyId
     if (!identity || !company) return
@@ -202,7 +210,9 @@ export function WorkspaceClient() {
       void loadWorkspaceMembers(company)
         .catch(() => null)
         .then((value) => {
-          if (!live || request !== latest || !value) return
+          if (!live || request !== latest) return
+          if (!value) return setTeamFailed(company)
+          setTeamFailed(null)
           setTeam({
             company,
             members: value.members.map((member) => ({
@@ -225,8 +235,10 @@ export function WorkspaceClient() {
       window.removeEventListener("online", visible)
       window.removeEventListener("focus", visible)
     }
-  }, [identity, workspace.companyId, revision, refresh])
+  }, [identity, workspace.companyId, revision, refresh, teamAttempt])
+  const retryMembers = useCallback(() => setTeamAttempt((value) => value + 1), [])
   const members = team && team.company === workspace.companyId ? team.members : null
+  const membersFailed = !members && teamFailed !== null && teamFailed === workspace.companyId
   const selectedId = search.get("bid")
   const tab = search.get("tab") === "todos" ? "todos" : "bids"
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -429,6 +441,7 @@ export function WorkspaceClient() {
     void patch(bid, { stage: next })
   }
   function outcome(bid: WorkspaceEntry, value: BidOutcome | null) {
+    setFollowQuote(true)
     setConfirmation({ bid, kind: "outcome", outcome: value })
   }
   async function confirm() {
@@ -465,8 +478,18 @@ export function WorkspaceClient() {
           : kind === "backward"
             ? { stage: confirmation.stage }
             : { outcome: confirmation.outcome ?? null }
+      // The offer the dialog showed, taken before the dialog closes.
+      const offer = kind === "outcome" && followQuote ? quoteOffer : null
       const result = await patch(bid, changes)
       if (result.ok && current()) setConfirmation(null)
+      // The outcome is saved first; a quote that doesn't follow never undoes it.
+      if (result.ok && offer && workspace.companyId) {
+        const companyId = workspace.companyId
+        const failed = await followOutcome(offer, (id, version, status) => updateQuote(companyId, id, version, { status }))
+        if (!current()) return
+        if (failed) toast.error(failed)
+        setQuoteRefresh((previous) => previous + 1)
+      }
     } finally {
       confirmationLock.current = false
     }
@@ -498,14 +521,13 @@ export function WorkspaceClient() {
   if (account.status === "loading") return <WorkspaceSkeleton />
   if (account.status === "unavailable")
     return (
-      <main className="mx-auto w-full px-4 py-8 md:px-6">
+      <main className={cn(PAGE_CONTAINER, "py-8")}>
         <Alert>
           <AlertDescription>
             {account.message}
             <Button
               className="ml-3"
               size="sm"
-              variant="outline"
               onClick={() => refreshAccount()}
             >
               Retry account
@@ -516,7 +538,7 @@ export function WorkspaceClient() {
     )
   if (account.status === "signed-out")
     return (
-      <main className="mx-auto w-full px-4 py-8 md:px-6">
+      <main className={cn(PAGE_CONTAINER, "py-8")}>
         <Empty className="items-start justify-start gap-3 px-0 text-left">
           <EmptyHeader className="max-w-xl items-start gap-2">
             <EmptyTitle className="text-2xl font-semibold">Your bid workspace</EmptyTitle>
@@ -529,7 +551,7 @@ export function WorkspaceClient() {
             <Button asChild>
               <Link href="/sign-in?next=%2Fworkspace">Sign in</Link>
             </Button>
-            <Button asChild variant="outline">
+            <Button asChild>
               <Link href="/">Discover tenders</Link>
             </Button>
           </EmptyContent>
@@ -538,17 +560,27 @@ export function WorkspaceClient() {
     )
   return (
     <TooltipProvider delayDuration={250}>
-      <BidQuotesProvider refreshKey={`${identity}:${revision}:${refresh}`}>
-      <main inert={workspace.switching} className="mx-auto w-full min-w-0 space-y-5 px-4 py-6 md:px-6 [&_button:not([data-workspace-control]):not([data-workspace-open]):not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed">
-        <h1 className="text-2xl font-semibold tracking-tight">Bids</h1>
+      <BidQuotesProvider refreshKey={`${identity}:${revision}:${refresh}:${quoteRefresh}`}>
+      <main inert={workspace.switching} className="w-full min-w-0 [&_button:not([data-workspace-control]):not([data-workspace-open]):not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed">
+        <PageHeader
+          title={tab === "todos" ? (solo ? "To-dos" : "My to-dos") : "Bids"}
+          actions={
+            tab === "todos" ? null : (
+              <Button asChild size="sm">
+                <Link href="/">Browse tenders</Link>
+              </Button>
+            )
+          }
+        />
+        <PageBody>
         <GuestImportPrompt />
         <ProfilePrompt />
         <Tabs value={tab} onValueChange={changeTab}>
-          <TabsList aria-label="Bids or to-dos" className="w-full sm:w-auto group-data-horizontal/tabs:h-11 sm:group-data-horizontal/tabs:h-8">
-            <TabsTrigger value="bids" className="flex-1 sm:flex-none">
+          <TabsList variant="line" aria-label="Bids or to-dos" className="-ml-1.5 justify-start max-md:group-data-horizontal/tabs:h-9">
+            <TabsTrigger value="bids" className="flex-none">
               Bids
             </TabsTrigger>
-            <TabsTrigger value="todos" className="flex-1 gap-1.5 sm:flex-none">
+            <TabsTrigger value="todos" className="flex-none gap-1.5">
               {solo ? "To-dos" : "My to-dos"}
               {myCount ? (
                 <Badge variant="secondary" className="h-5 min-w-5 px-1.5 tabular-nums">
@@ -562,8 +594,10 @@ export function WorkspaceClient() {
           <MyTodosView
             companyId={workspace.companyId}
             todos={myTodos}
+            members={members}
             now={now}
             onOpenBid={openBidById}
+            onShowBids={() => changeTab("bids")}
             onChanged={() => {
               listStale.current = true
             }}
@@ -589,7 +623,7 @@ export function WorkspaceClient() {
               aria-label="Search your workspace"
               aria-description="Press Enter to search"
               placeholder="Search your workspace"
-              className="h-11 pl-8 sm:h-8"
+              className="pl-8"
               maxLength={200}
             />
           </div>
@@ -602,7 +636,7 @@ export function WorkspaceClient() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 shrink-0 gap-1.5"
+                  className="shrink-0 gap-1.5"
                   aria-label={
                     filterCount ? `Filters, ${filterCount} on` : "Filters"
                   }
@@ -644,13 +678,13 @@ export function WorkspaceClient() {
                       <ToggleGroupItem
                         key={value}
                         value={value}
-                        className="h-11 flex-1 px-3 sm:h-8 sm:flex-none"
+                        className="flex-1 px-3 sm:flex-none"
                       >
                         {label}
                       </ToggleGroupItem>
                     ))}
                   </ToggleGroup>
-                  <div className="flex min-h-11 items-center gap-2 sm:min-h-8 sm:px-1">
+                  <div className="flex min-h-7 items-center gap-2 max-md:min-h-9 sm:px-1">
                     <Checkbox
                       id="workspace-week"
                       checked={filters.week}
@@ -665,12 +699,11 @@ export function WorkspaceClient() {
                 </div>
                 <DrawerFooter>
                   <DrawerClose asChild>
-                    <Button className="h-11">Show bids</Button>
+                    <Button>Show bids</Button>
                   </DrawerClose>
                   {filters.q || filters.stage !== "all" || filters.week ? (
                     <Button
                       variant="outline"
-                      className="h-11"
                       onClick={() => {
                         clearFilters()
                         setFiltersOpen(false)
@@ -679,21 +712,6 @@ export function WorkspaceClient() {
                       Clear filters
                     </Button>
                   ) : null}
-                  <Button
-                    variant="ghost"
-                    className="h-11"
-                    disabled={loading}
-                    onClick={() => {
-                      setRefresh((value) => value + 1)
-                      setFiltersOpen(false)
-                    }}
-                  >
-                    <IconRefresh />
-                    Refresh bids
-                  </Button>
-                  <Button asChild variant="ghost" className="h-11">
-                    <Link href="/">Browse tenders</Link>
-                  </Button>
                 </DrawerFooter>
               </DrawerContent>
             </Drawer>
@@ -719,13 +737,13 @@ export function WorkspaceClient() {
                     <ToggleGroupItem
                       key={value}
                       value={value}
-                      className="h-11 flex-1 px-3 sm:h-8 sm:flex-none"
+                      className="flex-1 px-3 sm:flex-none"
                     >
                       {label}
                     </ToggleGroupItem>
                   ))}
                 </ToggleGroup>
-                <div className="flex min-h-11 items-center gap-2 sm:min-h-8 sm:px-1">
+                <div className="flex min-h-7 items-center gap-2 max-md:min-h-9 sm:px-1">
                   <Checkbox
                     id="workspace-week"
                     checked={filters.week}
@@ -748,31 +766,6 @@ export function WorkspaceClient() {
                   </Button>
                 ) : null}
               </div>
-              <div className="ml-auto flex items-center gap-2">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      className="size-8"
-                      variant="ghost"
-                      aria-label="Refresh workspace"
-                      disabled={loading}
-                      onClick={() => setRefresh((value) => value + 1)}
-                    >
-                      <IconRefresh
-                        className={loading ? "animate-spin" : undefined}
-                      />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent sideOffset={6} className="pointer-events-none">
-                    Refresh workspace
-                  </TooltipContent>
-                </Tooltip>
-                <Button asChild size="sm">
-                  <Link href="/">Browse tenders</Link>
-                </Button>
-              </div>
             </>
           )}
         </form>
@@ -790,7 +783,6 @@ export function WorkspaceClient() {
               Your workspace could not be loaded. Your saved work is kept.
               <Button
                 size="sm"
-                variant="outline"
                 className="ml-2"
                 onClick={() => setRefresh((value) => value + 1)}
               >
@@ -831,7 +823,7 @@ export function WorkspaceClient() {
               </Button>
             ) : filters.state === "active" ? (
               <Button asChild size="sm">
-                <Link href="/">Discover tenders</Link>
+                <Link href="/">Browse tenders</Link>
               </Button>
             ) : null}
           </Empty>
@@ -851,11 +843,22 @@ export function WorkspaceClient() {
           />
         )}
         {loadedQuery === listQuery && !error ? (
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>
-              {pagination.start}–{pagination.end} of {page.total} bid
-              {page.total === 1 ? "" : "s"}
-              {loading ? " · Updating…" : ""}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span className="flex items-center gap-2">
+              <span>
+                {pagination.start}–{pagination.end} of {page.total} bid
+                {page.total === 1 ? "" : "s"}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={loading}
+                onClick={() => setRefresh((value) => value + 1)}
+              >
+                <IconRefresh className={loading ? "animate-spin" : undefined} />
+                {loading ? "Updating…" : "Refresh"}
+              </Button>
             </span>
             {page.total > 50 ? (
               <div className="flex items-center gap-2">
@@ -908,6 +911,8 @@ export function WorkspaceClient() {
             onDelete={(bid) => setConfirmation({ bid, kind: "delete" })}
             onTodoCounts={todoCounts}
             members={members}
+            membersFailed={membersFailed}
+            onRetryMembers={retryMembers}
           />
         ) : selectedId && dismissedId !== selectedId && selectionError ? (
           <Alert>
@@ -915,7 +920,6 @@ export function WorkspaceClient() {
               This bid could not be opened.
               <Button
                 size="sm"
-                variant="outline"
                 className="ml-2"
                 onClick={() => setRefresh((value) => value + 1)}
               >
@@ -995,6 +999,16 @@ export function WorkspaceClient() {
                 ) : null}
               </div>
             ) : null}
+            {confirmation?.kind === "outcome" ? (
+              <OutcomeQuoteField
+                bidId={confirmation.bid.id}
+                outcome={confirmation.outcome ?? null}
+                checked={followQuote}
+                disabled={confirmationPending}
+                onCheckedChange={setFollowQuote}
+                onOffer={setQuoteOffer}
+              />
+            ) : null}
             <DialogFooter>
               <Button
                 variant="outline"
@@ -1022,6 +1036,7 @@ export function WorkspaceClient() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        </PageBody>
       </main>
       </BidQuotesProvider>
     </TooltipProvider>

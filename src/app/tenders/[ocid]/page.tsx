@@ -177,7 +177,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
       <header className="border-b bg-background">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:py-6 md:px-6">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:py-6 md:px-6">
           <SeoBreadcrumbs
             listingRoot
             items={[
@@ -222,7 +222,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-5 md:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10">
+      <main className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-5 md:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10">
         <Button asChild size="sm" variant="outline" className="w-fit lg:hidden">
           <a href="#tender-documents">Go to Documents</a>
         </Button>
@@ -233,7 +233,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
               <h2 id="about-heading" className="text-base font-semibold">
                 About this tender
               </h2>
-              <p className="max-w-prose break-words text-sm leading-6">{about.join(" ")}</p>
+              <p className="max-w-4xl break-words text-sm leading-6">{about.join(" ")}</p>
               {responseGuides.length ? (
                 <p className="text-sm leading-6 text-muted-foreground">
                   Usually needed to respond:{" "}
@@ -301,7 +301,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
       {related.length ? (
         <section
           aria-label="Related open tenders"
-          className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 pb-6 md:px-6"
+          className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 pb-6 md:px-6"
         >
           <h2 className="text-base font-semibold">More from {buyerEntry?.name ?? tender.buyer_name}</h2>
           <TenderResultList>
@@ -330,7 +330,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
           ) : null}
         </section>
       ) : buyerCollection ? (
-        <p className="mx-auto w-full max-w-6xl px-4 pb-6 text-sm md:px-6">
+        <p className="mx-auto w-full max-w-7xl px-4 pb-6 text-sm md:px-6">
           <Link
             className="font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"
             href={buyerCollection.path}
@@ -473,7 +473,7 @@ function TenderCriticalFacts({ tender }: { tender: TenderDetail }) {
           </dd>
           {isUrgent ? <p className={cn("text-xs font-medium", urgency.className)}>{urgency.label}</p> : null}
         </div>
-        {opening ? <DetailItem label="Opening date" value={opening} /> : null}
+        {opening && opening !== published ? <DetailItem label="Opening date" value={opening} /> : null}
         {published ? <DetailItem label="Published" value={published} /> : null}
       </dl>
       {isClosed ? (

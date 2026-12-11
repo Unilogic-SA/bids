@@ -92,11 +92,9 @@ export function TenderCalendarAction({
     >
       <DropdownMenuTrigger asChild>
         <Button
-          className="h-8 sm:h-7"
           size="sm"
           type="button"
           aria-label="Add to calendar"
-          variant="outline"
         >
           <IconCalendarEvent data-icon="inline-start" />
           <span className="sm:hidden">Calendar</span>

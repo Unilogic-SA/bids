@@ -63,3 +63,20 @@ test("bid subjects keep the reference and read the description in sentence case"
   assert.equal(tidyBidSubject("RFQ 9/2026"), "RFQ 9/2026")
   assert.equal(tidyBidSubject("Bid 4 – Supply of laptops"), "Bid 4 – Supply of laptops")
 })
+
+test("a quote for a bid warns when it is dated after closing or lapses before it", () => {
+  const ids = (q: Partial<typeof quote>, closing: string | null) => quoteReadiness({ ...quote, ...q }, profile, "2026-12-02", closing).warnings.map((issue) => issue.id)
+  // Closes 22:30 UTC on 9 Dec, which is 10 Dec in South Africa.
+  const closing = "2026-12-09T22:30:00Z"
+  assert.deepEqual(ids({ issue_date: "2026-12-02", valid_until: "2027-01-31" }, closing), [])
+  assert.deepEqual(ids({ issue_date: "2026-12-11", valid_until: "2027-01-31" }, closing), ["after-closing"])
+  assert.equal(
+    quoteReadiness({ ...quote, issue_date: "2026-12-11" }, profile, "2026-12-02", closing).warnings[0].message,
+    "This quote is dated after the bid closed on 10 Dec 2026."
+  )
+  assert.deepEqual(ids({ issue_date: "2026-12-10", valid_until: "2026-12-09" }, closing), ["valid-before-closing"])
+  assert.deepEqual(ids({ issue_date: "2026-12-02", valid_until: "2026-12-10" }, closing), [])
+  // No bid, or a bid with no closing date: neither warning.
+  assert.deepEqual(ids({ issue_date: "2026-12-11", valid_until: "2026-12-11" }, null), [])
+  assert.deepEqual(quoteReadiness({ ...quote, valid_until: "2026-12-03" }, profile, "2026-12-02", closing).blockers, [])
+})

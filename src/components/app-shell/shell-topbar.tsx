@@ -4,6 +4,7 @@ import Form from "next/form";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
+  IconBell,
   IconChevronDown,
   IconFileInvoice,
   IconLogout,
@@ -41,11 +42,13 @@ import { useAccount } from "@/components/account/account-provider";
 import { useCustomerSignOut } from "@/components/account/account-menu";
 import { ActivityMenu } from "@/components/activity/activity-menu";
 import { useOpenSettings } from "./settings-context";
+import { useShellMemory } from "./shell-memory";
 
 type Menu = "activity" | "user";
 
 export function ShellTopbar() {
   const { account } = useAccount();
+  const memory = useShellMemory();
   const [open, setOpen] = useState<Menu | null>(null);
   const change = (menu: Menu) => (next: boolean) =>
     setOpen((current) => (next ? menu : current === menu ? null : current));
@@ -79,6 +82,33 @@ export function ShellTopbar() {
             />
             <UserMenu open={open === "user"} onOpenChange={change("user")} />
           </>
+        ) : memory ? (
+          // After a full page load, the last shell in this browser stands in until the account loads.
+          <div aria-busy="true" className="flex items-center gap-1">
+            <Button variant="ghost" size="icon" disabled aria-label="Notifications" className="rounded-full disabled:opacity-100">
+              <IconBell aria-hidden="true" />
+            </Button>
+            <Separator
+              orientation="vertical"
+              className="mx-1.5 hidden data-vertical:h-4 data-vertical:self-center md:block"
+            />
+            <Button
+              variant="ghost"
+              disabled
+              aria-label="Account menu"
+              className="gap-2 rounded-full px-1 disabled:opacity-100 md:rounded-md md:pr-2 md:pl-1"
+            >
+              <Avatar className="size-7">
+                <AvatarFallback className="bg-primary/10 text-[11px] font-medium text-primary">
+                  {initials(memory.name)}
+                </AvatarFallback>
+              </Avatar>
+              <span className="hidden max-w-40 truncate text-[13px] font-medium md:inline">
+                {memory.name}
+              </span>
+              <IconChevronDown className="hidden text-muted-foreground md:block" />
+            </Button>
+          </div>
         ) : (
           <div
             role="status"
@@ -128,7 +158,7 @@ function TenderSearch() {
         aria-label="Search tenders"
         className="min-w-0 flex-1 md:max-w-md"
       >
-        <InputGroup className="h-10 bg-background md:h-8 dark:bg-input/30">
+        <InputGroup className="bg-card dark:bg-input/30">
           <InputGroupAddon>
             <IconSearch />
           </InputGroupAddon>
@@ -191,7 +221,7 @@ function UserMenu({
           ref={trigger}
           variant="ghost"
           aria-label="Account menu"
-          className="h-10 gap-2 rounded-full px-1 data-[state=open]:bg-accent md:h-8 md:rounded-md md:pr-2 md:pl-1"
+          className="gap-2 rounded-full px-1 data-[state=open]:bg-accent md:rounded-md md:pr-2 md:pl-1"
         >
           <Avatar className="size-7">
             <AvatarFallback className="bg-primary/10 text-[11px] font-medium text-primary">

@@ -42,9 +42,9 @@ export function BidStageMenu({
             variant={compact ? "ghost" : "outline"}
             size={compact ? "icon-sm" : "sm"}
             className={cn(
-              "h-11 max-w-full cursor-pointer gap-2 disabled:cursor-not-allowed md:h-8",
+              "max-w-full cursor-pointer gap-2 disabled:cursor-not-allowed",
               compact
-                ? "w-10 text-muted-foreground sm:w-8"
+                ? "w-9 text-muted-foreground md:w-7"
                 : bidStateTriggerClass(bid.outcome || bid.stage)
             )}
             disabled={disabled}

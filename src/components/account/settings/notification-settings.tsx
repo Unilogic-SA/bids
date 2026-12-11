@@ -113,7 +113,7 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
           <Alert>
             <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
               <span>Notification settings could not be loaded. Check your connection and retry.</span>
-              <Button size="sm" variant="outline" onClick={() => void load()}>
+              <Button size="sm" onClick={() => void load()}>
                 <IconRefresh />
                 Retry
               </Button>
@@ -173,7 +173,7 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
                   disabled={saving || (!draft.reminders && !draft.briefings)}
                   onValueChange={(value) => set({ leadHours: Number(value) as LeadHours })}
                 >
-                  <SelectTrigger id="notify-lead" className="h-10 w-36 shrink-0 md:h-8">
+                  <SelectTrigger id="notify-lead" className="w-36 shrink-0">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent align="end">

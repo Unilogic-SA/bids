@@ -138,6 +138,8 @@ export type QuoteBidLink = {
   title: string
   tender_no: string | null
   buyer_name: string | null
+  /** When the bid closes (ISO timestamp): the live tender's, else the saved snapshot's. */
+  closing_at?: string | null
   /** Present on the quote's own bid, so the editor can offer to move it. */
   stage?: BidStage
   outcome?: BidOutcome | null
@@ -148,4 +150,4 @@ export type QuoteBidLink = {
 export type QuoteRevision = Pick<Quote, "id" | "revision" | "status" | "issue_date" | "total_cents">
 
 /** A quote as listed on a bid. */
-export type BidQuote = Pick<Quote, "id" | "number" | "revision" | "status" | "issue_date" | "valid_until" | "total_cents">
+export type BidQuote = Pick<Quote, "id" | "number" | "revision" | "status" | "issue_date" | "valid_until" | "total_cents" | "version">

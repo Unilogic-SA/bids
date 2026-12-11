@@ -1,33 +1,32 @@
-import type { Metadata } from "next"
-import Link from "next/link"
-import { notFound } from "next/navigation"
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
-import { BrandMark } from "@/components/brand-logo"
-import { GuideCard, GuideMeta } from "@/components/guide-card"
-import { GuideShareBar } from "@/components/guide-share-bar"
-import { PublicFooter } from "@/components/public-footer"
-import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
-import { Separator } from "@/components/ui/separator"
+import { GuideArticle } from "@/components/guide-article";
+import { PublicFooter } from "@/components/public-footer";
+import { findGuide, GUIDES } from "@/lib/content/guides";
+import { guidePath, guideReadingMinutes } from "@/lib/tenders/guides";
 import {
-  findGuide,
-  formatGuideDate,
-  GUIDES,
-  guidePath,
-  guideReadingMinutes,
-} from "@/lib/tenders/guides"
-import { absoluteUrl, pageMetadata, stringifyJsonLd, SITE_NAME } from "@/lib/seo"
+  absoluteUrl,
+  pageMetadata,
+  stringifyJsonLd,
+  SITE_NAME,
+} from "@/lib/seo";
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return GUIDES.map(({ slug }) => ({ slug }))
+  return GUIDES.map(({ slug }) => ({ slug }));
 }
-export const dynamicParams = false
+export const dynamicParams = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const guide = findGuide((await params).slug)
-  if (!guide) notFound()
-  const base = pageMetadata(guide.title, guide.description, guidePath(guide.slug))
+  const guide = findGuide((await params).slug);
+  if (!guide) notFound();
+  const base = pageMetadata(
+    guide.title,
+    guide.description,
+    guidePath(guide.slug),
+  );
   return {
     ...base,
     authors: [{ name: SITE_NAME, url: absoluteUrl("/about") }],
@@ -39,14 +38,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       authors: [absoluteUrl("/about")],
       section: "Guides",
     },
-  }
+  };
 }
 
 export default async function Page({ params }: Props) {
-  const guide = findGuide((await params).slug)
-  if (!guide) notFound()
-  const path = guidePath(guide.slug)
-  const url = absoluteUrl(path)
+  const guide = findGuide((await params).slug);
+  if (!guide) notFound();
+  const url = absoluteUrl(guidePath(guide.slug));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -58,121 +56,23 @@ export default async function Page({ params }: Props) {
     timeRequired: `PT${guideReadingMinutes(guide)}M`,
     inLanguage: "en-ZA",
     mainEntityOfPage: url,
-    author: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/about") },
+    author: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: absoluteUrl("/about"),
+    },
     publisher: { "@id": `${absoluteUrl("/")}#organization` },
-  }
-  const related = guide.related.flatMap((slug) => findGuide(slug) ?? [])
+  };
+  const related = guide.related.flatMap((slug) => findGuide(slug) ?? []);
 
   return (
     <>
-      <main className="mx-auto w-full max-w-2xl px-4 pt-5 pb-12 md:px-6">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
-        />
-        <SeoBreadcrumbs
-          items={[
-            { name: "Discover", path: "/" },
-            { name: "Guides", path: "/guides" },
-            { name: guide.title, path },
-          ]}
-        />
-
-        <article className="mt-8">
-          <header>
-            <div className="flex items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full border bg-background">
-                <BrandMark className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-medium">{SITE_NAME}</p>
-                <GuideMeta guide={guide} />
-              </div>
-            </div>
-            <h1 className="mt-6 text-2xl font-semibold tracking-tight text-balance md:text-3xl">
-              {guide.title}
-            </h1>
-            <p className="mt-3 text-base leading-7 text-muted-foreground md:text-lg md:leading-8">
-              {guide.answer ?? guide.description}
-            </p>
-          </header>
-
-          <div className="mt-8 space-y-8 text-base leading-7">
-            {guide.sections.map((section) => (
-              <section key={section.title} className="space-y-3">
-                <h2 className="text-xl font-semibold tracking-tight">{section.title}</h2>
-                {section.paragraphs?.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-                {section.steps ? (
-                  <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground">
-                    {section.steps.map((step) => (
-                      <li key={step} className="pl-1">
-                        {step}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </section>
-            ))}
-            {guide.sources?.length ? (
-              <section aria-labelledby="sources-heading" className="space-y-3">
-                <h2 id="sources-heading" className="text-xl font-semibold tracking-tight">
-                  Official sources
-                </h2>
-                <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground [&_a]:underline [&_a]:underline-offset-4">
-                  {guide.sources.map((source) => (
-                    <li key={source.url} className="pl-1">
-                      <a href={source.url} target="_blank" rel="noopener noreferrer">
-                        {source.title}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                {guide.checked ? (
-                  <p className="text-sm text-muted-foreground">
-                    Checked on {formatGuideDate(guide.checked)}.
-                  </p>
-                ) : null}
-              </section>
-            ) : null}
-          </div>
-
-          <footer className="mt-10 space-y-3 text-sm leading-6 text-muted-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">
-            <Separator className="mb-6" />
-            <p>
-              General preparation guidance from OpenBids. The official tender pack sets the
-              requirements of each notice: find the original opportunity and documents on the{" "}
-              <a href="https://www.etenders.gov.za/" target="_blank" rel="noopener noreferrer">
-                National Treasury eTenders portal
-              </a>
-              , and <Link href="/about">read how OpenBids uses official source information</Link>.
-            </p>
-            <p>
-              <Link href="/tenders">Browse current tenders</Link> or{" "}
-              <Link href="/workspace">open your Workspace</Link>.
-            </p>
-          </footer>
-        </article>
-
-        <GuideShareBar title={guide.title} url={url} />
-
-        {related.length ? (
-          <nav aria-labelledby="related-guides" className="mt-6">
-            <h2 id="related-guides" className="text-sm font-semibold">
-              Related guides
-            </h2>
-            <ul className="mt-4 space-y-5">
-              {related.map((item) => (
-                <li key={item.slug}>
-                  <GuideCard guide={item} headingLevel="h3" compact />
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ) : null}
-      </main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
+      />
+      <GuideArticle guide={guide} related={related} url={url} />
       <PublicFooter />
     </>
-  )
+  );
 }

@@ -59,7 +59,7 @@ export function BidQuotes({
     if (!result.ok) return void toast.error(result.message)
     const created = result.quote
     posthog.capture("quote_created", { source: "bid" })
-    setQuotes((current) => [{ id: created.id, number: created.number, revision: created.revision, status: created.status, issue_date: created.issue_date, valid_until: created.valid_until, total_cents: created.total_cents }, ...(Array.isArray(current) ? current : [])])
+    setQuotes((current) => [{ id: created.id, number: created.number, revision: created.revision, status: created.status, issue_date: created.issue_date, valid_until: created.valid_until, total_cents: created.total_cents, version: created.version }, ...(Array.isArray(current) ? current : [])])
     navigate(`/workspace/quotes/${result.quote.id}`)
   }
 
@@ -67,7 +67,7 @@ export function BidQuotes({
     <section id="bid-pricing" className="scroll-mt-4 space-y-3 border-t pt-5" aria-labelledby="bid-pricing-heading">
       <div className="flex items-center justify-between gap-2">
         <h3 id="bid-pricing-heading" className="text-sm font-medium">Pricing</h3>
-        <Button size="sm" variant="outline" className="h-10 sm:h-8" onClick={create} disabled={disabled || creating}>
+        <Button size="sm" onClick={create} disabled={disabled || creating}>
           {creating ? <Spinner /> : <IconPlus />}
           Create quote
         </Button>
@@ -75,7 +75,7 @@ export function BidQuotes({
       {quotes === null ? (
         <Skeleton className="h-8 w-full" />
       ) : quotes === "error" ? (
-        <p className="text-xs text-muted-foreground">Quotes for this bid could not be loaded.</p>
+        <p className="flex min-h-8 items-center text-xs text-muted-foreground">Quotes for this bid could not be loaded.</p>
       ) : quotes.length ? (
         <ul className="divide-y rounded-md border">
           {quotes.map((quote) => (
@@ -101,7 +101,7 @@ export function BidQuotes({
           ))}
         </ul>
       ) : (
-        <p className="text-xs text-muted-foreground">No quote yet. Create one with the buyer and tender already filled in.</p>
+        <p className="flex min-h-8 items-center text-xs text-muted-foreground">No quote yet. Create one with the buyer and tender already filled in.</p>
       )}
     </section>
   )

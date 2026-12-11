@@ -101,7 +101,7 @@ export function SaveBar({
 }) {
   const message = blocked && dirty ? { kind: "error" as const, message: blocked } : dirty && status?.kind !== "error" ? null : status
   return (
-    <footer className="flex shrink-0 items-center gap-3 border-t bg-background px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
+    <footer className="flex shrink-0 items-center gap-3 border-t bg-card px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
       <div className="min-w-0 flex-1 text-xs" aria-live="polite">
         {message?.kind === "error" ? (
           <p role="alert" className="flex items-start gap-1.5 text-destructive">
@@ -118,11 +118,11 @@ export function SaveBar({
         ) : null}
       </div>
       {dirty ? (
-        <Button type="button" variant="ghost" className="h-10 md:h-8" disabled={saving} onClick={onDiscard}>
+        <Button type="button" variant="ghost" disabled={saving} onClick={onDiscard}>
           Discard
         </Button>
       ) : null}
-      <Button type="submit" form={form} className="h-10 md:h-8" disabled={!dirty || saving || Boolean(blocked)}>
+      <Button type="submit" form={form} disabled={!dirty || saving || Boolean(blocked)}>
         {saving ? <Spinner /> : null}
         {saving ? "Saving…" : label}
       </Button>

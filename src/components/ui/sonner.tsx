@@ -6,7 +6,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 
 /**
  * The one app-wide toaster, mounted in the root layout. Toasts sit bottom
- * right on desktop and top centre on phones, clear of the fixed bottom bars.
+ * right on desktop and top centre on phones, above any page bottom bar.
  * Colours come from the theme tokens, so light and dark follow the `.dark`
  * class; the action button uses the brand primary.
  */
@@ -17,6 +17,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       className="toaster group pointer-events-auto"
       position={isMobile ? "top-center" : "bottom-right"}
+      // A page with a bottom bar sets --toast-lift (see globals.css), so toasts sit above it.
+      offset={{ bottom: "calc(24px + var(--toast-lift, 0px))" }}
       duration={5000}
       icons={{
         success: (

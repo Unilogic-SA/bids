@@ -1,13 +1,11 @@
 "use client"
 
-import { IconDotsVertical, IconExternalLink, IconLogout } from "@tabler/icons-react"
-import Link from "next/link"
+import { IconDotsVertical, IconLogout } from "@tabler/icons-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -75,15 +73,6 @@ export function NavUser({
                 </div>
               </div>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem asChild>
-                <Link href="/">
-                  <IconExternalLink />
-                  View public site
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <form action={signOutAdmin}>
               <DropdownMenuItem asChild>

@@ -40,10 +40,10 @@ export function ConfirmDialog({
           </p>
         ) : null}
         <DialogFooter>
-          <Button variant="outline" className="h-10 md:h-8" disabled={pending} onClick={onCancel}>
+          <Button variant="outline" disabled={pending} onClick={onCancel}>
             {cancel}
           </Button>
-          <Button variant="destructive" className="h-10 md:h-8" disabled={pending} onClick={onConfirm}>
+          <Button variant="destructive" disabled={pending} onClick={onConfirm}>
             {pending ? <Spinner /> : null}
             {confirm}
           </Button>

@@ -19,6 +19,28 @@ import { Button } from "@/components/ui/button"
 
 const serverChoice = () => null
 const serverAllowed = () => false
+const PREFERENCES_EVENT = "openbids:analytics-preferences"
+
+/**
+ * "Analytics preferences" as a quiet footer link, once a choice is made. It
+ * reopens the consent card, so nothing floats over the page.
+ */
+export function AnalyticsPreferencesLink({ className }: { className?: string }) {
+  const id = googleMeasurementId(process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID)
+  const choice = useSyncExternalStore(subscribeAnalyticsChoice, analyticsChoice, serverChoice)
+  // The consent card only renders on measured pages, so the link does too.
+  const measured = isMeasurementPage(usePathname())
+  if (!id || choice === null || !measured) return null
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={() => window.dispatchEvent(new Event(PREFERENCES_EVENT))}
+    >
+      Analytics preferences
+    </button>
+  )
+}
 
 export function GoogleAnalytics() {
   const pathname = usePathname()
@@ -29,6 +51,12 @@ export function GoogleAnalytics() {
   const lastMeasuredPath = useRef<string | null>(null)
   const publicPage = isMeasurementPage(pathname)
   const allowed = useSyncExternalStore(subscribeAnalyticsChoice, analyticsAllowed, serverAllowed)
+
+  useEffect(() => {
+    const open = () => setPreferencesOpen(true)
+    window.addEventListener(PREFERENCES_EVENT, open)
+    return () => window.removeEventListener(PREFERENCES_EVENT, open)
+  }, [])
 
   useEffect(() => {
     if (!id) return
@@ -126,7 +154,7 @@ export function GoogleAnalytics() {
             </Button>
             <Button
               size="sm"
-              className="relative min-w-24 overflow-hidden before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:w-1/2 before:animate-shimmer before:bg-linear-to-r before:from-transparent before:via-primary-foreground/35 before:to-transparent motion-reduce:before:hidden"
+              className="min-w-24"
               onClick={() => {
                 setAnalyticsChoice("allowed")
                 setPreferencesOpen(false)
@@ -136,18 +164,7 @@ export function GoogleAnalytics() {
             </Button>
           </div>
         </div>
-      ) : (
-        <div className="fixed right-2 bottom-2 z-40 rounded-md bg-background/90 backdrop-blur">
-          <Button
-            variant="ghost"
-            size="xs"
-            className="text-muted-foreground"
-            onClick={() => setPreferencesOpen(true)}
-          >
-            Analytics preferences
-          </Button>
-        </div>
-      )}
+      ) : null}
       {allowed && (
         <Script
           id="openbids-google-bootstrap"

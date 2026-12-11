@@ -2,7 +2,7 @@
 import { useState, useSyncExternalStore } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
+import { ActionPrompt } from "@/components/action-prompt"
 import { useAccount } from "@/components/account/account-provider"
 import { workspaceLabel } from "@/lib/auth/account-state"
 import { useWorkspace } from "./workspace-provider"
@@ -83,29 +83,19 @@ export function GuestImportPrompt({ compact = false }: { compact?: boolean }) {
       </Button><p className="text-xs text-muted-foreground">Everyone in {name} can see imported bids.</p></div>
     )
   return (
-    <Alert>
-      <AlertTitle>
-        Bring your {count} saved tender{count === 1 ? "" : "s"} into {name}?
-      </AlertTitle>
-      <AlertDescription>
-        <p>
-          These saves are on this device. Everyone in {name} can see imported bids.
-          Existing bids stay as they are.
-        </p>
-        <div className="mt-2 flex gap-2">
-          <Button size="sm" disabled={busy} onClick={() => void importSaved()}>
-            {busy ? "Importing…" : "Import saved tenders"}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={busy}
-            onClick={() => setDismissed(workspace.identity)}
-          >
-            Not now
-          </Button>
-        </div>
-      </AlertDescription>
-    </Alert>
+    <ActionPrompt
+      title={`Bring your ${count} saved tender${count === 1 ? "" : "s"} into ${name}?`}
+      description={`These saves are on this device. Everyone in ${name} can see imported bids. Existing bids stay as they are.`}
+      action={
+        <Button size="sm" disabled={busy} onClick={() => void importSaved()}>
+          {busy ? "Importing…" : "Import saved tenders"}
+        </Button>
+      }
+      dismiss={
+        <Button variant="ghost" size="sm" disabled={busy} onClick={() => setDismissed(workspace.identity)}>
+          Not now
+        </Button>
+      }
+    />
   )
 }

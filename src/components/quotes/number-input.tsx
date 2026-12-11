@@ -56,7 +56,7 @@ export function NumberInput({
           if (event.key === "Enter") event.currentTarget.blur()
           props.onKeyDown?.(event)
         }}
-        className={cn("h-9 text-right tabular-nums sm:h-8", prefix && "pl-6", suffix && "pr-6", inputClassName)}
+        className={cn("text-right tabular-nums", prefix && "pl-6", suffix && "pr-6", inputClassName)}
       />
       {suffix ? <span className="pointer-events-none absolute right-2 text-xs text-muted-foreground">{suffix}</span> : null}
     </div>

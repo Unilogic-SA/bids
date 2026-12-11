@@ -9,6 +9,8 @@ import {
   collectionPath,
 } from "@/lib/tenders/directory"
 import { FOOTER_GUIDES, guidePath } from "@/lib/tenders/guides"
+import { AnalyticsPreferencesLink } from "@/components/google-analytics"
+import { copy } from "@/lib/content/copy"
 
 const LINKS = [
   ["/tenders", "Browse tenders"],
@@ -44,43 +46,81 @@ const DIRECTORY = [
 ]
 
 const linkClass = "text-xs text-muted-foreground transition-colors hover:text-foreground"
+const SIGNED_IN_LINKS = [
+  ["/about", "About"],
+  ["/privacy", "Privacy"],
+  ["/terms", "Terms"],
+] as const
 
+/** One group's links; under 640px each group folds behind a closed <details>. */
+function DirectoryLinks({ id, links }: { id: string; links: readonly (readonly [string, string])[] }) {
+  return (
+    <ul aria-labelledby={id} className="flex flex-col gap-1.5">
+      {links.map(([href, label]) => (
+        <li key={href}>
+          <Link href={href} className={linkClass}>
+            {label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/**
+ * Signed-in pages (the shell hint on <html>, set before first paint) get one
+ * line: About, Privacy, Terms. Signed-out visitors get the tender directory,
+ * which folds into three closed toggles on phones.
+ */
 export function PublicFooter() {
   return (
     <footer className="mt-auto w-full border-t">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 md:px-6">
+      <div className="mx-auto hidden w-full max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-4 md:px-6 [html[data-shell=app]_&]:flex">
+        <nav aria-label="About OpenBids" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {SIGNED_IN_LINKS.map(([href, label]) => (
+            <Link key={href} href={href} className={linkClass}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <AnalyticsPreferencesLink className={linkClass} />
+      </div>
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 md:px-6 [html[data-shell=app]_&]:hidden">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <BrandLogo animated />
+          <BrandLogo />
           <nav aria-label="Public resources" className="flex flex-wrap items-center gap-x-5 gap-y-2">
             {LINKS.map(([href, label]) => (
               <Link key={href} href={href} className={linkClass}>
                 {label}
               </Link>
             ))}
+            <AnalyticsPreferencesLink className={linkClass} />
           </nav>
         </div>
-        <nav aria-label="Tender directory" className="grid gap-6 sm:grid-cols-3">
+        <nav aria-label="Tender directory" className="hidden gap-6 sm:grid sm:grid-cols-3">
           {DIRECTORY.map((group) => (
             <div key={group.id} className="flex flex-col gap-2">
               <h2 id={`footer-${group.id}`} className="text-xs font-medium text-foreground">
                 {group.label}
               </h2>
-              <ul aria-labelledby={`footer-${group.id}`} className="flex flex-col gap-1.5">
-                {group.links.map(([href, label]) => (
-                  <li key={href}>
-                    <Link href={href} className={linkClass}>
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <DirectoryLinks id={`footer-${group.id}`} links={group.links} />
             </div>
           ))}
         </nav>
-        <p className="text-xs text-muted-foreground">
-          Independent public tender discovery. Not affiliated with National Treasury or the issuing
-          buyers.
-        </p>
+        <nav aria-label="Tender directory" className="-my-2 divide-y sm:hidden">
+          {DIRECTORY.map((group) => (
+            <details key={group.id} className="group py-2">
+              <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between text-xs font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                <span id={`footer-phone-${group.id}`}>{group.label}</span>
+                <span aria-hidden="true" className="text-muted-foreground group-open:rotate-45">+</span>
+              </summary>
+              <div className="pt-1 pb-2">
+                <DirectoryLinks id={`footer-phone-${group.id}`} links={group.links} />
+              </div>
+            </details>
+          ))}
+        </nav>
+        <p className="text-xs text-muted-foreground">{copy("footer.tagline")}</p>
       </div>
     </footer>
   )

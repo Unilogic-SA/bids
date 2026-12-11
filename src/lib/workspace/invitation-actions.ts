@@ -2,13 +2,16 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { getTrustedAuthOrigin } from "@/lib/auth/redirects";
 import {
   selectWorkspaceCookie,
   SELECTED_WORKSPACE_COOKIE,
   workspaceCookieOptions,
 } from "@/lib/auth/workspace-selection";
-import { sendWorkspaceInvitation } from "@/lib/email/workspace-invitation";
+import {
+  removeMemberAs,
+  revokeInvitationAs,
+  sendInvitationAs,
+} from "./management";
 import {
   verifiedWorkspaceActor,
   readWorkspaceMembers,
@@ -18,7 +21,6 @@ import { invitationsEnabled } from "./invitation-configuration";
 import {
   invitationEmailSchema,
   invitationIdSchema,
-  invitationToken,
   hashInvitationToken,
 } from "./invitation-validation";
 import {
@@ -60,62 +62,13 @@ export async function inviteWorkspaceMember(
     return failure("Enter a valid email address.");
   try {
     const { user } = await verifiedWorkspaceActor();
-    const origin = getTrustedAuthOrigin();
-    const { token, hash } = invitationToken();
-    const service = createServiceRoleClient();
-    const { data, error } = await service.rpc("prepare_workspace_invitation", {
-      p_actor_id: user.id,
-      p_company_id: companyId,
-      p_email: parsed.data,
-      p_token_hash: hash,
-      p_invitation_id: invitationId || null,
-    });
-    if (error) {
-      const message =
-        error.code === "23505"
-          ? "This person is already a member."
-          : error.code === "54000"
-            ? "This workspace has reached its invitation limit. Cancel an invitation or try later."
-            : error.code === "P0001"
-              ? "Wait one minute before sending another invitation to this email."
-              : error.code === "42501"
-                ? "Only the workspace owner can invite people."
-                : "Invitation could not be created. Refresh and retry.";
-      return failure(message);
-    }
-    const invite = data as {
-      id: string;
-      email: string;
-      sendVersion: number;
-      workspaceName: string;
-      inviterName: string;
-    };
-    const outcome = await sendWorkspaceInvitation({
-      ...invite,
-      url: `${origin}/join/${invite.id}#token=${token}`,
-    });
-    const recorded = await service.rpc("record_workspace_invitation_send", {
-      p_id: invite.id,
-      p_send_version: invite.sendVersion,
-      p_status: outcome.status,
-      p_provider_id: outcome.providerId || null,
-      p_error_code: outcome.code || null,
-    });
-    if (recorded.error || !recorded.data)
-      return failure(
-        "The send could not be confirmed. Refresh invitations before resending after one minute.",
-      );
-    return outcome.status === "sent"
-      ? {
-          ok: true,
-          message:
-            "Invitation sent. They can review and accept it from their email.",
-        }
-      : failure(
-          outcome.status === "unknown"
-            ? "The send could not be confirmed. Resend after one minute if needed."
-            : "The invitation email could not be sent. Resend after one minute.",
-        );
+    return await sendInvitationAs(
+      createServiceRoleClient(),
+      user.id,
+      companyId,
+      parsed.data,
+      invitationId,
+    );
   } catch {
     return failure(
       "Invitation could not be sent. Refresh invitations before retrying.",
@@ -134,11 +87,13 @@ export async function cancelWorkspaceInvitation(
     return failure();
   try {
     const { user } = await verifiedWorkspaceActor();
-    const { error } = await createServiceRoleClient().rpc(
-      "revoke_workspace_invitation",
-      { p_actor_id: user.id, p_company_id: companyId, p_id: invitationId },
+    const revoked = await revokeInvitationAs(
+      createServiceRoleClient(),
+      user.id,
+      companyId,
+      invitationId,
     );
-    return error ? failure() : { ok: true, message: "Invitation cancelled." };
+    return revoked ? { ok: true, message: "Invitation cancelled." } : failure();
   } catch {
     return failure();
   }
@@ -153,11 +108,13 @@ export async function removeWorkspaceMember(
     return failure();
   try {
     const { user } = await verifiedWorkspaceActor();
-    const { error } = await createServiceRoleClient().rpc(
-      "remove_workspace_member",
-      { p_actor_id: user.id, p_company_id: companyId, p_user_id: userId },
+    const removed = await removeMemberAs(
+      createServiceRoleClient(),
+      user.id,
+      companyId,
+      userId,
     );
-    if (error)
+    if (!removed)
       return failure("This member could not be removed. Refresh and retry.");
     if (user.id === userId)
       (await cookies()).set(SELECTED_WORKSPACE_COOKIE, "", {

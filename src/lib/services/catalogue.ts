@@ -5,6 +5,7 @@
  * Kept free of React so server actions, the sitemap and guides can import it.
  * `icon` names a Tabler icon; `src/components/services/service-icon.tsx` maps it.
  */
+import { formatWholeRands } from "../quotes/pricing"
 
 export const SERVICE_GROUPS = [
   {
@@ -225,10 +226,9 @@ export function servicesInGroup(group: ServiceGroupId) {
   return SERVICES.filter((service) => service.group === group)
 }
 
-/** What a card shows: "R550", "R1,750", "Free" or "Quote". */
+/** What a card shows: "R550", "R1 750", "Free" or "Quote" (whole rands, as on quotes). */
 export function servicePriceLabel(price: ServicePrice) {
   if (price === "free") return "Free"
   if (price === "quote") return "Quote"
-  // Comma thousands, as on the cards and in emails, whatever the runtime locale.
-  return `R${String(Math.round(price)).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`
+  return formatWholeRands(Math.round(price) * 100)
 }

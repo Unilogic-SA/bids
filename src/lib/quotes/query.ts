@@ -146,7 +146,9 @@ export async function readQuote(client: QuotesClient, id: string): Promise<Quote
 
 type BidRow = { id: string; tender_ocid: string; tender_snapshot: Record<string, unknown> | null; stage?: string; outcome?: string | null; version?: number }
 
-function bidLink(row: BidRow, source?: WorkspaceTitleSource): QuoteBidLink {
+type BidSource = WorkspaceTitleSource & { closing_at: string | null }
+
+function bidLink(row: BidRow, source?: BidSource): QuoteBidLink {
   const snapshot = row.tender_snapshot || {}
   const text = (key: string) => (typeof snapshot[key] === "string" && (snapshot[key] as string).trim()) || null
   // The board's title: the tender's description when the tender is still
@@ -157,6 +159,8 @@ function bidLink(row: BidRow, source?: WorkspaceTitleSource): QuoteBidLink {
     title,
     tender_no: text("tender_no"),
     buyer_name: text("buyer_name"),
+    // Same order as create_workspace_quote: the live tender has extensions.
+    closing_at: source ? source.closing_at : text("closing_at"),
     ...(row.stage ? { stage: row.stage as BidStage, outcome: (row.outcome ?? null) as BidOutcome | null, version: Number(row.version) } : {})
   }
 }
@@ -164,10 +168,10 @@ function bidLink(row: BidRow, source?: WorkspaceTitleSource): QuoteBidLink {
 /** Bid links with the same descriptive titles the board shows. */
 async function bidLinks(client: QuotesClient, rows: BidRow[]): Promise<QuoteBidLink[]> {
   const ids = Array.from(new Set(rows.map((row) => row.tender_ocid))).slice(0, 200)
-  let sources: WorkspaceTitleSource[] = []
+  let sources: BidSource[] = []
   if (ids.length) {
-    const { data, error } = await client.supabase.from("tenders").select("ocid,bid_description,title_snippet,title").in("ocid", ids).limit(200)
-    if (!error) sources = (data || []) as WorkspaceTitleSource[]
+    const { data, error } = await client.supabase.from("tenders").select("ocid,bid_description,title_snippet,title,closing_at").in("ocid", ids).limit(200)
+    if (!error) sources = (data || []) as BidSource[]
   }
   const byOcid = new Map(sources.map((source) => [source.ocid, source]))
   return rows.map((row) => bidLink(row, byOcid.get(row.tender_ocid)))
@@ -208,21 +212,21 @@ export async function readQuoteContext(client: QuotesClient, quote: Quote) {
 export async function readBidQuotes(client: QuotesClient, bidId: string): Promise<BidQuote[]> {
   const { data, error } = await client.supabase
     .from("workspace_quotes")
-    .select("id,number,revision,status,issue_date,valid_until,total_cents")
+    .select("id,number,revision,status,issue_date,valid_until,total_cents,version")
     .eq("company_id", client.companyId)
     .eq("workspace_bid_id", bidId)
     .order("number", { ascending: false })
     .order("revision", { ascending: false })
     .limit(50)
   if (error) throw new Error("Quotes could not be loaded")
-  return (data || []).map((row) => ({ ...row, number: Number(row.number), revision: Number(row.revision), total_cents: Number(row.total_cents) })) as BidQuote[]
+  return (data || []).map((row) => ({ ...row, number: Number(row.number), revision: Number(row.revision), total_cents: Number(row.total_cents), version: Number(row.version) })) as BidQuote[]
 }
 
 /** The latest quote on each bid, for chips on the board and list. */
 export async function readBidQuoteMap(client: QuotesClient): Promise<Record<string, BidQuote>> {
   const { data, error } = await client.supabase
     .from("workspace_quotes")
-    .select("id,number,revision,status,issue_date,valid_until,total_cents,workspace_bid_id")
+    .select("id,number,revision,status,issue_date,valid_until,total_cents,version,workspace_bid_id")
     .eq("company_id", client.companyId)
     .not("workspace_bid_id", "is", null)
     .order("number", { ascending: false })
@@ -233,7 +237,7 @@ export async function readBidQuoteMap(client: QuotesClient): Promise<Record<stri
   for (const row of data || []) {
     const bid = row.workspace_bid_id as string
     if (map[bid]) continue
-    map[bid] = { id: row.id, number: Number(row.number), revision: Number(row.revision), status: row.status, issue_date: row.issue_date, valid_until: row.valid_until, total_cents: Number(row.total_cents) } as BidQuote
+    map[bid] = { id: row.id, number: Number(row.number), revision: Number(row.revision), status: row.status, issue_date: row.issue_date, valid_until: row.valid_until, total_cents: Number(row.total_cents), version: Number(row.version) } as BidQuote
   }
   return map
 }

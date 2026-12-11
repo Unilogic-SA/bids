@@ -1,6 +1,7 @@
 "use client"
 import Link from "next/link"
 import { PageTrail } from "@/components/navigation/page-trail"
+import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
 import { unstable_isUnrecognizedActionError, useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
@@ -64,6 +65,7 @@ import { canonicalLine, sameValue } from "@/lib/quotes/lines"
 import { customerQuote } from "@/lib/quotes/pdf"
 import { formatPercent, formatRands, isLowMargin, parsePercent, priceLine, quoteTotals, type PricingRules } from "@/lib/quotes/pricing"
 import { formatQuoteDate, isExpired, quoteFileName, quoteLabel } from "@/lib/quotes/presentation"
+import { DateInput } from "@/components/date-input"
 import { looksLikeEmail, quoteReadiness } from "@/lib/quotes/readiness"
 import { quoteExpiry } from "@/lib/quotes/expiry"
 import {
@@ -134,22 +136,30 @@ function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspa
 
   if (state === null)
     return (
-      <div className="space-y-5" aria-busy="true">
+      <div aria-busy="true">
         <span className="sr-only" role="status">Loading quote…</span>
-        <Skeleton className="h-8 w-64" />
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <Skeleton className="h-96 w-full" />
-          <Skeleton className="h-64 w-full" />
+        <div className="border-b">
+          <div className={cn(PAGE_CONTAINER, "space-y-4 py-6 md:py-8")}>
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-8 w-64 md:h-9" />
+          </div>
         </div>
+        <PageBody>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <Skeleton className="h-96 w-full" />
+            <Skeleton className="h-64 w-full" />
+          </div>
+        </PageBody>
       </div>
     )
   if (state === "missing" || state === "error")
     return (
+      <PageBody className="py-8">
       <Alert>
         <AlertDescription>
           {state === "missing" ? "This quote was not found. It may have been deleted." : "This quote could not be loaded."}
           {state === "error" ? (
-            <Button size="sm" variant="outline" className="ml-2" onClick={() => { setState(null); setRetry((value) => value + 1) }}>
+            <Button size="sm" className="ml-2" onClick={() => { setState(null); setRetry((value) => value + 1) }}>
               Retry
             </Button>
           ) : (
@@ -159,6 +169,7 @@ function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspa
           )}
         </AlertDescription>
       </Alert>
+      </PageBody>
     )
   return <QuoteEditor companyId={companyId} initial={state.quote} profile={state.profile} initialClients={state.clients} revisions={state.revisions} initialBid={state.bid} />
 }
@@ -410,7 +421,7 @@ function QuoteEditor({
   // a move back to draft. The database enforces the same rule.
   const locked = draft.status !== "draft"
   const nextStep = draft.status === "draft" ? "send" : draft.status === "sent" ? "outcome" : null
-  const readiness = useMemo(() => quoteReadiness(draft, profile), [draft, profile])
+  const readiness = useMemo(() => quoteReadiness(draft, profile, undefined, bid?.closing_at ?? null), [draft, profile, bid?.closing_at])
   const pdfReadiness = useMemo(() => ({ ...readiness, warnings: readiness.warnings.filter((issue) => issue.id !== "email") }), [readiness])
 
   /** Change the status and save it now, not on the autosave timer. */
@@ -478,58 +489,40 @@ function QuoteEditor({
   const newer = revisions.find((item) => item.revision === latestRevision && item.revision > draft.revision)
 
   return (
-    <div className="space-y-5 pb-24 lg:pb-0">
-      <div className="space-y-3">
-        <PageTrail
-          items={[
-            { name: "Quotes", path: "/workspace/quotes" },
-            { name: `Quote ${quoteLabel(draft)}`, path: `/workspace/quotes/${draft.id}` },
-          ]}
-          beforeLeave={leave}
-        />
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 className="text-2xl font-semibold tracking-tight tabular-nums">Quote {quoteLabel(draft)}</h1>
-            <QuoteStatusBadge status={draft.status} expired={expired} />
-            {expiry?.tone === "warning" ? <span className="text-xs font-medium text-warning">{expiry.text}</span> : null}
-            {revisions.length > 1 ? (
-              <Select value={draft.id} onValueChange={(id) => void go(`/workspace/quotes/${id}`)}>
-                <SelectTrigger size="sm" className="h-9 w-auto cursor-pointer sm:h-7" aria-label="Revisions of this quote">
-                  <IconVersions />
-                  <SelectValue>Revision {draft.revision} of {latestRevision}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {revisions.map((item) => (
-                    <SelectItem key={item.id} value={item.id} className="cursor-pointer">
-                      {item.revision === 1 ? "Original" : `Revision ${item.revision}`} · {formatQuoteDate(item.issue_date)} · {formatRands(item.total_cents)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : null}
+    <>
+      <PageHeader
+        trail={
+          <PageTrail
+            items={[
+              { name: "Quotes", path: "/workspace/quotes" },
+              { name: `Quote ${quoteLabel(draft)}`, path: `/workspace/quotes/${draft.id}` },
+            ]}
+            beforeLeave={leave}
+          />
+        }
+        title={<span className="tabular-nums">Quote {quoteLabel(draft)}</span>}
+        actions={
+          <>
             <SaveIndicator state={saveState} onRetry={() => {
               stuck.current = false
               void save()
             }} />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               size="sm"
               variant={preview ? "secondary" : "ghost"}
               aria-pressed={preview}
-              className="h-10 sm:h-8"
               onClick={() => setPreview((value) => !value)}
             >
               {preview ? <IconPencil /> : <IconEye />}
               {preview ? (locked ? "Back to the quote" : "Back to editing") : "Customer view"}
             </Button>
-            <Button type="button" size="sm" variant={nextStep ? "outline" : "default"} className="hidden h-8 lg:inline-flex" onClick={requestPdf} disabled={busy === "pdf"}>
+            <Button type="button" size="sm" className="hidden lg:inline-flex" onClick={requestPdf} disabled={busy === "pdf"}>
               {busy === "pdf" ? <Spinner /> : <IconDownload />}
               Download PDF
             </Button>
             {nextStep === "send" ? (
-              <Button type="button" size="sm" className="hidden h-8 lg:inline-flex" onClick={() => setStatus("sent")} disabled={busy !== null}>
+              <Button type="button" size="sm" className="hidden lg:inline-flex" onClick={() => setStatus("sent")} disabled={busy !== null}>
                 <IconSend />
                 Mark as sent
               </Button>
@@ -538,7 +531,7 @@ function QuoteEditor({
             ) : null}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button type="button" size="icon-sm" variant="ghost" className="size-10 sm:size-8" aria-label="More quote actions">
+                <Button type="button" size="icon-sm" variant="ghost" aria-label="More quote actions">
                   <IconDots />
                 </Button>
               </DropdownMenuTrigger>
@@ -575,9 +568,30 @@ function QuoteEditor({
                 ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
-          </div>
+          </>
+        }
+      >
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <QuoteStatusBadge status={draft.status} expired={expired} />
+            {expiry?.tone === "warning" ? <span className="text-xs font-medium text-warning">{expiry.text}</span> : null}
+            {revisions.length > 1 ? (
+              <Select value={draft.id} onValueChange={(id) => void go(`/workspace/quotes/${id}`)}>
+                <SelectTrigger size="sm" className="w-auto cursor-pointer" aria-label="Revisions of this quote">
+                  <IconVersions />
+                  <SelectValue>Revision {draft.revision} of {latestRevision}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {revisions.map((item) => (
+                    <SelectItem key={item.id} value={item.id} className="cursor-pointer">
+                      {item.revision === 1 ? "Original" : `Revision ${item.revision}`} · {formatQuoteDate(item.issue_date)} · {formatRands(item.total_cents)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : null}
         </div>
-      </div>
+      </PageHeader>
+      <PageBody className="lg:pb-10">
 
       {saveState === "conflict" ? (
         <Alert>
@@ -586,7 +600,7 @@ function QuoteEditor({
             {conflict ? (
               <>
                 <Button size="sm" onClick={() => resolveConflict(true)}>Keep my edits</Button>
-                <Button size="sm" variant="outline" onClick={() => resolveConflict(false)}>Use their version</Button>
+                <Button size="sm" onClick={() => resolveConflict(false)}>Use their version</Button>
               </>
             ) : (
               <Button size="sm" variant="outline" onClick={() => resolveConflict(false)}>Back to quotes</Button>
@@ -598,7 +612,7 @@ function QuoteEditor({
         <Alert>
           <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span>This is an earlier version. Revision {newer.revision} is the latest.</span>
-            <Button asChild size="sm" variant="outline">
+            <Button asChild size="sm">
               <Link
                 href={`/workspace/quotes/${newer.id}`}
                 onClick={(event) => {
@@ -620,7 +634,7 @@ function QuoteEditor({
               {saved.sent_at ? ` on ${formatQuoteDate(saved.sent_at)}` : ""}. Prices and lines are locked so they match what the client has.
             </span>
             <span className="flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" onClick={revise} disabled={busy !== null}>
+              <Button size="sm" onClick={revise} disabled={busy !== null}>
                 {busy === "revise" ? <Spinner /> : <IconVersions />}
                 New revision
               </Button>
@@ -634,7 +648,7 @@ function QuoteEditor({
                 <span className="text-muted-foreground">
                   The bid is still at {STAGE_LABELS[bid.stage]}.
                 </span>
-                <Button size="sm" variant="outline" onClick={syncBid} disabled={busy !== null}>
+                <Button size="sm" onClick={syncBid} disabled={busy !== null}>
                   {busy === "bid" ? <Spinner /> : <IconArrowRight />}
                   {bidStep === "won" ? "Record bid as won" : "Mark bid as submitted"}
                 </Button>
@@ -647,7 +661,7 @@ function QuoteEditor({
         <Alert>
           <AlertDescription>
             Your business details and logo are not set, so the From block will be empty.
-            <Button size="sm" variant="outline" className="ml-3" onClick={(event) => openSettings("quotes", event.currentTarget)}>
+            <Button size="sm" className="ml-3" onClick={(event) => openSettings("quotes", event.currentTarget)}>
               Quote settings
             </Button>
           </AlertDescription>
@@ -668,7 +682,7 @@ function QuoteEditor({
                 <fieldset disabled={locked} className={cn("grid gap-4 md:grid-cols-2", READ_ONLY)}>
                   <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-name">Client</Label>
-                    <Input id="client-name" value={draft.client_name} maxLength={200} onChange={(event) => change("client_name", event.target.value)} className="h-10 sm:h-8" placeholder="Organisation name" autoComplete="off" />
+                    <Input id="client-name" value={draft.client_name} maxLength={200} onChange={(event) => change("client_name", event.target.value)} placeholder="Organisation name" autoComplete="off" />
                     {locked ? null : <ClientPicker
                       companyId={companyId}
                       clients={clients}
@@ -690,7 +704,6 @@ function QuoteEditor({
                       maxLength={254}
                       aria-invalid={draft.client_email.trim() !== "" && !looksLikeEmail(draft.client_email) ? true : undefined}
                       onChange={(event) => change("client_email", event.target.value)}
-                      className="h-10 sm:h-8"
                     />
                   </div>
                   <div className="grid content-start gap-1.5">
@@ -705,22 +718,20 @@ function QuoteEditor({
                     <div className="grid grid-cols-2 gap-3">
                       <div className="grid gap-1.5">
                         <Label htmlFor="issue-date">Date</Label>
-                        <Input
+                        <DateInput
                           id="issue-date"
-                          type="date"
                           required
                           value={draft.issue_date}
-                          onChange={(event) => {
-                            if (!event.target.value) return
-                            change("issue_date", event.target.value)
-                            if (draft.valid_until && draft.valid_until < event.target.value) change("valid_until", event.target.value)
+                          onValueChange={(value) => {
+                            if (!value) return
+                            change("issue_date", value)
+                            if (draft.valid_until && draft.valid_until < value) change("valid_until", value)
                           }}
-                          className="h-10 sm:h-8"
                         />
                       </div>
                       <div className="grid gap-1.5">
                         <Label htmlFor="valid-until">Valid until</Label>
-                        <Input id="valid-until" type="date" min={draft.issue_date} value={draft.valid_until ?? ""} onChange={(event) => change("valid_until", event.target.value || null)} className="h-10 sm:h-8" />
+                        <DateInput id="valid-until" min={draft.issue_date} value={draft.valid_until ?? ""} placeholder="No end date" onValueChange={(value) => change("valid_until", value || null)} />
                       </div>
                     </div>
                   </div>
@@ -798,23 +809,24 @@ function QuoteEditor({
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur lg:hidden">
+      {/* Sticky inside the content column, so it never covers the sidebar. */}
+      <div data-bottom-bar className="sticky bottom-0 z-20 -mx-4 -mb-6 flex items-center justify-between gap-3 border-t bg-card/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:hidden">
         <div className="min-w-0 text-xs">
           <p className="font-semibold tabular-nums text-sm">{formatRands(totals.totalCents)}</p>
           <p className="text-muted-foreground">{preview ? "Customer view" : `Margin ${formatPercent(totals.marginPercent)}`}</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button size="sm" variant={nextStep ? "outline" : "default"} className="h-10" onClick={requestPdf} disabled={busy === "pdf"}>
+          <Button size="sm" onClick={requestPdf} disabled={busy === "pdf"}>
             {busy === "pdf" ? <Spinner /> : <IconDownload />}
             PDF
           </Button>
           {nextStep === "send" ? (
-            <Button size="sm" className="h-10" onClick={() => setStatus("sent")} disabled={busy !== null}>
+            <Button size="sm" onClick={() => setStatus("sent")} disabled={busy !== null}>
               <IconSend />
               Mark as sent
             </Button>
           ) : nextStep === "outcome" ? (
-            <OutcomeMenu onPick={setStatus} disabled={busy !== null} className="h-10" />
+            <OutcomeMenu onPick={setStatus} disabled={busy !== null} />
           ) : null}
         </div>
       </div>
@@ -839,7 +851,6 @@ function QuoteEditor({
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmDraft(false)}>Cancel</Button>
             <Button
-              variant="outline"
               onClick={() => {
                 setConfirmDraft(false)
                 void revise()
@@ -880,18 +891,24 @@ function QuoteEditor({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+      </PageBody>
+    </>
   )
 }
 
 /** Keeps locked fields readable: disabled, but not faded. */
 
 /** The next step for a sent quote: record what the client decided. */
+/**
+ * A native date picker that reads "12 Dec 2026" instead of the browser's
+ * numeric format. The formatted date sits over the input; while the field has
+ * focus the native value shows, so typing a date still works.
+ */
 function OutcomeMenu({ onPick, disabled, className }: { onPick: (status: QuoteStatus) => void; disabled: boolean; className?: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" size="sm" className={cn("h-8", className)} disabled={disabled}>
+        <Button type="button" size="sm" className={cn(className)} disabled={disabled}>
           Record outcome
           <IconChevronDown />
         </Button>
@@ -922,7 +939,7 @@ function SaveIndicator({ state, onRetry }: { state: SaveState; onRetry: () => vo
     return (
       <span role="status" className="flex items-center gap-2 text-xs text-destructive">
         Not saved
-        <Button size="sm" variant="outline" className="h-7" onClick={onRetry}>Retry</Button>
+        <Button size="sm" onClick={onRetry}>Retry</Button>
       </span>
     )
   return (
@@ -1018,7 +1035,7 @@ function ApplyMarkup({ open, onOpenChange, onApply }: { open: boolean; onOpenCha
           <div className="grid gap-2">
             <Label htmlFor="apply-markup">Markup on cost</Label>
             <div className="relative">
-              <Input id="apply-markup" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} className="h-10 pr-7 text-right tabular-nums sm:h-8" autoFocus />
+              <Input id="apply-markup" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} className="pr-7 text-right tabular-nums" autoFocus />
               <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
             </div>
           </div>

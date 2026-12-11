@@ -40,7 +40,7 @@ export function MyServiceRequests() {
   if (!userId || !requests.length) return null
 
   return (
-    <section aria-labelledby="my-requests-heading" className="mx-auto mb-8 max-w-3xl rounded-xl border bg-card p-4">
+    <section aria-labelledby="my-requests-heading" className="mb-6 max-w-3xl rounded-xl border bg-card p-4">
       <h2 id="my-requests-heading" className="text-sm font-semibold">
         Your requests
       </h2>

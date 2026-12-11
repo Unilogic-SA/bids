@@ -1,14 +1,16 @@
 "use client"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { normalizeTenderTitle } from "@/lib/tenders/presentation"
 import { groupMyTodos, type MyTodo, type MyTodos } from "@/lib/workspace/my-todos"
 import { listMyTodos, setTodoDone } from "@/lib/workspace/todo-actions"
-import { dueLabel, isOverdue } from "@/lib/workspace/todo-dates"
+import { dueLabel, initials, isOverdue } from "@/lib/workspace/todo-dates"
+import type { TodoMember } from "@/lib/workspace/todos"
 import { cn } from "@/lib/utils"
 
 type State = { key: string; data: MyTodos | null; failed: boolean }
@@ -75,14 +77,20 @@ const FADE_MS = 1200
 export function MyTodosView({
   companyId,
   todos,
+  members = null,
   now,
   onOpenBid,
+  onShowBids,
   onChanged
 }: {
   companyId: string
   todos: MyTodosState
+  /** People in the workspace, for the assignee's avatar; null while they load. */
+  members?: TodoMember[] | null
   now: number
   onOpenBid: (bidId: string) => void
+  /** Back to the Bids tab, from the empty state. */
+  onShowBids: () => void
   onChanged: () => void
 }) {
   const [ticked, setTicked] = useState<Set<string>>(() => new Set())
@@ -156,7 +164,7 @@ export function MyTodosView({
     return (
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm text-muted-foreground">Your to-dos couldn’t be loaded.</p>
-        <Button size="sm" variant="outline" className="h-11 md:h-8" onClick={() => void todos.reload()}>
+        <Button size="sm" onClick={() => void todos.reload()}>
           Retry
         </Button>
       </div>
@@ -164,10 +172,18 @@ export function MyTodosView({
   const data = todos.data!
   if (!data.items.length)
     return (
-      <Empty className="items-start justify-start px-0 py-8 text-left">
+      <Empty className="items-start justify-start gap-3 px-0 py-8 text-left">
         <EmptyHeader className="max-w-md items-start">
           <EmptyTitle>{data.solo ? "No open to-dos" : "Nothing assigned to you"}</EmptyTitle>
+          <EmptyDescription>
+            {data.solo ? "Add to-dos on a bid and they show up here." : "To-dos assigned to you on any bid show up here."}
+          </EmptyDescription>
         </EmptyHeader>
+        <EmptyContent className="flex-row items-start">
+          <Button size="sm" onClick={onShowBids}>
+            Open a bid
+          </Button>
+        </EmptyContent>
       </Empty>
     )
   return (
@@ -191,7 +207,7 @@ export function MyTodosView({
                 <li
                   key={item.id}
                   className={cn(
-                    "flex min-w-0 items-start gap-1 pr-3 transition-opacity duration-700",
+                    "flex min-w-0 items-start gap-1 pr-3",
                     done && "opacity-40"
                   )}
                 >
@@ -207,14 +223,23 @@ export function MyTodosView({
                   </label>
                   <div className="min-w-0 flex-1 py-2.5">
                     <p className={cn("text-sm break-words", done && "line-through")}>{item.label}</p>
-                    <button
+                    <Button
                       type="button"
-                      className="mt-0.5 block max-w-full truncate text-left text-xs text-muted-foreground underline-offset-2 hover:underline"
+                      variant="link"
+                      className="mt-0.5 block h-auto max-w-full truncate p-0 text-left text-xs font-normal text-muted-foreground max-md:h-auto"
                       onClick={() => onOpenBid(item.bid_id)}
                     >
                       {title}
-                    </button>
+                    </Button>
                   </div>
+                  {(() => {
+                    const assignee = item.assignee_id ? members?.find((member) => member.id === item.assignee_id) : null
+                    return assignee ? (
+                      <Avatar size="sm" className="mt-2 shrink-0" title={`Assigned to ${assignee.name}`}>
+                        <AvatarFallback aria-label={`Assigned to ${assignee.name}`}>{initials(assignee.name)}</AvatarFallback>
+                      </Avatar>
+                    ) : null
+                  })()}
                   {item.due_on ? (
                     <span
                       className={cn(

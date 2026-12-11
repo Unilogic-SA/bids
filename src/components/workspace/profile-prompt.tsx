@@ -3,7 +3,7 @@
 // The gentle "later" half of email-only sign-up: accounts start with just an
 // email, so ask for a name once the visitor is already in their workspace.
 import { useState, useSyncExternalStore } from "react"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { ActionPrompt } from "@/components/action-prompt"
 import { Button } from "@/components/ui/button"
 import { useAccount } from "@/components/account/account-provider"
 import { useOpenSettings } from "@/components/app-shell/settings-context"
@@ -30,15 +30,11 @@ export function ProfilePrompt() {
     try { window.localStorage.setItem(key(account.status === "signed-in" ? account.user.id : ""), "1") } catch { /* Hidden for this visit only. */ }
   }
   return (
-    <Alert>
-      <AlertTitle>Add your name</AlertTitle>
-      <AlertDescription>
-        <p>Teammates see it on bids, quotes and activity. It takes a few seconds.</p>
-        <div className="mt-2 flex gap-2">
-          <Button size="sm" onClick={(event) => openSettings("profile", event.currentTarget)}>Add name</Button>
-          <Button size="sm" variant="ghost" onClick={dismiss}>Not now</Button>
-        </div>
-      </AlertDescription>
-    </Alert>
+    <ActionPrompt
+      title="Add your name"
+      description="Teammates see it on bids, quotes and activity. It takes a few seconds."
+      action={<Button size="sm" onClick={(event) => openSettings("profile", event.currentTarget)}>Add name</Button>}
+      dismiss={<Button size="sm" variant="ghost" onClick={dismiss}>Not now</Button>}
+    />
   )
 }

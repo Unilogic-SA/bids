@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { IconArrowDown, IconArrowUp, IconCopy, IconDots, IconLock, IconPlus, IconTrash } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
@@ -54,11 +54,18 @@ export function newLine(rules: PricingRules): QuoteLine {
 export const READ_ONLY =
   "m-0 min-w-0 border-0 p-0 [&_:is(input,textarea):disabled]:cursor-default [&_:is(input,textarea):disabled]:bg-transparent [&_:is(input,textarea):disabled]:opacity-100"
 
-/** Below md (the Drawer breakpoint in useIsMobile). */
-const isPhone = () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches
+/**
+ * The lines switch on the card's own width, not the screen's: below 50rem the
+ * table's fixed columns (41rem with gaps) leave the item too little room (a
+ * tablet, or a laptop with the sidebar open), so lines show as rows that open
+ * in a drawer. The widest editor gives the card 55.5rem, so desktops with room
+ * get the table.
+ */
+const TABLE_MIN_WIDTH = 50 * 16
 
 // Amount fits "R 100 000 000,00". Cost and markup sit together as the internal pair.
-const GRID = "md:grid-cols-[minmax(0,1fr)_4.5rem_7.5rem_6.5rem_7.5rem_8.5rem_2rem]"
+// The item takes whatever width is left.
+const GRID = "grid-cols-[minmax(0,1fr)_4.5rem_7.5rem_6.5rem_7.5rem_8.5rem_2rem]"
 
 export function QuoteLines({
   lines,
@@ -75,6 +82,14 @@ export function QuoteLines({
   onChange: (lines: QuoteLine[]) => void
 }) {
   const [openId, setOpenId] = useState<string | null>(null)
+  const container = useRef<HTMLDivElement>(null)
+  // A line added in the table gets focus once it has rendered.
+  const focusId = useRef<string | null>(null)
+  useEffect(() => {
+    if (!focusId.current) return
+    container.current?.querySelector<HTMLInputElement>(`[data-line-item="${focusId.current}"]`)?.focus()
+    focusId.current = null
+  }, [lines])
   const update = (id: string, patch: Partial<QuoteLine>) =>
     onChange(lines.map((line) => (line.id === id ? priceLine({ ...line, ...patch }, rules) : line)))
   const move = (index: number, by: number) => {
@@ -92,26 +107,28 @@ export function QuoteLines({
   const add = () => {
     const line = newLine(rules)
     onChange([...lines, line])
-    // On a phone the new line opens straight in its drawer.
-    if (isPhone()) setOpenId(line.id)
+    // As rows, the new line opens straight in its drawer; in the table, its Item field takes focus.
+    if ((container.current?.offsetWidth ?? 0) < TABLE_MIN_WIDTH) setOpenId(line.id)
+    else focusId.current = line.id
   }
   const openIndex = lines.findIndex((line) => line.id === openId)
   const openLine = openIndex === -1 ? null : lines[openIndex]
   const empty = <p className="px-3 py-6 text-sm text-muted-foreground">Add the first line: what you are quoting, the supplier&rsquo;s unit cost and the quantity.</p>
 
   return (
-    <div className="space-y-3">
-      {/* Phone: one tappable row per line; its fields open in a drawer. */}
-      <div className="rounded-lg border md:hidden">
+    <div ref={container} className="@container/lines space-y-3">
+      {/* Narrow card: one tappable row per line; its fields open in a drawer. */}
+      <div className="rounded-lg border @min-[50rem]/lines:hidden">
         {lines.length === 0 ? empty : null}
         <ol className="divide-y">
           {lines.map((line, index) => {
             const row = lineRowSummary(line, lowMarginPercent)
             return (
               <li key={line.id}>
-                <button
+                <Button
                   type="button"
-                  className="flex w-full cursor-pointer items-start justify-between gap-3 px-3 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  variant="ghost"
+                  className="h-auto w-full cursor-pointer items-start justify-between gap-3 rounded-none px-3 py-3 text-left font-normal whitespace-normal max-md:h-auto"
                   aria-label={`Line ${index + 1}: ${row.name}, ${row.amount}. ${readOnly ? "View" : "Edit"} line`}
                   aria-haspopup="dialog"
                   onClick={() => setOpenId(line.id)}
@@ -124,22 +141,23 @@ export function QuoteLines({
                     <span className="block whitespace-nowrap text-sm font-medium tabular-nums">{row.amount}</span>
                     {row.low ? <span className="block text-xs font-medium text-warning">Low margin</span> : null}
                   </span>
-                </button>
+                </Button>
               </li>
             )
           })}
         </ol>
       </div>
-      <fieldset disabled={readOnly} className={cn(READ_ONLY, "hidden md:block")}>
+      <fieldset disabled={readOnly} className={cn(READ_ONLY, "hidden @min-[50rem]/lines:block")}>
       <div className="rounded-lg border">
-        <div className={cn("sticky top-12 z-10 hidden gap-2 rounded-t-lg border-b bg-muted px-3 py-2 text-xs text-muted-foreground md:grid", GRID)}>
+        <div className={cn("sticky top-12 z-10 grid gap-2 rounded-t-lg border-b bg-card px-3 py-2 text-xs text-muted-foreground", GRID)}>
           <span>Item</span>
           <span className="text-right">Qty</span>
-          <span className="-my-1 -mr-1 flex items-center justify-between gap-1 rounded-l-md bg-background/70 py-1 pl-2 pr-1" title="Internal: never printed on the PDF">
+          <span className="flex items-center justify-end gap-1" title="Internal: never printed on the PDF">
             <IconLock aria-hidden="true" className="size-3 shrink-0" />
             Unit cost
           </span>
-          <span className="-my-1 -ml-1 rounded-r-md bg-background/70 py-1 pl-1 pr-0 text-right" title="Internal: never printed on the PDF">
+          <span className="flex items-center justify-end gap-1 text-right" title="Internal: never printed on the PDF">
+            <IconLock aria-hidden="true" className="size-3 shrink-0" />
             Markup
             <span className="sr-only"> (unit cost and markup are internal, not on the PDF)</span>
           </span>
@@ -152,9 +170,9 @@ export function QuoteLines({
           {lines.map((line, index) => {
             const label = line.item.trim() || `line ${index + 1}`
             return (
-              <li key={line.id} className={cn("grid grid-cols-2 gap-x-3 gap-y-2 px-3 py-3 md:items-start md:gap-x-2", GRID)} aria-label={`Line ${index + 1}`}>
-                <LineFields line={line} label={label} rules={rules} lowMarginPercent={lowMarginPercent} readOnly={readOnly} update={(patch) => update(line.id, patch)} />
-                <div className={cn("flex items-end justify-end md:items-start", readOnly && "invisible")}>
+              <li key={line.id} className={cn("grid items-start gap-x-2 gap-y-2 px-3 py-3", GRID)} aria-label={`Line ${index + 1}`}>
+                <LineFields layout="row" line={line} label={label} rules={rules} lowMarginPercent={lowMarginPercent} readOnly={readOnly} update={(patch) => update(line.id, patch)} />
+                <div className={cn("flex items-start justify-end", readOnly && "invisible")}>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button type="button" size="icon-sm" variant="ghost" aria-label={`Actions for ${label}`}>
@@ -189,7 +207,7 @@ export function QuoteLines({
       </div>
       </fieldset>
       {readOnly ? null : (
-        <Button type="button" size="sm" variant="outline" disabled={lines.length >= 100} onClick={add}>
+        <Button type="button" disabled={lines.length >= 100} onClick={add}>
           <IconPlus />
           Add line
         </Button>
@@ -256,7 +274,7 @@ export function LineDrawerBody({
         <DrawerDescription>{readOnly ? "This quote is locked, so its lines can't change." : "Changes save automatically."}</DrawerDescription>
       </DrawerHeader>
       <fieldset disabled={readOnly} className={cn(READ_ONLY, "flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pb-3")}>
-        <LineFields line={line} label={label} rules={rules} lowMarginPercent={lowMarginPercent} readOnly={readOnly} update={update} />
+        <LineFields layout="stack" line={line} label={label} rules={rules} lowMarginPercent={lowMarginPercent} readOnly={readOnly} update={update} />
       </fieldset>
       {readOnly ? null : (
         <div className="grid grid-cols-2 gap-2 border-t px-4 pt-3">
@@ -287,8 +305,9 @@ export function LineDrawerBody({
   )
 }
 
-/** The cells of one line: a desktop grid row, or a phone drawer column. */
+/** The cells of one line: a table row (labels for screen readers only), or a drawer column. */
 function LineFields({
+  layout,
   line,
   label,
   rules,
@@ -296,6 +315,7 @@ function LineFields({
   readOnly,
   update
 }: {
+  layout: "row" | "stack"
   line: QuoteLine
   label: string
   rules: PricingRules
@@ -303,12 +323,13 @@ function LineFields({
   readOnly: boolean
   update: (patch: Partial<QuoteLine>) => void
 }) {
+  const row = layout === "row"
   const tier = tierIndex(line.unit_cost_cents, rules.markup_tiers)
   const low = isLowMargin(line, lowMarginPercent)
   return (
     <>
       <ItemCell line={line} label={label} readOnly={readOnly} onChange={update} />
-      <Field label="Qty">
+      <LineField hiddenLabel={row} label="Qty">
         <NumberInput
           aria-label={`Quantity for ${label}`}
           value={line.quantity}
@@ -316,8 +337,8 @@ function LineFields({
           parse={parseQuantity}
           onCommit={(quantity) => update({ quantity })}
         />
-      </Field>
-      <Field label="Unit cost" internal>
+      </LineField>
+      <LineField hiddenLabel={row} label="Unit cost" internal>
         <NumberInput
           aria-label={`Supplier unit cost for ${label}, not printed`}
           prefix="R"
@@ -327,8 +348,8 @@ function LineFields({
           onCommit={(cents) => update({ unit_cost_cents: cents })}
           inputClassName="bg-muted/40"
         />
-      </Field>
-      <Field label="Markup" internal>
+      </LineField>
+      <LineField hiddenLabel={row} label="Markup" internal>
         <NumberInput
           aria-label={`Markup for ${label}, not printed`}
           suffix="%"
@@ -345,19 +366,20 @@ function LineFields({
             <>
               <span>{line.pricing === "markup" ? "Manual" : "From price"}</span>
               {readOnly ? null : (
-                <button
+                <Button
                   type="button"
-                  className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-chart-1"
+                  variant="link"
+                  className="h-auto p-0 text-xs dark:text-chart-1 max-md:h-auto"
                   onClick={() => update({ pricing: "tier" })}
                 >
                   Reset<span className="sr-only"> {label} to the tier markup</span>
-                </button>
+                </Button>
               )}
             </>
           )}
         </p>
-      </Field>
-      <Field label="Unit price">
+      </LineField>
+      <LineField hiddenLabel={row} label="Unit price">
         <NumberInput
           aria-label={`Unit price for ${label}`}
           prefix="R"
@@ -368,10 +390,10 @@ function LineFields({
         />
         {low ? <p className="text-right text-xs font-medium text-warning">Low margin</p> : null}
         {!readOnly && line.unit_cost_cents === 0 && line.unit_price_cents > 0 ? <p className="text-right text-xs text-muted-foreground">No cost entered</p> : null}
-      </Field>
-      <Field label="Amount">
-        <p className="flex h-9 items-center justify-end whitespace-nowrap text-sm font-medium tabular-nums sm:h-8">{formatRands(lineAmount(line.quantity, line.unit_price_cents))}</p>
-      </Field>
+      </LineField>
+      <LineField hiddenLabel={row} label="Amount">
+        <p className="flex h-7 items-center justify-end whitespace-nowrap text-sm font-medium tabular-nums max-md:h-9">{formatRands(lineAmount(line.quantity, line.unit_price_cents))}</p>
+      </LineField>
     </>
   )
 }
@@ -384,15 +406,16 @@ function ItemCell({ line, label, readOnly, onChange }: { line: QuoteLine; label:
   const supplier = showSupplier || Boolean(line.supplier)
   const unnamed = !readOnly && !line.item.trim() && (line.unit_cost_cents > 0 || line.unit_price_cents > 0)
   return (
-    <div className="col-span-2 grid content-start gap-1.5 md:col-span-1">
+    <div className="grid min-w-0 content-start gap-1.5">
       <Input
+        data-line-item={line.id}
         aria-label={`Item for ${label}`}
         aria-invalid={unnamed || undefined}
         placeholder="Item"
         value={line.item}
         maxLength={300}
         onChange={(event) => onChange({ item: event.target.value })}
-        className="h-9 font-medium sm:h-8"
+        className="font-medium"
       />
       {unnamed ? <p className="text-xs text-destructive">Name this line. It prints on the quote.</p> : null}
       {description ? (
@@ -417,20 +440,20 @@ function ItemCell({ line, label, readOnly, onChange }: { line: QuoteLine; label:
             maxLength={200}
             autoFocus={showSupplier && !line.supplier}
             onChange={(event) => onChange({ supplier: event.target.value || undefined })}
-            className="h-8 bg-muted/40 pl-6 text-xs sm:h-7"
+            className="bg-muted/40 pl-6 text-xs"
           />
         </div>
       ) : null}
       {readOnly || (description && supplier) ? null : (
         <div className="flex flex-wrap gap-x-3">
           {description ? null : (
-            <Button type="button" variant="link" size="sm" className="h-7 px-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowDescription(true)}>
+            <Button type="button" variant="link" size="sm" className="px-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowDescription(true)}>
               <IconPlus />
               Description
             </Button>
           )}
           {supplier ? null : (
-            <Button type="button" variant="link" size="sm" className="h-7 px-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowSupplier(true)}>
+            <Button type="button" variant="link" size="sm" className="px-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => setShowSupplier(true)}>
               <IconPlus />
               Supplier note
             </Button>
@@ -441,10 +464,10 @@ function ItemCell({ line, label, readOnly, onChange }: { line: QuoteLine; label:
   )
 }
 
-function Field({ label, internal = false, children }: { label: string; internal?: boolean; children: React.ReactNode }) {
+function LineField({ label, internal = false, hiddenLabel, children }: { label: string; internal?: boolean; hiddenLabel: boolean; children: React.ReactNode }) {
   return (
     <div className="grid min-w-0 gap-1">
-      <span className="flex items-center gap-1 text-xs text-muted-foreground md:sr-only">
+      <span className={cn("flex items-center gap-1 text-xs text-muted-foreground", hiddenLabel && "sr-only")}>
         {internal ? <IconLock aria-hidden="true" className="size-3" /> : null}
         {label}
         {internal ? <span className="sr-only"> (internal, not printed)</span> : null}

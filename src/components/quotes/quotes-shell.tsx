@@ -1,6 +1,8 @@
 "use client"
 import Link from "next/link"
-import type { ReactNode } from "react"
+import type { ComponentProps, ReactNode } from "react"
+import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
+import { cn } from "@/lib/utils"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
@@ -12,10 +14,19 @@ import { workspaceLabel } from "@/lib/auth/account-state"
 
 export function QuotesSkeleton() {
   return (
-    <main className="mx-auto w-full space-y-5 px-4 py-6 md:px-6" aria-busy="true">
+    <main className="w-full min-w-0" aria-busy="true">
       <span className="sr-only" role="status">Loading quotes…</span>
-      <Skeleton className="h-8 w-56" />
-      <Skeleton className="h-8 w-full max-w-md" />
+      <div className="border-b">
+        <div className={cn(PAGE_CONTAINER, "flex flex-col gap-3 py-6 sm:flex-row sm:items-start sm:justify-between sm:gap-6 md:py-8")}>
+          <Skeleton className="h-8 w-40 md:h-9" />
+          <div className="flex gap-2">
+            <Skeleton className="h-7 w-32 max-md:h-9" />
+            <Skeleton className="h-7 w-28 max-md:h-9" />
+          </div>
+        </div>
+      </div>
+      <PageBody>
+      <Skeleton className="h-7 w-full max-w-md max-md:h-9" />
       <div className="divide-y border-y md:rounded-lg md:border" aria-hidden="true">
         {[1, 2, 3].map((value) => (
           <div key={value} className="space-y-3 px-3 py-4">
@@ -24,6 +35,7 @@ export function QuotesSkeleton() {
           </div>
         ))}
       </div>
+      </PageBody>
     </main>
   )
 }
@@ -44,11 +56,11 @@ export function QuotesShell({
   if (account.status === "loading") return <QuotesSkeleton />
   if (account.status === "unavailable")
     return (
-      <main className="mx-auto w-full px-4 py-8 md:px-6">
+      <main className={cn(PAGE_CONTAINER, "py-8")}>
         <Alert>
           <AlertDescription>
             {account.message}
-            <Button className="ml-3" size="sm" variant="outline" onClick={() => refreshAccount()}>
+            <Button className="ml-3" size="sm" onClick={() => refreshAccount()}>
               Retry account
             </Button>
           </AlertDescription>
@@ -57,7 +69,7 @@ export function QuotesShell({
     )
   if (account.status === "signed-out")
     return (
-      <main className="mx-auto w-full px-4 py-8 md:px-6">
+      <main className={cn(PAGE_CONTAINER, "py-8")}>
         <Empty className="items-start justify-start gap-3 px-0 text-left">
           <EmptyHeader className="max-w-xl items-start gap-2">
             <EmptyTitle className="text-2xl font-semibold">Quotes</EmptyTitle>
@@ -73,7 +85,7 @@ export function QuotesShell({
     )
   if (!account.workspace.quotesEnabled)
     return (
-      <main className="mx-auto w-full px-4 py-8 md:px-6">
+      <main className={cn(PAGE_CONTAINER, "py-8")}>
         <Empty className="items-start justify-start gap-3 px-0 text-left">
           <EmptyHeader className="max-w-xl items-start gap-2">
             <EmptyTitle className="text-2xl font-semibold">Quotes are not available here</EmptyTitle>
@@ -82,7 +94,7 @@ export function QuotesShell({
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="flex-row flex-wrap items-start">
-            <Button asChild variant="outline">
+            <Button asChild>
               <Link href="/workspace">Go to bids</Link>
             </Button>
           </EmptyContent>
@@ -91,7 +103,7 @@ export function QuotesShell({
     )
   return (
     <TooltipProvider delayDuration={250}>
-      <main inert={workspace.switching} className="mx-auto w-full min-w-0 space-y-5 px-4 py-6 md:px-6">
+      <main inert={workspace.switching} className="w-full min-w-0">
         {children({
           companyId: account.workspace.id,
           workspaceName: workspaceLabel(account.workspace.name),
@@ -102,11 +114,7 @@ export function QuotesShell({
   )
 }
 
-export function QuotesHeading({ title, actions }: { title: string; actions?: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-      <h1 className="min-w-0 wrap-anywhere text-2xl font-semibold tracking-tight">{title}</h1>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
-    </div>
-  )
+/** The quote pages' header: the shared page header band. */
+export function QuotesHeading(props: ComponentProps<typeof PageHeader>) {
+  return <PageHeader {...props} />
 }

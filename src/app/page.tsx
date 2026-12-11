@@ -1,14 +1,14 @@
+import Link from "next/link"
 import { PublicFooter } from "@/components/public-footer"
 import { Suspense } from "react"
 import { DiscoverResultsSkeleton } from "@/components/discover-skeleton"
-import { IconFileSearch } from "@tabler/icons-react"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 
 import { ListingFilterIsland, MobileListingControls } from "@/components/listing-filter-island"
 import { ListingResultCount } from "@/components/listing-result-count"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+import { Button } from "@/components/ui/button"
 import {
   Pagination,
   PaginationContent,
@@ -31,6 +31,7 @@ import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, stringifyJsonLd, pageMetadata
 import { TENDER_TYPE_FILTERS } from "@/lib/tenders/filters"
 import { buildTenderPath } from "@/lib/tenders/format"
 import type { TenderListingItem } from "@/lib/tenders/types"
+import { copy } from "@/lib/content/copy"
 
 export const dynamic = "force-dynamic"
 
@@ -88,11 +89,10 @@ export default async function Home({ searchParams }: HomeProps) {
       <header className="border-b [html[data-shell=app]_&]:sr-only">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-6 md:px-6 md:py-8">
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            South African public tenders
+            {copy("home.hero.heading")}
           </h1>
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground [html[data-shell=app]_&]:hidden">
-            Open tenders from the National Treasury eTenders portal. Search, check the
-            documents and track your bid through to submission.
+            {copy("home.hero.intro")}
           </p>
         </div>
       </header>
@@ -102,7 +102,7 @@ export default async function Home({ searchParams }: HomeProps) {
       />
       <main className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-5 md:px-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-8 lg:py-6">
         <div className="sticky top-12 z-20 bg-background/95 py-1.5 backdrop-blur lg:hidden">
-          <MobileListingControls key={buildListingHref(filters)} filters={filters} />
+          <MobileListingControls key={buildListingHref(filters)} filters={filters} search />
         </div>
 
         <aside
@@ -137,6 +137,7 @@ async function TenderResults({
         activeFilters={getActiveListingFilters(filters)}
         clearHref={buildClearedListingHref(filters)}
         isFiltered={activeFilterCount > 0}
+        timeZoneNote
         totalCount={listing.totalCount}
       />
 
@@ -170,15 +171,23 @@ async function TenderResults({
           ))}
         </TenderResultList>
       ) : (
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <IconFileSearch />
-              </EmptyMedia>
-              <EmptyTitle>No tenders found</EmptyTitle>
-              <EmptyDescription>No open tenders match the current filters.</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <div className="flex flex-col items-start gap-3 rounded-lg border px-4 py-6">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-sm font-medium">No open tenders match these filters</h2>
+              <p className="text-sm text-muted-foreground">
+                Try another search, or clear the filters to see every open tender.
+              </p>
+            </div>
+            <Button asChild size="sm">
+              <Link
+                data-umami-event="tender_filter_reset"
+                data-umami-event-surface="empty_results"
+                href={buildClearedListingHref(filters)}
+              >
+                Clear filters
+              </Link>
+            </Button>
+          </div>
       )}
 
       {listing.pageCount > 1 ? (

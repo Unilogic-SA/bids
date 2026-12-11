@@ -99,7 +99,7 @@ export function WorkspaceBulkBar({
     <>
       <section
         aria-label="Edit selected tenders"
-        className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-2xl rounded-lg border bg-background p-2 shadow-md sm:px-3"
+        className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-2xl rounded-lg border bg-popover p-2 shadow-md sm:px-3"
       >
         <div className="flex items-center gap-2 sm:flex-wrap">
           <span className="shrink-0 text-xs font-medium tabular-nums sm:mr-1" role="status">
@@ -112,7 +112,7 @@ export function WorkspaceBulkBar({
             onValueChange={(value) => setStage(value as BidStage)}
           >
             <SelectTrigger
-              className="h-11 min-w-0 flex-1 md:h-8 sm:w-44 sm:flex-none"
+              className="min-w-0 flex-1 sm:w-44 sm:flex-none"
               aria-label="New stage for selected tenders"
             >
               <SelectValue placeholder="Change bid stage" />
@@ -127,7 +127,7 @@ export function WorkspaceBulkBar({
           </Select>
           <Button
             size="sm"
-            className="size-11 shrink-0 px-0 sm:w-auto sm:px-2.5 md:h-8"
+            className="w-9 shrink-0 px-0 sm:w-auto sm:px-2.5"
             aria-label={
               busy
                 ? "Updating…"
@@ -151,7 +151,7 @@ export function WorkspaceBulkBar({
           <Button
             size="sm"
             variant="ghost"
-            className="size-11 shrink-0 px-0 sm:ml-auto sm:w-auto sm:px-2.5 md:h-8"
+            className="w-9 shrink-0 px-0 sm:ml-auto sm:w-auto sm:px-2.5"
             aria-label="Clear selection"
             disabled={busy}
             onClick={onClear}
@@ -172,7 +172,7 @@ export function WorkspaceBulkBar({
             <Button
               size="sm"
               variant="ghost"
-              className="h-11 text-xs md:h-7"
+              className="text-xs"
               disabled={busy}
               onClick={onDeselectUnavailable}
             >

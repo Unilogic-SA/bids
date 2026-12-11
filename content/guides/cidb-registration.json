@@ -1,0 +1,87 @@
+{
+  "slug": "cidb-registration",
+  "title": "CIDB registration and grading for contractors",
+  "description": "How CIDB contractor registration works, what grades 1 to 9 mean, what you need to apply and what it costs.",
+  "published": "2026-12-11",
+  "updated": "2026-12-11",
+  "answer": "Public sector clients may only award construction contracts to contractors registered with the Construction Industry Development Board (CIDB). Your grade, from 1 to 9, sets the largest contract you can be awarded in a class of works, such as general building (GB) or civil engineering (CE). Grade 1 has no qualifying criteria and you apply for it online.",
+  "sections": [
+    {
+      "title": "Who needs to register",
+      "paragraphs": [
+        "Any contractor can register on the CIDB Register of Contractors. Subcontractors don’t yet need to register. A joint venture doesn’t register, but each partner must be registered in its own right. Home builders, who are regulated by the NHBRC, and labour-only contractors are exempt."
+      ]
+    },
+    {
+      "title": "How grading works",
+      "paragraphs": [
+        "A grade is written as a number and two letters for the class of works, such as 4GB. The CIDB grades you on your track record, which is the largest contract you completed in that class in the last five years, and on your capital, based on the best annual turnover in your last two years of financial statements.",
+        "The largest contract value for each grade is: grade 1, R500 000; grade 2, R1 million; grade 3, R3 million; grade 4, R6 million; grade 5, R10 million; grade 6, R20 million; grade 7, R60 million; grade 8, R200 million; grade 9, no limit."
+      ]
+    },
+    {
+      "title": "What you need",
+      "paragraphs": [
+        "Projects awarded from 1 April 2021 must be on the CIDB Register of Projects before you can use them as track record."
+      ],
+      "steps": [
+        "For grade 1: your business details. There is no track record or turnover requirement.",
+        "For grades 2 to 9, for each project you use as track record: the award letter from the client, a completion certificate, a payment certificate and bank statements.",
+        "For grades 3 to 9: financial statements for the last two years to show turnover and available capital. A financial sponsorship from a third party can count towards capital."
+      ]
+    },
+    {
+      "title": "How to apply",
+      "steps": [
+        "Check which class and grade the tenders you want ask for.",
+        "Use the CIDB grading calculator to see what your turnover and track record support.",
+        "For grade 1, apply online through the CIDB website and pay the admin fee into the CIDB’s bank account.",
+        "For grades 2 to 9, apply through your nearest CIDB provincial office with the supporting documents.",
+        "Once you are registered, check your listing on the CIDB Register of Contractors. The CIDB doesn’t issue certificates, and clients verify your grade online."
+      ]
+    },
+    {
+      "title": "What it costs",
+      "paragraphs": [
+        "Grade 1 has an admin fee of R450 and no annual fee. Higher grades pay an admin fee of R450 or R750 and an annual fee that rises with the grade. The CIDB may change its fees, so check its fee table before you pay. Help from the CIDB’s nine provincial offices is free."
+      ]
+    },
+    {
+      "title": "How long it takes",
+      "paragraphs": [
+        "The CIDB says a grade 1 application takes 48 working hours to process. Grades 2 to 9 take up to 21 working days.",
+        "A grade is valid for three years. After that you apply for renewal, and after six years you must show again that you meet the criteria for your grade."
+      ]
+    },
+    {
+      "title": "Common mistakes",
+      "steps": [
+        "Paying a so-called CIDB agent. The CIDB doesn’t employ or endorse agents, and you remain accountable for everything submitted in your company’s name.",
+        "Registering in a class of works that doesn’t match the tenders you want.",
+        "Using a project awarded after 1 April 2021 that isn’t on the Register of Projects.",
+        "Letting the grade lapse. A contractor that isn’t visible on the register is treated as suspended, lapsed or not registered.",
+        "Overstating track record or turnover. The CIDB removes contractors from the register for misrepresentation."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Overview of the Register of Contractors (CIDB)",
+      "url": "https://www.cidb.org.za/contractors/register-of-contractors/overview/"
+    },
+    {
+      "title": "Requirements for grading (CIDB)",
+      "url": "https://www.cidb.org.za/contractors/register-of-contractors/requirements-for-grading/"
+    },
+    {
+      "title": "Contractors (CIDB)",
+      "url": "https://www.cidb.org.za/contractors/"
+    }
+  ],
+  "checked": "2026-12-11",
+  "serviceSlug": "cidb-grade-1",
+  "related": [
+    "csd-registration",
+    "tender-response-checklist"
+  ]
+}

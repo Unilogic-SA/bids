@@ -33,6 +33,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 import {
   ACTIVITY_CHANGED_EVENT,
+  activityBidHref,
   activityHref,
   activityMessage,
   ago,
@@ -42,6 +43,8 @@ import {
   type ActivityReason,
   type ActivityTone,
 } from "@/lib/activity/types"
+import { workspaceDate } from "@/lib/workspace/presentation"
+import type { WorkspacePage } from "@/lib/workspace/types"
 
 /** The bell only asks for a number; the list loads when it is opened. */
 const COUNT_INTERVAL = 5 * 60_000
@@ -50,6 +53,25 @@ const FOCUS_THROTTLE = 30_000
 const PAGE_SIZE = 20
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void }
+/** An active bid whose closing time has gone by without a recorded submission. */
+type Lapsed = { id: string; title: string; reference: string | null; closingAt: string }
+const LAPSED_PAGE_LIMIT = 10
+
+/**
+ * Active bids come back soonest-closing first, so lapsed ones lead the list.
+ * The activity feed only covers upcoming deadlines; this fills the gap
+ * without a new query.
+ */
+function lapsedBids(page: WorkspacePage, now = Date.now()): Lapsed[] {
+  return page.items
+    .filter((bid) => !bid.archived_at && !bid.outcome && bid.stage !== "submitted" && bid.tender.closing_at && Date.parse(bid.tender.closing_at) < now)
+    .map((bid) => ({
+      id: bid.id,
+      title: bid.tender.title || bid.tender_snapshot.title || "Untitled notice",
+      reference: bid.tender.tender_no || bid.tender_snapshot.tender_no || null,
+      closingAt: bid.tender.closing_at as string,
+    }))
+}
 export function ActivityMenu(props: Props) {
   const { account } = useAccount()
   if (account.status !== "signed-in")
@@ -79,6 +101,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
   const [result, setResult] = useState<{ page: number; data: ActivityPage } | null>(null)
   const [failure, setFailure] = useState<{ page: number; message: string } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const [lapsed, setLapsed] = useState<Lapsed[]>([])
   const alive = useRef(true)
   const locked = useRef(false)
   const sequence = useRef(0)
@@ -115,12 +138,36 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
     [request]
   )
 
+  const loadLapsed = useCallback(
+    async (signal: AbortSignal) => {
+      try {
+        // Soonest-closing first, so keep reading pages only while the last row
+        // has also passed its closing date. Capped so a large workspace stays quick.
+        const found: Lapsed[] = []
+        for (let next = 1, read = 0; next <= LAPSED_PAGE_LIMIT; next++) {
+          const response = await fetch(`/api/workspace?company=${companyId}&state=active&page=${next}`, { cache: "no-store", credentials: "same-origin", signal })
+          if (!response.ok) break
+          const value = (await response.json()) as WorkspacePage
+          found.push(...lapsedBids(value))
+          read += value.items.length
+          const last = value.items.at(-1)?.tender.closing_at
+          if (!value.items.length || read >= value.total || !last || Date.parse(last) >= Date.now()) break
+        }
+        if (alive.current && !signal.aborted) setLapsed(found)
+      } catch {
+        // Lapsed bids are a nudge; the activity list still loads without them.
+      }
+    },
+    [companyId]
+  )
+
   const loadList = useCallback(async () => {
     if (document.visibilityState !== "visible") return
     readRequest.current?.abort()
     const controller = new AbortController()
     readRequest.current = controller
     const id = ++sequence.current
+    if (page === 1) void loadLapsed(controller.signal)
     try {
       const value = (await request(`view=inbox&page=${page}`, controller.signal)) as ActivityPage
       if (!alive.current || id !== sequence.current) return
@@ -139,7 +186,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
             : "Notifications could not be loaded.",
       })
     }
-  }, [page, request])
+  }, [page, request, loadLapsed])
 
   useEffect(() => {
     alive.current = true
@@ -218,6 +265,22 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
   function update(item: ActivityItem, action: ActivityAction) {
     return mutate({ type: "item", bidId: item.bidId, keys: item.reasons.map((reason) => reason.key), action }, item.bidId)
   }
+  async function openBid(href: string) {
+    const current = workspace.accountGuard()
+    try {
+      if (!(await workspace.prepareToLeave())) {
+        setFailure({ page, message: "Your to-dos could not be saved. Retry saving them before opening another bid." })
+        return
+      }
+      if (!alive.current || !current()) return
+      onOpenChange(false)
+      router.push(href)
+    } catch {
+      if (alive.current) setFailure({ page, message: "This bid could not be opened. Please retry." })
+    } finally {
+      workspace.releaseSwitch()
+    }
+  }
   async function review(item: ActivityItem) {
     const current = workspace.accountGuard()
     try {
@@ -240,6 +303,8 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
     openSettings("notifications", trigger.current)
   }
 
+  const listed = new Set(data?.items.map((item) => item.bidId))
+  const passed = lapsed.filter((bid) => !listed.has(bid.id))
   const off = data && !data.preferences.changes && !data.preferences.cancellations && !data.preferences.reminders && !data.preferences.briefings
   const badge = count > 9 ? "9+" : String(count)
   const button = (
@@ -248,7 +313,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
       aria-label={count ? `Notifications, ${count} unread` : "Notifications"}
       variant="ghost"
       size="icon"
-      className="relative size-11 rounded-full data-[state=open]:bg-accent md:size-8"
+      className="relative rounded-full data-[state=open]:bg-accent"
     >
       <IconBell aria-hidden="true" />
       {count > 0 ? (
@@ -281,7 +346,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
         <Button
           size="sm"
           variant="ghost"
-          className="-mr-2 h-10 shrink-0 text-primary hover:text-primary md:h-7 dark:text-chart-1 dark:hover:text-chart-1"
+          className="-mr-2 shrink-0 text-primary hover:text-primary dark:text-chart-1 dark:hover:text-chart-1"
           disabled={Boolean(busy)}
           onClick={() => void mutate({ type: "all", seenAt: data.asOf }, "all")}
         >
@@ -297,7 +362,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
       {error ? (
         <div role="alert" className="flex items-center justify-between gap-3 border-b bg-destructive/5 px-4 py-2.5 text-xs text-destructive">
           <p>{error}</p>
-          <Button size="sm" variant="outline" className="shrink-0" onClick={() => void loadList()}>
+          <Button size="sm" className="shrink-0" onClick={() => void loadList()}>
             Retry
           </Button>
         </div>
@@ -316,6 +381,40 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
           ))}
         </div>
       ) : null}
+      {data && page === 1 && passed.length ? (
+        <section aria-labelledby="lapsed-bids" className="border-b">
+          <h3 id="lapsed-bids" className="px-4 pt-3 pb-1 text-xs font-medium text-muted-foreground">
+            Passed closing date
+          </h3>
+          <ul className="divide-y">
+            {passed.map((bid) => (
+              <li key={bid.id}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={Boolean(busy) || workspace.switching}
+                  onClick={() => void openBid(activityBidHref(bid.id))}
+                  className="h-auto w-full items-start justify-start gap-3 rounded-none px-4 py-3 text-left font-normal whitespace-normal hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-inset disabled:cursor-default disabled:opacity-100 max-md:h-auto"
+                >
+                  <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-md", TONE.destructive)}>
+                    <IconClock aria-hidden="true" />
+                  </span>
+                  <span className="grid min-w-0 flex-1 gap-0.5">
+                    <span className="text-[13px] leading-snug font-semibold">Closed {workspaceDate(bid.closingAt)}</span>
+                    <span className="truncate text-xs text-foreground/80">
+                      {bid.reference ? `${bid.reference} · ${bid.title}` : bid.title}
+                    </span>
+                    <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary dark:text-chart-1">
+                      Confirm submission or archive
+                      <IconArrowRight className="size-3" aria-hidden="true" />
+                    </span>
+                  </span>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {data?.items.length ? (
         <ul className="divide-y">
           {data.items.map((item) => (
@@ -329,7 +428,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
             />
           ))}
         </ul>
-      ) : data && !error ? (
+      ) : data && !error && !(page === 1 && passed.length) ? (
         <Empty className="gap-3 border-0 px-6 py-10">
           <EmptyHeader>
             <EmptyMedia variant="icon">{off ? <IconBellOff /> : <IconChecks />}</EmptyMedia>
@@ -354,7 +453,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
 
   const footer = (
     <div className="flex shrink-0 items-center justify-between gap-2 border-t px-2 py-1.5">
-      <Button size="sm" variant="ghost" className="h-10 text-muted-foreground md:h-7" onClick={settings}>
+      <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={settings}>
         <IconSettings />
         Notification settings
       </Button>
@@ -458,11 +557,12 @@ function Row({
   const subject = item.reference ? `${item.reference} · ${item.title}` : item.title
   return (
     <li className="group/row relative">
-      <button
+      <Button
         type="button"
+        variant="ghost"
         disabled={disabled}
         onClick={onOpen}
-        className="flex w-full gap-3 px-4 py-3.5 text-left transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-inset disabled:cursor-default"
+        className="h-auto w-full items-start justify-start gap-3 rounded-none px-4 py-3.5 text-left font-normal whitespace-normal hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-inset disabled:cursor-default disabled:opacity-100 max-md:h-auto"
       >
         <span className={cn("relative flex size-8 shrink-0 items-center justify-center rounded-md", TONE[message.tone])}>
           <KindIcon reason={lead} tone={message.tone} />
@@ -495,10 +595,10 @@ function Row({
           <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary dark:text-chart-1">
             {pending ? <Spinner className="size-3" /> : null}
             {message.action}
-            <IconArrowRight className="size-3 transition-transform group-hover/row:translate-x-0.5" aria-hidden="true" />
+            <IconArrowRight className="size-3" aria-hidden="true" />
           </span>
         </span>
-      </button>
+      </Button>
       {item.unread ? <span aria-hidden="true" className="pointer-events-none absolute top-[1.35rem] left-1.5 size-1.5 rounded-full bg-primary dark:bg-chart-1" /> : null}
       <Tooltip>
         <TooltipTrigger asChild>
