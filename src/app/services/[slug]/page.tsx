@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { IconCheck } from "@tabler/icons-react"
 
+import { Button } from "@/components/ui/button"
 import { PublicFooter } from "@/components/public-footer"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { ServiceFact } from "@/components/services/service-card"
@@ -67,46 +68,53 @@ export default async function Page({ params }: Props) {
         title={service.name}
         description={service.description}
       >
-        <div className="space-y-2 pt-2">
-          <dl className="flex gap-10">
-            <ServiceFact label="Cost" value={price} large />
-            <ServiceFact label="Time" value={service.turnaround} large />
-          </dl>
-          <p className="text-sm text-muted-foreground">No payment now. We confirm what you need first.</p>
+        <div className="flex flex-col gap-3 pt-1 lg:hidden">
+          <p className="text-sm">
+            <span className="font-semibold tabular-nums">{price}</span>
+            <span className="text-muted-foreground"> · {service.turnaround}</span>
+          </p>
+          <Button asChild className="w-full sm:w-auto sm:self-start">
+            <a href="#request">Request this service</a>
+          </Button>
         </div>
       </PageHeader>
-      <main className={cn(PAGE_CONTAINER, "pt-8 pb-12")}>
-        <article className="max-w-3xl">
+      <main className={cn(PAGE_CONTAINER, "grid gap-10 pt-8 pb-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12")}>
+        <article className="max-w-3xl space-y-10">
           <div className="grid gap-8 sm:grid-cols-2">
             <ServiceList title="What's included" items={service.included} />
             <ServiceList title="What you'll need" items={service.youNeed} />
           </div>
 
-          <section aria-labelledby="how-it-works" className="mt-10 space-y-4">
+          <section aria-labelledby="how-it-works" className="space-y-3">
             <h2 id="how-it-works" className="text-base font-semibold">
               How it works
             </h2>
-            <ol className="grid gap-3 sm:grid-cols-3">
-              {STEPS.map((step, index) => (
-                <li key={step} className="flex gap-3 rounded-xl border p-3 text-sm leading-6">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold tabular-nums">
-                    {index + 1}
-                  </span>
+            <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 marker:font-semibold marker:text-muted-foreground">
+              {STEPS.map((step) => (
+                <li key={step} className="pl-1">
                   {step}
                 </li>
               ))}
             </ol>
           </section>
-          <section id="request" aria-labelledby="request-heading" className="mt-8 scroll-mt-28 rounded-xl border bg-card p-4 sm:p-6">
-            <h2 id="request-heading" className="text-base font-semibold">
-              Request {service.name}
-            </h2>
-            <p className="mt-1 mb-4 text-sm text-muted-foreground">
-              Leave your details and we&rsquo;ll call you to confirm what you need.
-            </p>
-            <ServiceRequestForm slug={service.slug} name={service.name} />
-          </section>
         </article>
+        <aside
+          id="request"
+          aria-labelledby="request-heading"
+          className="scroll-mt-20 rounded-xl border bg-card p-4 sm:p-6 lg:sticky lg:top-16"
+        >
+          <dl className="mb-4 hidden gap-10 lg:flex">
+            <ServiceFact label="Cost" value={price} large />
+            <ServiceFact label="Time" value={service.turnaround} large />
+          </dl>
+          <h2 id="request-heading" className="text-base font-semibold">
+            Request {service.name}
+          </h2>
+          <p className="mt-1 mb-4 text-sm text-muted-foreground">
+            No payment now. Leave your details and we&rsquo;ll call you to confirm what you need.
+          </p>
+          <ServiceRequestForm slug={service.slug} name={service.name} />
+        </aside>
       </main>
       <PublicFooter />
     </>

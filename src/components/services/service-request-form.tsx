@@ -149,6 +149,7 @@ export function ServiceRequestForm({ slug, name }: { slug: string; name: string 
 
   const fieldError = (field: ServiceRequestField) => (result && !result.ok ? result.fields?.[field] : undefined)
   const formError = result && !result.ok && !Object.keys(result.fields ?? {}).length ? result.message : null
+  // Fields stay usable while the account loads; only sending waits for it.
   const busy = pending || account.status === "loading"
 
   return (
@@ -157,7 +158,7 @@ export function ServiceRequestForm({ slug, name }: { slug: string; name: string 
       <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <FieldGroup className="gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField id="name" label="Your name" autoComplete="name" required value={values.name} error={fieldError("name")} disabled={busy} onChange={change} />
+          <TextField id="name" label="Your name" autoComplete="name" required value={values.name} error={fieldError("name")} disabled={pending} onChange={change} />
           <TextField
             id="phone"
             label="Phone or WhatsApp"
@@ -168,11 +169,11 @@ export function ServiceRequestForm({ slug, name }: { slug: string; name: string 
             required
             value={values.phone}
             error={fieldError("phone")}
-            disabled={busy}
+            disabled={pending}
             onChange={change}
           />
         </div>
-        <TextField id="company" label="Company name" optional autoComplete="organization" value={values.company} error={fieldError("company")} disabled={busy} onChange={change} />
+        <TextField id="company" label="Company name" optional autoComplete="organization" value={values.company} error={fieldError("company")} disabled={pending} onChange={change} />
         <Field data-invalid={Boolean(fieldError("note"))}>
           <FieldLabel htmlFor="service-request-note">
             Anything we should know? <span className="font-normal text-muted-foreground">(optional)</span>
@@ -182,7 +183,7 @@ export function ServiceRequestForm({ slug, name }: { slug: string; name: string 
             rows={3}
             maxLength={2000}
             value={values.note}
-            disabled={busy}
+            disabled={pending}
             aria-invalid={Boolean(fieldError("note"))}
             onChange={(event) => change("note", event.target.value)}
             className="min-h-20 bg-background"
