@@ -2,11 +2,9 @@
   "slug": "csd-registration",
   "title": "How to register on the Central Supplier Database (CSD)",
   "description": "Register your business on National Treasury’s Central Supplier Database for free, get your MAAA supplier number and keep your details current.",
-  "answer": "The Central Supplier Database (CSD) is National Treasury’s list of suppliers that government buyers use to check who they are dealing with. You register yourself online at secure.csd.gov.za, and registration is free. When you submit, you get a supplier number that starts with MAAA, which bid forms such as SBD 1 ask for.",
   "published": "2026-12-11",
   "updated": "2026-12-11",
-  "checked": "2026-12-11",
-  "serviceSlug": "csd-registration",
+  "answer": "The Central Supplier Database (CSD) is National Treasury’s list of suppliers that government buyers use to check who they are dealing with. You register yourself online at secure.csd.gov.za, and registration is free. When you submit, you get a supplier number that starts with MAAA, which bid forms such as SBD 1 ask for.",
   "sections": [
     {
       "title": "What you need",
@@ -22,15 +20,15 @@
     },
     {
       "title": "How to register",
+      "paragraphs": [
+        "After you submit, the CSD checks your details with SARS, CIPC, Home Affairs and National Treasury’s list of restricted suppliers. One registration covers all government buyers, so you don’t register separately with each department or municipality."
+      ],
       "steps": [
         "Register as a user on secure.csd.gov.za and log in.",
         "Add your business as a supplier and choose the right supplier type, such as a private company or a sole proprietor.",
         "Fill in the identification, contact, address, bank, tax, ownership and commodity sections.",
         "Check the bank details before you save them. The system sends a one-time PIN to confirm this step.",
         "Submit the registration to get your MAAA supplier number."
-      ],
-      "paragraphs": [
-        "After you submit, the CSD checks your details with SARS, CIPC, Home Affairs and National Treasury’s list of restricted suppliers. One registration covers all government buyers, so you don’t register separately with each department or municipality."
       ]
     },
     {
@@ -47,13 +45,13 @@
     },
     {
       "title": "Common mistakes",
+      "paragraphs": [
+        "If you get stuck, National Treasury’s CSD help desk is at Csd@treasury.gov.za or 012 406 9222."
+      ],
       "steps": [
         "Typing the account holder name differently from the bank confirmation letter. The CSD then can’t verify the account against your business.",
         "Registering with an email address or cellphone number that someone else controls. You need both to log in and update your details later.",
         "Letting the profile go out of date. Buyers read your CSD report when they evaluate a bid, so update your address, directors, bank and tax details when they change."
-      ],
-      "paragraphs": [
-        "If you get stuck, National Treasury’s CSD help desk is at Csd@treasury.gov.za or 012 406 9222."
       ]
     }
   ],
@@ -75,6 +73,8 @@
       "url": "https://secure.csd.gov.za/"
     }
   ],
+  "checked": "2026-12-11",
+  "serviceSlug": "csd-registration",
   "related": [
     "tax-compliance-status-pin",
     "sbd-forms"

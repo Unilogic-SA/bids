@@ -1,0 +1,407 @@
+"use client"
+
+import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from "@tabler/icons-react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useState, useTransition } from "react"
+
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { Textarea } from "@/components/ui/textarea"
+import { discardGuideDraft, saveGuide, unpublishGuide } from "@/lib/content/guide-actions"
+import type { GuideForm } from "@/lib/content/guide-form"
+import { GUIDE_LIMITS } from "@/lib/content/guide-schema"
+import { publishContent } from "@/lib/content/publish-actions"
+
+type Option = { slug: string; title: string }
+
+export type GuideEditorProps = {
+  originalSlug: string | null
+  initial: GuideForm
+  isLive: boolean
+  hasDraft: boolean
+  publishing: boolean
+  canPublish: boolean
+  guides: Option[]
+  services: Option[]
+}
+
+const field = "text-base md:text-sm"
+
+export function GuideEditor(props: GuideEditorProps) {
+  const router = useRouter()
+  const [form, setForm] = useState<GuideForm>(props.initial)
+  const [problems, setProblems] = useState<Record<string, string>>({})
+  const [message, setMessage] = useState("")
+  const [notice, setNotice] = useState("")
+  const [pending, startTransition] = useTransition()
+  const locked = props.publishing || pending
+  const dirty = JSON.stringify(form) !== JSON.stringify(props.initial)
+
+  const update = (patch: Partial<GuideForm>) => setForm((current) => ({ ...current, ...patch }))
+  const updateSection = (index: number, patch: Partial<GuideForm["sections"][number]>) =>
+    update({ sections: form.sections.map((section, at) => (at === index ? { ...section, ...patch } : section)) })
+
+  const run = (work: () => Promise<boolean>) => {
+    setMessage("")
+    setNotice("")
+    startTransition(async () => {
+      if (await work()) router.refresh()
+    })
+  }
+
+  const save = (andPublish: boolean) =>
+    run(async () => {
+      setProblems({})
+      let slug = props.originalSlug
+      if (dirty || !props.originalSlug) {
+        const result = await saveGuide({ originalSlug: props.originalSlug, form })
+        if (!result.ok) {
+          setMessage(result.message)
+          if ("problems" in result && result.problems) setProblems(result.problems)
+          return false
+        }
+        slug = result.slug
+      }
+      if (andPublish) {
+        const published = await publishContent({})
+        if (!published.ok) {
+          setMessage(published.message)
+          return true
+        }
+        setNotice("Publishing. It should be live in about 6 to 8 minutes. Follow it on the Publish page.")
+      } else {
+        setNotice("Saved. It goes live when you publish.")
+      }
+      if (slug && slug !== props.originalSlug) {
+        router.replace(`/admin/content/guides/${slug}`)
+        return false
+      }
+      return true
+    })
+
+  const problem = (path: string) => problems[path] ?? null
+  const help = (path: string, text?: string) => {
+    const issue = problem(path)
+    return issue ? <p className="text-xs text-destructive">{issue}</p> : text ? <p className="text-xs text-muted-foreground">{text}</p> : null
+  }
+
+  return (
+    <form
+      className="flex flex-col gap-8"
+      onSubmit={(event) => {
+        event.preventDefault()
+        save(false)
+      }}
+    >
+      <fieldset disabled={locked} className="flex flex-col gap-5">
+        <TextField id="guide-title" label="Title" value={form.title} max={GUIDE_LIMITS.title} onChange={(title) => update({ title })} help={help("title")} />
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="guide-slug">Address</Label>
+          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+            <span className="shrink-0">/guides/</span>
+            <Input id="guide-slug" className={field} value={form.slug} disabled={props.isLive || locked} onChange={(event) => update({ slug: event.target.value })} />
+          </div>
+          {help("slug", props.isLive ? "This guide is live, so its address stays the same." : "Lowercase words joined by hyphens. It locks once the guide is live.")}
+        </div>
+        <TextField id="guide-description" label="Description" multiline value={form.description} max={GUIDE_LIMITS.description} onChange={(description) => update({ description })} help={help("description", "Shown in search results and on the guides list.")} />
+        <TextField id="guide-answer" label="Short answer (optional)" multiline value={form.answer} max={GUIDE_LIMITS.answer} onChange={(answer) => update({ answer })} help={help("answer", "Two or three sentences shown under the title instead of the description.")} />
+      </fieldset>
+
+      <fieldset disabled={locked} className="flex flex-col gap-6">
+        <legend className="mb-2 text-lg font-semibold">Sections</legend>
+        {help("sections")}
+        {form.sections.map((section, index) => (
+          <div key={index} className="flex flex-col gap-3 rounded-lg border p-4">
+            <div className="flex items-end gap-2">
+              <div className="flex flex-1 flex-col gap-2">
+                <Label htmlFor={`section-${index}-title`}>Section {index + 1} heading</Label>
+                <Input id={`section-${index}-title`} className={field} value={section.title} onChange={(event) => updateSection(index, { title: event.target.value })} />
+              </div>
+              <MoveButtons
+                index={index}
+                count={form.sections.length}
+                label={`section ${index + 1}`}
+                onMove={(sections) => update({ sections })}
+                items={form.sections}
+              />
+            </div>
+            {help(`sections.${index}.title`)}
+            {help(`sections.${index}`)}
+            <ListEditor
+              label="Paragraph"
+              idPrefix={`section-${index}-paragraph`}
+              items={section.paragraphs}
+              multiline
+              problem={(at) => problem(`sections.${index}.paragraphs.${at}`)}
+              onChange={(paragraphs) => updateSection(index, { paragraphs })}
+            />
+            <ListEditor
+              label="Step"
+              idPrefix={`section-${index}-step`}
+              items={section.steps}
+              problem={(at) => problem(`sections.${index}.steps.${at}`)}
+              onChange={(steps) => updateSection(index, { steps })}
+            />
+          </div>
+        ))}
+        <div>
+          <Button type="button" onClick={() => update({ sections: [...form.sections, { title: "", paragraphs: [""], steps: [] }] })}>
+            <IconPlus data-icon="inline-start" />
+            Add section
+          </Button>
+        </div>
+      </fieldset>
+
+      <fieldset disabled={locked} className="flex flex-col gap-4">
+        <legend className="mb-2 text-lg font-semibold">Official sources</legend>
+        {form.sources.map((source, index) => (
+          <div key={index} className="flex flex-col gap-2 rounded-lg border p-4">
+            <div className="flex items-end gap-2">
+              <div className="flex flex-1 flex-col gap-2">
+                <Label htmlFor={`source-${index}-title`}>Source name</Label>
+                <Input id={`source-${index}-title`} className={field} value={source.title} onChange={(event) => update({ sources: form.sources.map((item, at) => (at === index ? { ...item, title: event.target.value } : item)) })} />
+              </div>
+              <MoveButtons index={index} count={form.sources.length} label={`source ${index + 1}`} items={form.sources} onMove={(sources) => update({ sources })} />
+            </div>
+            {help(`sources.${index}.title`)}
+            <Label htmlFor={`source-${index}-url`}>Link</Label>
+            <Input id={`source-${index}-url`} type="url" inputMode="url" className={field} placeholder="https://" value={source.url} onChange={(event) => update({ sources: form.sources.map((item, at) => (at === index ? { ...item, url: event.target.value } : item)) })} />
+            {help(`sources.${index}.url`)}
+          </div>
+        ))}
+        <div>
+          <Button type="button" onClick={() => update({ sources: [...form.sources, { title: "", url: "" }] })}>
+            <IconPlus data-icon="inline-start" />
+            Add source
+          </Button>
+        </div>
+        <div className="flex flex-col gap-2 sm:max-w-xs">
+          <Label htmlFor="guide-checked">Checked against sources on</Label>
+          <Input id="guide-checked" type="date" className={field} value={form.checked} onChange={(event) => update({ checked: event.target.value })} />
+          {help("checked")}
+        </div>
+      </fieldset>
+
+      <fieldset disabled={locked} className="flex flex-col gap-4">
+        <legend className="mb-2 text-lg font-semibold">Related</legend>
+        <div className="flex flex-col gap-3">
+          {props.guides
+            .filter((guide) => guide.slug !== (props.originalSlug ?? form.slug))
+            .map((guide) => {
+              const id = `related-${guide.slug}`
+              const checked = form.related.includes(guide.slug)
+              return (
+                <div key={guide.slug} className="flex items-start gap-2">
+                  <Checkbox
+                    id={id}
+                    checked={checked}
+                    onCheckedChange={(value) => update({ related: value ? [...form.related, guide.slug] : form.related.filter((slug) => slug !== guide.slug) })}
+                  />
+                  <Label htmlFor={id} className="font-normal leading-snug">
+                    {guide.title}
+                  </Label>
+                </div>
+              )
+            })}
+        </div>
+        {help("related", "Shown under the guide as related guides.")}
+        <div className="flex flex-col gap-2 sm:max-w-md">
+          <Label htmlFor="guide-service">Matching service (optional)</Label>
+          <NativeSelect id="guide-service" className={field} value={form.serviceSlug} onChange={(event) => update({ serviceSlug: event.target.value })}>
+            <NativeSelectOption value="">None</NativeSelectOption>
+            {props.services.map((service) => (
+              <NativeSelectOption key={service.slug} value={service.slug}>
+                {service.title}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+          {help("serviceSlug")}
+        </div>
+      </fieldset>
+
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <Button type="submit" disabled={locked || (!dirty && props.originalSlug !== null)}>
+            Save
+          </Button>
+          <Button type="button" disabled={locked || !props.canPublish} onClick={() => save(true)}>
+            {pending ? "Working…" : "Save and publish"}
+          </Button>
+          {props.originalSlug && (props.hasDraft || !props.isLive) ? (
+            <Button asChild>
+              <Link href={`/admin/content/guides/${props.originalSlug}/preview`}>Preview saved version</Link>
+            </Button>
+          ) : null}
+        </div>
+        {dirty && props.originalSlug ? <p className="text-xs text-muted-foreground">Save first to preview these changes.</p> : null}
+        {props.publishing ? <p className="text-sm text-muted-foreground">This guide is being published. You can change it again once it&apos;s live.</p> : null}
+        {message ? (
+          <p role="alert" className="text-sm text-destructive">
+            {message}
+          </p>
+        ) : null}
+        {notice ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {notice}
+          </p>
+        ) : null}
+      </div>
+
+      {props.originalSlug && !props.publishing ? (
+        <div className="flex flex-col gap-3 border-t pt-6">
+          {props.hasDraft ? (
+            <ConfirmButton
+              label={props.isLive ? "Discard saved changes" : "Delete this draft"}
+              title={props.isLive ? "Discard the saved changes?" : "Delete this draft guide?"}
+              description={props.isLive ? "The live guide stays as it is." : "It has never been published, so nothing on the site changes."}
+              disabled={pending}
+              onConfirm={() =>
+                run(async () => {
+                  const result = await discardGuideDraft({ slug: props.originalSlug! })
+                  if (!result.ok) {
+                    setMessage(result.message)
+                    return false
+                  }
+                  if (!props.isLive) {
+                    router.replace("/admin/content/guides")
+                    return false
+                  }
+                  setForm(props.initial)
+                  return true
+                })
+              }
+            />
+          ) : null}
+          {props.isLive ? (
+            <ConfirmButton
+              label="Take off the site"
+              title="Take this guide off the site?"
+              description="With the next publish its page returns 404 and it drops out of the sitemap and the guides list. Links to it from other sites will break."
+              destructive
+              disabled={pending}
+              onConfirm={() =>
+                run(async () => {
+                  const result = await unpublishGuide({ slug: props.originalSlug! })
+                  if (!result.ok) {
+                    setMessage(result.message)
+                    return false
+                  }
+                  setNotice("It comes off the site with the next publish.")
+                  return true
+                })
+              }
+            />
+          ) : null}
+        </div>
+      ) : null}
+    </form>
+  )
+}
+
+function TextField(props: { id: string; label: string; value: string; max: number; multiline?: boolean; onChange: (value: string) => void; help: React.ReactNode }) {
+  const length = props.value.trim().length
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-2">
+        <Label htmlFor={props.id}>{props.label}</Label>
+        <span className={length > props.max ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+          {length} of {props.max}
+        </span>
+      </div>
+      {props.multiline ? (
+        <Textarea id={props.id} rows={3} className={field} value={props.value} onChange={(event) => props.onChange(event.target.value)} />
+      ) : (
+        <Input id={props.id} className={field} value={props.value} onChange={(event) => props.onChange(event.target.value)} />
+      )}
+      {props.help}
+    </div>
+  )
+}
+
+function ListEditor(props: { label: string; idPrefix: string; items: string[]; multiline?: boolean; problem: (index: number) => string | null; onChange: (items: string[]) => void }) {
+  return (
+    <div className="flex flex-col gap-3">
+      {props.items.map((item, index) => {
+        const id = `${props.idPrefix}-${index}`
+        const control = { id, className: field, value: item, onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => props.onChange(props.items.map((value, at) => (at === index ? event.target.value : value))) }
+        return (
+          <div key={index} className="flex flex-col gap-2">
+            <div className="flex items-end gap-2">
+              <div className="flex flex-1 flex-col gap-2">
+                <Label htmlFor={id}>
+                  {props.label} {index + 1}
+                </Label>
+                {props.multiline ? <Textarea rows={4} {...control} /> : <Input {...control} />}
+              </div>
+              <MoveButtons index={index} count={props.items.length} label={`${props.label.toLowerCase()} ${index + 1}`} items={props.items} onMove={props.onChange} />
+            </div>
+            {props.problem(index) ? <p className="text-xs text-destructive">{props.problem(index)}</p> : null}
+          </div>
+        )
+      })}
+      <div>
+        <Button type="button" variant="outline" onClick={() => props.onChange([...props.items, ""])}>
+          <IconPlus data-icon="inline-start" />
+          Add {props.label.toLowerCase()}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function MoveButtons<T>(props: { index: number; count: number; label: string; items: T[]; onMove: (items: T[]) => void }) {
+  const move = (to: number) => {
+    const next = [...props.items]
+    const [item] = next.splice(props.index, 1)
+    next.splice(to, 0, item)
+    props.onMove(next)
+  }
+  return (
+    <div className="flex shrink-0 gap-1">
+      <Button type="button" variant="ghost" size="icon" aria-label={`Move ${props.label} up`} disabled={props.index === 0} onClick={() => move(props.index - 1)}>
+        <IconArrowUp />
+      </Button>
+      <Button type="button" variant="ghost" size="icon" aria-label={`Move ${props.label} down`} disabled={props.index === props.count - 1} onClick={() => move(props.index + 1)}>
+        <IconArrowDown />
+      </Button>
+      <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${props.label}`} onClick={() => props.onMove(props.items.filter((_, at) => at !== props.index))}>
+        <IconTrash />
+      </Button>
+    </div>
+  )
+}
+
+function ConfirmButton(props: { label: string; title: string; description: string; destructive?: boolean; disabled: boolean; onConfirm: () => void }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button type="button" variant={props.destructive ? "destructive" : "outline"} className="self-start" disabled={props.disabled}>
+          {props.label}
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{props.title}</DialogTitle>
+          <DialogDescription>{props.description}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button" variant="outline">
+              Cancel
+            </Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button type="button" variant={props.destructive ? "destructive" : "default"} onClick={props.onConfirm}>
+              {props.label}
+            </Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}

@@ -2,11 +2,9 @@
   "slug": "bbbee-sworn-affidavit",
   "title": "B-BBEE sworn affidavit for small businesses (EME and QSE)",
   "description": "When a small business can use a B-BBEE sworn affidavit instead of a verification certificate, which level it gives you and how to sign it properly.",
-  "answer": "Under the generic B-BBEE codes, if your business had total revenue of R10 million or less in its last financial year, it is an exempted micro enterprise (EME) and can show its B-BBEE level with a sworn affidavit instead of a verification certificate. A qualifying small enterprise (QSE), with revenue between R10 million and R50 million, can use an affidavit if it is at least 51% black owned. The templates are free, and you sign the affidavit in front of a commissioner of oaths.",
   "published": "2026-12-11",
   "updated": "2026-12-11",
-  "checked": "2026-12-11",
-  "serviceSlug": "bbbee-affidavit",
+  "answer": "Under the generic B-BBEE codes, if your business had total revenue of R10 million or less in its last financial year, it is an exempted micro enterprise (EME) and can show its B-BBEE level with a sworn affidavit instead of a verification certificate. A qualifying small enterprise (QSE), with revenue between R10 million and R50 million, can use an affidavit if it is at least 51% black owned. The templates are free, and you sign the affidavit in front of a commissioner of oaths.",
   "sections": [
     {
       "title": "If your sector has its own code",
@@ -100,6 +98,8 @@
       "url": "https://www.gov.za/news/media-statements/dtic-invalid-b-bbee-claims-14-oct-2021"
     }
   ],
+  "checked": "2026-12-11",
+  "serviceSlug": "bbbee-affidavit",
   "related": [
     "sbd-forms",
     "csd-registration"

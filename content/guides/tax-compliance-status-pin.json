@@ -2,11 +2,9 @@
   "slug": "tax-compliance-status-pin",
   "title": "How to get a SARS tax compliance status (TCS) PIN",
   "description": "Request a tax compliance status PIN on SARS eFiling so government buyers can check that your tax affairs are in order.",
-  "answer": "A tax compliance status (TCS) PIN lets a government buyer check your tax status with SARS without seeing anything else about your tax affairs. You request it yourself on eFiling or the SARS Online Query Service by asking for a “Good standing” status. SARS issues the PIN once it approves the request, and the buyer sees your status as it is on the day they check.",
   "published": "2026-12-11",
   "updated": "2026-12-11",
-  "checked": "2026-12-11",
-  "serviceSlug": "tax-compliance-pin",
+  "answer": "A tax compliance status (TCS) PIN lets a government buyer check your tax status with SARS without seeing anything else about your tax affairs. You request it yourself on eFiling or the SARS Online Query Service by asking for a “Good standing” status. SARS issues the PIN once it approves the request, and the buyer sees your status as it is on the day they check.",
   "sections": [
     {
       "title": "What you need",
@@ -19,6 +17,9 @@
     },
     {
       "title": "How to request the PIN",
+      "paragraphs": [
+        "Each request gets its own PIN. You can cancel a PIN while it is approved, and a buyer can’t check your status with a cancelled PIN."
+      ],
       "steps": [
         "Log in to eFiling and open My Compliance Profile.",
         "Check the status for registration, submission of returns and debt. Green means compliant and red means not compliant.",
@@ -27,9 +28,6 @@
         "Choose how many months the PIN should stay valid, then submit the request.",
         "Once SARS approves it, get the PIN by SMS, on your TCS request dashboard or on the TCS result letter.",
         "Give the PIN to the buyer, usually on SBD 1 next to your CSD supplier number."
-      ],
-      "paragraphs": [
-        "Each request gets its own PIN. You can cancel a PIN while it is approved, and a buyer can’t check your status with a cancelled PIN."
       ]
     },
     {
@@ -71,6 +69,8 @@
       "url": "https://www.sars.gov.za/guide-to-the-tax-compliance-status-functionality-on-efiling/"
     }
   ],
+  "checked": "2026-12-11",
+  "serviceSlug": "tax-compliance-pin",
   "related": [
     "csd-registration",
     "sbd-forms"
