@@ -8,6 +8,7 @@ import {
   IconGavel,
   IconInbox,
   IconListDetails,
+  IconShieldLock,
 } from "@tabler/icons-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -38,6 +39,11 @@ const navigation = {
       title: "Requests",
       url: "/admin/requests",
       icon: <IconInbox />,
+    },
+    {
+      title: "Security",
+      url: "/admin/security",
+      icon: <IconShieldLock />,
     },
     {
       title: "Public tenders",
