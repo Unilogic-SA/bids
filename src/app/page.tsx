@@ -31,6 +31,7 @@ import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, stringifyJsonLd, pageMetadata
 import { TENDER_TYPE_FILTERS } from "@/lib/tenders/filters"
 import { buildTenderPath } from "@/lib/tenders/format"
 import type { TenderListingItem } from "@/lib/tenders/types"
+import { copy } from "@/lib/content/copy"
 
 export const dynamic = "force-dynamic"
 
@@ -88,11 +89,10 @@ export default async function Home({ searchParams }: HomeProps) {
       <header className="border-b [html[data-shell=app]_&]:sr-only">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-6 md:px-6 md:py-8">
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            South African public tenders
+            {copy("home.hero.heading")}
           </h1>
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground [html[data-shell=app]_&]:hidden">
-            Open tenders from the National Treasury eTenders portal. Search, check the
-            documents and track your bid through to submission.
+            {copy("home.hero.intro")}
           </p>
         </div>
       </header>

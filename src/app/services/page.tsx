@@ -5,10 +5,10 @@ import { MyServiceRequests } from "@/components/services/my-service-requests"
 import { ServiceCard } from "@/components/services/service-card"
 import { servicePath, SERVICES } from "@/lib/services/catalogue"
 import { absoluteUrl, breadcrumbJsonLd, pageMetadata, stringifyJsonLd, SITE_NAME } from "@/lib/seo"
+import { copy } from "@/lib/content/copy"
 
 const title = "Services"
-const lead =
-  "We handle the paperwork with CIPC, SARS, Treasury and the other departments. Request a service and we'll be in touch."
+const lead = copy("services.intro")
 const description =
   "CSD registration, tax compliance PIN, B-BBEE affidavit, COID, CIDB and company registration for South African suppliers, with prices upfront."
 export const metadata = pageMetadata("Tender compliance services", description, "/services")

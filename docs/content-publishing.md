@@ -66,3 +66,19 @@ and the button stays off.
 
 A publish is an ordinary squash commit on `main`. Revert it like any other
 commit, in a normal pull request.
+
+## Site copy (slice 4, #215)
+
+Public copy that admin can edit is listed in `src/lib/content/copy-keys.ts`,
+each key with today's text as its default, its page, a character limit and
+whether it is one line or several. `content/site-copy.json` holds only the
+keys that were changed; `copy("key")` returns that text or the default. The
+file is bundled at build, so it costs no database read.
+
+Edit in `/admin/content/copy`: Save keeps a draft, Reset to default puts the
+default back, and Save and publish saves and starts a publish. A copy draft
+remembers the text that was live when it started, so a change to another key
+in the same file is not a conflict, but a change to the same key on `main` is.
+
+To make more text editable, add a key to `copy-keys.ts` with the current text
+as its default and call `copy("the.key")` where the text was. Plain text only.
