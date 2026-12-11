@@ -61,6 +61,7 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
   if (!collection) notFound()
   const page = readPage((await props.searchParams).page)
   const listing = await getCollectionListing(kind, slug, page)
+  const renderedAt = new Date()
   if (page > 1 && page > listing.pageCount) notFound()
   const path = collectionPath(collection)
   const jsonLd = {
@@ -149,6 +150,7 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
                   industry={tender.industry}
                   tenderNumber={tender.tender_no}
                   closingDate={tender.closing_at}
+                  renderedAt={renderedAt}
                   documentsCount={tender.documents_count}
                   analytics={{ activeFilterCount: 1, page, position: index + 1 }}
                 />

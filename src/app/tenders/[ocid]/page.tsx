@@ -148,6 +148,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
   const jsonLd = buildTenderJsonLd(tender, documents)
   const provinceCollection = PROVINCE_COLLECTIONS.find((item) => item.province === tender.province)
   const related = await getRelatedTenders(tender)
+  const renderedAt = new Date()
   const closed = formatTenderStatus(tender) === "closed"
 
   return (
@@ -270,6 +271,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
               tenderNumber={item.tender_no}
               province={item.province}
               closingDate={item.closing_at}
+              renderedAt={renderedAt}
             />
           ))}
           </TenderResultList>

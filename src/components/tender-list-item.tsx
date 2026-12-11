@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import type { ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { IconBuildingFactory2, IconMapPin } from "@tabler/icons-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -56,6 +56,8 @@ type TenderListItemProps = {
   closingDate?: string | null
   isNew?: boolean | null
   publishedAt?: string | null
+  // When the server rendered this row; cached HTML can be minutes old.
+  renderedAt: Date
   detailUrl: string
   resultId?: string
   analytics?: {
@@ -77,20 +79,22 @@ export function TenderListItem({
   closingDate,
   isNew,
   publishedAt,
+  renderedAt,
   detailUrl,
   resultId,
   analytics,
 }: TenderListItemProps) {
+  const now = useMountedNow(renderedAt)
   const Heading = headingLevel
   const displayTitle = normalizeTenderTitle(cleanText(title)) || "Tender title not supplied"
   const displayBuyer = cleanText(buyer) || "Buyer not supplied"
   const displayProvince = cleanText(province)
   const displayIndustry = cleanText(industry)
   const displayTenderNumber = cleanText(tenderNumber)
-  const closing = formatClosingUrgency(closingDate)
+  const closing = formatClosingUrgency(closingDate, now)
   const closingAt = parseTenderTimestamp(closingDate)
   const showDate = closingAt && (closing.tone === "urgent" || closing.tone === "soon")
-  const showNewBadge = Boolean(isNew && isRecentlyPublished(publishedAt))
+  const showNewBadge = Boolean(isNew && isRecentlyPublished(publishedAt, now))
 
   return (
     <Link
@@ -162,12 +166,27 @@ function cleanText(value?: string | null) {
   return text || null
 }
 
-function isRecentlyPublished(value?: string | null) {
+// Hydrate with the server's clock so the closing label and New badge match the
+// server HTML, then switch to the browser's clock once mounted.
+function useMountedNow(renderedAt: Date) {
+  const [now, setNow] = useState(() => renderedAt.getTime())
+
+  useEffect(() => {
+    const refresh = () => setNow(Date.now())
+    refresh()
+    const timer = window.setInterval(refresh, 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  return now
+}
+
+function isRecentlyPublished(value: string | null | undefined, now: number) {
   if (!value) return false
 
   const publishedAt = new Date(value)
   if (Number.isNaN(publishedAt.getTime())) return false
 
-  const ageMs = Date.now() - publishedAt.getTime()
+  const ageMs = now - publishedAt.getTime()
   return ageMs >= 0 && ageMs <= NEW_BADGE_WINDOW_MS
 }

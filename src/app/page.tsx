@@ -128,6 +128,7 @@ async function TenderResults({
 }) {
   const page = filters.page
   const listing = await getTenderListing(filters)
+  const renderedAt = new Date()
   if (listing.resolvedPage !== page)
     redirect(buildListingHref({ ...filters, page: listing.resolvedPage }))
   const activeFilterCount = countActiveListingFilters(filters)
@@ -162,6 +163,7 @@ async function TenderResults({
               isNew={tender.is_new}
               procurementType={formatProcurementType(tender)}
               publishedAt={tender.published_at}
+              renderedAt={renderedAt}
               resultId={buildTenderResultId(index + 1)}
               province={tender.province}
               tenderNumber={tender.tender_no}
