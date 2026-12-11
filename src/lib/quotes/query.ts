@@ -160,7 +160,7 @@ function bidLink(row: BidRow, source?: BidSource): QuoteBidLink {
     tender_no: text("tender_no"),
     buyer_name: text("buyer_name"),
     // Same order as create_workspace_quote: the live tender has extensions.
-    closing_at: source?.closing_at || text("closing_at"),
+    closing_at: source ? source.closing_at : text("closing_at"),
     ...(row.stage ? { stage: row.stage as BidStage, outcome: (row.outcome ?? null) as BidOutcome | null, version: Number(row.version) } : {})
   }
 }

@@ -46,10 +46,11 @@ begin
     v_address := left(coalesce(nullif(btrim(tender->>'address_line'), ''), ''), 1000);
   end if;
   -- A quote for a bid stays valid from the bid's closing date, when the buyer
-  -- evaluates it. The live tender has extensions; the snapshot covers a
-  -- tender that has left the catalog. A closed bid counts from today.
+  -- evaluates it. The live tender has extensions; the snapshot is used only
+  -- when the tender has left the catalog. A closed bid counts from today.
   if coalesce(bid.id, source.workspace_bid_id) is not null then
-    select (coalesce(t.closing_at, (nullif(b.tender_snapshot->>'closing_at', ''))::timestamptz)
+    select (case when t.ocid is not null then t.closing_at
+        else (nullif(b.tender_snapshot->>'closing_at', ''))::timestamptz end
         at time zone 'Africa/Johannesburg')::date
       into v_closing
       from public.workspace_bids b left join public.tenders t on t.ocid = b.tender_ocid
@@ -83,7 +84,8 @@ begin
     where company_id = p_company_id and number = source.number;
   if next_revision > 99 then raise exception 'Too many revisions' using errcode = '22023'; end if;
   if source.workspace_bid_id is not null then
-    select (coalesce(t.closing_at, (nullif(b.tender_snapshot->>'closing_at', ''))::timestamptz)
+    select (case when t.ocid is not null then t.closing_at
+        else (nullif(b.tender_snapshot->>'closing_at', ''))::timestamptz end
         at time zone 'Africa/Johannesburg')::date
       into v_closing
       from public.workspace_bids b left join public.tenders t on t.ocid = b.tender_ocid

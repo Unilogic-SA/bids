@@ -39,7 +39,8 @@ test("quotes for a bid count from closing, and the closing reminder names a draf
       ('past','RFQ 2','School fencing',now()-interval '2 days'),
       ('open','RFQ 3','No closing date',null),
       ('soon','RFQ 4','Laptops',now()+interval '6 hours'),
-      ('gone','RFQ 5','Left the catalog','${shift(20)}T10:00:00+02:00');`)
+      ('gone','RFQ 5','Left the catalog','${shift(20)}T10:00:00+02:00'),
+      ('cleared','RFQ 6','Closing date withdrawn','${shift(15)}T10:00:00+02:00');`)
   for (const file of MIGRATIONS) await db.exec(await readFile(`supabase/migrations/${file}`, "utf8"))
   const login = (id: string) => db.exec(`reset role;set role authenticated;set request.jwt.claim.sub='${id}'`)
   const scalar = async <T>(sql: string, args: unknown[] = []) => (await db.query<{ value: T }>(`select ${sql} as value`, args)).rows[0].value
@@ -55,14 +56,17 @@ test("quotes for a bid count from closing, and the closing reminder names a draf
   await login(A)
   const save = async (ocid: string) => (await scalar<{ id: string }>("to_jsonb(public.save_workspace_bid($1::uuid,$2))", [company, ocid])).id
   const future = await save("future"), past = await save("past"), open = await save("open"), soon = await save("soon"), gone = await save("gone")
+  const cleared = await save("cleared")
   // The tender leaves the catalog: the saved snapshot keeps the closing date.
-  await db.exec("reset role;delete from public.tenders where ocid='gone'")
+  // Another tender stays listed but loses its closing date.
+  await db.exec("reset role;delete from public.tenders where ocid='gone';update public.tenders set closing_at=null where ocid='cleared'")
   await login(A)
 
   await t.test("validity counts from a future closing date, otherwise from today", async () => {
     const days = 30
     assert.equal((await create(null, future)).valid_until, shift(10 + days))
     assert.equal((await create(null, gone)).valid_until, shift(20 + days), "the snapshot's closing date when the tender is gone")
+    assert.equal((await create(null, cleared)).valid_until, shift(days), "a listed tender with no closing date ignores the snapshot")
     assert.equal((await create(null, past)).valid_until, shift(days))
     assert.equal((await create(null, open)).valid_until, shift(days))
     const plain = await create(null, null)
