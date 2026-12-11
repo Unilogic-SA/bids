@@ -85,8 +85,7 @@ test("missing and changed closing timestamps generate meaningful change alerts",
     ["deadline"]
   )
 })
-test("specific feedback confirms to-do, stage, archive and deadline actions", () => {
-  assert.equal(workspaceMutationMessage({ checklist: [] }), "To-dos saved")
+test("specific feedback confirms briefing, stage, archive and deadline actions", () => {
   assert.equal(
     workspaceMutationMessage({ briefing_attended_at: "2026-10-14T08:00:00Z" }),
     "Briefing marked attended"
@@ -147,7 +146,6 @@ test("undo is offered only for one-step stage moves and archiving", () => {
   assert.equal(workspaceUndoPatch(preparing, { stage: "submitted" }), null)
   assert.equal(workspaceUndoPatch({ stage: "submitted", archived_at: null }, { stage: "preparing" }), null)
   assert.equal(workspaceUndoPatch(preparing, { outcome: "won" }), null)
-  assert.equal(workspaceUndoPatch(preparing, { checklist: [] }), null)
 })
 
 test("briefing attendance is read from its own field only", () => {

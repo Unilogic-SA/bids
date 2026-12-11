@@ -5,29 +5,12 @@ export const ocidSchema = z
   .min(1)
   .max(250)
   .regex(/^[A-Za-z0-9_-]+$/, "Invalid tender reference")
-export const checklistSchema = z
-  .array(
-    z
-      .object({
-        id: z.uuid(),
-        label: z.string().trim().min(1).max(200),
-        completed: z.boolean(),
-        kind: z.literal("compulsory_briefing").optional()
-      })
-      .strict()
-  )
-  .max(50)
-  .refine(
-    (items) => new Set(items.map((item) => item.id)).size === items.length,
-    "To-dos must be unique"
-  )
 const dateSchema = z.iso.datetime({ offset: true }).nullable()
 export const patchSchema = z
   .object({
     stage: z.enum(BID_STAGES).optional(),
     outcome: z.enum(BID_OUTCOMES).nullable().optional(),
     notes: z.string().max(10000).optional(),
-    checklist: checklistSchema.optional(),
     submitted_at: dateSchema.optional(),
     submission_reference: z.string().trim().max(500).nullable().optional(),
     archive: z.boolean().optional(),

@@ -158,10 +158,9 @@ export function WorkspaceList(props: Props) {
                       ) : null}
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-2 empty:hidden">
-                      {bid.checklist.length ? (
+                      {bid.todo_total ? (
                         <span className="text-xs tabular-nums text-muted-foreground">
-                          {bid.checklist.filter((item) => item.completed).length}/
-                          {bid.checklist.length} to-dos done
+                          {bid.todo_total - bid.todo_open}/{bid.todo_total} to-dos done
                         </span>
                       ) : null}
                       <BidQuoteChip bidId={bid.id} />

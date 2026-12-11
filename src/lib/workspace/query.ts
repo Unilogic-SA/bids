@@ -82,9 +82,9 @@ export async function readSavedBids(
   const client = await workspaceClient(companyId)
   if (!client) return null
   const { data, error } = await client.supabase
-    .from("workspace_bids")
+    .from("workspace_bid_entries")
     .select(
-      "id,tender_ocid,stage,outcome,archived_at,version,notes,next_action,next_action_due_at,checklist_initialized,briefing_attended_at,submitted_at,submission_reference"
+      "id,tender_ocid,stage,outcome,archived_at,version,notes,next_action,next_action_due_at,checklist_initialized,todo_total,briefing_attended_at,submitted_at,submission_reference"
     )
     .eq("company_id", client.companyId)
     .in("tender_ocid", ocids)
@@ -104,6 +104,7 @@ export async function readSavedBids(
         bid.next_action ||
         bid.next_action_due_at ||
         bid.checklist_initialized ||
+        bid.todo_total ||
         bid.briefing_attended_at ||
         bid.submitted_at ||
         bid.submission_reference

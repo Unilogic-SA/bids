@@ -143,7 +143,7 @@ test("old board links open the list, and switching state starts the stage over",
   assert.equal(workspaceStateQuery("state=archived&q=IT", "active"), "q=IT")
 })
 
-test("retired next-action fields are rejected while notes and checklist patches stay valid", () => {
+test("retired next-action and checklist fields are rejected while notes stay valid", () => {
   const base = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", version: 1 }
   for (const patch of [
     { next_action: "Review tomorrow" },
@@ -155,9 +155,10 @@ test("retired next-action fields are rejected while notes and checklist patches 
     mutationSchema.safeParse({ ...base, patch: { notes: "My draft" } }).success,
     true
   )
+  // To-dos save one at a time in their own table now (#143).
   assert.equal(
     mutationSchema.safeParse({ ...base, patch: { checklist: [] } }).success,
-    true
+    false
   )
 })
 test("legacy next actions never create overdue signals and still count as private work", async () => {
@@ -368,4 +369,12 @@ test("surface routing excludes nested controls and drag release remains suppress
     true,
     "a new deliberate pointer click opens normally"
   )
+})
+
+test("list queries drop board links and offsets without dropping filters", async () => {
+  const { workspaceListQuery } = await import("./client-state")
+  const q = new URLSearchParams(workspaceListQuery("view=board&bid=x&stage=ready&q=IT&week=1&offset_ready=40"))
+  assert.equal(q.has("view"), false); assert.equal(q.has("offset_ready"), false)
+  assert.equal(q.has("bid"), false); assert.equal(q.get("stage"), "ready")
+  assert.equal(q.get("q"), "IT"); assert.equal(q.get("week"), "1")
 })

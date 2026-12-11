@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import {
   IconCheck,
   IconExternalLink,
@@ -11,8 +11,6 @@ import {
   IconRefresh
 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -54,7 +52,9 @@ import type {
 import { cn } from "@/lib/utils"
 import { BidStageMenu } from "./bid-stage-menu"
 import { useWorkspace } from "./workspace-provider"
-import { ChecklistAutosave, type ChecklistSnapshot } from "@/lib/workspace/checklist-autosave"
+import { TodoList, type TodoSnapshot } from "@/lib/workspace/todos"
+import { addTodo, listTodos, removeTodo, renameTodo, setTodoDone } from "@/lib/workspace/todo-actions"
+import { BidTodos } from "./bid-todos"
 import { useAccount } from "@/components/account/account-provider"
 import { BidQuotes } from "@/components/quotes/bid-quotes"
 
@@ -72,26 +72,54 @@ type Props = {
   onStage: (bid: WorkspaceEntry, stage: BidStage) => void
   onOutcome: (bid: WorkspaceEntry, outcome: BidOutcome | null) => void
   onDelete: (bid: WorkspaceEntry) => void
+  /** Keeps the list row's "x/y to-dos done" in step with the panel. */
+  onTodoCounts?: (bid: WorkspaceEntry, counts: { todo_total: number; todo_open: number }) => void
 }
+type TodoStatus = "loading" | "ready" | "error"
 export function BidPanel(props: Props) {
-  const { registerLeaveGuard, switching } = useWorkspace()
+  const { registerLeaveGuard, switching, trackOperation } = useWorkspace()
   const mobile = useIsMobile()
   const router = useRouter()
-  const { bid: currentBid, onPatch: patchBid } = props
   const leavingLock = useRef(false)
   const [leaving, setLeaving] = useState(false)
-  const [autosave] = useState(() => new ChecklistAutosave(props.bid,
-    (items, version) => props.onPatch(props.bid, { checklist: items }, version)))
-  const checklistState = useSyncExternalStore(autosave.subscribe, autosave.getSnapshot, autosave.getSnapshot)
+  // Every write keeps the workspace and bid the panel opened with.
+  const [scope] = useState(() => ({ company: props.bid.company_id, bid: props.bid.id }))
+  const [todos] = useState(() => new TodoList({
+    add: (id, label) => trackOperation(addTodo(scope.company, scope.bid, id, label)),
+    rename: (id, label) => trackOperation(renameTodo(scope.company, id, label)),
+    setDone: (id, done) => trackOperation(setTodoDone(scope.company, id, done)),
+    remove: (id) => trackOperation(removeTodo(scope.company, id))
+  }, scope.bid))
+  const todoState = useSyncExternalStore(todos.subscribe, todos.getSnapshot, todos.getSnapshot)
+  const [todoStatus, setTodoStatus] = useState<TodoStatus>("loading")
   useEffect(() => {
-    autosave.setSave((items, version) => patchBid(currentBid, { checklist: items }, version))
-    autosave.observe(currentBid)
-  }, [currentBid, patchBid, autosave, checklistState.status])
+    todos.activate()
+    return todos.dispose
+  }, [todos])
+  useEffect(() => registerLeaveGuard(() => todos.settle()), [registerLeaveGuard, todos])
+  const loadTodos = useCallback(async () => {
+    const rows = await listTodos(scope.company, scope.bid).catch(() => null)
+    if (rows) todos.load(rows)
+    setTodoStatus((current) => rows ? "ready" : current === "ready" ? "ready" : "error")
+  }, [scope, todos])
   useEffect(() => {
-    autosave.activate()
-    return autosave.dispose
-  }, [autosave])
-  useEffect(() => registerLeaveGuard(() => autosave.flush()), [registerLeaveGuard, autosave])
+    void loadTodos()
+    // Pick up other members' changes when the person comes back to the tab.
+    const refresh = () => { if (document.visibilityState === "visible") void loadTodos() }
+    document.addEventListener("visibilitychange", refresh)
+    return () => document.removeEventListener("visibilitychange", refresh)
+  }, [loadTodos])
+  const onTodoCounts = useRef(props.onTodoCounts)
+  const latestBid = useRef(props.bid)
+  useEffect(() => {
+    onTodoCounts.current = props.onTodoCounts
+    latestBid.current = props.bid
+  })
+  useEffect(() => {
+    if (todoStatus !== "ready") return
+    const open = todoState.items.filter((item) => !item.completed_at).length
+    onTodoCounts.current?.(latestBid.current, { todo_total: todoState.items.length, todo_open: open })
+  }, [todoState.items, todoStatus])
   const [expanded, setExpanded] = useState(false)
   const [opener] = useState(
     () =>
@@ -111,7 +139,7 @@ export function BidPanel(props: Props) {
     leavingLock.current = true
     setLeaving(true)
     try {
-      if (await autosave.flush()) action()
+      if (await todos.settle()) action()
     } finally {
       leavingLock.current = false
       setLeaving(false)
@@ -119,11 +147,11 @@ export function BidPanel(props: Props) {
   }
   const close = () => { void leave(props.onClose) }
   useEffect(() => {
-    if (!checklistState.dirty) return
+    if (!todoState.dirty) return
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault() }
     window.addEventListener("beforeunload", warn)
     return () => window.removeEventListener("beforeunload", warn)
-  }, [checklistState.dirty])
+  }, [todoState.dirty])
   const title =
     props.bid.tender.title || props.bid.tender.tender_no || "Saved tender"
   const reference = props.bid.tender.tender_no
@@ -192,24 +220,16 @@ export function BidPanel(props: Props) {
       <Preparation
         key={props.bid.id}
         {...props}
-        autosave={autosave}
-        checklistState={checklistState}
+        todos={todos}
+        todoState={todoState}
+        todoStatus={todoStatus}
+        onRetryTodos={() => {
+          setTodoStatus("loading")
+          void loadTodos()
+        }}
         leaving={leaving || switching}
         onNavigate={() => { void leave(() => router.push(tenderHref(props.bid.tender))) }}
         onOpen={(href) => { void leave(() => router.push(href)) }}
-        onStage={(bid, stage) => { void autosave.flush().then(saved => {
-          if (saved) props.onStage({ ...bid, version: autosave.getSnapshot().version }, stage)
-        }) }}
-        onOutcome={(bid, outcome) => { void autosave.flush().then(saved => {
-          if (saved) props.onOutcome({ ...bid, version: autosave.getSnapshot().version }, outcome)
-        }) }}
-        onDelete={(bid) => { void autosave.flush().then(saved => {
-          if (saved) props.onDelete({ ...bid, version: autosave.getSnapshot().version })
-        }) }}
-        onPatch={async (bid, patch) => {
-          if (!await autosave.flush()) return { ok: false, code: "unavailable", message: "Save your to-dos before continuing." }
-          return props.onPatch({ ...bid, version: autosave.getSnapshot().version }, patch, autosave.getSnapshot().version)
-        }}
       />
     </div>
   )
@@ -272,55 +292,26 @@ function Preparation({
   onStage,
   onOutcome,
   onDelete,
-  autosave,
-  checklistState,
+  todos,
+  todoState,
+  todoStatus,
+  onRetryTodos,
   leaving,
   onNavigate,
   onOpen
 }: Props & {
-  autosave: ChecklistAutosave
-  checklistState: ChecklistSnapshot
+  todos: TodoList
+  todoState: TodoSnapshot
+  todoStatus: TodoStatus
+  onRetryTodos: () => void
   leaving: boolean
   onNavigate: () => void
   onOpen: (href: string) => void
 }) {
   const { account } = useAccount()
   const quotesCompany = account.status === "signed-in" && account.workspace.quotesEnabled ? account.workspace.id : null
-  const [draft, setDraft] = useState("")
-  // "Saved" only means something once this person has changed a to-do here.
-  const [edited, setEdited] = useState(false)
-  const { items: shownChecklist, status } = checklistState
-  const editDisabled = leaving || (pending && status !== "saving")
   const signals = attentionSignals(bid, now)
   const attended = briefingAttended(bid)
-  const edit: ChecklistAutosave["edit"] = (update) => {
-    setEdited(true)
-    autosave.edit(update)
-  }
-  const addTodo = () => {
-    const label = draft.trim()
-    // Keep the typed text while another change on this bid is still saving.
-    if (!label || editDisabled || shownChecklist.length >= 50) return
-    edit((items) => [
-      ...items,
-      { id: crypto.randomUUID(), label: label.slice(0, 200), completed: false }
-    ])
-    setDraft("")
-  }
-  const statusText =
-    status === "saving"
-      ? "Saving…"
-      : status === "failed"
-        ? "Save failed"
-        : status === "conflict"
-          ? "Review latest version"
-          : status === "invalid"
-            ? "Enter a to-do name"
-            : checklistState.dirty
-              ? "Saving…"
-              : edited
-                ? "Saved"
-                : ""
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -456,128 +447,14 @@ function Preparation({
           </p>
         </div>
       ) : null}
-      {quotesCompany ? <BidQuotes companyId={quotesCompany} bidId={bid.id} disabled={leaving} prepare={() => autosave.flush()} navigate={onOpen} /> : null}
-      <section className="space-y-3 border-t pt-5">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium">To-dos</h3>
-          {shownChecklist.length ? (
-            <span className="text-xs tabular-nums text-muted-foreground">
-              {shownChecklist.filter((item) => item.completed).length}/
-              {shownChecklist.length}
-            </span>
-          ) : null}
-        </div>
-        <div className="space-y-2">
-          {shownChecklist.map((item, index) => (
-            <div key={item.id} className="group flex items-center gap-2">
-              <Checkbox
-                aria-label={`Complete ${item.label}`}
-                checked={item.completed}
-                disabled={editDisabled}
-                onCheckedChange={(completed) => {
-                  const updated = shownChecklist.map((entry) =>
-                    entry.id === item.id
-                      ? { ...entry, completed: completed === true }
-                      : entry
-                  )
-                  edit(() => updated)
-                }}
-              />
-              <Input
-                aria-label={`To-do ${index + 1}`}
-                aria-invalid={!item.label.trim()}
-                value={item.label}
-                maxLength={200}
-                className={cn(
-                  "h-10 border-transparent sm:h-8 bg-transparent px-2 shadow-none hover:border-input hover:bg-muted/40 focus-visible:border-ring focus-visible:bg-background focus-visible:text-foreground focus-visible:no-underline dark:bg-transparent",
-                  item.completed && "text-muted-foreground line-through"
-                )}
-                disabled={editDisabled}
-                onChange={(event) => {
-                  edit(items =>
-                    items.map((entry) =>
-                      entry.id === item.id
-                        ? { ...entry, label: event.target.value }
-                        : entry
-                    )
-                  )
-                }}
-              />
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                disabled={editDisabled}
-                className="size-10 shrink-0 text-muted-foreground hover:text-destructive sm:size-8"
-                aria-label={`Remove ${item.label}`}
-                onClick={() => {
-                  edit(items =>
-                    items.filter((entry) => entry.id !== item.id)
-                  )
-                }}
-              >
-                <IconTrash />
-              </Button>
-            </div>
-          ))}
-        </div>
-        {/* Not disabled while saving, so focus stays here for the next to-do. */}
-        <Input
-          aria-label="Add a to-do"
-          placeholder={
-            shownChecklist.length >= 50 ? "50 to-dos is the most a bid can hold" : "Add a to-do"
-          }
-          value={draft}
-          maxLength={200}
-          enterKeyHint="done"
-          className="h-10 sm:h-8"
-          disabled={leaving || shownChecklist.length >= 50}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.nativeEvent.isComposing) return
-            event.preventDefault()
-            addTodo()
-          }}
-        />
-        {/* The live region stays mounted so screen readers hear each change. */}
-        <div
-          className={cn(
-            "flex flex-wrap items-center gap-2",
-            !statusText && "sr-only"
-          )}
-      >
-          {status === "failed" || status === "conflict" ? (
-            <Button size="sm" variant="outline" disabled={pending || leaving}
-              onClick={() => void autosave.flush(status === "conflict")}>
-              Retry save
-            </Button>
-          ) : null}
-          <span
-            role="status"
-            className={cn(
-              "text-xs",
-              status === "failed" ? "text-destructive" : "text-muted-foreground"
-            )}
-          >
-            {statusText}
-          </span>
-        </div>
-        {status === "failed" ? (
-          <p role="alert" className="text-xs text-destructive">
-            Couldn’t save. Your changes are kept here. Retry before closing.
-          </p>
-        ) : null}
-        {status === "conflict" ? (
-          <Alert>
-            <AlertDescription className="text-xs">
-              The to-dos changed. Your draft is kept. Latest saved to-dos:{" "}
-              {checklistState.latest
-                .map((item) => `${item.completed ? "Done: " : ""}${item.label}`)
-                .join("; ") || "None"}
-              . Review before retrying.
-            </AlertDescription>
-          </Alert>
-        ) : null}
-      </section>
+      {quotesCompany ? <BidQuotes companyId={quotesCompany} bidId={bid.id} disabled={leaving} prepare={() => todos.settle()} navigate={onOpen} /> : null}
+      <BidTodos
+        list={todos}
+        state={todoState}
+        status={todoStatus}
+        disabled={leaving}
+        onRetry={onRetryTodos}
+      />
       <div className="flex justify-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
