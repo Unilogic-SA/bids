@@ -59,7 +59,7 @@ export function PersonActions({ userId, displayName, suspended, cantSuspend }: {
         ) : (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button type="button" variant="destructive" className="w-fit">
+              <Button type="button" variant="outline" className="w-fit text-destructive hover:text-destructive">
                 Suspend account
               </Button>
             </DialogTrigger>
