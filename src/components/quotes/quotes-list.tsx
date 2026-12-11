@@ -234,7 +234,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
 
 function QuotesTable({ data, onOpen }: { data: ListResponse; onOpen: (id: string) => void }) {
   return (
-    <div className="overflow-hidden border-y md:rounded-lg md:border">
+    <div className="overflow-hidden border-y bg-card md:rounded-xl md:border md:shadow-2xs">
       <Table>
         <TableHeader className="hidden md:table-header-group">
           <TableRow>

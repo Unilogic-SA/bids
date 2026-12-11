@@ -576,7 +576,7 @@ export function WorkspaceClient() {
         <GuestImportPrompt />
         <ProfilePrompt />
         <Tabs value={tab} onValueChange={changeTab}>
-          <TabsList variant="line" aria-label="Bids or to-dos" className="-ml-1.5 justify-start max-md:group-data-horizontal/tabs:h-9">
+          <TabsList variant="line" aria-label="Bids or to-dos" className="-ml-1 justify-start">
             <TabsTrigger value="bids" className="flex-none">
               Bids
             </TabsTrigger>
