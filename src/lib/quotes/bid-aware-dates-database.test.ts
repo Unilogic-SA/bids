@@ -10,7 +10,7 @@ const MIGRATIONS = [
   "20261020184000_activity_inbox.sql", "20261201120000_workspace_quotes.sql", "20261201170000_stop_conflict_retry_loop.sql",
   "20261202090000_quotes_phase_two.sql", "20261202180000_quotes_guard_rails.sql", "20261206090000_notification_preferences.sql",
   "20261211120000_stop_default_todo_lists.sql", "20261211140000_workspace_bid_todos.sql", "20261211160000_workspace_todo_assignee_due.sql",
-  "20261211170000_quotes_safer_records.sql", "20261211200000_my_workspace_todos.sql", "20261211220000_todo_reminders.sql",
+  "20261211170000_quotes_safer_records.sql", "20261211200000_my_workspace_todos.sql", "20261211221500_todo_reminders.sql",
   "20261211230000_quotes_bid_aware_dates.sql"
 ]
 

@@ -27,7 +27,7 @@ is not applied yet) Quotes is hidden and the rest of the account still loads.
    `20261202180000_quotes_guard_rails.sql` (lock once sent),
    `20261211170000_quotes_safer_records.sql` (only drafts delete; expired filter),
    `20261211230000_quotes_bid_aware_dates.sql` (validity from closing; draft
-   quote in the closing reminder; needs `20261211220000_todo_reminders.sql`).
+   quote in the closing reminder; needs `20261211221500_todo_reminders.sql`).
 2. Deploy the application. The safer-records migration must be applied first:
    the list's Expired filter calls it.
 

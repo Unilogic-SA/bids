@@ -105,7 +105,7 @@ exception when unique_violation then
 end;
 $$;
 
--- Same as 20261211220000_todo_reminders.sql, plus draftQuote on the closing
+-- Same as 20261211221500_todo_reminders.sql, plus draftQuote on the closing
 -- reminder.
 create or replace function app_private.workspace_activity_candidates(p_company_id uuid)
 returns table(bid_id uuid,event_key text,kind text,payload jsonb,priority integer,detected_at timestamptz,title text,reference text,unread boolean,snoozed_until timestamptz)
