@@ -56,7 +56,6 @@ type TenderListItemProps = {
   closingDate?: string | null
   isNew?: boolean | null
   publishedAt?: string | null
-  // When the server rendered this row; cached HTML can be minutes old.
   renderedAt: Date
   detailUrl: string
   resultId?: string
@@ -169,7 +168,7 @@ function cleanText(value?: string | null) {
 // Hydrate with the server's clock so the closing label and New badge match the
 // server HTML, then switch to the browser's clock once mounted.
 function useMountedNow(renderedAt: Date) {
-  const [now, setNow] = useState(() => renderedAt.getTime())
+  const [now, setNow] = useState(renderedAt.getTime())
 
   useEffect(() => {
     const refresh = () => setNow(Date.now())
