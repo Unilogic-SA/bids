@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import { IconBookmark, IconBook2, IconCompass, IconMenu2, IconX } from "@tabler/icons-react"
+import { IconBookmark, IconBook2, IconBuildingStore, IconCompass, IconMenu2, IconX } from "@tabler/icons-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -34,6 +34,7 @@ type NavItem = { href: string; label: string; icon: typeof IconCompass; signedIn
 const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Discover", icon: IconCompass },
   { href: "/workspace", label: "Workspace", icon: IconBookmark, signedInOnly: true },
+  { href: "/services", label: "Services", icon: IconBuildingStore },
   { href: "/guides", label: "Guides", icon: IconBook2 },
 ]
 

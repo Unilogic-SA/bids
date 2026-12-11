@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import {
   IconBook2,
   IconBookmark,
+  IconBuildingStore,
   IconCheck,
   IconCompass,
   IconFileInvoice,
@@ -67,6 +68,12 @@ const WORK: NavItem[] = [
 ]
 
 const LEARN: NavItem[] = [
+  {
+    href: "/services",
+    label: "Services",
+    icon: IconBuildingStore,
+    match: (path) => path === "/services" || path.startsWith("/services/"),
+  },
   { href: "/guides", label: "Guides", icon: IconBook2, match: (path) => path === "/guides" || path.startsWith("/guides/") },
 ]
 

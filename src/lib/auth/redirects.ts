@@ -1,3 +1,4 @@
+import { SERVICES, servicePath } from "@/lib/services/catalogue"
 import { TENDER_COLLECTIONS, collectionPath } from "@/lib/tenders/directory"
 
 const resourcePaths = new Set([
@@ -7,10 +8,12 @@ const resourcePaths = new Set([
   "/guides/reading-a-tender-notice",
   "/guides/rfq-vs-rfp",
   "/guides/closing-dates-and-briefings",
+  "/services",
   "/about",
   "/privacy",
   "/terms",
   ...TENDER_COLLECTIONS.map(collectionPath),
+  ...SERVICES.map((service) => servicePath(service.slug)),
 ])
 
 const PUBLIC_BASE = "https://public-redirect.invalid"

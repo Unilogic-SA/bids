@@ -4,6 +4,7 @@ import { BrandLogo } from "@/components/brand-logo"
 
 const LINKS = [
   ["/tenders", "Browse tenders"],
+  ["/services", "Services"],
   ["/guides", "Guides"],
   ["/about", "About & sources"],
   ["/privacy", "Privacy"],
