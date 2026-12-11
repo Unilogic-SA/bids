@@ -2,11 +2,9 @@
   "slug": "cidb-registration",
   "title": "CIDB registration and grading for contractors",
   "description": "How CIDB contractor registration works, what grades 1 to 9 mean, what you need to apply and what it costs.",
-  "answer": "Public sector clients may only award construction contracts to contractors registered with the Construction Industry Development Board (CIDB). Your grade, from 1 to 9, sets the largest contract you can be awarded in a class of works, such as general building (GB) or civil engineering (CE). Grade 1 has no qualifying criteria and you apply for it online.",
   "published": "2026-12-11",
   "updated": "2026-12-11",
-  "checked": "2026-12-11",
-  "serviceSlug": "cidb-grade-1",
+  "answer": "Public sector clients may only award construction contracts to contractors registered with the Construction Industry Development Board (CIDB). Your grade, from 1 to 9, sets the largest contract you can be awarded in a class of works, such as general building (GB) or civil engineering (CE). Grade 1 has no qualifying criteria and you apply for it online.",
   "sections": [
     {
       "title": "Who needs to register",
@@ -23,13 +21,13 @@
     },
     {
       "title": "What you need",
+      "paragraphs": [
+        "Projects awarded from 1 April 2021 must be on the CIDB Register of Projects before you can use them as track record."
+      ],
       "steps": [
         "For grade 1: your business details. There is no track record or turnover requirement.",
         "For grades 2 to 9, for each project you use as track record: the award letter from the client, a completion certificate, a payment certificate and bank statements.",
         "For grades 3 to 9: financial statements for the last two years to show turnover and available capital. A financial sponsorship from a third party can count towards capital."
-      ],
-      "paragraphs": [
-        "Projects awarded from 1 April 2021 must be on the CIDB Register of Projects before you can use them as track record."
       ]
     },
     {
@@ -80,6 +78,8 @@
       "url": "https://www.cidb.org.za/contractors/"
     }
   ],
+  "checked": "2026-12-11",
+  "serviceSlug": "cidb-grade-1",
   "related": [
     "csd-registration",
     "tender-response-checklist"

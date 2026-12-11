@@ -25,14 +25,14 @@
     },
     {
       "title": "Compare the work required",
+      "paragraphs": [
+        "Discover includes a procurement-type filter for RFQs, RFPs and other source classifications. Use it to narrow your search, then read each notice in full."
+      ],
       "steps": [
         "What exactly is being purchased?",
         "Which technical and commercial documents are required?",
         "How will the response be evaluated?",
         "When, where and how must it be submitted?"
-      ],
-      "paragraphs": [
-        "Discover includes a procurement-type filter for RFQs, RFPs and other source classifications. Use it to narrow your search, then read each notice in full."
       ]
     }
   ],
