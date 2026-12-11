@@ -94,6 +94,7 @@ export function TenderCalendarAction({
         <Button
           size="sm"
           type="button"
+          variant="outline"
           aria-label="Add to calendar"
         >
           <IconCalendarEvent data-icon="inline-start" />
