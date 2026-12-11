@@ -177,20 +177,37 @@ export function WorkspaceClient() {
     const company = workspace.companyId
     if (!identity || !company) return
     let live = true
-    void loadWorkspaceMembers(company).then((value) => {
-      if (!live || !value) return
-      setTeam({
-        company,
-        members: value.members.map((member) => ({
-          id: member.userId,
-          name: member.displayName?.trim() || member.email || "Workspace member"
-        }))
-      })
-    })
+    let latest = 0
+    // A failed read keeps the last roster, and the next focus or refresh tries again.
+    const load = () => {
+      const request = ++latest
+      void loadWorkspaceMembers(company)
+        .catch(() => null)
+        .then((value) => {
+          if (!live || request !== latest || !value) return
+          setTeam({
+            company,
+            members: value.members.map((member) => ({
+              id: member.userId,
+              name: member.displayName?.trim() || member.email || "Workspace member"
+            }))
+          })
+        })
+    }
+    load()
+    const visible = () => {
+      if (document.visibilityState === "visible" && navigator.onLine) load()
+    }
+    document.addEventListener("visibilitychange", visible)
+    window.addEventListener("online", visible)
+    window.addEventListener("focus", visible)
     return () => {
       live = false
+      document.removeEventListener("visibilitychange", visible)
+      window.removeEventListener("online", visible)
+      window.removeEventListener("focus", visible)
     }
-  }, [identity, workspace.companyId])
+  }, [identity, workspace.companyId, revision, refresh])
   const members = team && team.company === workspace.companyId ? team.members : null
   const selectedId = search.get("bid")
   if (dismissedId && selectedId !== dismissedId) setDismissedId(null)
