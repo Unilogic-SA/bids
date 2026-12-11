@@ -9,7 +9,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { requireAdminSession } from "@/lib/admin/auth"
 import { listAdminEvents } from "@/lib/admin/log"
-import { adminActionLabel } from "@/lib/admin/log-links"
+import { logAdminView } from "@/lib/admin/guard"
+import { adminActionLabel, adminLogHrefForTarget } from "@/lib/admin/log-links"
 import { lastSuspendReason, loadPerson } from "@/lib/admin/people"
 import { isSuspended, signInMethodLabel, suspendProblem } from "@/lib/admin/people-rules"
 import { SERVICE_REQUEST_STATUSES } from "@/lib/services/admin"
@@ -31,6 +32,8 @@ export default async function AdminPersonPage({ params }: { params: Promise<{ id
   const service = createServiceRoleClient()
   const [{ person, failed }, log] = await Promise.all([loadPerson(service, id), listAdminEvents({ targetType: "person", targetId: id })])
   if (!person && !failed) notFound()
+  // Opening an account or workspace shows the customer's content: record it.
+  if (person) await logAdminView("person", id)
 
   if (!person) {
     return (
@@ -131,7 +134,12 @@ export default async function AdminPersonPage({ params }: { params: Promise<{ id
         </section>
 
         <section className="flex flex-col gap-2">
-          <h3 className="text-lg font-semibold">Admin changes</h3>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-lg font-semibold">Admin changes</h3>
+            <Link href={adminLogHrefForTarget("person", id)} className="text-sm underline-offset-4 hover:underline">
+              Open in the log
+            </Link>
+          </div>
           {log.failed ? (
             <p className="text-sm text-muted-foreground">The log couldn&apos;t be loaded.</p>
           ) : log.events.length === 0 ? (
