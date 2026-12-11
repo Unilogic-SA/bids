@@ -1,0 +1,39 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+
+import { containsPattern, parseLookup, parseOcid, refreshMessage, syncRunDuration } from "./tenders-rules"
+
+const at = () => "14:30"
+
+test("lookup text is trimmed, collapsed and capped", () => {
+  assert.equal(parseLookup("  road   works "), "road works")
+  assert.equal(parseLookup(["a", "b"]), "a")
+  assert.equal(parseLookup(undefined), "")
+  assert.equal(parseLookup("x".repeat(300)).length, 120)
+})
+
+test("LIKE wildcards in lookup text are taken literally", () => {
+  assert.equal(containsPattern("50%_off\\"), "%50\\%\\_off\\\\%")
+})
+
+test("only OCID-shaped route values are accepted", () => {
+  assert.equal(parseOcid("ocds-9t57fa-12345"), "ocds-9t57fa-12345")
+  assert.equal(parseOcid(encodeURIComponent("ocds-abc:1.2")), "ocds-abc:1.2")
+  assert.equal(parseOcid("a b"), null)
+  assert.equal(parseOcid("%E0%A4%A"), null)
+  assert.equal(parseOcid("../etc"), null)
+})
+
+test("refresh outcomes read as plain sentences", () => {
+  assert.match(refreshMessage({ started: true }, at), /Refresh started/)
+  assert.equal(refreshMessage({ started: false, reason: "recent_request", retry_after: "x" }, at), "A refresh was requested in the last 10 minutes. Try again after 14:30.")
+  assert.match(refreshMessage({ started: false, reason: "run_in_progress" }, at), /A run is going/)
+  assert.match(refreshMessage({ started: false, reason: "not_configured" }, at), /secret/)
+  assert.match(refreshMessage({ started: false, reason: "error" }, at), /couldn't start/)
+})
+
+test("run duration shows seconds or minutes, nothing while running", () => {
+  assert.equal(syncRunDuration("2026-12-11T10:00:00Z", null), null)
+  assert.equal(syncRunDuration("2026-12-11T10:00:00Z", "2026-12-11T10:00:42Z"), "42s")
+  assert.equal(syncRunDuration("2026-12-11T10:00:00Z", "2026-12-11T10:03:05Z"), "3m 5s")
+})

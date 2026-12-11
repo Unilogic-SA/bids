@@ -1,11 +1,11 @@
 import type {
   AdminMonitoringSnapshot,
   AdminSyncRun,
-} from "@/lib/admin/monitoring"
+} from "@/lib/admin/monitoring-types"
 import {
   STUCK_SYNC_AFTER_MINUTES,
   SYNC_FRESHNESS_WINDOW_HOURS,
-} from "@/lib/admin/monitoring"
+} from "@/lib/admin/monitoring-types"
 
 const DATE_FORMAT = new Intl.DateTimeFormat("en-ZA", {
   dateStyle: "medium",

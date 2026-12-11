@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { needsYouRows, syncLogsUrl, weekSentence, type NeedsYouFacts } from "./needs-you"
 
 const calm: NeedsYouFacts = {
-  feed: { needsLook: false, title: "Operational", detail: "", logsUrl: null },
+  feed: { needsLook: false, title: "Operational", detail: "" },
   newRequests: 0,
   failedInvitations: null,
   lastPublish: { status: "live", error: null },
@@ -17,14 +17,14 @@ test("nothing needs you when all is calm", () => {
 
 test("each kind of problem gives one row with one action", () => {
   const rows = needsYouRows({
-    feed: { needsLook: true, title: "Tender data is stale", detail: "No refresh in 30 hours.", logsUrl: "https://supabase.com/dashboard/project/x/functions/sync-tenders/logs" },
+    feed: { needsLook: true, title: "Tender data is stale", detail: "No refresh in 30 hours." },
     newRequests: 2,
     failedInvitations: 1,
     lastPublish: { status: "failed", error: "The Quality check failed." },
     staleDrafts: 3,
   })
   assert.deepEqual(rows.map((row) => row.id), ["feed", "requests", "invitations", "publish-failed", "drafts"])
-  assert.equal(rows[0].action.external, true)
+  assert.equal(rows[0].action.href, "/admin/tenders")
   assert.equal(rows[1].title, "2 service requests are new")
   assert.equal(rows[2].title, "1 invitation email didn't send")
   assert.equal(rows[3].detail, "The Quality check failed.")
