@@ -1,0 +1,82 @@
+{
+  "slug": "csd-registration",
+  "title": "How to register on the Central Supplier Database (CSD)",
+  "description": "Register your business on National Treasury’s Central Supplier Database for free, get your MAAA supplier number and keep your details current.",
+  "answer": "The Central Supplier Database (CSD) is National Treasury’s list of suppliers that government buyers use to check who they are dealing with. You register yourself online at secure.csd.gov.za, and registration is free. When you submit, you get a supplier number that starts with MAAA, which bid forms such as SBD 1 ask for.",
+  "published": "2026-12-11",
+  "updated": "2026-12-11",
+  "checked": "2026-12-11",
+  "serviceSlug": "csd-registration",
+  "sections": [
+    {
+      "title": "What you need",
+      "steps": [
+        "A working email address and a cellphone number.",
+        "The ID number of the person registering.",
+        "Your business details, including the CIPC registration number for a company or close corporation.",
+        "Your income tax number, and your VAT number if you are registered for VAT.",
+        "The business bank account details, with the account holder name exactly as it appears on your bank confirmation letter.",
+        "Ownership details for directors, members or partners.",
+        "The goods and services (commodities) you want to supply, and your B-BBEE information."
+      ]
+    },
+    {
+      "title": "How to register",
+      "steps": [
+        "Register as a user on secure.csd.gov.za and log in.",
+        "Add your business as a supplier and choose the right supplier type, such as a private company or a sole proprietor.",
+        "Fill in the identification, contact, address, bank, tax, ownership and commodity sections.",
+        "Check the bank details before you save them. The system sends a one-time PIN to confirm this step.",
+        "Submit the registration to get your MAAA supplier number."
+      ],
+      "paragraphs": [
+        "After you submit, the CSD checks your details with SARS, CIPC, Home Affairs and National Treasury’s list of restricted suppliers. One registration covers all government buyers, so you don’t register separately with each department or municipality."
+      ]
+    },
+    {
+      "title": "What it costs",
+      "paragraphs": [
+        "Registration on the CSD is free. You can do it yourself, and provincial treasuries and government departments also help suppliers register."
+      ]
+    },
+    {
+      "title": "How long it takes",
+      "paragraphs": [
+        "With your documents ready, you can finish the registration in one sitting and get your MAAA number when you submit. Your details are then assessed, which includes the checks with SARS, CIPC and Home Affairs."
+      ]
+    },
+    {
+      "title": "Common mistakes",
+      "steps": [
+        "Typing the account holder name differently from the bank confirmation letter. The CSD then can’t verify the account against your business.",
+        "Registering with an email address or cellphone number that someone else controls. You need both to log in and update your details later.",
+        "Letting the profile go out of date. Buyers read your CSD report when they evaluate a bid, so update your address, directors, bank and tax details when they change."
+      ],
+      "paragraphs": [
+        "If you get stuck, National Treasury’s CSD help desk is at Csd@treasury.gov.za or 012 406 9222."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "How do I register on the Central Supplier Database for government? (gov.za)",
+      "url": "https://www.gov.za/faq/finance-business/how-do-i-register-central-supplier-database-government"
+    },
+    {
+      "title": "National Treasury on the Central Supplier Database (gov.za, 28 June 2016)",
+      "url": "https://www.gov.za/speeches/central-supplier-database-surpasses-milestone-150-000-registered-suppliers-28-jun-2016-0000"
+    },
+    {
+      "title": "Central Supplier Database registration guide (City of Cape Town)",
+      "url": "https://www.capetown.gov.za/_documents/resource.capetown.gov.za/documentcentre/Documents/Procedures,%20guidelines%20and%20regulations/Central-Supplier-Database-Registration-Guide.pdf"
+    },
+    {
+      "title": "Central Supplier Database (National Treasury)",
+      "url": "https://secure.csd.gov.za/"
+    }
+  ],
+  "related": [
+    "tax-compliance-status-pin",
+    "sbd-forms"
+  ]
+}

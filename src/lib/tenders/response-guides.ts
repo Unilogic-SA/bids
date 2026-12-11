@@ -1,4 +1,5 @@
-import { findGuide, guidePath } from "@/lib/tenders/guides"
+import { findGuide } from "@/lib/content/guides"
+import { guidePath } from "@/lib/tenders/guides"
 
 /**
  * "Usually needed to respond": plain links to the compliance guides a supplier
