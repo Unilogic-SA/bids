@@ -101,7 +101,7 @@ export default async function Home({ searchParams }: HomeProps) {
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(websiteJsonLd) }}
       />
       <main className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-5 md:px-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-8 lg:py-6">
-        <div className="sticky top-12 z-20 bg-background/95 py-1.5 backdrop-blur lg:hidden">
+        <div className="sticky top-14 z-20 bg-background/95 py-1.5 backdrop-blur lg:hidden">
           <MobileListingControls key={buildListingHref(filters)} filters={filters} search />
         </div>
 

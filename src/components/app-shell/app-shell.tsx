@@ -97,7 +97,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <SidebarProvider
           open={openOverride ?? cookieOpen}
           onOpenChange={setOpenOverride}
-          className="min-h-svh flex-1 [html[data-shell=app]_&]:bg-sidebar"
+          className="min-h-svh flex-1 [html[data-shell=app]_&]:bg-background"
         >
           {app ? (
             <ShellSidebar loading={!signedIn} />
@@ -113,7 +113,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div
               className={cn(
                 "flex min-w-0 flex-1 flex-col",
-                "[html[data-shell=app]_&]:bg-background md:[html[data-shell=app]_&]:mr-2 md:[html[data-shell=app]_&]:mb-2 md:[html[data-shell=app]_&]:ml-2 md:[html[data-shell=app]_&]:overflow-clip md:[html[data-shell=app]_&]:rounded-xl md:[html[data-shell=app]_&]:border"
+                "[html[data-shell=app]_&]:bg-background"
               )}
             >
               {children}

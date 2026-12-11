@@ -149,7 +149,7 @@ export function QuoteLines({
       </div>
       <fieldset disabled={readOnly} className={cn(READ_ONLY, "hidden @min-[50rem]/lines:block")}>
       <div className="rounded-lg border">
-        <div className={cn("sticky top-12 z-10 grid gap-2 rounded-t-lg border-b bg-card px-3 py-2 text-xs text-muted-foreground", GRID)}>
+        <div className={cn("sticky top-14 z-10 grid gap-2 rounded-t-lg border-b bg-card px-3 py-2 text-xs text-muted-foreground", GRID)}>
           <span>Item</span>
           <span className="text-right">Qty</span>
           <span className="flex items-center justify-end gap-1" title="Internal: never printed on the PDF">

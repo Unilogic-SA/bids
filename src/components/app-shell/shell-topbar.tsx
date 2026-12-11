@@ -13,6 +13,7 @@ import {
   IconUsers,
 } from "@tabler/icons-react";
 
+import { BrandLogo } from "@/components/brand-logo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -56,16 +57,17 @@ export function ShellTopbar() {
   return (
     <header
       aria-label="OpenBids app header"
-      className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 bg-sidebar px-2 md:h-12 md:gap-3 md:pr-3"
+      className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-2 md:gap-3 md:px-4"
     >
       <Tooltip>
         <TooltipTrigger asChild>
-          <SidebarTrigger className="size-10 md:size-8" />
+          <SidebarTrigger className="size-10 md:size-9" />
         </TooltipTrigger>
         <TooltipContent className="flex items-center gap-2">
           Toggle sidebar <Kbd>⌘ B</Kbd>
         </TooltipContent>
       </Tooltip>
+      <BrandLogo className="md:hidden [&>span]:max-[360px]:sr-only" />
       <Suspense fallback={<div className="min-w-0 flex-1" />}>
         <TenderSearch />
       </Suspense>
@@ -99,11 +101,11 @@ export function ShellTopbar() {
               className="gap-2 rounded-full px-1 disabled:opacity-100 md:rounded-md md:pr-2 md:pl-1"
             >
               <Avatar className="size-7">
-                <AvatarFallback className="bg-primary/10 text-[11px] font-medium text-primary">
+                <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
                   {initials(memory.name)}
                 </AvatarFallback>
               </Avatar>
-              <span className="hidden max-w-40 truncate text-[13px] font-medium md:inline">
+              <span className="hidden max-w-40 truncate text-sm font-medium md:inline">
                 {memory.name}
               </span>
               <IconChevronDown className="hidden text-muted-foreground md:block" />
@@ -172,7 +174,7 @@ function TenderSearch() {
             maxLength={100}
             autoComplete="off"
             enterKeyHint="search"
-            className="text-sm md:text-xs"
+            className="text-sm"
           />
           <InputGroupAddon align="inline-end" className="hidden md:flex">
             <Kbd aria-label="Control or Command plus K">⌘ K</Kbd>
@@ -224,11 +226,11 @@ function UserMenu({
           className="gap-2 rounded-full px-1 data-[state=open]:bg-accent md:rounded-md md:pr-2 md:pl-1"
         >
           <Avatar className="size-7">
-            <AvatarFallback className="bg-primary/10 text-[11px] font-medium text-primary">
+            <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
               {initials(name)}
             </AvatarFallback>
           </Avatar>
-          <span className="hidden max-w-40 truncate text-[13px] font-medium md:inline">
+          <span className="hidden max-w-40 truncate text-sm font-medium md:inline">
             {name}
           </span>
           <IconChevronDown className="hidden text-muted-foreground md:block" />
