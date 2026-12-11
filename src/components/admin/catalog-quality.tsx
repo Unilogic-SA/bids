@@ -80,7 +80,7 @@ export function CatalogQuality({
                           <li key={tender.ocid}>
                             <Link
                               className="block break-words text-sm underline underline-offset-4 hover:text-primary"
-                              href={`/tenders/${encodeURIComponent(tender.ocid)}`}
+                              href={`/admin/tenders/${encodeURIComponent(tender.ocid)}`}
                             >
                               {tender.tender_no} ·{" "}
                               {tender.title || "Untitled tender"}

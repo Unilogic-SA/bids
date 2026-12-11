@@ -7,6 +7,7 @@ import {
   IconPhoto,
   IconCloudUpload,
   IconExternalLink,
+  IconFileText,
   IconHistory,
   IconHome,
   IconInbox,
@@ -40,6 +41,7 @@ const CONTENT: NavItem[] = [
   { title: "Publish", url: "/admin/content/publish", icon: <IconCloudUpload /> },
 ]
 const OPERATIONS: NavItem[] = [
+  { title: "Tenders", url: "/admin/tenders", icon: <IconFileText /> },
   { title: "Requests", url: "/admin/requests", icon: <IconInbox /> },
   { title: "People", url: "/admin/people", icon: <IconUsers /> },
   { title: "Workspaces", url: "/admin/workspaces", icon: <IconBuilding /> },
