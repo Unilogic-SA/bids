@@ -3,23 +3,12 @@ import Link from "next/link"
 import dynamic from "next/dynamic"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import {
-  IconLayoutKanban,
-  IconList,
-  IconSearch,
-  IconRefresh
-} from "@tabler/icons-react"
+import { IconSearch, IconRefresh } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from "@/components/ui/select"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
@@ -51,14 +40,10 @@ import { ProfilePrompt } from "./profile-prompt"
 import { BidQuotesProvider } from "@/components/quotes/bid-quote-chip"
 import { WorkspaceList } from "./workspace-list"
 import { BidPanelLoading } from "./bid-panel-loading"
-import {
-  WorkspaceSkeleton,
-  WorkspaceRowsSkeleton,
-  WorkspaceBoardSkeleton
-} from "./workspace-skeleton"
+import { WorkspaceSkeleton, WorkspaceRowsSkeleton } from "./workspace-skeleton"
+import { WorkspaceStageChips } from "./workspace-stage-chips"
 
 import {
-  BID_STAGES,
   OUTCOME_LABELS,
   type BidStage,
   type BidOutcome,
@@ -67,25 +52,19 @@ import {
   type WorkspaceEntry,
   type WorkspacePage
 } from "@/lib/workspace/types"
-import { cn } from "@/lib/utils"
-import { BidStateLabel, bidStateTriggerClass } from "./stage-presentation"
 import {
   clearWorkspaceFilters,
   workspacePagination,
-  workspaceListQuery
+  workspaceListQuery,
+  workspaceStateQuery
 } from "@/lib/workspace/client-state"
 import { parseWorkspaceFilters } from "@/lib/workspace/validation"
-import { boardRounds, mergeBoardPages } from "@/lib/workspace/board"
 import {
   fromSastInput,
   sastInput,
   workspaceMutationMessage,
   workspaceUndoPatch
 } from "@/lib/workspace/presentation"
-const WorkspaceBoard = dynamic(
-  () => import("./workspace-board").then((module) => module.WorkspaceBoard),
-  { loading: () => <WorkspaceBoardSkeleton /> }
-)
 const BidPanel = dynamic(
   () => import("./bid-panel").then((module) => module.BidPanel),
   { loading: () => <BidPanelLoading /> }
@@ -108,7 +87,7 @@ export function WorkspaceClient() {
   const search = useSearchParams()
   const router = useRouter()
   const query = search.toString()
-  const listQuery = workspaceListQuery(query, mobile)
+  const listQuery = workspaceListQuery(query)
   const filters = useMemo(
     () => parseWorkspaceFilters(new URLSearchParams(listQuery)),
     [listQuery]
@@ -139,7 +118,6 @@ export function WorkspaceClient() {
   const [opener, setOpener] = useState<HTMLElement | null>(null)
   const selectedRequest = useRef(0)
   const selectedRef = useRef<WorkspaceEntry | null>(null)
-  const viewApplied = useRef(false)
   const { identity, revision, accountGuard } = workspace
   useEffect(() => {
     const clock = setInterval(() => setNow(Date.now()), 60000)
@@ -147,23 +125,6 @@ export function WorkspaceClient() {
   }, [])
   useEffect(() => {
     if (!identity) return
-    if (!mobile && !viewApplied.current) {
-      viewApplied.current = true
-      try {
-        const preferred = localStorage.getItem(
-          `openbids:workspace-view:${identity}`
-        )
-        if (
-          !new URLSearchParams(listQuery).has("view") &&
-          preferred === "board"
-        ) {
-          const params = new URLSearchParams(window.location.search)
-          params.set("view", "board")
-          router.replace(`/workspace?${params}`, { scroll: false })
-          return
-        }
-      } catch {}
-    }
     const controller = new AbortController()
     const current = accountGuard()
     const load = async () => {
@@ -172,37 +133,16 @@ export function WorkspaceClient() {
       try {
         const params = new URLSearchParams(listQuery)
         params.set("company", workspace.companyId!)
-        params.delete("bid")
-        const isBoard = filters.view === "board" && filters.state === "active"
-        if (isBoard)
-          for (const stage of BID_STAGES) params.delete(`offset_${stage}`)
-        const fetchPage = async () => {
-          const response = await fetch(`/api/workspace?${params}`, {
-            cache: "no-store",
-            credentials: "same-origin",
-            signal: controller.signal
-          })
-          if (response.status === 403) refreshAccount()
-          if (!response.ok) throw new Error("Workspace unavailable")
-          return (await response.json()) as WorkspacePage
-        }
-        const pages = [await fetchPage()]
-        if (isBoard) {
-          const rounds = boardRounds(filters.offsets, pages[0].counts)
-          for (let round = 1; round <= rounds; round++) {
-            if (!current() || controller.signal.aborted) return
-            for (const stage of BID_STAGES)
-              params.set(
-                `offset_${stage}`,
-                String(Math.min(round * 30, filters.offsets[stage] || 0))
-              )
-            pages.push(await fetchPage())
-          }
-        }
-        const data = isBoard ? mergeBoardPages(pages) : pages[0]
+        const response = await fetch(`/api/workspace?${params}`, {
+          cache: "no-store",
+          credentials: "same-origin",
+          signal: controller.signal
+        })
+        if (response.status === 403) refreshAccount()
+        if (!response.ok) throw new Error("Workspace unavailable")
+        const data = (await response.json()) as WorkspacePage
         const lastPage = Math.max(1, Math.ceil(data.total / 50))
         if (
-          !isBoard &&
           filters.page > lastPage &&
           current() &&
           !controller.signal.aborted
@@ -228,7 +168,7 @@ export function WorkspaceClient() {
     }
     void load()
     return () => controller.abort()
-  }, [listQuery, identity, revision, refresh, accountGuard, router, filters, mobile, workspace.companyId, refreshAccount])
+  }, [listQuery, identity, revision, refresh, accountGuard, router, filters, workspace.companyId, refreshAccount])
   const selectedId = search.get("bid")
   if (dismissedId && selectedId !== dismissedId) setDismissedId(null)
   useEffect(() => {
@@ -272,7 +212,6 @@ export function WorkspaceClient() {
     if (value) params.set(name, value)
     else params.delete(name)
     params.delete("page")
-    for (const stage of BID_STAGES) params.delete(`offset_${stage}`)
     router.replace(`/workspace?${params}`, { scroll: false })
   }
   function openBid(bid: WorkspaceEntry) {
@@ -418,10 +357,12 @@ export function WorkspaceClient() {
       confirmationLock.current = false
     }
   }
-  function more(stage: BidStage) {
-    const params = new URLSearchParams(query)
-    params.set(`offset_${stage}`, String((filters.offsets[stage] || 0) + 30))
-    router.replace(`/workspace?${params}`, { scroll: false })
+  function changeState(value: string) {
+    if (value !== "active" && value !== "completed" && value !== "archived")
+      return
+    router.replace(`/workspace?${workspaceStateQuery(query, value)}`, {
+      scroll: false
+    })
   }
   function clearFilters() {
     setSearchDraft({ query: "", value: "" })
@@ -511,37 +452,32 @@ export function WorkspaceClient() {
               maxLength={200}
             />
           </div>
-          <div className="grid w-full grid-cols-1 items-center gap-2 sm:flex sm:w-auto sm:flex-wrap">
-            <Select
-              value={filters.stage}
-              onValueChange={(value) =>
-                changeFilter("stage", value === "all" ? "" : value)
-              }
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              spacing={0}
+              value={filters.state}
+              onValueChange={changeState}
+              aria-label="Show bids"
+              className="w-full sm:w-auto"
             >
-              <SelectTrigger
-                className={cn(
-                  "h-10 w-full cursor-pointer sm:h-8 sm:w-40",
-                  filters.stage !== "all" && bidStateTriggerClass(filters.stage)
-                )}
-                aria-label="Filter by bid stage"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem className="cursor-pointer" value="all">
-                  All stages
-                </SelectItem>
-                {BID_STAGES.map((value) => (
-                  <SelectItem
-                    className="cursor-pointer"
-                    key={value}
-                    value={value}
-                  >
-                    <BidStateLabel state={value} />
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              {(
+                [
+                  ["active", "Active"],
+                  ["completed", "Done"],
+                  ["archived", "Archived"]
+                ] as const
+              ).map(([value, label]) => (
+                <ToggleGroupItem
+                  key={value}
+                  value={value}
+                  className="h-10 flex-1 px-3 sm:h-8 sm:flex-none"
+                >
+                  {label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
             <div className="flex min-h-10 items-center gap-2 sm:min-h-8 sm:px-1">
               <Checkbox
                 id="workspace-week"
@@ -569,99 +505,39 @@ export function WorkspaceClient() {
             <span role="status" className="sr-only">
               {loading && loadedQuery === listQuery ? "Updating…" : ""}
             </span>
-            <div className="flex items-center gap-1" role="group" aria-label="Workspace view controls">
-              <Tooltip open={mobile ? false : undefined}>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    size="icon-sm"
-                    className="size-10 sm:size-8"
-                    variant="ghost"
-                    aria-label="Refresh workspace"
-                    disabled={loading}
-                    onClick={() => setRefresh((value) => value + 1)}
-                  >
-                    <IconRefresh
-                      className={loading ? "animate-spin" : undefined}
-                    />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent sideOffset={6} className="pointer-events-none">
-                  Refresh workspace
-                </TooltipContent>
-              </Tooltip>
-              {!mobile && filters.state === "active" ? (
-                <>
-                  <Tooltip open={mobile ? false : undefined}>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type="button"
-                        size="icon-sm"
-                        className="size-10 sm:size-8"
-                        variant={
-                          filters.view === "list" ? "secondary" : "ghost"
-                        }
-                        aria-label="List view"
-                        aria-pressed={filters.view === "list"}
-                        onClick={() => {
-                          try {
-                            localStorage.setItem(
-                              `openbids:workspace-view:${identity}`,
-                              "list"
-                            )
-                          } catch {}
-                          changeFilter("view", "list")
-                        }}
-                      >
-                        <IconList />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent
-                      sideOffset={6}
-                      className="pointer-events-none"
-                    >
-                      List view
-                    </TooltipContent>
-                  </Tooltip>
-                  <Tooltip open={mobile ? false : undefined}>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type="button"
-                        size="icon-sm"
-                        className="size-10 sm:size-8"
-                        variant={
-                          filters.view === "board" ? "secondary" : "ghost"
-                        }
-                        aria-label="Board view"
-                        aria-pressed={filters.view === "board"}
-                        onClick={() => {
-                          try {
-                            localStorage.setItem(
-                              `openbids:workspace-view:${identity}`,
-                              "board"
-                            )
-                          } catch {}
-                          changeFilter("view", "board")
-                        }}
-                      >
-                        <IconLayoutKanban />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent
-                      sideOffset={6}
-                      className="pointer-events-none"
-                    >
-                      Board view
-                    </TooltipContent>
-                  </Tooltip>
-                </>
-              ) : null}
-            </div>
+            <Tooltip open={mobile ? false : undefined}>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  className="size-10 sm:size-8"
+                  variant="ghost"
+                  aria-label="Refresh workspace"
+                  disabled={loading}
+                  onClick={() => setRefresh((value) => value + 1)}
+                >
+                  <IconRefresh
+                    className={loading ? "animate-spin" : undefined}
+                  />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent sideOffset={6} className="pointer-events-none">
+                Refresh workspace
+              </TooltipContent>
+            </Tooltip>
             <Button asChild size="sm" className="h-10 sm:h-8">
               <Link href="/">Browse tenders</Link>
             </Button>
           </div>
         </form>
+        <WorkspaceStageChips
+          stage={filters.stage}
+          counts={page.counts}
+          loading={loadedQuery !== listQuery && !error}
+          onSelect={(value) =>
+            changeFilter("stage", value === "all" ? "" : value)
+          }
+        />
         {error ? (
           <Alert>
             <AlertDescription>
@@ -678,11 +554,7 @@ export function WorkspaceClient() {
           </Alert>
         ) : null}
         {!error && loadedQuery !== listQuery ? (
-          filters.view === "board" && filters.state === "active" ? (
-            <WorkspaceBoardSkeleton />
-          ) : (
-            <WorkspaceRowsSkeleton />
-          )
+          <WorkspaceRowsSkeleton />
         ) : error && loadedQuery !== listQuery ? null : !error &&
           !items.length ? (
           <Empty className="items-start justify-start gap-3 px-0 py-8 text-left">
@@ -693,16 +565,19 @@ export function WorkspaceClient() {
                   : filters.state === "active"
                     ? "Save a tender to get started"
                     : filters.state === "completed"
-                      ? "No completed bids yet"
+                      ? "No done bids yet"
                       : "No archived bids"}
               </EmptyTitle>
-              <EmptyDescription>
-                {filters.q || filters.stage !== "all" || filters.week
-                  ? "Adjust your search or clear the filters."
-                  : filters.state === "active"
-                    ? "Save a tender to prepare your response here."
-                    : "Your records will stay available here after leaving the active pipeline."}
-              </EmptyDescription>
+              {filters.q ||
+              filters.stage !== "all" ||
+              filters.week ||
+              filters.state === "active" ? (
+                <EmptyDescription>
+                  {filters.q || filters.stage !== "all" || filters.week
+                    ? "Adjust your search or clear the filters."
+                    : "Save a tender to prepare your response here."}
+                </EmptyDescription>
+              ) : null}
             </EmptyHeader>
             {filters.q || filters.stage !== "all" || filters.week ? (
               <Button size="sm" onClick={clearFilters}>
@@ -714,19 +589,6 @@ export function WorkspaceClient() {
               </Button>
             ) : null}
           </Empty>
-        ) : filters.view === "board" && filters.state === "active" ? (
-          <WorkspaceBoard
-            key={identity}
-            stageFilter={filters.stage}
-            items={items}
-            counts={page.counts}
-            pending={pending}
-            now={now}
-            onOpen={openBid}
-            onStage={stage}
-            onOutcome={outcome}
-            onMore={more}
-          />
         ) : (
           <WorkspaceList
             key={`${identity}:${listQuery}`}
@@ -740,9 +602,7 @@ export function WorkspaceClient() {
             onOutcome={outcome}
           />
         )}
-        {(filters.view !== "board" || filters.state !== "active") &&
-        loadedQuery === listQuery &&
-        !error ? (
+        {loadedQuery === listQuery && !error ? (
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>
               {pagination.start}–{pagination.end} of {page.total} bid

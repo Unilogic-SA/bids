@@ -55,9 +55,6 @@ export function parseWorkspaceFilters(
   params: URLSearchParams
 ): WorkspaceFilters {
   const stage = params.get("stage")
-  const offsets: WorkspaceFilters["offsets"] = {}
-  for (const value of BID_STAGES)
-    offsets[value] = boundedInt(params.get(`offset_${value}`), 0, 100000)
   return {
     q: (params.get("q") || "").trim().slice(0, 200),
     state:
@@ -70,9 +67,7 @@ export function parseWorkspaceFilters(
       ? (stage as (typeof BID_STAGES)[number])
       : "all",
     week: params.get("week") === "1",
-    view: params.get("view") === "board" ? "board" : "list",
-    page: boundedInt(params.get("page"), 1, 2000),
-    offsets
+    page: boundedInt(params.get("page"), 1, 2000)
   }
 }
 function boundedInt(value: string | null, fallback: number, max: number) {

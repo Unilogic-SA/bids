@@ -11,7 +11,6 @@ import {
 } from "./presentation"
 import {
   clearWorkspaceFilters,
-  preferredBoardStage,
   workspacePagination
 } from "./client-state"
 import type { WorkspaceEntry } from "./types"
@@ -122,7 +121,7 @@ test("range counts reflect zero results and a partial final page", () => {
     pages: 3
   })
 })
-test("filter clearing preserves view, record state and open bid; stored stages are validated", () => {
+test("filter clearing preserves record state and open bid, and drops old board links", () => {
   const query = new URLSearchParams(
     clearWorkspaceFilters(
       "q=wifi&stage=ready&week=1&page=2&offset_ready=30&state=archived&view=board&bid=abc"
@@ -132,13 +131,9 @@ test("filter clearing preserves view, record state and open bid; stored stages a
     [...query],
     [
       ["state", "archived"],
-      ["view", "board"],
       ["bid", "abc"]
     ]
   )
-  assert.equal(preferredBoardStage("preparing"), "preparing")
-  assert.equal(preferredBoardStage("unknown"), "saved")
-  assert.equal(preferredBoardStage(null), "saved")
 })
 test("undo is offered only for one-step stage moves and archiving", () => {
   const preparing = { stage: "preparing", archived_at: null } as const

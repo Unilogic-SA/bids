@@ -259,6 +259,23 @@ test("workspace database isolates owners, validates lifecycle, retains private w
         )
       ).rows[0].data
       assert.equal(more.items.length, 6)
+      // The list reads chip counts from a page past the end with every stage,
+      // because a stage filter narrows the counts the function returns.
+      const filtered = (
+        await db.query<{ data: { counts: { saved: number } } }>(
+          "select public.list_workspace_bids('','active','reviewing',false,'list',1,'{}') as data"
+        )
+      ).rows[0].data
+      assert.equal(filtered.counts.saved, 0)
+      const counts = (
+        await db.query<{
+          data: { items: unknown[]; total: number; counts: { saved: number } }
+        }>(
+          "select public.list_workspace_bids('','active','all',false,'list',2000,'{}') as data"
+        )
+      ).rows[0].data
+      assert.equal(counts.items.length, 0)
+      assert.equal(counts.counts.saved, 36)
       const plan = await db.query(
         "explain select * from workspace_bid_entries where company_id=$1::uuid and archived_at is null and stage=$2",
         [companyA, "saved"]
