@@ -185,6 +185,20 @@ export class TodoList {
     this.drafts.delete(id)
     this.run({ kind: "remove", id })
   }
+  /**
+   * Puts a removed to-do back (Undo), as a new row at the end with the same
+   * name, due date, person and tick. False when it can't be added.
+   */
+  restore(todo: Todo) {
+    const parsed = todoLabelSchema.safeParse(todo.label)
+    if (!parsed.success || this.snapshot.items.length >= TODO_LIMIT) return false
+    const id = this.makeId()
+    this.run({ kind: "add", id, label: parsed.data })
+    if (todo.due_on) this.run({ kind: "due", id, dueOn: todo.due_on })
+    if (todo.assignee_id) this.run({ kind: "assign", id, assigneeId: todo.assignee_id })
+    if (todo.completed_at) this.run({ kind: "done", id, done: true })
+    return true
+  }
   /** Saves typed names and waits for every save. False when one failed. */
   async settle() {
     const before = this.failures

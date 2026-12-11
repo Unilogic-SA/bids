@@ -200,6 +200,8 @@ export function WorkspaceClient() {
   }, [listQuery, identity, revision, refresh, accountGuard, router, filters, workspace.companyId, refreshAccount])
   // People who can be given a to-do, for the panel and the list's avatars.
   const [team, setTeam] = useState<{ company: string; members: TodoMember[] } | null>(null)
+  // The workspace whose roster couldn't be read, so pickers can say so instead of waiting.
+  const [teamFailed, setTeamFailed] = useState<string | null>(null)
   useEffect(() => {
     const company = workspace.companyId
     if (!identity || !company) return
@@ -211,7 +213,9 @@ export function WorkspaceClient() {
       void loadWorkspaceMembers(company)
         .catch(() => null)
         .then((value) => {
-          if (!live || request !== latest || !value) return
+          if (!live || request !== latest) return
+          if (!value) return setTeamFailed(company)
+          setTeamFailed(null)
           setTeam({
             company,
             members: value.members.map((member) => ({
@@ -236,6 +240,7 @@ export function WorkspaceClient() {
     }
   }, [identity, workspace.companyId, revision, refresh])
   const members = team && team.company === workspace.companyId ? team.members : null
+  const membersFailed = !members && teamFailed !== null && teamFailed === workspace.companyId
   const selectedId = search.get("bid")
   const tab = search.get("tab") === "todos" ? "todos" : "bids"
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -582,6 +587,7 @@ export function WorkspaceClient() {
           <MyTodosView
             companyId={workspace.companyId}
             todos={myTodos}
+            members={members}
             now={now}
             onOpenBid={openBidById}
             onChanged={() => {
@@ -924,6 +930,7 @@ export function WorkspaceClient() {
             onDelete={(bid) => setConfirmation({ bid, kind: "delete" })}
             onTodoCounts={todoCounts}
             members={members}
+            membersFailed={membersFailed}
           />
         ) : selectedId && dismissedId !== selectedId && selectionError ? (
           <Alert>

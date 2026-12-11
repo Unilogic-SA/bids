@@ -1,6 +1,7 @@
 "use client"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
@@ -8,7 +9,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { normalizeTenderTitle } from "@/lib/tenders/presentation"
 import { groupMyTodos, type MyTodo, type MyTodos } from "@/lib/workspace/my-todos"
 import { listMyTodos, setTodoDone } from "@/lib/workspace/todo-actions"
-import { dueLabel, isOverdue } from "@/lib/workspace/todo-dates"
+import { dueLabel, initials, isOverdue } from "@/lib/workspace/todo-dates"
+import type { TodoMember } from "@/lib/workspace/todos"
 import { cn } from "@/lib/utils"
 
 type State = { key: string; data: MyTodos | null; failed: boolean }
@@ -75,12 +77,15 @@ const FADE_MS = 1200
 export function MyTodosView({
   companyId,
   todos,
+  members = null,
   now,
   onOpenBid,
   onChanged
 }: {
   companyId: string
   todos: MyTodosState
+  /** People in the workspace, for the assignee's avatar; null while they load. */
+  members?: TodoMember[] | null
   now: number
   onOpenBid: (bidId: string) => void
   onChanged: () => void
@@ -216,6 +221,14 @@ export function MyTodosView({
                       {title}
                     </Button>
                   </div>
+                  {(() => {
+                    const assignee = item.assignee_id ? members?.find((member) => member.id === item.assignee_id) : null
+                    return assignee ? (
+                      <Avatar size="sm" className="mt-2 shrink-0" title={`Assigned to ${assignee.name}`}>
+                        <AvatarFallback aria-label={`Assigned to ${assignee.name}`}>{initials(assignee.name)}</AvatarFallback>
+                      </Avatar>
+                    ) : null
+                  })()}
                   {item.due_on ? (
                     <span
                       className={cn(

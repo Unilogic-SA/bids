@@ -8,7 +8,8 @@ import {
   IconTrash,
   IconArchive,
   IconDots,
-  IconRefresh
+  IconRefresh,
+  IconX
 } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -76,6 +77,8 @@ type Props = {
   onTodoCounts?: (bid: WorkspaceEntry, counts: TodoSummary) => void
   /** People in the workspace, or null while they load. */
   members?: TodoMember[] | null
+  /** The roster couldn't be read. */
+  membersFailed?: boolean
 }
 type TodoStatus = "loading" | "ready" | "error"
 export function BidPanel(props: Props) {
@@ -177,33 +180,56 @@ export function BidPanel(props: Props) {
   const navigate = () => {
     void leave(() => router.push(tenderHref(props.bid.tender)))
   }
-  // On phones this row sits in the drawer's fixed header so the stage stays
-  // in reach while scrolling down to the to-dos.
+  const stageMenu = (
+    <BidStageMenu
+      bid={props.bid}
+      disabled={props.pending}
+      onStage={props.onStage}
+      onOutcome={props.onOutcome}
+    />
+  )
+  const openTender = (variant: "ghost" | "default", className?: string) => (
+    <Button asChild size="sm" variant={variant} className={className}>
+      <Link
+        href={tenderHref(props.bid.tender)}
+        onClick={(event) => {
+          event.preventDefault()
+          navigate()
+        }}
+      >
+        Open tender
+        <IconExternalLink data-icon="inline-end" />
+      </Link>
+    </Button>
+  )
+  // On phones the stage sits in the drawer's fixed header so it stays in reach
+  // while scrolling down to the to-dos, and Open tender is the full-width action at the bottom.
   const stageRow = (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <BidStageMenu
-        bid={props.bid}
-        disabled={props.pending}
-        onStage={props.onStage}
-        onOutcome={props.onOutcome}
-      />
-      <Button asChild size="sm" variant="ghost">
-        <Link
-          href={tenderHref(props.bid.tender)}
-          onClick={(event) => {
-            event.preventDefault()
-            navigate()
-          }}
-        >
-          Open tender
-          <IconExternalLink data-icon="inline-end" />
-        </Link>
-      </Button>
+      {stageMenu}
+      {openTender("ghost")}
     </div>
   )
   const header = (
     <>
-      <div className="pr-7">
+      <div className={mobile ? undefined : "pr-7"}>
+        {mobile ? (
+          <DrawerClose asChild>
+            {/* Floated so the title wraps under it and uses the drawer's full width. */}
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className="float-right -mt-1 -mr-2 ml-2 text-muted-foreground"
+              aria-label="Close"
+              onClick={(event) => {
+                event.preventDefault()
+                close()
+              }}
+            >
+              <IconX />
+            </Button>
+          </DrawerClose>
+        ) : null}
         {mobile ? (
           <DrawerTitle
             title={title}
@@ -281,21 +307,12 @@ export function BidPanel(props: Props) {
         >
           <DrawerHeader className="max-h-[40dvh] shrink-0 overflow-y-auto gap-1.5 border-b px-4 pb-3 text-left">
             {header}
-            <div className="pt-1">{stageRow}</div>
+            <div className="pt-1">{stageMenu}</div>
           </DrawerHeader>
           {body}
-          <DrawerClose asChild>
-            <Button
-              variant="outline"
-              className="mx-4 mb-4"
-              onClick={(event) => {
-                event.preventDefault()
-                close()
-              }}
-            >
-              Close
-            </Button>
-          </DrawerClose>
+          <div className="shrink-0 border-t px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            {openTender("default", "w-full")}
+          </div>
         </DrawerContent>
       </Drawer>
     )
@@ -332,6 +349,7 @@ function Preparation({
   leaving,
   onOpen,
   members,
+  membersFailed,
   stageRow
 }: Props & {
   stageRow: ReactNode
@@ -476,6 +494,7 @@ function Preparation({
         disabled={leaving}
         onRetry={onRetryTodos}
         members={members ?? null}
+        membersFailed={membersFailed}
         closingAt={bid.tender.closing_at}
         now={now}
       />
@@ -501,7 +520,7 @@ function Preparation({
               onSelect={() => onDelete(bid)}
             >
               <IconTrash />
-              Delete permanently
+              Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

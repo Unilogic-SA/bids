@@ -171,3 +171,27 @@ test("a thrown request counts as a failed save", async () => {
   assert.deepEqual(labels(list), [])
   assert.match(list.getSnapshot().error!, /Couldn’t add/)
 })
+
+test("undo puts a removed to-do back with its date, person and tick", async () => {
+  const { api, calls } = server()
+  const removed = { ...row("a", "Price the steel", 0, true), due_on: "2026-12-14", assignee_id: "person-1" }
+  const list = new TodoList(api, BID, [removed], ids)
+  list.remove("a")
+  assert.deepEqual(labels(list), [])
+  assert.equal(list.restore(removed), true)
+  const back = list.getSnapshot().items[0]
+  assert.equal(back.label, "Price the steel")
+  assert.equal(back.due_on, "2026-12-14")
+  assert.equal(back.assignee_id, "person-1")
+  assert.notEqual(back.completed_at, null)
+  assert.notEqual(back.id, "a")
+  await tick()
+  calls.find((call) => call.kind === "remove")!.resolve({ ok: true, todo: null })
+  for (const kind of ["add", "due", "assign", "done"]) {
+    while (!calls.some((call) => call.kind === kind)) await tick()
+    const call = calls.find((entry) => entry.kind === kind)!
+    call.resolve({ ok: true, todo: { ...back, id: call.id } })
+  }
+  assert.equal(await list.settle(), true)
+  assert.deepEqual(labels(list), ["Price the steel"])
+})

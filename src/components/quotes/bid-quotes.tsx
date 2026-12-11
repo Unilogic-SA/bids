@@ -75,7 +75,7 @@ export function BidQuotes({
       {quotes === null ? (
         <Skeleton className="h-8 w-full" />
       ) : quotes === "error" ? (
-        <p className="text-xs text-muted-foreground">Quotes for this bid could not be loaded.</p>
+        <p className="flex min-h-8 items-center text-xs text-muted-foreground">Quotes for this bid could not be loaded.</p>
       ) : quotes.length ? (
         <ul className="divide-y rounded-md border">
           {quotes.map((quote) => (
@@ -101,7 +101,7 @@ export function BidQuotes({
           ))}
         </ul>
       ) : (
-        <p className="text-xs text-muted-foreground">No quote yet. Create one with the buyer and tender already filled in.</p>
+        <p className="flex min-h-8 items-center text-xs text-muted-foreground">No quote yet. Create one with the buyer and tender already filled in.</p>
       )}
     </section>
   )
