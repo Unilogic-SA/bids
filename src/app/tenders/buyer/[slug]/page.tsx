@@ -1,12 +1,11 @@
-import {
-  TenderCollectionPage,
-  collectionMetadata,
-  type CollectionProps,
-} from "@/components/tender-collection-page"
+import { BuyerPage, buyerMetadata, type BuyerPageProps } from "@/components/buyer-page"
+
 export const dynamic = "force-dynamic"
-export function generateMetadata(props: CollectionProps) {
-  return collectionMetadata("buyer", props)
+
+export function generateMetadata(props: BuyerPageProps) {
+  return buyerMetadata(props)
 }
-export default function Page(props: CollectionProps) {
-  return <TenderCollectionPage {...props} kind="buyer" />
+
+export default function Page(props: BuyerPageProps) {
+  return <BuyerPage {...props} />
 }

@@ -22,6 +22,7 @@ test("public listing pages are shared per full URL, including the query", () => 
     "/",
     "/?q=security&province=gauteng",
     "/tenders/buyer/eskom",
+    "/tenders/buyers",
     "/tenders/industry/construction?page=2",
     "/tenders/province/gauteng",
   ]) {
@@ -79,6 +80,7 @@ test("tender URLs whose OCID cannot exist are answered without Next.js", async (
     "/tenders/ocds%2D9t57fa%2D178145",
     "/tenders/buyer/eskom",
     "/tenders/buyer",
+    "/tenders/buyers",
     "/tenders",
     "/tenders/ocds-9t57fa-178145/calendar",
     "/",

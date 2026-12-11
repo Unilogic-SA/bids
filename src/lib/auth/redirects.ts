@@ -1,5 +1,10 @@
 import { SERVICES, servicePath } from "@/lib/services/catalogue"
-import { TENDER_COLLECTIONS, collectionPath } from "@/lib/tenders/directory"
+import {
+  BUYERS_INDEX_PATH,
+  FEATURED_BUYERS,
+  TENDER_COLLECTIONS,
+  collectionPath,
+} from "@/lib/tenders/directory"
 
 const resourcePaths = new Set([
   "/tenders",
@@ -13,6 +18,9 @@ const resourcePaths = new Set([
   "/privacy",
   "/terms",
   ...TENDER_COLLECTIONS.map(collectionPath),
+  BUYERS_INDEX_PATH,
+  // Buyer slugs come from the feed, so only the reviewed featured ones are allowed.
+  ...FEATURED_BUYERS.map(collectionPath),
   ...SERVICES.map((service) => servicePath(service.slug)),
 ])
 
