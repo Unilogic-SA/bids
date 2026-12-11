@@ -19,7 +19,6 @@ import {
 import {
   attentionSignals,
   compactWorkspaceDate,
-  closingUrgency,
   workspaceDate,
   type AttentionSignal
 } from "@/lib/workspace/presentation"
@@ -159,24 +158,15 @@ export function BidSignals({
 }
 export function BidDeadline({
   bid,
-  now,
   mobile
 }: {
   bid: WorkspaceEntry
-  now: number
   mobile?: boolean
 }) {
-  // The attention signal already says how urgent the deadline is; the date
-  // only takes its colour so the two read together.
-  const urgency = closingUrgency(bid, now)
-  const tone =
-    urgency === "Deadline passed" || urgency === "Today"
-      ? "font-medium text-destructive"
-      : urgency
-        ? "font-medium text-warning"
-        : undefined
+  // The attention signal says how urgent the deadline is, so the date stays
+  // plain: urgency is shown once per row.
   return (
-    <div className={cn("flex flex-wrap items-center gap-1.5 text-xs leading-relaxed tabular-nums", tone)}>
+    <div className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed tabular-nums">
       <Tooltip open={mobile ? false : undefined}>
         <TooltipTrigger asChild>
           <span
@@ -184,6 +174,7 @@ export function BidDeadline({
             className="cursor-help"
             aria-label={`Closing time: ${workspaceDate(bid.tender.closing_at)}`}
           >
+            <span className="md:hidden">Closes </span>
             {compactWorkspaceDate(bid.tender.closing_at)}
           </span>
         </TooltipTrigger>

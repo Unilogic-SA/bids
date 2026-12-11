@@ -23,6 +23,7 @@ import { isSettingsTab, useOpenSettings } from "@/components/app-shell/settings-
 import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
 import { useQuoteSettingsEvent } from "./quote-settings-events"
 import { PageBody } from "@/components/page-header"
+import { ActionPrompt } from "@/components/action-prompt"
 import { QuotesHeading, QuotesShell } from "./quotes-shell"
 
 type ListResponse = QuoteListPage & { lowMarginPercent: number; configured: boolean; owner: boolean }
@@ -111,19 +112,23 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
       />
       <PageBody>
       {data && !data.configured ? (
-        <Alert>
-          <AlertDescription>
-            {owner
-              ? "Add your business details and logo once, so every quote shows them."
-              : "The workspace owner has not added the business details that appear on quotes yet."}
-            {owner ? (
-              <Button size="sm" className="ml-3" onClick={(event) => openSettings("quotes", event.currentTarget)}>
+        <ActionPrompt
+          title="Add your business details"
+          description={
+            owner
+              ? "Add your details and logo once, so every quote shows them."
+              : "The workspace owner has not added the business details that appear on quotes yet."
+          }
+          action={
+            owner ? (
+              <Button size="sm" onClick={(event) => openSettings("quotes", event.currentTarget)}>
                 Add details
               </Button>
-            ) : null}
-          </AlertDescription>
-        </Alert>
+            ) : null
+          }
+        />
       ) : null}
+      {!data || data.total > 0 || filtered ? (
       <form
         className="flex flex-wrap items-center gap-3"
         onSubmit={(event) => {
@@ -166,6 +171,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
           </Button>
         ) : null}
       </form>
+      ) : null}
       {result?.error && !loading ? (
         <Alert>
           <AlertDescription>
@@ -191,15 +197,14 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
             <EmptyTitle>{filtered ? "No matching quotes" : "No quotes yet"}</EmptyTitle>
             <EmptyDescription>
               {filtered
-                ? "Adjust your search or clear the filters."
-                : "Enter supplier costs, and the quote works out your selling price and margin. You can also start a quote from any bid in your workspace."}
+                ? "Nothing matches this search or status."
+                : "Press New quote to price your first job, or start one from any bid."}
             </EmptyDescription>
           </EmptyHeader>
-          {!filtered ? (
+          {filtered ? (
             <EmptyContent className="flex-row items-start">
-              <Button size="sm" onClick={newQuote} disabled={creating}>
-                {creating ? <Spinner /> : <IconPlus />}
-                New quote
+              <Button size="sm" onClick={() => { setDraft({ q: "", value: "" }); router.replace("/workspace/quotes", { scroll: false }) }}>
+                Clear filters
               </Button>
             </EmptyContent>
           ) : null}

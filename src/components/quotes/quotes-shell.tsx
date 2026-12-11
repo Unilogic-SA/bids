@@ -17,8 +17,12 @@ export function QuotesSkeleton() {
     <main className="w-full min-w-0" aria-busy="true">
       <span className="sr-only" role="status">Loading quotes…</span>
       <div className="border-b">
-        <div className={cn(PAGE_CONTAINER, "py-6 md:py-8")}>
+        <div className={cn(PAGE_CONTAINER, "flex flex-col gap-3 py-6 sm:flex-row sm:items-start sm:justify-between sm:gap-6 md:py-8")}>
           <Skeleton className="h-8 w-40 md:h-9" />
+          <div className="flex gap-2">
+            <Skeleton className="h-7 w-32 max-md:h-9" />
+            <Skeleton className="h-7 w-28 max-md:h-9" />
+          </div>
         </div>
       </div>
       <PageBody>

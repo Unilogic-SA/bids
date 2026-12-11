@@ -42,12 +42,7 @@ import {
   DrawerTitle,
   DrawerTrigger
 } from "@/components/ui/drawer"
-import {
-  Tooltip,
-  TooltipProvider,
-  TooltipContent,
-  TooltipTrigger
-} from "@/components/ui/tooltip"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "./workspace-provider"
@@ -567,16 +562,25 @@ export function WorkspaceClient() {
     <TooltipProvider delayDuration={250}>
       <BidQuotesProvider refreshKey={`${identity}:${revision}:${refresh}:${quoteRefresh}`}>
       <main inert={workspace.switching} className="w-full min-w-0 [&_button:not([data-workspace-control]):not([data-workspace-open]):not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed">
-        <PageHeader title={tab === "todos" ? (solo ? "To-dos" : "My to-dos") : "Bids"} />
+        <PageHeader
+          title={tab === "todos" ? (solo ? "To-dos" : "My to-dos") : "Bids"}
+          actions={
+            tab === "todos" ? null : (
+              <Button asChild size="sm">
+                <Link href="/">Browse tenders</Link>
+              </Button>
+            )
+          }
+        />
         <PageBody>
         <GuestImportPrompt />
         <ProfilePrompt />
         <Tabs value={tab} onValueChange={changeTab}>
-          <TabsList aria-label="Bids or to-dos" className="w-full sm:w-auto group-data-horizontal/tabs:h-11 sm:group-data-horizontal/tabs:h-8">
-            <TabsTrigger value="bids" className="flex-1 sm:flex-none">
+          <TabsList variant="line" aria-label="Bids or to-dos" className="-ml-1.5 justify-start max-md:group-data-horizontal/tabs:h-9">
+            <TabsTrigger value="bids" className="flex-none">
               Bids
             </TabsTrigger>
-            <TabsTrigger value="todos" className="flex-1 gap-1.5 sm:flex-none">
+            <TabsTrigger value="todos" className="flex-none gap-1.5">
               {solo ? "To-dos" : "My to-dos"}
               {myCount ? (
                 <Badge variant="secondary" className="h-5 min-w-5 px-1.5 tabular-nums">
@@ -593,6 +597,7 @@ export function WorkspaceClient() {
             members={members}
             now={now}
             onOpenBid={openBidById}
+            onShowBids={() => changeTab("bids")}
             onChanged={() => {
               listStale.current = true
             }}
@@ -679,7 +684,7 @@ export function WorkspaceClient() {
                       </ToggleGroupItem>
                     ))}
                   </ToggleGroup>
-                  <div className="flex min-h-11 items-center gap-2 sm:min-h-8 sm:px-1">
+                  <div className="flex min-h-7 items-center gap-2 max-md:min-h-9 sm:px-1">
                     <Checkbox
                       id="workspace-week"
                       checked={filters.week}
@@ -707,20 +712,6 @@ export function WorkspaceClient() {
                       Clear filters
                     </Button>
                   ) : null}
-                  <Button
-                    variant="ghost"
-                    disabled={loading}
-                    onClick={() => {
-                      setRefresh((value) => value + 1)
-                      setFiltersOpen(false)
-                    }}
-                  >
-                    <IconRefresh />
-                    Refresh bids
-                  </Button>
-                  <Button asChild variant="ghost">
-                    <Link href="/">Browse tenders</Link>
-                  </Button>
                 </DrawerFooter>
               </DrawerContent>
             </Drawer>
@@ -752,7 +743,7 @@ export function WorkspaceClient() {
                     </ToggleGroupItem>
                   ))}
                 </ToggleGroup>
-                <div className="flex min-h-11 items-center gap-2 sm:min-h-8 sm:px-1">
+                <div className="flex min-h-7 items-center gap-2 max-md:min-h-9 sm:px-1">
                   <Checkbox
                     id="workspace-week"
                     checked={filters.week}
@@ -774,30 +765,6 @@ export function WorkspaceClient() {
                     Clear filters
                   </Button>
                 ) : null}
-              </div>
-              <div className="ml-auto flex items-center gap-2">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      variant="ghost"
-                      aria-label="Refresh workspace"
-                      disabled={loading}
-                      onClick={() => setRefresh((value) => value + 1)}
-                    >
-                      <IconRefresh
-                        className={loading ? "animate-spin" : undefined}
-                      />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent sideOffset={6} className="pointer-events-none">
-                    Refresh workspace
-                  </TooltipContent>
-                </Tooltip>
-                <Button asChild size="sm">
-                  <Link href="/">Browse tenders</Link>
-                </Button>
               </div>
             </>
           )}
@@ -856,7 +823,7 @@ export function WorkspaceClient() {
               </Button>
             ) : filters.state === "active" ? (
               <Button asChild size="sm">
-                <Link href="/">Discover tenders</Link>
+                <Link href="/">Browse tenders</Link>
               </Button>
             ) : null}
           </Empty>
@@ -876,11 +843,22 @@ export function WorkspaceClient() {
           />
         )}
         {loadedQuery === listQuery && !error ? (
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>
-              {pagination.start}–{pagination.end} of {page.total} bid
-              {page.total === 1 ? "" : "s"}
-              {loading ? " · Updating…" : ""}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span className="flex items-center gap-2">
+              <span>
+                {pagination.start}–{pagination.end} of {page.total} bid
+                {page.total === 1 ? "" : "s"}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={loading}
+                onClick={() => setRefresh((value) => value + 1)}
+              >
+                <IconRefresh className={loading ? "animate-spin" : undefined} />
+                {loading ? "Updating…" : "Refresh"}
+              </Button>
             </span>
             {page.total > 50 ? (
               <div className="flex items-center gap-2">
