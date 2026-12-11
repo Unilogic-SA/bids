@@ -139,7 +139,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
             aria-label="Search quotes"
             aria-description="Press Enter to search"
             placeholder="Search number, client or subject"
-            className="h-10 pl-8 sm:h-8"
+            className="pl-8"
             maxLength={200}
           />
         </div>

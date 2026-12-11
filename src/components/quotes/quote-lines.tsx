@@ -394,7 +394,7 @@ function ItemCell({ line, label, readOnly, onChange }: { line: QuoteLine; label:
         value={line.item}
         maxLength={300}
         onChange={(event) => onChange({ item: event.target.value })}
-        className="h-9 font-medium sm:h-8"
+        className="font-medium"
       />
       {unnamed ? <p className="text-xs text-destructive">Name this line. It prints on the quote.</p> : null}
       {description ? (
@@ -419,7 +419,7 @@ function ItemCell({ line, label, readOnly, onChange }: { line: QuoteLine; label:
             maxLength={200}
             autoFocus={showSupplier && !line.supplier}
             onChange={(event) => onChange({ supplier: event.target.value || undefined })}
-            className="h-8 bg-muted/40 pl-6 text-xs sm:h-7"
+            className="bg-muted/40 pl-6 text-xs"
           />
         </div>
       ) : null}

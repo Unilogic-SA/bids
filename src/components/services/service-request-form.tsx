@@ -248,7 +248,7 @@ function TextField({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${inputId}-error` : undefined}
         onChange={(event) => onChange(id, event.target.value)}
-        className="h-10 bg-background sm:h-9"
+        className="bg-background"
         {...input}
       />
       {error ? <FieldError id={`${inputId}-error`}>{error}</FieldError> : null}

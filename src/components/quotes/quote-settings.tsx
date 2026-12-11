@@ -145,7 +145,7 @@ function TextField({ id, label, value, onChange, description, ...props }: { id: 
   return (
     <div className="grid content-start gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} value={value} onChange={(event) => onChange(event.target.value)} className="h-10 md:h-8" aria-describedby={description ? `${id}-description` : undefined} {...props} />
+      <Input id={id} value={value} onChange={(event) => onChange(event.target.value)} aria-describedby={description ? `${id}-description` : undefined} {...props} />
       {description ? <p id={`${id}-description`} className="text-xs text-muted-foreground">{description}</p> : null}
     </div>
   )
@@ -384,11 +384,11 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                       ) : (
                         <div className="flex items-center gap-2">
                           <span className="text-sm text-muted-foreground">R</span>
-                          <Input aria-label={`Tier ${index + 1} upper limit in rands`} inputMode="decimal" value={tier.upTo} onChange={(event) => setTier(tier.key, { upTo: event.target.value })} className="h-9 tabular-nums md:h-8" />
+                          <Input aria-label={`Tier ${index + 1} upper limit in rands`} inputMode="decimal" value={tier.upTo} onChange={(event) => setTier(tier.key, { upTo: event.target.value })} className="tabular-nums" />
                         </div>
                       )}
                       <div className="flex items-center gap-1">
-                        <Input aria-label={`Tier ${index + 1} markup percent`} inputMode="decimal" value={tier.percent} onChange={(event) => setTier(tier.key, { percent: event.target.value })} className="h-9 tabular-nums md:h-8" />
+                        <Input aria-label={`Tier ${index + 1} markup percent`} inputMode="decimal" value={tier.percent} onChange={(event) => setTier(tier.key, { percent: event.target.value })} className="tabular-nums" />
                         <span className="text-sm text-muted-foreground">%</span>
                       </div>
                       {draft.tiers.length > 1 ? (

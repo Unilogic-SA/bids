@@ -667,7 +667,7 @@ function QuoteEditor({
                 <fieldset disabled={locked} className={cn("grid gap-4 md:grid-cols-2", READ_ONLY)}>
                   <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-name">Client</Label>
-                    <Input id="client-name" value={draft.client_name} maxLength={200} onChange={(event) => change("client_name", event.target.value)} className="h-10 sm:h-8" placeholder="Organisation name" autoComplete="off" />
+                    <Input id="client-name" value={draft.client_name} maxLength={200} onChange={(event) => change("client_name", event.target.value)} placeholder="Organisation name" autoComplete="off" />
                     {locked ? null : <ClientPicker
                       companyId={companyId}
                       clients={clients}
@@ -689,7 +689,6 @@ function QuoteEditor({
                       maxLength={254}
                       aria-invalid={draft.client_email.trim() !== "" && !looksLikeEmail(draft.client_email) ? true : undefined}
                       onChange={(event) => change("client_email", event.target.value)}
-                      className="h-10 sm:h-8"
                     />
                   </div>
                   <div className="grid content-start gap-1.5">
@@ -714,12 +713,11 @@ function QuoteEditor({
                             change("issue_date", event.target.value)
                             if (draft.valid_until && draft.valid_until < event.target.value) change("valid_until", event.target.value)
                           }}
-                          className="h-10 sm:h-8"
                         />
                       </div>
                       <div className="grid gap-1.5">
                         <Label htmlFor="valid-until">Valid until</Label>
-                        <Input id="valid-until" type="date" min={draft.issue_date} value={draft.valid_until ?? ""} onChange={(event) => change("valid_until", event.target.value || null)} className="h-10 sm:h-8" />
+                        <Input id="valid-until" type="date" min={draft.issue_date} value={draft.valid_until ?? ""} onChange={(event) => change("valid_until", event.target.value || null)} />
                       </div>
                     </div>
                   </div>
@@ -1016,7 +1014,7 @@ function ApplyMarkup({ open, onOpenChange, onApply }: { open: boolean; onOpenCha
           <div className="grid gap-2">
             <Label htmlFor="apply-markup">Markup on cost</Label>
             <div className="relative">
-              <Input id="apply-markup" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} className="h-10 pr-7 text-right tabular-nums sm:h-8" autoFocus />
+              <Input id="apply-markup" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} className="pr-7 text-right tabular-nums" autoFocus />
               <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
             </div>
           </div>

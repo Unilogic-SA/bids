@@ -134,7 +134,7 @@ export function BidLink({
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-[min(24rem,calc(100vw-2rem))] space-y-2 p-2">
-          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your bids" aria-label="Search your bids" className="h-8" autoFocus />
+          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your bids" aria-label="Search your bids" autoFocus />
           <div className="max-h-64 overflow-y-auto" role="listbox" aria-label="Bids">
             {bids === null ? (
               <p className="flex items-center gap-2 px-2 py-3 text-xs text-muted-foreground"><Spinner /> Loading bids…</p>
@@ -284,7 +284,7 @@ export function TargetTotal({ lines, rules, open, onOpenChange, onApply }: { lin
           </DialogHeader>
           <div className="grid gap-2">
             <Label htmlFor="target-total">Selling price the client will accept (ex VAT)</Label>
-            <Input id="target-total" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} placeholder="R 0,00" className="h-10 text-right tabular-nums sm:h-8" autoFocus />
+            <Input id="target-total" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} placeholder="R 0,00" className="text-right tabular-nums" autoFocus />
             <p className="text-xs text-muted-foreground" role="status">
               {!value.trim()
                 ? "Type an amount to see the markup it needs."
