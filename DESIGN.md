@@ -18,7 +18,7 @@ colors:
   accent: "gray-100"
   border: "gray-200"
   input: "gray-200"
-  ring: "blue-600 at 30%"
+  ring: "blue-600 (focus rings apply their own opacity, such as ring-ring/30)"
   destructive: "red-600"
   warning: "oklch(0.555 0.135 58)"
   warning-subtle: "oklch(0.97 0.035 85)"
@@ -33,8 +33,8 @@ colors:
   dark-border: "neutral-700"
   dark-foreground: "neutral-200"
   dark-muted-foreground: "neutral-400"
-  dark-primary: "blue-500"
-  dark-primary-hover: "blue-600"
+  dark-primary: "blue-600"
+  dark-primary-hover: "blue-700"
 typography:
   heading:
     fontFamily: Inter
@@ -102,7 +102,7 @@ the active tab bar, and almost nowhere else.
 | Done | `success`, `success-subtle` | Submitted and won |
 
 Dark mode follows Preline's dark defaults: page neutral-900, cards neutral-800,
-borders neutral-700, text neutral-200, muted text neutral-400, primary blue-500.
+borders neutral-700, text neutral-200, muted text neutral-400, primary blue-600 so white button labels keep 4.5:1 contrast.
 
 Deadline tone is computed once in `formatClosingUrgency` (`src/lib/tenders/presentation.ts`)
 and stage colour once in `src/components/workspace/stage-presentation.tsx`. Colour
