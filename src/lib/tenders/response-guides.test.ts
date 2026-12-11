@@ -22,3 +22,15 @@ test("links only to guides that exist", () => {
   for (const industry of ["Construction", "Services: General"])
     for (const link of responseGuideLinks(industry)) assert.ok(published.has(link.href))
 })
+
+test("every response guide is published", () => {
+  assert.deepEqual(
+    responseGuideLinks("Construction").map((link) => link.href),
+    [
+      "/guides/csd-registration",
+      "/guides/tax-compliance-status-pin",
+      "/guides/sbd-forms",
+      "/guides/cidb-registration",
+    ]
+  )
+})

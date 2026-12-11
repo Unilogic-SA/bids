@@ -66,6 +66,20 @@ pages were known because tender pages link them in their breadcrumbs. More
 links from tender pages to buyer pages and a site-wide footer directory are
 the fix; request indexing for new hubs in Search Console after release.
 
+### Guides
+
+Guides live in `src/lib/tenders/guides.ts`. A guide that gives facts about a
+registration or a form (CSD, tax compliance PIN, CIDB, SBD forms, B-BBEE
+affidavit) opens with a two or three sentence `answer`, says what it costs and
+how long it takes, and lists the official `sources` it was checked against with
+a `checked` date, shown as "Checked on …" at the end of the page. Recheck those
+sources and move the date when you change a fact, and have the owner read the
+change before it goes live. Fees and processing times come from the official
+page only; don't carry them over from older documents.
+
+A guide may record a `serviceSlug` from the services catalogue. The guide page
+doesn't render it yet. Guides carry Article structured data only.
+
 ## Route policy
 
 - Home and unfiltered pagination: index-eligible, self canonical, crawlable links.
