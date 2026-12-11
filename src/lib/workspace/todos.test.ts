@@ -17,6 +17,8 @@ function server() {
     add: (id, label) => wait("add", id, label),
     rename: (id, label) => wait("rename", id, label),
     setDone: (id, done) => wait("done", id, done),
+    assign: (id, assignee) => wait("assign", id, assignee ?? "none"),
+    setDue: (id, due) => wait("due", id, due ?? "none"),
     remove: (id) => wait("remove", id)
   }
   return { api, calls }
@@ -127,6 +129,24 @@ test("a read that began before a save can't undo it", async () => {
   assert.equal(list.load([row("a", "First", 0)], token), false)
   assert.equal(list.getSnapshot().items[0].completed_at !== null, true)
   assert.equal(list.load([row("a", "First", 0, true)], list.readToken()), true)
+})
+
+test("an assignee and a due date show at once, and a refused assignee is put back", async () => {
+  const { api, calls } = server()
+  const list = new TodoList(api, BID, [row("a", "First", 0)], ids)
+  list.assign("a", "cccccccc-cccc-4ccc-8ccc-cccccccccccc")
+  list.setDue("a", "2026-12-20")
+  list.setDue("a", "20 Dec")
+  assert.equal(list.getSnapshot().items[0].assignee_id, "cccccccc-cccc-4ccc-8ccc-cccccccccccc")
+  assert.equal(list.getSnapshot().items[0].due_on, "2026-12-20")
+  await tick()
+  assert.equal(calls.length, 1, "changes to one to-do wait for each other")
+  calls[0].resolve({ ok: false, code: "invalid", message: "Choose someone in this workspace." })
+  await list.settle()
+  assert.equal(calls.length, 1, "the due date depended on the refused change and was dropped")
+  assert.equal(list.getSnapshot().items[0].assignee_id, null)
+  assert.equal(list.getSnapshot().items[0].due_on, null)
+  assert.equal(list.getSnapshot().error, "Choose someone in this workspace.")
 })
 
 test("the 50th to-do is the last one the list accepts", () => {

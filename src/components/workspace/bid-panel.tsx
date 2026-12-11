@@ -52,8 +52,8 @@ import type {
 import { cn } from "@/lib/utils"
 import { BidStageMenu } from "./bid-stage-menu"
 import { useWorkspace } from "./workspace-provider"
-import { TodoList, type TodoSnapshot } from "@/lib/workspace/todos"
-import { addTodo, listTodos, removeTodo, renameTodo, setTodoDone } from "@/lib/workspace/todo-actions"
+import { TodoList, summarizeTodos, type TodoMember, type TodoSnapshot, type TodoSummary } from "@/lib/workspace/todos"
+import { addTodo, assignTodo, listTodos, removeTodo, renameTodo, setTodoDone, setTodoDue } from "@/lib/workspace/todo-actions"
 import { BidTodos } from "./bid-todos"
 import { useAccount } from "@/components/account/account-provider"
 import { BidQuotes } from "@/components/quotes/bid-quotes"
@@ -72,8 +72,10 @@ type Props = {
   onStage: (bid: WorkspaceEntry, stage: BidStage) => void
   onOutcome: (bid: WorkspaceEntry, outcome: BidOutcome | null) => void
   onDelete: (bid: WorkspaceEntry) => void
-  /** Keeps the list row's "x/y to-dos done" in step with the panel. */
-  onTodoCounts?: (bid: WorkspaceEntry, counts: { todo_total: number; todo_open: number }) => void
+  /** Keeps the list row's to-do summary in step with the panel. */
+  onTodoCounts?: (bid: WorkspaceEntry, counts: TodoSummary) => void
+  /** People in the workspace, or null while they load. */
+  members?: TodoMember[] | null
 }
 type TodoStatus = "loading" | "ready" | "error"
 export function BidPanel(props: Props) {
@@ -88,6 +90,8 @@ export function BidPanel(props: Props) {
     add: (id, label) => trackOperation(addTodo(scope.company, scope.bid, id, label)),
     rename: (id, label) => trackOperation(renameTodo(scope.company, id, label)),
     setDone: (id, done) => trackOperation(setTodoDone(scope.company, id, done)),
+    assign: (id, assigneeId) => trackOperation(assignTodo(scope.company, id, assigneeId)),
+    setDue: (id, dueOn) => trackOperation(setTodoDue(scope.company, id, dueOn)),
     remove: (id) => trackOperation(removeTodo(scope.company, id))
   }, scope.bid))
   const todoState = useSyncExternalStore(todos.subscribe, todos.getSnapshot, todos.getSnapshot)
@@ -120,8 +124,7 @@ export function BidPanel(props: Props) {
   })
   useEffect(() => {
     if (todoStatus !== "ready") return
-    const open = todoState.items.filter((item) => !item.completed_at).length
-    onTodoCounts.current?.(latestBid.current, { todo_total: todoState.items.length, todo_open: open })
+    onTodoCounts.current?.(latestBid.current, summarizeTodos(todoState.items))
   }, [todoState.items, todoStatus])
   const [expanded, setExpanded] = useState(false)
   const [opener] = useState(
@@ -301,7 +304,8 @@ function Preparation({
   onRetryTodos,
   leaving,
   onNavigate,
-  onOpen
+  onOpen,
+  members
 }: Props & {
   todos: TodoList
   todoState: TodoSnapshot
@@ -457,6 +461,9 @@ function Preparation({
         status={todoStatus}
         disabled={leaving}
         onRetry={onRetryTodos}
+        members={members ?? null}
+        closingAt={bid.tender.closing_at}
+        now={now}
       />
       <div className="flex justify-end">
         <DropdownMenu>

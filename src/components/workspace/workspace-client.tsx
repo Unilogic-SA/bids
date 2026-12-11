@@ -59,6 +59,8 @@ import {
   workspaceStateQuery
 } from "@/lib/workspace/client-state"
 import { parseWorkspaceFilters } from "@/lib/workspace/validation"
+import type { TodoMember, TodoSummary } from "@/lib/workspace/todos"
+import { loadWorkspaceMembers } from "@/lib/workspace/invitation-actions"
 import {
   fromSastInput,
   sastInput,
@@ -169,6 +171,27 @@ export function WorkspaceClient() {
     void load()
     return () => controller.abort()
   }, [listQuery, identity, revision, refresh, accountGuard, router, filters, workspace.companyId, refreshAccount])
+  // People who can be given a to-do, for the panel and the list's avatars.
+  const [team, setTeam] = useState<{ company: string; members: TodoMember[] } | null>(null)
+  useEffect(() => {
+    const company = workspace.companyId
+    if (!identity || !company) return
+    let live = true
+    void loadWorkspaceMembers(company).then((value) => {
+      if (!live || !value) return
+      setTeam({
+        company,
+        members: value.members.map((member) => ({
+          id: member.userId,
+          name: member.displayName?.trim() || member.email || "Workspace member"
+        }))
+      })
+    })
+    return () => {
+      live = false
+    }
+  }, [identity, workspace.companyId])
+  const members = team && team.company === workspace.companyId ? team.members : null
   const selectedId = search.get("bid")
   if (dismissedId && selectedId !== dismissedId) setDismissedId(null)
   useEffect(() => {
@@ -301,9 +324,13 @@ export function WorkspaceClient() {
     }
     return result
   }
-  function todoCounts(bid: WorkspaceEntry, counts: Pick<WorkspaceEntry, "todo_total" | "todo_open">) {
+  function todoCounts(bid: WorkspaceEntry, counts: TodoSummary) {
     const apply = (item: WorkspaceEntry) =>
-      item.id === bid.id && (item.todo_total !== counts.todo_total || item.todo_open !== counts.todo_open)
+      item.id === bid.id &&
+      (item.todo_total !== counts.todo_total ||
+        item.todo_open !== counts.todo_open ||
+        item.todo_next_due !== counts.todo_next_due ||
+        item.todo_assignees.join() !== counts.todo_assignees.join())
         ? { ...item, ...counts }
         : item
     setPage((previous) => {
@@ -617,6 +644,7 @@ export function WorkspaceClient() {
             onOpen={openBid}
             onStage={stage}
             onOutcome={outcome}
+            members={members}
           />
         )}
         {loadedQuery === listQuery && !error ? (
@@ -674,6 +702,7 @@ export function WorkspaceClient() {
             onOutcome={outcome}
             onDelete={(bid) => setConfirmation({ bid, kind: "delete" })}
             onTodoCounts={todoCounts}
+            members={members}
           />
         ) : selectedId && dismissedId !== selectedId && selectionError ? (
           <Alert>

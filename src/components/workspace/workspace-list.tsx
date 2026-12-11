@@ -27,6 +27,10 @@ import type {
 } from "@/lib/workspace/types"
 import { BidStageMenu } from "./bid-stage-menu"
 import { BidQuoteChip } from "@/components/quotes/bid-quote-chip"
+import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar"
+import type { TodoMember } from "@/lib/workspace/todos"
+import { dueLabel, initials, isOverdue } from "@/lib/workspace/todo-dates"
+import { cn } from "@/lib/utils"
 type Props = {
   selectionDisabled: boolean
   onBulkComplete: () => void
@@ -36,6 +40,8 @@ type Props = {
   onOpen: (bid: WorkspaceEntry) => void
   onStage: (bid: WorkspaceEntry, stage: BidStage) => void
   onOutcome: (bid: WorkspaceEntry, outcome: BidOutcome | null) => void
+  /** People in the workspace, for assignee initials; null while loading. */
+  members: TodoMember[] | null
 }
 export function WorkspaceList(props: Props) {
   const mobile = useIsMobile()
@@ -158,11 +164,7 @@ export function WorkspaceList(props: Props) {
                       ) : null}
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-2 empty:hidden">
-                      {bid.todo_total ? (
-                        <span className="text-xs tabular-nums text-muted-foreground">
-                          {bid.todo_total - bid.todo_open}/{bid.todo_total} to-dos done
-                        </span>
-                      ) : null}
+                      <TodoSummaryLine bid={bid} now={props.now} mobile={mobile} members={props.members} />
                       <BidQuoteChip bidId={bid.id} />
                     </div>
                     <div className="mt-1">
@@ -220,5 +222,50 @@ export function WorkspaceList(props: Props) {
         />
       ) : null}
     </div>
+  )
+}
+
+/** Open to-dos, the next due date and who has them. Phones show only the date. */
+function TodoSummaryLine({
+  bid,
+  now,
+  mobile,
+  members
+}: {
+  bid: WorkspaceEntry
+  now: number
+  mobile: boolean
+  members: TodoMember[] | null
+}) {
+  if (!bid.todo_total) return null
+  const next = bid.todo_next_due
+  const due = next ? (
+    <span className={cn("tabular-nums", isOverdue(next, now) && "text-destructive")}>
+      Next: {dueLabel(next, now)}
+    </span>
+  ) : null
+  if (mobile) return due ? <span className="text-xs text-muted-foreground">{due}</span> : null
+  const names = (bid.todo_assignees ?? []).map(
+    (id) => members?.find((member) => member.id === id)?.name ?? "Workspace member"
+  )
+  return (
+    <span className="flex items-center gap-2 text-xs text-muted-foreground">
+      <span className="tabular-nums">
+        {bid.todo_open
+          ? `${bid.todo_open} open to-do${bid.todo_open === 1 ? "" : "s"}`
+          : "All to-dos done"}
+      </span>
+      {due ? <span aria-hidden="true">·</span> : null}
+      {due}
+      {names.length && members ? (
+        <AvatarGroup role="group" aria-label={`Assigned to ${names.join(", ")}`}>
+          {names.map((name, index) => (
+            <Avatar key={bid.todo_assignees[index]} size="sm" title={name}>
+              <AvatarFallback className="text-[10px]">{initials(name)}</AvatarFallback>
+            </Avatar>
+          ))}
+        </AvatarGroup>
+      ) : null}
+    </span>
   )
 }
