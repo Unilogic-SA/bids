@@ -13,8 +13,10 @@ import {
   isAdminEmailAllowed,
   normalizeAdminEmail,
 } from "@/lib/admin/auth"
+import { writeAdminAuditEvent } from "@/lib/admin/guard"
 import {
   createServerAuthClient,
+  createServiceRoleClient,
   hasSupabasePublicConfig,
   hasSupabaseServiceRoleConfig,
 } from "@/lib/supabase/server"
@@ -138,6 +140,8 @@ export async function confirmAdminFactorSetup(values: { factorId: string; code: 
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: values.factorId, code })
   if (error) return { ok: false, message: WRONG_CODE }
 
+  const user = access.ok ? access.session.user : access.user
+  if (user) await writeAdminAuditEvent(createServiceRoleClient(), { user }, "admin.factor_add", { targetType: "admin_factor", targetId: values.factorId })
   revalidatePath("/admin", "layout")
   if (values.next !== undefined) redirect(getSafeAdminNextPath(values.next))
   return { ok: true }
@@ -182,6 +186,7 @@ export async function removeAdminFactor(values: { factorId: string }): Promise<A
   const { error } = await supabase.auth.mfa.unenroll({ factorId: values.factorId })
   if (error) return { ok: false, message: "The authenticator couldn't be removed. Try again." }
 
+  await writeAdminAuditEvent(createServiceRoleClient(), access.session, "admin.factor_remove", { targetType: "admin_factor", targetId: values.factorId })
   revalidatePath("/admin/security")
   return { ok: true }
 }
@@ -194,6 +199,7 @@ export async function signOutOtherAdminSessions(): Promise<AdminCodeResult> {
   const supabase = await createServerAuthClient()
   const { error } = await supabase.auth.signOut({ scope: "others" })
   if (error) return { ok: false, message: "Other devices couldn't be signed out. Try again." }
+  await writeAdminAuditEvent(createServiceRoleClient(), access.session, "admin.sign_out_others", { targetType: "admin_user", targetId: access.session.user.id })
   return { ok: true }
 }
 
