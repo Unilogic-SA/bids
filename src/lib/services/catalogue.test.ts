@@ -28,8 +28,8 @@ test("the agreed prices are what the cards show", () => {
     "csd-registration": "R550",
     "tax-compliance-pin": "R550",
     "bbbee-affidavit": "Free",
-    "coid-registration": "R1,750",
-    "cidb-grade-1": "R1,650",
+    "coid-registration": "R1 750",
+    "cidb-grade-1": "R1 650",
     "company-registration": "R950",
     "liquor-licence": "Quote",
   })

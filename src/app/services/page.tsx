@@ -3,8 +3,7 @@ import { cn } from "@/lib/utils"
 import { PublicFooter } from "@/components/public-footer"
 import { MyServiceRequests } from "@/components/services/my-service-requests"
 import { ServiceCard } from "@/components/services/service-card"
-import { ServiceGroupTabs } from "@/components/services/service-group-tabs"
-import { SERVICE_GROUPS, servicePath, servicesInGroup, SERVICES } from "@/lib/services/catalogue"
+import { servicePath, SERVICES } from "@/lib/services/catalogue"
 import { absoluteUrl, breadcrumbJsonLd, pageMetadata, stringifyJsonLd, SITE_NAME } from "@/lib/seo"
 
 const title = "Services"
@@ -13,8 +12,6 @@ const lead =
 const description =
   "CSD registration, tax compliance PIN, B-BBEE affidavit, COID, CIDB and company registration for South African suppliers, with prices upfront."
 export const metadata = pageMetadata("Tender compliance services", description, "/services")
-
-const groups = SERVICE_GROUPS.map(({ id, name, description }) => ({ id, name, description, services: servicesInGroup(id) }))
 
 export default function Page() {
   const jsonLd = {
@@ -51,31 +48,13 @@ export default function Page() {
           }}
         />
         <MyServiceRequests />
-        <ServiceGroupTabs groups={groups.map(({ id, name }) => ({ id, name }))} />
-        <div className="flex flex-col gap-12 pt-8">
-          {groups.map((group) => (
-            <section
-              key={group.id}
-              id={group.id}
-              aria-labelledby={`${group.id}-heading`}
-              className="scroll-mt-28 space-y-4"
-            >
-              <div className="space-y-1">
-                <h2 id={`${group.id}-heading`} className="text-lg font-semibold tracking-tight">
-                  {group.name}
-                </h2>
-                <p className="text-sm text-muted-foreground">{group.description}</p>
-              </div>
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {group.services.map((service) => (
-                  <li key={service.slug}>
-                    <ServiceCard service={service} />
-                  </li>
-                ))}
-              </ul>
-            </section>
+        <ul aria-label="Services" className="grid gap-3 md:grid-cols-2">
+          {SERVICES.map((service) => (
+            <li key={service.slug}>
+              <ServiceCard service={service} />
+            </li>
           ))}
-        </div>
+        </ul>
       </main>
       <PublicFooter />
     </>
