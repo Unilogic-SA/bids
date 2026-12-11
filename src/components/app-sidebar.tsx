@@ -1,24 +1,20 @@
 "use client"
 
 import {
-  IconChartArea,
+  IconChartLine,
   IconCloudUpload,
-  IconTypography,
-  IconDashboard,
-  IconDatabase,
   IconExternalLink,
-  IconGavel,
-  IconInbox,
   IconHistory,
-  IconListDetails,
+  IconHome,
+  IconInbox,
   IconShieldLock,
+  IconTypography,
 } from "@tabler/icons-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { BrandMark } from "@/components/brand-logo"
-import { NavDocuments } from "@/components/nav-documents"
-import { NavMain } from "@/components/nav-main"
+import { NavMain, type NavItem } from "@/components/nav-main"
 import { NavSecondary } from "@/components/nav-secondary"
 import { NavUser } from "@/components/nav-user"
 import {
@@ -31,104 +27,51 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 
-const navigation = {
-  navMain: [
-    {
-      title: "Operations",
-      url: "/admin",
-      icon: <IconDashboard />,
-    },
-    {
-      title: "Requests",
-      url: "/admin/requests",
-      icon: <IconInbox />,
-    },
-    {
-      title: "Site copy",
-      url: "/admin/content/copy",
-      icon: <IconTypography />,
-    },
-    {
-      title: "Publish",
-      url: "/admin/content/publish",
-      icon: <IconCloudUpload />,
-    },
-    {
-      title: "Log",
-      url: "/admin/log",
-      icon: <IconHistory />,
-    },
-    {
-      title: "Security",
-      url: "/admin/security",
-      icon: <IconShieldLock />,
-    },
-    {
-      title: "Public tenders",
-      url: "/",
-      icon: <IconGavel />,
-    },
-  ],
-  navSecondary: [
-    {
-      title: "View site",
-      url: "/",
-      icon: <IconExternalLink />,
-    },
-  ],
-  documents: [
-    {
-      name: "Sync activity",
-      url: "/admin#sync-activity",
-      icon: <IconChartArea />,
-    },
-    {
-      name: "Operations data",
-      url: "/admin#operations-data",
-      icon: <IconListDetails />,
-    },
-    {
-      name: "Data source & quality",
-      url: "/admin#catalog-quality",
-      icon: <IconDatabase />,
-    },
-  ],
+// Pages appear here only once they exist, so no link is dead.
+const HOME: NavItem[] = [{ title: "Home", url: "/admin", icon: <IconHome /> }]
+const CONTENT: NavItem[] = [
+  { title: "Copy", url: "/admin/content/copy", icon: <IconTypography /> },
+  { title: "Publish", url: "/admin/content/publish", icon: <IconCloudUpload /> },
+]
+const OPERATIONS: NavItem[] = [
+  { title: "Requests", url: "/admin/requests", icon: <IconInbox /> },
+  { title: "Log", url: "/admin/log", icon: <IconHistory /> },
+  { title: "Security", url: "/admin/security", icon: <IconShieldLock /> },
+]
+const SECONDARY = [
+  { title: "View site", url: "/", icon: <IconExternalLink /> },
+  { title: "PostHog", url: "https://eu.posthog.com", icon: <IconChartLine />, external: true },
+]
+
+function isActive(pathname: string, url: string) {
+  return url === "/admin" ? pathname === "/admin" : pathname === url || pathname.startsWith(`${url}/`)
 }
 
-export function AppSidebar({
-  email,
-  ...props
-}: React.ComponentProps<typeof Sidebar> & { email: string }) {
+export function AppSidebar({ email, ...props }: React.ComponentProps<typeof Sidebar> & { email: string }) {
   const pathname = usePathname()
+  const mark = (items: NavItem[]) => items.map((item) => ({ ...item, isActive: isActive(pathname, item.url) }))
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              className="data-[slot=sidebar-menu-button]:p-1.5!"
-            >
-              <Link href="/admin" aria-label="OpenBids Admin">
+            <SidebarMenuButton asChild className="data-[slot=sidebar-menu-button]:p-1.5!">
+              <Link href="/admin" aria-label="OpenBid admin">
                 <BrandMark />
-                <span className="text-sm font-semibold">OpenBids Admin</span>
+                <span className="text-sm font-semibold">OpenBid admin</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={navigation.navMain.map((item) => ({ ...item, isActive: pathname === item.url }))} />
-        <NavDocuments items={navigation.documents} />
-        <NavSecondary items={navigation.navSecondary} className="mt-auto" />
+        <NavMain items={mark(HOME)} />
+        <NavMain label="Content" items={mark(CONTENT)} />
+        <NavMain label="Operations" items={mark(OPERATIONS)} />
+        <NavSecondary items={SECONDARY} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser
-          user={{
-            name: "Administrator",
-            email,
-          }}
-        />
+        <NavUser user={{ name: "Administrator", email }} />
       </SidebarFooter>
     </Sidebar>
   )
