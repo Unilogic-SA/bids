@@ -15,8 +15,10 @@ export type CustomerQuote = {
   to: string[]
   from: string[]
   logo: string | null
-  lines: Array<{ item: string; description: string; quantity: string; price: string; amount: string }>
+  lines: Array<{ number: string; item: string; description: string; quantity: string; price: string; amount: string }>
   totals: Array<{ label: string; value: string }>
+  /** A muted line under the totals, such as "Not registered for VAT". */
+  vatNote?: string
   notes: string
   paymentDetails: string
 }
@@ -38,13 +40,16 @@ export function customerQuote(quote: Quote, profile: QuoteProfile): CustomerQuot
     from: [
       profile.business_name.trim(),
       profile.registration_number.trim() ? `Registration Number ${profile.registration_number.trim()}` : "",
-      profile.vat_number.trim() ? `VAT Number ${profile.vat_number.trim()}` : "",
+      // A number saved while unregistered isn't printed on a no-VAT quote: it
+      // would sit beside "Not registered for VAT".
+      profile.vat_number.trim() && (profile.vat_registered || quote.vat_rate !== null) ? `VAT Number ${profile.vat_number.trim()}` : "",
       profile.email.trim(),
       profile.phone.trim(),
       ...lines(profile.address)
     ].filter(Boolean),
     logo: profile.logo_data_url,
-    lines: quote.lines.map((line) => ({
+    lines: quote.lines.map((line, index) => ({
+      number: String(index + 1),
       item: line.item.trim(),
       description: line.description.trim(),
       quantity: formatQuantity(line.quantity),
@@ -57,8 +62,11 @@ export function customerQuote(quote: Quote, profile: QuoteProfile): CustomerQuot
         : [
             { label: "Subtotal", value: formatRands(totals.subtotalCents) },
             { label: `VAT ${formatPercent(quote.vat_rate)}`, value: formatRands(totals.vatCents) },
-            { label: "Total", value: formatRands(totals.totalCents) }
+            { label: "Total incl. VAT", value: formatRands(totals.totalCents) }
           ],
+    // A VAT-registered business that turned VAT off gets a readiness warning
+    // instead; printing "not registered" for it would be untrue.
+    ...(quote.vat_rate === null && !profile.vat_registered ? { vatNote: "Not registered for VAT" } : {}),
     notes: quote.notes.trim(),
     paymentDetails: profile.payment_details.trim()
   }
@@ -72,7 +80,10 @@ const RIGHT = PAGE_W - 54
 const COL_FROM = 296
 const COL_QTY_CENTER = 314
 const COL_PRICE_RIGHT = 446
-const ITEM_WIDTH = 236
+/** Line numbers sit in a narrow column; the item column starts after it. */
+const NUMBER_WIDTH = 18
+const COL_ITEM = LEFT + NUMBER_WIDTH
+const ITEM_WIDTH = 236 - NUMBER_WIDTH
 const DETAIL_WIDTH = 180
 const BOTTOM = PAGE_H - 64
 const INK: [number, number, number] = [38, 38, 38]
@@ -181,7 +192,8 @@ export async function renderQuotePdf(data: CustomerQuote, author: string): Promi
   }
 
   const tableHeader = () => {
-    text("Item", LEFT, y, { size: 7.5, color: MUTED })
+    text("#", LEFT, y, { size: 7.5, color: MUTED })
+    text("Item", COL_ITEM, y, { size: 7.5, color: MUTED })
     text("Quantity", COL_QTY_CENTER, y, { size: 7.5, color: MUTED, align: "center" })
     text("Price", COL_PRICE_RIGHT, y, { size: 7.5, color: MUTED, align: "right" })
     text("Amount", RIGHT, y, { size: 7.5, color: MUTED, align: "right" })
@@ -200,15 +212,16 @@ export async function renderQuotePdf(data: CustomerQuote, author: string): Promi
       y = 64
       tableHeader()
     }
+    text(row.number, LEFT, y, { size: 8.5, color: MUTED })
     text(row.quantity, COL_QTY_CENTER, y, { size: 8.5, align: "center" })
     text(row.price, COL_PRICE_RIGHT, y, { size: 8.5, align: "right" })
     text(row.amount, RIGHT, y, { size: 8.5, align: "right" })
     for (const part of title) {
-      text(part, LEFT, y, { size: 8.5 })
+      text(part, COL_ITEM, y, { size: 8.5 })
       y += 11.5
     }
     for (const part of detail) {
-      text(part, LEFT, y - 1.5, { size: 7.5 })
+      text(part, COL_ITEM, y - 1.5, { size: 7.5 })
       y += 11
     }
     y += 2
@@ -218,7 +231,7 @@ export async function renderQuotePdf(data: CustomerQuote, author: string): Promi
 
   // Totals, right side, under the table.
   y += 10
-  if (y + data.totals.length * 18 + 20 > BOTTOM) {
+  if (y + data.totals.length * 18 + (data.vatNote ? 14 : 0) + 20 > BOTTOM) {
     doc.addPage()
     y = 64
   }
@@ -228,6 +241,11 @@ export async function renderQuotePdf(data: CustomerQuote, author: string): Promi
     text(total.value, RIGHT, y, { size: 8.5, bold: last, align: "right" })
     y += last ? 12 : 16
   })
+  if (data.vatNote) {
+    y += 2
+    text(data.vatNote, COL_FROM, y, { size: 7.5, color: MUTED })
+    y += 12
+  }
   y += 8
   rule(y)
   y += 30

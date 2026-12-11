@@ -40,6 +40,7 @@ export function QuotePreview({ data }: { data: CustomerQuote }) {
         <table className="mt-10 w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-neutral-200 text-xs text-neutral-500">
+              <th className="w-6 py-2 font-normal">#</th>
               <th className="py-2 font-normal">Item</th>
               <th className="w-20 py-2 text-center font-normal">Quantity</th>
               <th className="w-28 py-2 text-right font-normal">Price</th>
@@ -49,6 +50,7 @@ export function QuotePreview({ data }: { data: CustomerQuote }) {
           <tbody>
             {data.lines.map((line, index) => (
               <tr key={index} className="border-b border-neutral-200 align-top">
+                <td className="py-3 pr-2 tabular-nums text-neutral-500">{line.number}</td>
                 <td className="max-w-64 py-3 pr-4">
                   <p>{line.item}</p>
                   {line.description ? <p className="mt-0.5 whitespace-pre-line text-xs text-neutral-600">{line.description}</p> : null}
@@ -67,6 +69,7 @@ export function QuotePreview({ data }: { data: CustomerQuote }) {
               <dd className="tabular-nums">{total.value}</dd>
             </div>
           ))}
+          {data.vatNote ? <p className="pt-1 text-xs text-neutral-500">{data.vatNote}</p> : null}
         </dl>
         {data.notes ? <TextBlock label="Notes" value={data.notes} /> : null}
         {data.paymentDetails ? <TextBlock label="Payment details" value={data.paymentDetails} /> : null}
