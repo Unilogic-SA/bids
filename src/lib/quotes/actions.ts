@@ -1,6 +1,7 @@
 "use server"
 import { z } from "zod"
 import { VERSION_CONFLICT } from "@/lib/supabase/errors"
+import { logToPostHog } from "@/lib/posthog-logs"
 import { tidyBidSubject } from "./presentation"
 import { normalizeProfile, normalizeQuote, quotesClient } from "./query"
 import { quoteClientSchema, quotePatchSchema, quoteProfileSchema } from "./validation"
@@ -29,8 +30,12 @@ export async function createQuote(companyId: string, sourceId: string | null = n
       p_source: sourceId,
       p_bid: bidId
     })
-    if (error) return unavailable("The quote could not be created. Please retry.")
+    if (error) {
+      logToPostHog("error", "quote creation failed", { "error.code": error.code ?? "unknown", "quote.from_bid": bidId !== null, "quote.from_copy": sourceId !== null })
+      return unavailable("The quote could not be created. Please retry.")
+    }
     const quote = normalizeQuote(data)
+    logToPostHog("info", "quote created", { "quote.from_bid": bidId !== null, "quote.from_copy": sourceId !== null })
     // Tenders often arrive in capitals; the board shows them in sentence case.
     const subject = bidId && !sourceId ? tidyBidSubject(quote.subject) : quote.subject
     if (subject !== quote.subject) {
@@ -55,9 +60,14 @@ export async function reviseQuote(companyId: string, sourceId: string): Promise<
     const client = await quotesClient(companyId)
     if (!client) return signedOut()
     const { data, error } = await client.supabase.rpc("revise_workspace_quote", { p_company_id: client.companyId, p_source: sourceId })
-    if (error?.code === VERSION_CONFLICT)
+    if (error?.code === VERSION_CONFLICT) {
+      logToPostHog("warn", "quote revision conflict", { "error.code": error.code })
       return { ok: false, code: "conflict", message: "Someone else just revised this quote. Reload it and try again." }
-    if (error) return unavailable("The revision could not be created. Please retry.")
+    }
+    if (error) {
+      logToPostHog("error", "quote revision failed", { "error.code": error.code ?? "unknown" })
+      return unavailable("The revision could not be created. Please retry.")
+    }
     return { ok: true, quote: normalizeQuote(data) }
   } catch {
     return unavailable("The revision could not be created. Please retry.")

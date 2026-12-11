@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react"
 import { IconRefresh, IconSend } from "@tabler/icons-react"
+import posthog from "posthog-js"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -121,7 +122,11 @@ export function TeamSettings() {
             onSubmit={(event) => {
               event.preventDefault()
               if (!email.trim() || pending) return
-              run("invite", () => inviteWorkspaceMember(companyId, email), setInviteStatus, () => setEmail(""))
+              run("invite", async () => {
+                const result = await inviteWorkspaceMember(companyId, email)
+                if (result.ok) posthog.capture("workspace_member_invited", { resend: false })
+                return result
+              }, setInviteStatus, () => setEmail(""))
             }}
           >
             <Label htmlFor="settings-invite-email" className="sr-only">
@@ -259,7 +264,11 @@ export function TeamSettings() {
                       className="h-10 md:h-7"
                       disabled={pending || !account.invitationsEnabled}
                       aria-label={`Resend invitation to ${invite.email}`}
-                      onClick={() => run(`resend:${invite.id}`, () => inviteWorkspaceMember(companyId, invite.email, invite.id), setListStatus)}
+                      onClick={() => run(`resend:${invite.id}`, async () => {
+                        const result = await inviteWorkspaceMember(companyId, invite.email, invite.id)
+                        if (result.ok) posthog.capture("workspace_member_invited", { resend: true })
+                        return result
+                      }, setListStatus)}
                     >
                       {busy === `resend:${invite.id}` ? <Spinner /> : null}
                       Resend
