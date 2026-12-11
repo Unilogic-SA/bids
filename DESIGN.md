@@ -55,9 +55,11 @@ components:
     textColor: "{colors.primary-foreground}"
     rounded: "{rounded.md}"
     height: 1.75rem
+    mobileHeight: 2.25rem
   input:
     rounded: "{rounded.md}"
     height: 1.75rem
+    mobileHeight: 2.25rem
 ---
 
 # Design System: OpenBids
@@ -156,9 +158,27 @@ Local changes to shadcn files that must survive a preset re-apply:
 `useIsMobile` uses `useSyncExternalStore`. Re-check these after any
 `shadcn apply`.
 
-Buttons: one `default` (primary) action per view; `outline` for secondary,
-`ghost` for navigation and toolbars. Icon-only actions need an accessible name
-and a tooltip. Sonner confirms mutations only after they succeed.
+Buttons follow Sign-in and Sign-up, the reference screens:
+
+- **Every action is blue.** Any button that does something (save, create,
+  add, request, record, retry, open the next step) is a solid `default`
+  Button in `primary`, the same blue as Sign-in. Several on one view is fine.
+- `outline` only for Cancel, Close, Back and Reset (clear filters).
+- `ghost` for icon toolbars, row menus and navigation.
+- `destructive` (red) only for delete. Archiving, recording a submission and
+  other reversible steps are never red, even inside a red alert: give the
+  button its own variant so it does not inherit the alert's text colour.
+- **One height.** Buttons, inputs, selects and toggles are 28px (`h-7`) from
+  768px up and 36px under 768px. The `Button`, `Input`, `InputGroup`,
+  `SelectTrigger` and `Toggle` variants carry both (`max-md:h-9`), so do not
+  add `h-*` or `size-*` overrides; `sm` and `lg` differ only in padding.
+  A full-row button (a list row rendered as a button) sets `h-auto
+  max-md:h-auto`.
+- Use `Button` (or `buttonVariants`) for every button; no plain `<button>`
+  with its own styles.
+
+Icon-only actions need an accessible name and a tooltip. Sonner confirms
+mutations only after they succeed.
 
 ## Do and don't
 
@@ -167,6 +187,9 @@ and a tooltip. Sonner confirms mutations only after they succeed.
 - Do say urgency once per item: one coloured line or date, not a badge and a line.
 - Do preserve keyboard, touch, focus, confirmation and error-recovery behaviour.
 - Don't use primary blue for warnings or deadlines.
+- Don't use a light primary fill (`bg-primary/10`) as decoration. Strong
+  `primary` is for solid buttons, borders that mark focus or selection, and
+  the current place in navigation (the sidebar's active pill may keep its tint).
 - Don't replace shadcn primitives or introduce another UI framework.
 - Don't add decorative motion, gradients or exaggerated shadows.
 - Don't remove procurement information to make a view sparse.

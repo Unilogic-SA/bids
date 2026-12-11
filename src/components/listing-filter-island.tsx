@@ -100,7 +100,7 @@ export function MobileListingControls({ filters }: ListingFilterIslandProps) {
       <Sheet>
         <SheetTrigger asChild>
           <Button
-            className="h-8 justify-center rounded-none font-normal text-muted-foreground"
+            className="justify-center rounded-none font-normal text-muted-foreground"
             size="sm"
             onClick={() =>
               trackUmamiEvent("tender_filter_panel_open", { panel: "search" })
@@ -178,7 +178,7 @@ export function MobileListingControls({ filters }: ListingFilterIslandProps) {
       <Sheet>
         <SheetTrigger asChild>
           <Button
-            className="h-8 justify-center rounded-none font-normal text-muted-foreground"
+            className="justify-center rounded-none font-normal text-muted-foreground"
             size="sm"
             onClick={() =>
               trackUmamiEvent("tender_filter_panel_open", { panel: "sort" })

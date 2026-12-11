@@ -128,7 +128,7 @@ function TenderSearch() {
         aria-label="Search tenders"
         className="min-w-0 flex-1 md:max-w-md"
       >
-        <InputGroup className="h-10 bg-background md:h-8 dark:bg-input/30">
+        <InputGroup className="bg-background dark:bg-input/30">
           <InputGroupAddon>
             <IconSearch />
           </InputGroupAddon>
@@ -191,7 +191,7 @@ function UserMenu({
           ref={trigger}
           variant="ghost"
           aria-label="Account menu"
-          className="h-10 gap-2 rounded-full px-1 data-[state=open]:bg-accent md:h-8 md:rounded-md md:pr-2 md:pl-1"
+          className="gap-2 rounded-full px-1 data-[state=open]:bg-accent md:rounded-md md:pr-2 md:pl-1"
         >
           <Avatar className="size-7">
             <AvatarFallback className="bg-primary/10 text-[11px] font-medium text-primary">

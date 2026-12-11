@@ -59,7 +59,7 @@ export function AccountMenu({ open, onOpenChange }: { open: boolean; onOpenChang
     <Tooltip>
       <TooltipTrigger asChild>
         <DropdownMenuTrigger asChild>
-          <Button ref={trigger} aria-label="Account menu" variant="ghost" size="icon" className="size-11 rounded-full data-[state=open]:bg-accent md:size-8">
+          <Button ref={trigger} aria-label="Account menu" variant="ghost" size="icon" className="rounded-full data-[state=open]:bg-accent">
             {account.status === "loading" ? <Skeleton className="size-7 rounded-full" aria-label="Loading account" /> : <Avatar className="size-7"><AvatarFallback className="bg-primary/10 text-primary">{displayName ? displayName.slice(0, 2).toUpperCase() : <IconUser className="size-4" aria-hidden="true" />}</AvatarFallback></Avatar>}
           </Button>
         </DropdownMenuTrigger>

@@ -50,7 +50,7 @@ export function WorkspaceStageChips({
             key={value}
             value={value}
             aria-label={`${label}, ${count} bid${count === 1 ? "" : "s"}`}
-            className="h-11 rounded-full px-3 data-[state=on]:border-foreground/30 md:h-8"
+            className="rounded-full px-3 data-[state=on]:border-foreground/30"
           >
             {value !== "all" ? (
               <span

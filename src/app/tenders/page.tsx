@@ -47,7 +47,7 @@ export default function BrowseTenders() {
                 Use Discover for keyword search and more filters.
               </p>
             </div>
-            <Button asChild variant="outline" className="w-fit">
+            <Button asChild className="w-fit">
               <Link href="/">Search all tenders</Link>
             </Button>
           </div>

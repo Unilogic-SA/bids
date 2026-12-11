@@ -67,7 +67,7 @@ export function BidQuotes({
     <section id="bid-pricing" className="scroll-mt-4 space-y-3 border-t pt-5" aria-labelledby="bid-pricing-heading">
       <div className="flex items-center justify-between gap-2">
         <h3 id="bid-pricing-heading" className="text-sm font-medium">Pricing</h3>
-        <Button size="sm" variant="outline" className="h-10 sm:h-8" onClick={create} disabled={disabled || creating}>
+        <Button size="sm" onClick={create} disabled={disabled || creating}>
           {creating ? <Spinner /> : <IconPlus />}
           Create quote
         </Button>

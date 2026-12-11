@@ -102,7 +102,6 @@ export function ProfileSettings() {
               value={name}
               placeholder="Your name"
               disabled={saving}
-              className="h-10 md:h-8"
               onChange={(event) => {
                 setName(event.target.value)
                 setStatus(null)
@@ -112,7 +111,7 @@ export function ProfileSettings() {
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="settings-email">Email</Label>
-            <Input id="settings-email" readOnly value={account.user.email} className="h-10 bg-muted/50 text-muted-foreground md:h-8" />
+            <Input id="settings-email" readOnly value={account.user.email} className="bg-muted/50 text-muted-foreground" />
             <p className="text-xs text-muted-foreground">You sign in with this address. It can’t be changed here.</p>
           </div>
         </form>
@@ -124,7 +123,7 @@ export function ProfileSettings() {
         labelledBy="settings-profile-password"
       >
         <div className="space-y-3">
-          <Button type="button" variant="outline" className="h-10 md:h-8" disabled={sending} onClick={sendReset}>
+          <Button type="button" disabled={sending} onClick={sendReset}>
             {sending ? <Spinner /> : <IconMail />}
             {sending ? "Sending…" : "Email me a reset link"}
           </Button>
@@ -134,7 +133,7 @@ export function ProfileSettings() {
 
       <SettingsSection title="Session" description="Signs you out of OpenBids in this browser only." labelledBy="settings-profile-session">
         <div className="space-y-3">
-          <Button type="button" variant="outline" className="h-10 md:h-8" disabled={signingOut} onClick={signOut}>
+          <Button type="button" variant="outline" disabled={signingOut} onClick={signOut}>
             {signingOut ? <Spinner /> : <IconLogout />}
             {signingOut ? "Signing out…" : "Sign out"}
           </Button>

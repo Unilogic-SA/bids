@@ -17,7 +17,7 @@ export function InvitationChangeAccount({ id }: { id: string }) {
           {state.message}
         </p>
       ) : null}
-      <Button disabled={pending} type="submit" variant="outline" className="h-11 w-full">
+      <Button disabled={pending} type="submit" variant="outline" className="w-full">
         {pending ? "Signing out…" : "Change account"}
       </Button>
     </form>

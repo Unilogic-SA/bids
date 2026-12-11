@@ -120,14 +120,13 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
                 placeholder="Your workspace"
                 disabled={saving}
                 aria-invalid={dirty && !name.trim() ? true : undefined}
-                className="h-10 md:h-8"
                 onChange={(event) => {
                   setName(event.target.value)
                   setStatus(null)
                 }}
               />
             ) : (
-              <Input id="settings-workspace-name" readOnly value={workspaceLabel(account.workspace.name)} className="h-10 bg-muted/50 text-muted-foreground md:h-8" />
+              <Input id="settings-workspace-name" readOnly value={workspaceLabel(account.workspace.name)} className="bg-muted/50 text-muted-foreground" />
             )}
             <p className="text-xs text-muted-foreground">
               {owner ? "Everyone in the workspace sees this name." : "Only the workspace owner can rename it."}
@@ -168,8 +167,6 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
                   ) : (
                     <Button
                       type="button"
-                      variant="outline"
-                      className="h-10 md:h-7"
                       disabled={switching || otherChanges || dirty}
                       onClick={() => switchTo(item.id)}
                       aria-label={`Switch to ${workspaceLabel(item.name)}`}
@@ -200,7 +197,7 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
           description="You’ll lose access to this workspace’s bids and quotes. The owner can invite you again."
           labelledBy="settings-workspace-leave"
         >
-          <Button type="button" variant="destructive" className="h-10 w-fit md:h-8" onClick={() => setLeaving(true)}>
+          <Button type="button" variant="destructive" className="w-fit" onClick={() => setLeaving(true)}>
             <IconDoorExit />
             Leave workspace
           </Button>

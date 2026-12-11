@@ -175,10 +175,10 @@ function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: 
         <FieldGroup className="gap-3">
           <Field data-invalid={invalid}>
             <FieldLabel htmlFor="email-gate-email" className="sr-only">Email</FieldLabel>
-            <Input id="email-gate-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@company.co.za" defaultValue={state.email} required autoFocus disabled={busy} aria-invalid={invalid} aria-describedby={invalid ? "email-gate-message" : undefined} className="h-10 sm:h-9" />
+            <Input id="email-gate-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@company.co.za" defaultValue={state.email} required autoFocus disabled={busy} aria-invalid={invalid} aria-describedby={invalid ? "email-gate-message" : undefined} />
             {invalid ? <FieldError id="email-gate-message">{state.message}</FieldError> : null}
           </Field>
-          <Button type="submit" className="h-10 sm:h-9" disabled={busy}>
+          <Button type="submit" disabled={busy}>
             {pending ? <><Spinner aria-hidden="true" />Sending code…</> : "Continue with email"}
           </Button>
         </FieldGroup>
@@ -226,21 +226,21 @@ function CodeStep({ intent, email, resendAfter, onVerified, onChangeEmail }: { i
         <FieldGroup className="gap-3">
           <Field data-invalid={invalid}>
             <FieldLabel htmlFor="email-gate-code">Code</FieldLabel>
-            <Input id="email-gate-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,12}" maxLength={12} placeholder="123456" required autoFocus disabled={pending} aria-invalid={invalid} aria-describedby={invalid ? "email-gate-code-message" : "email-gate-code-note"} className="h-10 font-mono tracking-[0.3em] tabular-nums sm:h-9" />
+            <Input id="email-gate-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,12}" maxLength={12} placeholder="123456" required autoFocus disabled={pending} aria-invalid={invalid} aria-describedby={invalid ? "email-gate-code-message" : "email-gate-code-note"} className="font-mono tracking-[0.3em] tabular-nums" />
             {invalid ? <FieldError id="email-gate-code-message">{state.message}</FieldError>
               : <FieldDescription id="email-gate-code-note" className="text-xs">Or tap the link in the email. This page will carry on by itself.</FieldDescription>}
           </Field>
-          <Button type="submit" className="h-10 sm:h-9" disabled={pending}>
+          <Button type="submit" disabled={pending}>
             {pending ? <><Spinner aria-hidden="true" />Checking…</> : "Continue"}
           </Button>
         </FieldGroup>
       </form>
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <Button type="button" variant="link" size="sm" className="h-auto px-0 text-muted-foreground" onClick={onChangeEmail} disabled={pending}>Use a different email</Button>
+        <Button type="button" variant="link" size="sm" className="h-auto max-md:h-auto px-0 text-muted-foreground" onClick={onChangeEmail} disabled={pending}>Use a different email</Button>
         <form action={resendAction}>
           <input type="hidden" name="email" value={email} />
           <input type="hidden" name="next" value={intentNext(intent)} />
-          <Button type="submit" variant="link" size="sm" className="h-auto px-0" disabled={resending || pending || seconds > 0}>
+          <Button type="submit" variant="link" size="sm" className="h-auto max-md:h-auto px-0" disabled={resending || pending || seconds > 0}>
             {resending ? "Sending…" : seconds > 0 ? `Resend code in ${seconds}s` : "Resend code"}
           </Button>
         </form>
@@ -255,7 +255,7 @@ function FinishingStep({ label, failed, onRetry }: { label: string; failed: bool
     return (
       <div className="flex flex-col gap-3" role="alert">
         <p className="text-sm text-muted-foreground">You’re signed in, but your workspace isn’t ready yet.</p>
-        <Button type="button" variant="outline" onClick={onRetry}>Try again</Button>
+        <Button type="button" onClick={onRetry}>Try again</Button>
       </div>
     )
   return (

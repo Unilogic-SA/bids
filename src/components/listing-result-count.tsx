@@ -89,7 +89,7 @@ export function ListingResultCount({
         {activeFilters.length > 1 && clearHref ? (
           <Button
             asChild
-            className="h-6 px-1 text-xs text-muted-foreground hover:text-foreground"
+            className="px-1 text-xs text-muted-foreground hover:text-foreground"
             size="sm"
             variant="link"
           >

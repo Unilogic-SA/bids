@@ -145,7 +145,7 @@ function TextField({ id, label, value, onChange, description, ...props }: { id: 
   return (
     <div className="grid content-start gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} value={value} onChange={(event) => onChange(event.target.value)} className="h-10 md:h-8" aria-describedby={description ? `${id}-description` : undefined} {...props} />
+      <Input id={id} value={value} onChange={(event) => onChange(event.target.value)} aria-describedby={description ? `${id}-description` : undefined} {...props} />
       {description ? <p id={`${id}-description`} className="text-xs text-muted-foreground">{description}</p> : null}
     </div>
   )
@@ -187,7 +187,7 @@ function LoadState({ error, what, onRetry }: { error: boolean; what: string; onR
       <Alert>
         <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
           <span>{what} could not be loaded. Check your connection and retry.</span>
-          <Button size="sm" variant="outline" onClick={onRetry}>
+          <Button size="sm" onClick={onRetry}>
             <IconRefresh />
             Retry
           </Button>
@@ -345,12 +345,12 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                         }
                       }}
                     />
-                    <Button type="button" variant="outline" className="h-10 md:h-8" onClick={() => fileInput.current?.click()}>
+                    <Button type="button" onClick={() => fileInput.current?.click()}>
                       <IconUpload />
                       {draft.logo_data_url ? "Replace logo" : "Upload logo"}
                     </Button>
                     {draft.logo_data_url ? (
-                      <Button type="button" variant="ghost" className="h-10 text-muted-foreground md:h-8" onClick={() => set("logo_data_url", null)}>
+                      <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => set("logo_data_url", null)}>
                         Remove
                       </Button>
                     ) : null}
@@ -384,11 +384,11 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                       ) : (
                         <div className="flex items-center gap-2">
                           <span className="text-sm text-muted-foreground">R</span>
-                          <Input aria-label={`Tier ${index + 1} upper limit in rands`} inputMode="decimal" value={tier.upTo} onChange={(event) => setTier(tier.key, { upTo: event.target.value })} className="h-9 tabular-nums md:h-8" />
+                          <Input aria-label={`Tier ${index + 1} upper limit in rands`} inputMode="decimal" value={tier.upTo} onChange={(event) => setTier(tier.key, { upTo: event.target.value })} className="tabular-nums" />
                         </div>
                       )}
                       <div className="flex items-center gap-1">
-                        <Input aria-label={`Tier ${index + 1} markup percent`} inputMode="decimal" value={tier.percent} onChange={(event) => setTier(tier.key, { percent: event.target.value })} className="h-9 tabular-nums md:h-8" />
+                        <Input aria-label={`Tier ${index + 1} markup percent`} inputMode="decimal" value={tier.percent} onChange={(event) => setTier(tier.key, { percent: event.target.value })} className="tabular-nums" />
                         <span className="text-sm text-muted-foreground">%</span>
                       </div>
                       {draft.tiers.length > 1 ? (
@@ -405,8 +405,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
               {draft.tiers.length < 8 ? (
                 <Button
                   type="button"
-                  variant="outline"
-                  className="h-10 w-fit md:h-8"
+                  className="w-fit"
                   onClick={() => set("tiers", [...draft.tiers.slice(0, -1), { key: ++tierKey, upTo: "", percent: draft.tiers.at(-1)?.percent || "" }, draft.tiers.at(-1) as TierDraft])}
                 >
                   <IconPlus />
@@ -545,7 +544,7 @@ export function ClientsSettings({ companyId }: { companyId: string }) {
                 <Textarea id="new-client-address" rows={3} value={draft.address} maxLength={1000} onChange={(event) => setDraft({ ...draft, address: event.target.value })} placeholder="One line per row, as it should print" />
               </div>
               <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-                <Button type="submit" className="h-10 md:h-8" disabled={!draft.name.trim() || busy !== null}>
+                <Button type="submit" disabled={!draft.name.trim() || busy !== null}>
                   {busy === "add" ? <Spinner /> : <IconUserPlus />}
                   Add client
                 </Button>
@@ -567,7 +566,7 @@ export function ClientsSettings({ companyId }: { companyId: string }) {
                     <Button
                       type="button"
                       variant="ghost"
-                      className="h-10 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive md:h-7"
+                      className="shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       disabled={busy !== null}
                       aria-label={`Remove ${client.name}`}
                       onClick={() => {

@@ -149,7 +149,7 @@ function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspa
         <AlertDescription>
           {state === "missing" ? "This quote was not found. It may have been deleted." : "This quote could not be loaded."}
           {state === "error" ? (
-            <Button size="sm" variant="outline" className="ml-2" onClick={() => { setState(null); setRetry((value) => value + 1) }}>
+            <Button size="sm" className="ml-2" onClick={() => { setState(null); setRetry((value) => value + 1) }}>
               Retry
             </Button>
           ) : (
@@ -494,7 +494,7 @@ function QuoteEditor({
             {expiry?.tone === "warning" ? <span className="text-xs font-medium text-warning">{expiry.text}</span> : null}
             {revisions.length > 1 ? (
               <Select value={draft.id} onValueChange={(id) => void go(`/workspace/quotes/${id}`)}>
-                <SelectTrigger size="sm" className="h-9 w-auto cursor-pointer sm:h-7" aria-label="Revisions of this quote">
+                <SelectTrigger size="sm" className="w-auto cursor-pointer" aria-label="Revisions of this quote">
                   <IconVersions />
                   <SelectValue>Revision {draft.revision} of {latestRevision}</SelectValue>
                 </SelectTrigger>
@@ -518,18 +518,17 @@ function QuoteEditor({
               size="sm"
               variant={preview ? "secondary" : "ghost"}
               aria-pressed={preview}
-              className="h-10 sm:h-8"
               onClick={() => setPreview((value) => !value)}
             >
               {preview ? <IconPencil /> : <IconEye />}
               {preview ? (locked ? "Back to the quote" : "Back to editing") : "Customer view"}
             </Button>
-            <Button type="button" size="sm" variant={nextStep ? "outline" : "default"} className="hidden h-8 lg:inline-flex" onClick={requestPdf} disabled={busy === "pdf"}>
+            <Button type="button" size="sm" className="hidden lg:inline-flex" onClick={requestPdf} disabled={busy === "pdf"}>
               {busy === "pdf" ? <Spinner /> : <IconDownload />}
               Download PDF
             </Button>
             {nextStep === "send" ? (
-              <Button type="button" size="sm" className="hidden h-8 lg:inline-flex" onClick={() => setStatus("sent")} disabled={busy !== null}>
+              <Button type="button" size="sm" className="hidden lg:inline-flex" onClick={() => setStatus("sent")} disabled={busy !== null}>
                 <IconSend />
                 Mark as sent
               </Button>
@@ -538,7 +537,7 @@ function QuoteEditor({
             ) : null}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button type="button" size="icon-sm" variant="ghost" className="size-10 sm:size-8" aria-label="More quote actions">
+                <Button type="button" size="icon-sm" variant="ghost" aria-label="More quote actions">
                   <IconDots />
                 </Button>
               </DropdownMenuTrigger>
@@ -586,7 +585,7 @@ function QuoteEditor({
             {conflict ? (
               <>
                 <Button size="sm" onClick={() => resolveConflict(true)}>Keep my edits</Button>
-                <Button size="sm" variant="outline" onClick={() => resolveConflict(false)}>Use their version</Button>
+                <Button size="sm" onClick={() => resolveConflict(false)}>Use their version</Button>
               </>
             ) : (
               <Button size="sm" variant="outline" onClick={() => resolveConflict(false)}>Back to quotes</Button>
@@ -598,7 +597,7 @@ function QuoteEditor({
         <Alert>
           <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span>This is an earlier version. Revision {newer.revision} is the latest.</span>
-            <Button asChild size="sm" variant="outline">
+            <Button asChild size="sm">
               <Link
                 href={`/workspace/quotes/${newer.id}`}
                 onClick={(event) => {
@@ -620,7 +619,7 @@ function QuoteEditor({
               {saved.sent_at ? ` on ${formatQuoteDate(saved.sent_at)}` : ""}. Prices and lines are locked so they match what the client has.
             </span>
             <span className="flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" onClick={revise} disabled={busy !== null}>
+              <Button size="sm" onClick={revise} disabled={busy !== null}>
                 {busy === "revise" ? <Spinner /> : <IconVersions />}
                 New revision
               </Button>
@@ -634,7 +633,7 @@ function QuoteEditor({
                 <span className="text-muted-foreground">
                   The bid is still at {STAGE_LABELS[bid.stage]}.
                 </span>
-                <Button size="sm" variant="outline" onClick={syncBid} disabled={busy !== null}>
+                <Button size="sm" onClick={syncBid} disabled={busy !== null}>
                   {busy === "bid" ? <Spinner /> : <IconArrowRight />}
                   {bidStep === "won" ? "Record bid as won" : "Mark bid as submitted"}
                 </Button>
@@ -647,7 +646,7 @@ function QuoteEditor({
         <Alert>
           <AlertDescription>
             Your business details and logo are not set, so the From block will be empty.
-            <Button size="sm" variant="outline" className="ml-3" onClick={(event) => openSettings("quotes", event.currentTarget)}>
+            <Button size="sm" className="ml-3" onClick={(event) => openSettings("quotes", event.currentTarget)}>
               Quote settings
             </Button>
           </AlertDescription>
@@ -668,7 +667,7 @@ function QuoteEditor({
                 <fieldset disabled={locked} className={cn("grid gap-4 md:grid-cols-2", READ_ONLY)}>
                   <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-name">Client</Label>
-                    <Input id="client-name" value={draft.client_name} maxLength={200} onChange={(event) => change("client_name", event.target.value)} className="h-10 sm:h-8" placeholder="Organisation name" autoComplete="off" />
+                    <Input id="client-name" value={draft.client_name} maxLength={200} onChange={(event) => change("client_name", event.target.value)} placeholder="Organisation name" autoComplete="off" />
                     {locked ? null : <ClientPicker
                       companyId={companyId}
                       clients={clients}
@@ -690,7 +689,6 @@ function QuoteEditor({
                       maxLength={254}
                       aria-invalid={draft.client_email.trim() !== "" && !looksLikeEmail(draft.client_email) ? true : undefined}
                       onChange={(event) => change("client_email", event.target.value)}
-                      className="h-10 sm:h-8"
                     />
                   </div>
                   <div className="grid content-start gap-1.5">
@@ -715,12 +713,11 @@ function QuoteEditor({
                             change("issue_date", event.target.value)
                             if (draft.valid_until && draft.valid_until < event.target.value) change("valid_until", event.target.value)
                           }}
-                          className="h-10 sm:h-8"
                         />
                       </div>
                       <div className="grid gap-1.5">
                         <Label htmlFor="valid-until">Valid until</Label>
-                        <Input id="valid-until" type="date" min={draft.issue_date} value={draft.valid_until ?? ""} onChange={(event) => change("valid_until", event.target.value || null)} className="h-10 sm:h-8" />
+                        <Input id="valid-until" type="date" min={draft.issue_date} value={draft.valid_until ?? ""} onChange={(event) => change("valid_until", event.target.value || null)} />
                       </div>
                     </div>
                   </div>
@@ -804,12 +801,12 @@ function QuoteEditor({
           <p className="text-muted-foreground">{preview ? "Customer view" : `Margin ${formatPercent(totals.marginPercent)}`}</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button size="sm" variant={nextStep ? "outline" : "default"} className="h-10" onClick={requestPdf} disabled={busy === "pdf"}>
+          <Button size="sm" onClick={requestPdf} disabled={busy === "pdf"}>
             {busy === "pdf" ? <Spinner /> : <IconDownload />}
             PDF
           </Button>
           {nextStep === "send" ? (
-            <Button size="sm" className="h-10" onClick={() => setStatus("sent")} disabled={busy !== null}>
+            <Button size="sm" onClick={() => setStatus("sent")} disabled={busy !== null}>
               <IconSend />
               Mark as sent
             </Button>
@@ -839,7 +836,6 @@ function QuoteEditor({
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmDraft(false)}>Cancel</Button>
             <Button
-              variant="outline"
               onClick={() => {
                 setConfirmDraft(false)
                 void revise()
@@ -891,7 +887,7 @@ function OutcomeMenu({ onPick, disabled, className }: { onPick: (status: QuoteSt
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" size="sm" className={cn("h-8", className)} disabled={disabled}>
+        <Button type="button" size="sm" className={cn(className)} disabled={disabled}>
           Record outcome
           <IconChevronDown />
         </Button>
@@ -922,7 +918,7 @@ function SaveIndicator({ state, onRetry }: { state: SaveState; onRetry: () => vo
     return (
       <span role="status" className="flex items-center gap-2 text-xs text-destructive">
         Not saved
-        <Button size="sm" variant="outline" className="h-7" onClick={onRetry}>Retry</Button>
+        <Button size="sm" onClick={onRetry}>Retry</Button>
       </span>
     )
   return (
@@ -1018,7 +1014,7 @@ function ApplyMarkup({ open, onOpenChange, onApply }: { open: boolean; onOpenCha
           <div className="grid gap-2">
             <Label htmlFor="apply-markup">Markup on cost</Label>
             <div className="relative">
-              <Input id="apply-markup" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} className="h-10 pr-7 text-right tabular-nums sm:h-8" autoFocus />
+              <Input id="apply-markup" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} className="pr-7 text-right tabular-nums" autoFocus />
               <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
             </div>
           </div>

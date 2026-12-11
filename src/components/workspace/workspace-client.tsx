@@ -523,7 +523,6 @@ export function WorkspaceClient() {
             <Button
               className="ml-3"
               size="sm"
-              variant="outline"
               onClick={() => refreshAccount()}
             >
               Retry account
@@ -547,7 +546,7 @@ export function WorkspaceClient() {
             <Button asChild>
               <Link href="/sign-in?next=%2Fworkspace">Sign in</Link>
             </Button>
-            <Button asChild variant="outline">
+            <Button asChild>
               <Link href="/">Discover tenders</Link>
             </Button>
           </EmptyContent>
@@ -607,7 +606,7 @@ export function WorkspaceClient() {
               aria-label="Search your workspace"
               aria-description="Press Enter to search"
               placeholder="Search your workspace"
-              className="h-11 pl-8 sm:h-8"
+              className="pl-8"
               maxLength={200}
             />
           </div>
@@ -620,7 +619,7 @@ export function WorkspaceClient() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 shrink-0 gap-1.5"
+                  className="shrink-0 gap-1.5"
                   aria-label={
                     filterCount ? `Filters, ${filterCount} on` : "Filters"
                   }
@@ -662,7 +661,7 @@ export function WorkspaceClient() {
                       <ToggleGroupItem
                         key={value}
                         value={value}
-                        className="h-11 flex-1 px-3 sm:h-8 sm:flex-none"
+                        className="flex-1 px-3 sm:flex-none"
                       >
                         {label}
                       </ToggleGroupItem>
@@ -683,12 +682,11 @@ export function WorkspaceClient() {
                 </div>
                 <DrawerFooter>
                   <DrawerClose asChild>
-                    <Button className="h-11">Show bids</Button>
+                    <Button>Show bids</Button>
                   </DrawerClose>
                   {filters.q || filters.stage !== "all" || filters.week ? (
                     <Button
                       variant="outline"
-                      className="h-11"
                       onClick={() => {
                         clearFilters()
                         setFiltersOpen(false)
@@ -699,7 +697,6 @@ export function WorkspaceClient() {
                   ) : null}
                   <Button
                     variant="ghost"
-                    className="h-11"
                     disabled={loading}
                     onClick={() => {
                       setRefresh((value) => value + 1)
@@ -709,7 +706,7 @@ export function WorkspaceClient() {
                     <IconRefresh />
                     Refresh bids
                   </Button>
-                  <Button asChild variant="ghost" className="h-11">
+                  <Button asChild variant="ghost">
                     <Link href="/">Browse tenders</Link>
                   </Button>
                 </DrawerFooter>
@@ -737,7 +734,7 @@ export function WorkspaceClient() {
                     <ToggleGroupItem
                       key={value}
                       value={value}
-                      className="h-11 flex-1 px-3 sm:h-8 sm:flex-none"
+                      className="flex-1 px-3 sm:flex-none"
                     >
                       {label}
                     </ToggleGroupItem>
@@ -772,7 +769,6 @@ export function WorkspaceClient() {
                     <Button
                       type="button"
                       size="icon-sm"
-                      className="size-8"
                       variant="ghost"
                       aria-label="Refresh workspace"
                       disabled={loading}
@@ -808,7 +804,6 @@ export function WorkspaceClient() {
               Your workspace could not be loaded. Your saved work is kept.
               <Button
                 size="sm"
-                variant="outline"
                 className="ml-2"
                 onClick={() => setRefresh((value) => value + 1)}
               >
@@ -933,7 +928,6 @@ export function WorkspaceClient() {
               This bid could not be opened.
               <Button
                 size="sm"
-                variant="outline"
                 className="ml-2"
                 onClick={() => setRefresh((value) => value + 1)}
               >

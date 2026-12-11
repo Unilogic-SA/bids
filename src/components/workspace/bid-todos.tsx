@@ -80,7 +80,7 @@ export function BidTodos({
       ) : status === "error" ? (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs text-muted-foreground">To-dos couldn’t be loaded.</p>
-          <Button size="sm" variant="outline" className="h-11 md:h-8" onClick={onRetry}>
+          <Button size="sm" onClick={onRetry}>
             Retry
           </Button>
         </div>
@@ -102,7 +102,7 @@ export function BidTodos({
                 maxLength={200}
                 enterKeyHint="done"
                 className={cn(
-                  "h-11 min-w-0 flex-1 basis-0 border-transparent sm:h-8 bg-transparent px-2 shadow-none hover:border-input hover:bg-muted/40 focus-visible:border-ring focus-visible:bg-background focus-visible:text-foreground focus-visible:no-underline dark:bg-transparent",
+                  "min-w-0 flex-1 basis-0 border-transparent bg-transparent px-2 shadow-none hover:border-input hover:bg-muted/40 focus-visible:border-ring focus-visible:bg-background focus-visible:text-foreground focus-visible:no-underline dark:bg-transparent",
                   item.completed_at && "text-muted-foreground line-through"
                 )}
                 disabled={disabled}
@@ -136,7 +136,7 @@ export function BidTodos({
                 size="icon-sm"
                 variant="ghost"
                 disabled={disabled}
-                className="size-11 shrink-0 text-muted-foreground hover:text-destructive sm:size-8"
+                className="shrink-0 text-muted-foreground hover:text-destructive"
                 aria-label={`Remove ${item.label || `to-do ${index + 1}`}`}
                 onClick={() => list.remove(item.id)}
               >
@@ -153,7 +153,6 @@ export function BidTodos({
         value={draft}
         maxLength={200}
         enterKeyHint="done"
-        className="h-11 md:h-8"
         disabled={disabled || !ready || full}
         onChange={(event) => setDraft(event.target.value)}
         onFocus={(event) => keepInView(event.currentTarget)}
@@ -225,7 +224,7 @@ function TodoAssignee({
           size="icon-sm"
           variant="ghost"
           disabled={disabled}
-          className="size-11 shrink-0 rounded-full text-muted-foreground sm:size-8"
+          className="shrink-0 rounded-full text-muted-foreground"
           aria-label={name ? `Assigned to ${name}. Change` : `Assign ${item.label}`}
           title={name ?? "Assign"}
         >
@@ -244,7 +243,7 @@ function TodoAssignee({
             <li key={member.id ?? "none"}>
               <Button
                 variant="ghost"
-                className="h-11 w-full justify-start gap-2 px-2 font-normal sm:h-8"
+                className="w-full justify-start gap-2 px-2 font-normal"
                 onClick={() => pick(member.id)}
               >
                 {member.id ? (
@@ -298,8 +297,8 @@ function TodoDue({
           variant="ghost"
           disabled={disabled}
           className={cn(
-            "h-11 shrink-0 gap-1 px-2 text-xs font-normal text-muted-foreground sm:h-8",
-            !due && "w-11 px-0 sm:w-8",
+            "shrink-0 gap-1 px-2 text-xs font-normal text-muted-foreground",
+            !due && "w-9 px-0 md:w-7",
             late && "text-warning",
             overdue && "text-destructive"
           )}
@@ -315,14 +314,14 @@ function TodoDue({
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 space-y-2 p-2">
         <div className="grid gap-1">
-          <Button variant="ghost" className="h-11 justify-start font-normal sm:h-8" onClick={() => pick(today)}>
+          <Button variant="ghost" className="justify-start font-normal" onClick={() => pick(today)}>
             Today
           </Button>
-          <Button variant="ghost" className="h-11 justify-start font-normal sm:h-8" onClick={() => pick(addDays(today, 1))}>
+          <Button variant="ghost" className="justify-start font-normal" onClick={() => pick(addDays(today, 1))}>
             Tomorrow
           </Button>
           {beforeClosing ? (
-            <Button variant="ghost" className="h-11 justify-start font-normal sm:h-8" onClick={() => pick(beforeClosing)}>
+            <Button variant="ghost" className="justify-start font-normal" onClick={() => pick(beforeClosing)}>
               Day before closing
               <span className="ml-auto text-xs text-muted-foreground">{dueLabel(beforeClosing, now)}</span>
             </Button>
@@ -333,7 +332,6 @@ function TodoDue({
           aria-label="Due date"
           min="2000-01-01"
           max="2100-12-31"
-          className="h-11 md:h-8"
           defaultValue={due ?? ""}
           onChange={(event) => {
             // Typing a year passes through years like 0020; wait for a real one.
@@ -345,7 +343,7 @@ function TodoDue({
           <p className="text-xs text-warning">This is after the tender closes.</p>
         ) : null}
         {due ? (
-          <Button variant="ghost" className="h-11 w-full justify-start font-normal text-muted-foreground sm:h-8" onClick={() => pick(null)}>
+          <Button variant="ghost" className="w-full justify-start font-normal text-muted-foreground" onClick={() => pick(null)}>
             Clear date
           </Button>
         ) : null}

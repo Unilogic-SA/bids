@@ -66,12 +66,12 @@ export function ClientPicker({
   return (
     <div className="flex min-h-6 flex-wrap items-center gap-1.5">
       {suggestions.map((client) => (
-        <Button key={client.id} type="button" size="sm" variant="secondary" className="h-7 max-w-full" onClick={() => onPick(client)}>
+        <Button key={client.id} type="button" size="sm" variant="secondary" className="max-w-full" onClick={() => onPick(client)}>
           <span className="truncate">{client.name}</span>
         </Button>
       ))}
       {name && (!match || changed) ? (
-        <Button type="button" size="sm" variant="ghost" className="h-7 text-muted-foreground" onClick={save} disabled={saving}>
+        <Button type="button" size="sm" variant="ghost" className="text-muted-foreground" onClick={save} disabled={saving}>
           {saving ? <Spinner /> : <IconUserPlus />}
           {match ? "Update saved client" : "Save client"}
         </Button>
@@ -128,13 +128,13 @@ export function BidLink({
       {bid ? null : <span className="text-muted-foreground">Not linked to a bid</span>}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button type="button" size="sm" variant="ghost" className="h-7 shrink-0">
+          <Button type="button" size="sm" variant="ghost" className="shrink-0">
             <IconLink />
             {bid ? "Change" : "Link to a bid"}
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-[min(24rem,calc(100vw-2rem))] space-y-2 p-2">
-          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your bids" aria-label="Search your bids" className="h-8" autoFocus />
+          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your bids" aria-label="Search your bids" autoFocus />
           <div className="max-h-64 overflow-y-auto" role="listbox" aria-label="Bids">
             {bids === null ? (
               <p className="flex items-center gap-2 px-2 py-3 text-xs text-muted-foreground"><Spinner /> Loading bids…</p>
@@ -142,12 +142,13 @@ export function BidLink({
               <p className="px-2 py-3 text-xs text-destructive">Bids could not be loaded.</p>
             ) : shown.length ? (
               shown.map((item) => (
-                <button
+                <Button
                   key={item.id}
                   type="button"
+                  variant="ghost"
                   role="option"
                   aria-selected={item.id === bid?.id}
-                  className={cn("w-full cursor-pointer rounded-md px-2 py-1.5 text-left text-xs hover:bg-muted", item.id === bid?.id && "bg-muted")}
+                  className={cn("block h-auto w-full cursor-pointer px-2 py-1.5 text-left text-xs font-normal whitespace-normal max-md:h-auto", item.id === bid?.id && "bg-muted")}
                   onClick={() => {
                     onChange(item)
                     setOpen(false)
@@ -155,7 +156,7 @@ export function BidLink({
                 >
                   <span className="line-clamp-2 font-medium">{item.title}</span>
                   <span className="block truncate text-muted-foreground">{[item.tender_no, item.buyer_name].filter(Boolean).join(" · ")}</span>
-                </button>
+                </Button>
               ))
             ) : (
               <p className="px-2 py-3 text-xs text-muted-foreground">{bids.length ? "No bids match." : "No active bids in this workspace. Save a tender from Discover first."}</p>
@@ -283,7 +284,7 @@ export function TargetTotal({ lines, rules, open, onOpenChange, onApply }: { lin
           </DialogHeader>
           <div className="grid gap-2">
             <Label htmlFor="target-total">Selling price the client will accept (ex VAT)</Label>
-            <Input id="target-total" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} placeholder="R 0,00" className="h-10 text-right tabular-nums sm:h-8" autoFocus />
+            <Input id="target-total" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} placeholder="R 0,00" className="text-right tabular-nums" autoFocus />
             <p className="text-xs text-muted-foreground" role="status">
               {!value.trim()
                 ? "Type an amount to see the markup it needs."

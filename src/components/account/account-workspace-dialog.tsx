@@ -138,14 +138,14 @@ export function AccountWorkspaceDialog({
                 <DialogTitle className="flex-1 px-2 text-base font-semibold">Settings</DialogTitle>
               ) : (
                 <>
-                  <Button variant="ghost" size="icon" className="size-10 shrink-0" aria-label="All settings" onClick={() => setShowList(true)}>
+                  <Button variant="ghost" size="icon" className="shrink-0" aria-label="All settings" onClick={() => setShowList(true)}>
                     <IconChevronLeft className="size-5" />
                   </Button>
                   <DialogTitle className="flex-1 truncate text-base font-semibold">{NAMES[current]}</DialogTitle>
                 </>
               )}
               <DialogClose asChild>
-                <Button variant="ghost" size="icon" className="size-10 shrink-0" aria-label="Close settings" onClick={(event) => {
+                <Button variant="ghost" size="icon" className="shrink-0" aria-label="Close settings" onClick={(event) => {
                   event.preventDefault()
                   requestClose()
                 }}>
@@ -266,7 +266,7 @@ function NavGroup({
                 onClick={() => onSelect(item.id)}
                 className={cn(
                   "w-full justify-start gap-2.5 text-left font-normal active:translate-y-0",
-                  mobile ? "h-auto min-h-14 rounded-none px-3 text-sm in-[li:first-child]:rounded-t-lg in-[li:last-child]:rounded-b-lg" : "h-8 px-2 text-[13px] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                  mobile ? "h-auto min-h-14 rounded-none px-3 text-sm max-md:h-auto in-[li:first-child]:rounded-t-lg in-[li:last-child]:rounded-b-lg" : "px-2 text-[13px] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                   selected && "bg-sidebar-primary/10 font-medium text-sidebar-primary hover:bg-sidebar-primary/15 hover:text-sidebar-primary dark:bg-sidebar-primary/20 dark:text-sidebar-primary-foreground"
                 )}
               >

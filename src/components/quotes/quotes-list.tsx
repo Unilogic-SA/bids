@@ -97,11 +97,11 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
         title="Quotes"
         actions={
           <>
-            <Button size="sm" variant="outline" className="h-10 sm:h-8" onClick={(event) => openSettings("quotes", event.currentTarget)}>
+            <Button size="sm" variant="ghost" onClick={(event) => openSettings("quotes", event.currentTarget)}>
               <IconSettings />
               Quote settings
             </Button>
-            <Button size="sm" className="h-10 sm:h-8" onClick={newQuote} disabled={creating}>
+            <Button size="sm" onClick={newQuote} disabled={creating}>
               {creating ? <Spinner /> : <IconPlus />}
               New quote
             </Button>
@@ -115,7 +115,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
               ? "Add your business details and logo once, so every quote shows them."
               : "The workspace owner has not added the business details that appear on quotes yet."}
             {owner ? (
-              <Button size="sm" variant="outline" className="ml-3" onClick={(event) => openSettings("quotes", event.currentTarget)}>
+              <Button size="sm" className="ml-3" onClick={(event) => openSettings("quotes", event.currentTarget)}>
                 Add details
               </Button>
             ) : null}
@@ -139,12 +139,12 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
             aria-label="Search quotes"
             aria-description="Press Enter to search"
             placeholder="Search number, client or subject"
-            className="h-10 pl-8 sm:h-8"
+            className="pl-8"
             maxLength={200}
           />
         </div>
         <Select value={status} onValueChange={(value) => navigate({ status: value === "all" ? "" : value })}>
-          <SelectTrigger className="h-10 w-full cursor-pointer sm:h-8 sm:w-40" aria-label="Filter by status">
+          <SelectTrigger className="w-full cursor-pointer sm:w-40" aria-label="Filter by status">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -168,7 +168,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
         <Alert>
           <AlertDescription>
             Your quotes could not be loaded.
-            <Button size="sm" variant="outline" className="ml-2" onClick={() => setRetry((value) => value + 1)}>
+            <Button size="sm" className="ml-2" onClick={() => setRetry((value) => value + 1)}>
               Retry
             </Button>
           </AlertDescription>
