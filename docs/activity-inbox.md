@@ -107,3 +107,10 @@ Verify desktop/mobile keyboard and touch operation, focus restoration, long
 titles, loading/error/empty/offline states, cross-device read state, both workspace
 switching and checklist-save failure, and scope removal on the latest Preview.
 A successful CI/build does not establish rendered or real-auth verification.
+
+## Compulsory briefing reminders
+
+A compulsory briefing gets a reminder within the person's lead time for bids in
+Reviewing, Preparing or Ready, until the briefing starts or the team marks it
+attended on the bid. Migration `20261211233000_briefing_reminders_ready_bids.sql`
+added Ready (redo of #131), matching what the notification settings promise.
