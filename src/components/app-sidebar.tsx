@@ -7,6 +7,7 @@ import {
   IconExternalLink,
   IconGavel,
   IconInbox,
+  IconHistory,
   IconListDetails,
   IconShieldLock,
 } from "@tabler/icons-react"
@@ -39,6 +40,11 @@ const navigation = {
       title: "Requests",
       url: "/admin/requests",
       icon: <IconInbox />,
+    },
+    {
+      title: "Log",
+      url: "/admin/log",
+      icon: <IconHistory />,
     },
     {
       title: "Security",
