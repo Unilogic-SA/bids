@@ -152,7 +152,7 @@ async function notify(request: ServiceRequestEmailInput) {
     inbox.length
       ? sendResendEmail({ from, to: inbox, replyTo: request.customerEmail, idempotencyKey: `service-request/${request.id}/team`, ...team })
       : Promise.resolve({ status: "failed" as const, code: "configuration" as const }),
-    sendResendEmail({ from, to: [request.customerEmail], idempotencyKey: `service-request/${request.id}/customer`, ...customer }),
+    sendResendEmail({ from, to: [request.customerEmail], replyTo: inbox[0], idempotencyKey: `service-request/${request.id}/customer`, ...customer }),
   ])
   if (teamOutcome.status !== "sent")
     console.error("service_request_team_email_failed", { status: teamOutcome.status, code: teamOutcome.code })

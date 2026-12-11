@@ -98,7 +98,7 @@ export function requestCompleteEmail(input: Pick<ServiceRequestEmailInput, "serv
       ),
       action: "View services",
       href: escapeHtml(input.serviceUrl),
-      reassurance: "Thanks for using OpenBids. If anything looks wrong, contact the person who helped you.",
+      reassurance: "Thanks for using OpenBids. If anything looks wrong, reply to this email and we'll sort it out.",
     }),
   }
 }

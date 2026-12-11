@@ -42,3 +42,22 @@ test("customer email confirms the request and that nothing was paid", () => {
   assert.ok(email.text.includes("No payment has been taken."))
   assert.ok(email.text.includes("one working day"))
 })
+
+test("completion email names the service and invites a reply", async () => {
+  const { requestCompleteEmail } = await import("./emails")
+  const email = requestCompleteEmail({ serviceName: "CIDB Grade 1 registration", contactName: "Sipho", serviceUrl: "https://www.openbid.co.za/services/cidb-grade-1" })
+  assert.equal(email.subject, "Your CIDB Grade 1 registration request is complete")
+  assert.ok(email.html.includes("reply to this email"))
+})
+
+test("admin statuses match the database check", async () => {
+  const { readFile } = await import("node:fs/promises")
+  const migration = await readFile("supabase/migrations/20261211180000_service_requests.sql", "utf8")
+  const admin = await readFile("src/lib/services/admin.ts", "utf8")
+  const table = await readFile("src/components/admin/service-requests-table.tsx", "utf8")
+  for (const status of ["new", "contacted", "in_progress", "waiting_on_customer", "done", "closed"]) {
+    assert.ok(migration.includes(`'${status}'`), status)
+    assert.ok(admin.includes(`value: "${status}"`), status)
+    assert.ok(table.includes(`["${status}",`), status)
+  }
+})

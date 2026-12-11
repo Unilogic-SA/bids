@@ -6,9 +6,11 @@ import {
   IconDatabase,
   IconExternalLink,
   IconGavel,
+  IconInbox,
   IconListDetails,
 } from "@tabler/icons-react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 import { BrandMark } from "@/components/brand-logo"
 import { NavDocuments } from "@/components/nav-documents"
@@ -31,7 +33,11 @@ const navigation = {
       title: "Operations",
       url: "/admin",
       icon: <IconDashboard />,
-      isActive: true,
+    },
+    {
+      title: "Requests",
+      url: "/admin/requests",
+      icon: <IconInbox />,
     },
     {
       title: "Public tenders",
@@ -49,17 +55,17 @@ const navigation = {
   documents: [
     {
       name: "Sync activity",
-      url: "#sync-activity",
+      url: "/admin#sync-activity",
       icon: <IconChartArea />,
     },
     {
       name: "Operations data",
-      url: "#operations-data",
+      url: "/admin#operations-data",
       icon: <IconListDetails />,
     },
     {
       name: "Data source & quality",
-      url: "#catalog-quality",
+      url: "/admin#catalog-quality",
       icon: <IconDatabase />,
     },
   ],
@@ -69,6 +75,7 @@ export function AppSidebar({
   email,
   ...props
 }: React.ComponentProps<typeof Sidebar> & { email: string }) {
+  const pathname = usePathname()
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -87,7 +94,7 @@ export function AppSidebar({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={navigation.navMain} />
+        <NavMain items={navigation.navMain.map((item) => ({ ...item, isActive: pathname === item.url }))} />
         <NavDocuments items={navigation.documents} />
         <NavSecondary items={navigation.navSecondary} className="mt-auto" />
       </SidebarContent>
