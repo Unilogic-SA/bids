@@ -3,6 +3,7 @@ import test from "node:test"
 import {
   BUYER_IDENTITIES,
   FEATURED_BUYERS,
+  FOOTER_BUYERS,
   INDUSTRY_COLLECTIONS,
   PROVINCE_COLLECTIONS,
   TENDER_COLLECTIONS,
@@ -130,4 +131,14 @@ test("main buyers link only indexable buyer pages, once each", () => {
     picked.map((buyer) => buyer.slug),
     ["ethekwini", "eskom"]
   )
+})
+
+test("footer lists ten buyers, featured first", () => {
+  assert.equal(new Set(FOOTER_BUYERS.map((buyer) => buyer.slug)).size, 10)
+  assert.deepEqual(FOOTER_BUYERS.slice(0, FEATURED_BUYERS.length), FEATURED_BUYERS)
+  for (const buyer of FOOTER_BUYERS.slice(FEATURED_BUYERS.length)) {
+    const identity = BUYER_IDENTITIES.find((item) => item.slug === buyer.slug)
+    const slug = identity?.slug ?? buyer.slug
+    assert.match(slug, /^[a-z0-9-]+$/)
+  }
 })
