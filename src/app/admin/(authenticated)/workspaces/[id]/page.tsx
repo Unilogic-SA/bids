@@ -8,7 +8,8 @@ import { SiteHeader } from "@/components/site-header"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { requireAdminSession } from "@/lib/admin/auth"
 import { listAdminEvents } from "@/lib/admin/log"
-import { adminActionLabel } from "@/lib/admin/log-links"
+import { logAdminView } from "@/lib/admin/guard"
+import { adminActionLabel, adminLogHrefForTarget } from "@/lib/admin/log-links"
 import { loadWorkspace } from "@/lib/admin/workspaces"
 import { eventLabel } from "@/lib/admin/workspaces-rules"
 import { createServiceRoleClient } from "@/lib/supabase/server"
@@ -25,6 +26,8 @@ export default async function AdminWorkspacePage({ params }: { params: Promise<{
   await requireAdminSession(`/admin/workspaces/${id}`)
   const [{ workspace, failed }, log] = await Promise.all([loadWorkspace(createServiceRoleClient(), id), listAdminEvents({ targetType: "workspace", targetId: id })])
   if (!workspace && !failed) notFound()
+  // Opening an account or workspace shows the customer's content: record it.
+  if (workspace) await logAdminView("workspace", id)
 
   if (!workspace) {
     return (
@@ -89,7 +92,12 @@ export default async function AdminWorkspacePage({ params }: { params: Promise<{
         </section>
 
         <section className="flex flex-col gap-2">
-          <h3 className="text-lg font-semibold">Admin changes</h3>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-lg font-semibold">Admin changes</h3>
+            <Link href={adminLogHrefForTarget("workspace", id)} className="text-sm underline-offset-4 hover:underline">
+              Open in the log
+            </Link>
+          </div>
           {log.failed ? (
             <p className="text-sm text-muted-foreground">The log couldn&apos;t be loaded.</p>
           ) : log.events.length === 0 ? (
