@@ -43,6 +43,11 @@ workspace. Due dates are SAST calendar days; quick picks are Today, Tomorrow and
 Day before closing, a date after closing is allowed with a warning, and overdue
 open to-dos show in the destructive colour. The bid list shows open to-dos, the
 next due date and up to three assignees; phones show only the next due date.
+A second tab on Bids, "My to-dos" (just "To-dos" in a one-person workspace,
+where unassigned to-dos count as yours), lists every open to-do assigned to you
+on active bids, grouped Overdue, Today, This week (to Sunday), Later and No date
+in SAST, at most 200. Ticking one fades it out with an Undo toast, and the bid
+title opens the same bid modal. The tab lives in the URL as `?tab=todos`.
 Desktop preparation
 uses shadcn Dialog; mobile uses Drawer. No note-taking functionality. Every bid
 starts with an empty to-do list: OpenBids adds no default or suggested to-dos,

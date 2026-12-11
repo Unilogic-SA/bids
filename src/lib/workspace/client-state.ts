@@ -33,6 +33,7 @@ export class WorkspaceGeneration {
 export function workspaceListQuery(query: string) {
   const params = new URLSearchParams(query)
   params.delete("bid")
+  params.delete("tab")
   params.delete("view")
   for (const stage of BID_STAGES) params.delete(`offset_${stage}`)
   return params.toString()

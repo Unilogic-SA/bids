@@ -2,6 +2,7 @@
 import { z } from "zod"
 import { workspaceClient } from "./query"
 import { TODO_COLUMNS, todoLabelSchema, type Todo, type TodoResult } from "./todos"
+import { parseMyTodos, type MyTodos } from "./my-todos"
 
 const idSchema = z.uuid()
 const dueDateSchema = z.iso.date()
@@ -58,6 +59,17 @@ export async function listTodos(companyId: string, bidId: string): Promise<Todo[
       .order("id")
       .limit(50)
     return error ? null : ((data || []) as Todo[])
+  } catch {
+    return null
+  }
+}
+/** The caller's open to-dos on active bids in this workspace, or null when they can't be read. */
+export async function listMyTodos(companyId: string): Promise<MyTodos | null> {
+  try {
+    const client = await workspaceClient(companyId)
+    if (!client) return null
+    const { data, error } = await client.supabase.rpc("list_my_workspace_todos", { p_company_id: client.companyId })
+    return error ? null : parseMyTodos(data)
   } catch {
     return null
   }
