@@ -56,5 +56,3 @@ next-env.d.ts
 /.wrangler/
 .dev.vars*
 wrangler.bootstrap.jsonc
-.env.local
-.env.production

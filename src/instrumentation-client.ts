@@ -1,9 +1,12 @@
 import posthog from "posthog-js"
+import { isMeasurementHost } from "@/lib/google-analytics"
 
 // Leave a missing token unset and the client uninitialized rather than passing an empty or placeholder key.
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim()
+// PR Previews run the same production build; only the live site (or local dev) reports to PostHog.
+const reportingHost = process.env.NODE_ENV === "development" || isMeasurementHost(window.location.hostname)
 
-if (token) {
+if (token && reportingHost) {
   posthog.init(token, {
     api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim() || "https://eu.i.posthog.com",
     // Include the defaults option as required by PostHog
@@ -13,7 +16,7 @@ if (token) {
     // Turn on debug in development mode
     debug: process.env.NODE_ENV === "development",
   })
-} else if (process.env.NODE_ENV === "development") {
+} else if (!token && process.env.NODE_ENV === "development") {
   console.error(
     "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN is configured",
   )
