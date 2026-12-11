@@ -55,10 +55,11 @@ const PAGE_SIZE = 20
 type Props = { open: boolean; onOpenChange: (open: boolean) => void }
 /** An active bid whose closing time has gone by without a recorded submission. */
 type Lapsed = { id: string; title: string; reference: string | null; closingAt: string }
+const LAPSED_PAGE_LIMIT = 10
 
 /**
- * Active bids come back soonest-closing first, so lapsed ones lead the first
- * page. The activity feed only covers upcoming deadlines; this fills the gap
+ * Active bids come back soonest-closing first, so lapsed ones lead the list.
+ * The activity feed only covers upcoming deadlines; this fills the gap
  * without a new query.
  */
 function lapsedBids(page: WorkspacePage, now = Date.now()): Lapsed[] {
@@ -140,10 +141,19 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
   const loadLapsed = useCallback(
     async (signal: AbortSignal) => {
       try {
-        const response = await fetch(`/api/workspace?company=${companyId}&state=active`, { cache: "no-store", credentials: "same-origin", signal })
-        if (!response.ok) return
-        const value = (await response.json()) as WorkspacePage
-        if (alive.current && !signal.aborted) setLapsed(lapsedBids(value))
+        // Soonest-closing first, so keep reading pages only while the last row
+        // has also passed its closing date. Capped so a large workspace stays quick.
+        const found: Lapsed[] = []
+        for (let next = 1, read = 0; next <= LAPSED_PAGE_LIMIT; next++) {
+          const response = await fetch(`/api/workspace?company=${companyId}&state=active&page=${next}`, { cache: "no-store", credentials: "same-origin", signal })
+          if (!response.ok) break
+          const value = (await response.json()) as WorkspacePage
+          found.push(...lapsedBids(value))
+          read += value.items.length
+          const last = value.items.at(-1)?.tender.closing_at
+          if (!value.items.length || read >= value.total || !last || Date.parse(last) >= Date.now()) break
+        }
+        if (alive.current && !signal.aborted) setLapsed(found)
       } catch {
         // Lapsed bids are a nudge; the activity list still loads without them.
       }

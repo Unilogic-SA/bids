@@ -28,7 +28,9 @@ const PREFERENCES_EVENT = "openbids:analytics-preferences"
 export function AnalyticsPreferencesLink({ className }: { className?: string }) {
   const id = googleMeasurementId(process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID)
   const choice = useSyncExternalStore(subscribeAnalyticsChoice, analyticsChoice, serverChoice)
-  if (!id || choice === null) return null
+  // The consent card only renders on measured pages, so the link does too.
+  const measured = isMeasurementPage(usePathname())
+  if (!id || choice === null || !measured) return null
   return (
     <button
       type="button"
