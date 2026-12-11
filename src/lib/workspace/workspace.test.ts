@@ -123,6 +123,10 @@ test("opening and closing a bid sheet does not change the workspace list request
     workspaceListQuery(`${query}&bid=two`),
     workspaceListQuery(query)
   )
+  assert.equal(
+    workspaceListQuery(`${query}&tab=todos`),
+    workspaceListQuery(query)
+  )
   assert.notEqual(
     workspaceListQuery(`${query}&page=2`),
     workspaceListQuery(query)
