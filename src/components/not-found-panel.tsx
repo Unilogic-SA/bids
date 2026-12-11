@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { PageHeader, PAGE_CONTAINER } from "@/components/page-header";
 import { TenderSearchInput } from "@/components/tender-search-input";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const TOP_LINKS = [
@@ -12,7 +13,7 @@ const TOP_LINKS = [
   { href: "/workspace", label: "Your workspace" },
 ];
 
-// Shared 404 layout: a left-aligned message, a tender search and the main destinations.
+// Shared 404 layout: a left-aligned message with one blue next step, a tender search and secondary links.
 export function NotFoundPanel({
   title,
   description,
@@ -25,7 +26,13 @@ export function NotFoundPanel({
   return (
     <>
       <PageHeader eyebrow="404" title={title} description={description}>
-        {action ? <div className="pt-2">{action}</div> : null}
+        <div className="pt-2">
+          {action ?? (
+            <Button asChild>
+              <Link href="/">Browse tenders</Link>
+            </Button>
+          )}
+        </div>
       </PageHeader>
       <main className={cn(PAGE_CONTAINER, "flex flex-col gap-8 py-8 md:py-10")}>
         <form action="/" role="search" className="flex max-w-md flex-col gap-2">
@@ -41,7 +48,7 @@ export function NotFoundPanel({
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="-mx-2 block rounded-md px-2 py-2.5 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/30"
+                  className="-mx-2 block rounded-md px-2 py-2.5 text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/30"
                 >
                   {link.label}
                 </Link>

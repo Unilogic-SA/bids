@@ -14,8 +14,8 @@ export type Guide = {
   /** ISO date the guide was last checked against its sources. */
   checked?: string
   /**
-   * The matching service in the services catalogue. Recorded for later; the
-   * guide page doesn't render it yet.
+   * The matching service in the services catalogue. The guide ends with a
+   * button to request it.
    */
   serviceSlug?: string
   related: string[]
