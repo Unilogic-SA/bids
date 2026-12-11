@@ -14,8 +14,6 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { TenderListingBackLink } from "@/components/tender-listing-return-link"
 import { cn } from "@/lib/utils"
 import { usePreviousPage, type PreviousPage } from "./navigation-history"
@@ -41,20 +39,19 @@ type PageTrailProps = {
  *   with its filters, page and scroll), or to the parent page after a direct visit.
  * - The breadcrumb shows where this page sits, and every level is a link.
  *
- * Phones show the back control with its destination; the breadcrumb appears
- * from `sm` up, where there is room for it.
+ * Phones show only the back control with its destination; from `sm` up the
+ * breadcrumb takes its place, so a page never shows both.
  */
 export function PageTrail({ items, listingRoot, beforeLeave, actions, className }: PageTrailProps) {
   const parent = items.length > 1 ? items[items.length - 2] : null
   return (
     <div className={cn("flex min-h-8 min-w-0 items-center gap-2", className)}>
       {parent ? (
-        <Suspense fallback={<BackControl target={{ href: parent.path, label: parent.name }} history={false} />}>
-          <ResolvedBackControl parent={parent} beforeLeave={beforeLeave} />
-        </Suspense>
-      ) : null}
-      {parent ? (
-        <Separator orientation="vertical" className="hidden data-vertical:h-4 data-vertical:self-center sm:block" />
+        <div className="flex min-w-0 sm:hidden">
+          <Suspense fallback={<BackControl target={{ href: parent.path, label: parent.name }} history={false} />}>
+            <ResolvedBackControl parent={parent} beforeLeave={beforeLeave} />
+          </Suspense>
+        </div>
       ) : null}
       <Breadcrumb className="hidden min-w-0 sm:block">
         <BreadcrumbList className="flex-nowrap">
@@ -70,6 +67,16 @@ export function PageTrail({ items, listingRoot, beforeLeave, actions, className 
                     <BreadcrumbLink asChild>
                       {index === 0 && listingRoot ? (
                         <TenderListingBackLink>{item.name}</TenderListingBackLink>
+                      ) : index === items.length - 2 ? (
+                        <Suspense
+                          fallback={
+                            <CrumbLink href={item.path} beforeLeave={beforeLeave}>
+                              {item.name}
+                            </CrumbLink>
+                          }
+                        >
+                          <ParentCrumbLink parent={item} beforeLeave={beforeLeave} />
+                        </Suspense>
                       ) : (
                         <CrumbLink href={item.path} beforeLeave={beforeLeave}>
                           {item.name}
@@ -123,23 +130,47 @@ function BackControl({
   }
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          asChild
-          variant="ghost"
-          className="-ml-2 min-w-0 shrink gap-1.5 px-2 text-muted-foreground hover:text-foreground sm:-ml-1.5 sm:w-9 sm:shrink-0 sm:px-0 md:w-7"
-        >
-          <Link href={target.href} onClick={onClick} aria-label={`Back to ${target.label}`}>
-            <IconArrowLeft aria-hidden="true" />
-            <span className="truncate sm:sr-only">{target.label}</span>
-          </Link>
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" className="hidden sm:block">
-        Back to {target.label}
-      </TooltipContent>
-    </Tooltip>
+    <Button
+      asChild
+      variant="ghost"
+      className="-ml-2 min-w-0 shrink gap-1.5 px-2 text-muted-foreground hover:text-foreground"
+    >
+      <Link href={target.href} onClick={onClick} aria-label={`Back to ${target.label}`}>
+        <IconArrowLeft aria-hidden="true" />
+        <span className="truncate">{target.label}</span>
+      </Link>
+    </Button>
+  )
+}
+
+/**
+ * The parent crumb returns to the page the visitor came from when that page is the
+ * parent, so a filtered or paged list comes back as it was (filters, page and scroll).
+ */
+function ParentCrumbLink({ parent, beforeLeave }: { parent: TrailItem; beforeLeave?: () => Promise<boolean> }) {
+  const previous = usePreviousPage()
+  const router = useRouter()
+  if (!previous || previous.href.split(/[?#]/)[0] !== parent.path) {
+    return (
+      <CrumbLink href={parent.path} beforeLeave={beforeLeave}>
+        {parent.name}
+      </CrumbLink>
+    )
+  }
+  return (
+    <Link
+      href={previous.href}
+      onClick={(event) => {
+        if (isModified(event)) return
+        event.preventDefault()
+        void (async () => {
+          if (beforeLeave && !(await beforeLeave())) return
+          router.back()
+        })()
+      }}
+    >
+      {parent.name}
+    </Link>
   )
 }
 

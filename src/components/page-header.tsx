@@ -1,0 +1,64 @@
+import type { ReactNode } from "react"
+
+import { cn } from "@/lib/utils"
+
+/**
+ * The one page header: a band with the page title on the left and the page's
+ * actions on the right, starting at the same left edge as every other page.
+ *
+ * - `trail`: the PageTrail or SeoBreadcrumbs row above the title, for pages
+ *   below a main section.
+ * - `actions`: buttons for the page as a whole, right-aligned from `sm` up.
+ * - `children`: extra lines under the description (counts, meta).
+ *
+ * The band is `max-w-7xl` like Discover; reading pages keep a narrow text
+ * width inside the band rather than centring the band itself.
+ */
+export function PageHeader({
+  title,
+  description,
+  trail,
+  actions,
+  children,
+  eyebrow,
+  className,
+  titleId,
+}: {
+  title: ReactNode
+  description?: ReactNode
+  trail?: ReactNode
+  actions?: ReactNode
+  children?: ReactNode
+  eyebrow?: ReactNode
+  className?: string
+  titleId?: string
+}) {
+  return (
+    <header className={cn("border-b", className)}>
+      <div className={cn(PAGE_CONTAINER, "flex flex-col gap-4 py-6 md:py-8")}>
+        {trail}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+          <div className="flex min-w-0 flex-col gap-2">
+            {eyebrow ? <p className="text-xs font-medium text-muted-foreground">{eyebrow}</p> : null}
+            <h1 id={titleId} className="text-2xl font-semibold tracking-tight md:text-3xl">
+              {title}
+            </h1>
+            {description ? (
+              <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
+            ) : null}
+            {children}
+          </div>
+          {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+        </div>
+      </div>
+    </header>
+  )
+}
+
+/** The content edge every page shares: centred `max-w-7xl` with the page padding. */
+export const PAGE_CONTAINER = "mx-auto w-full max-w-7xl px-4 md:px-6"
+
+/** The content under a PageHeader on app pages, on the same edge as the header. */
+export function PageBody({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={cn(PAGE_CONTAINER, "min-w-0 space-y-5 py-6", className)}>{children}</div>
+}

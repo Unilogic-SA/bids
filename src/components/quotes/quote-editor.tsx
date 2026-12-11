@@ -1,6 +1,7 @@
 "use client"
 import Link from "next/link"
 import { PageTrail } from "@/components/navigation/page-trail"
+import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
 import { unstable_isUnrecognizedActionError, useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
@@ -134,17 +135,25 @@ function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspa
 
   if (state === null)
     return (
-      <div className="space-y-5" aria-busy="true">
+      <div aria-busy="true">
         <span className="sr-only" role="status">Loading quote…</span>
-        <Skeleton className="h-8 w-64" />
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <Skeleton className="h-96 w-full" />
-          <Skeleton className="h-64 w-full" />
+        <div className="border-b">
+          <div className={cn(PAGE_CONTAINER, "space-y-4 py-6 md:py-8")}>
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-8 w-64 md:h-9" />
+          </div>
         </div>
+        <PageBody>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <Skeleton className="h-96 w-full" />
+            <Skeleton className="h-64 w-full" />
+          </div>
+        </PageBody>
       </div>
     )
   if (state === "missing" || state === "error")
     return (
+      <PageBody className="py-8">
       <Alert>
         <AlertDescription>
           {state === "missing" ? "This quote was not found. It may have been deleted." : "This quote could not be loaded."}
@@ -159,6 +168,7 @@ function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspa
           )}
         </AlertDescription>
       </Alert>
+      </PageBody>
     )
   return <QuoteEditor companyId={companyId} initial={state.quote} profile={state.profile} initialClients={state.clients} revisions={state.revisions} initialBid={state.bid} />
 }
@@ -478,41 +488,24 @@ function QuoteEditor({
   const newer = revisions.find((item) => item.revision === latestRevision && item.revision > draft.revision)
 
   return (
-    <div className="space-y-5 pb-24 lg:pb-0">
-      <div className="space-y-3">
-        <PageTrail
-          items={[
-            { name: "Quotes", path: "/workspace/quotes" },
-            { name: `Quote ${quoteLabel(draft)}`, path: `/workspace/quotes/${draft.id}` },
-          ]}
-          beforeLeave={leave}
-        />
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 className="text-2xl font-semibold tracking-tight tabular-nums">Quote {quoteLabel(draft)}</h1>
-            <QuoteStatusBadge status={draft.status} expired={expired} />
-            {expiry?.tone === "warning" ? <span className="text-xs font-medium text-warning">{expiry.text}</span> : null}
-            {revisions.length > 1 ? (
-              <Select value={draft.id} onValueChange={(id) => void go(`/workspace/quotes/${id}`)}>
-                <SelectTrigger size="sm" className="w-auto cursor-pointer" aria-label="Revisions of this quote">
-                  <IconVersions />
-                  <SelectValue>Revision {draft.revision} of {latestRevision}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {revisions.map((item) => (
-                    <SelectItem key={item.id} value={item.id} className="cursor-pointer">
-                      {item.revision === 1 ? "Original" : `Revision ${item.revision}`} · {formatQuoteDate(item.issue_date)} · {formatRands(item.total_cents)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : null}
+    <>
+      <PageHeader
+        trail={
+          <PageTrail
+            items={[
+              { name: "Quotes", path: "/workspace/quotes" },
+              { name: `Quote ${quoteLabel(draft)}`, path: `/workspace/quotes/${draft.id}` },
+            ]}
+            beforeLeave={leave}
+          />
+        }
+        title={<span className="tabular-nums">Quote {quoteLabel(draft)}</span>}
+        actions={
+          <>
             <SaveIndicator state={saveState} onRetry={() => {
               stuck.current = false
               void save()
             }} />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               size="sm"
@@ -574,9 +567,30 @@ function QuoteEditor({
                 ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
-          </div>
+          </>
+        }
+      >
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <QuoteStatusBadge status={draft.status} expired={expired} />
+            {expiry?.tone === "warning" ? <span className="text-xs font-medium text-warning">{expiry.text}</span> : null}
+            {revisions.length > 1 ? (
+              <Select value={draft.id} onValueChange={(id) => void go(`/workspace/quotes/${id}`)}>
+                <SelectTrigger size="sm" className="w-auto cursor-pointer" aria-label="Revisions of this quote">
+                  <IconVersions />
+                  <SelectValue>Revision {draft.revision} of {latestRevision}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {revisions.map((item) => (
+                    <SelectItem key={item.id} value={item.id} className="cursor-pointer">
+                      {item.revision === 1 ? "Original" : `Revision ${item.revision}`} · {formatQuoteDate(item.issue_date)} · {formatRands(item.total_cents)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : null}
         </div>
-      </div>
+      </PageHeader>
+      <PageBody className="pb-24 lg:pb-10">
 
       {saveState === "conflict" ? (
         <Alert>
@@ -876,7 +890,8 @@ function QuoteEditor({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+      </PageBody>
+    </>
   )
 }
 

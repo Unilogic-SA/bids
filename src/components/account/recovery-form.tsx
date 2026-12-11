@@ -15,7 +15,7 @@ import { useAccount } from "./account-provider"
 export function ForgotPasswordForm({ next, configured, expired }: { next: string; configured: boolean; expired: boolean }) {
   const [state, action, pending] = useActionState(requestCustomerRecovery, initialCustomerActionState)
   return <Card>
-    <CardHeader><CardTitle><h1>Reset your password</h1></CardTitle><CardDescription>We’ll email a link so you can choose a new password.</CardDescription></CardHeader>
+    <CardHeader><CardTitle className="text-xl font-semibold tracking-tight"><h1>Reset your password</h1></CardTitle><CardDescription>We’ll email a link so you can choose a new password.</CardDescription></CardHeader>
     <CardContent>
       <form action={action} aria-busy={pending}>
         <input type="hidden" name="next" value={next} />
@@ -38,7 +38,7 @@ export function UpdatePasswordForm({ next }: { next: string }) {
   const { refreshAccount } = useAccount()
   useEffect(() => { if (state.status === "success") refreshAccount() }, [state.status, refreshAccount])
   return <Card>
-    <CardHeader><CardTitle><h1>Choose a new password</h1></CardTitle><CardDescription>{PASSWORD_RULE}</CardDescription></CardHeader>
+    <CardHeader><CardTitle className="text-xl font-semibold tracking-tight"><h1>Choose a new password</h1></CardTitle><CardDescription>{PASSWORD_RULE}</CardDescription></CardHeader>
     <CardContent><form action={action} aria-busy={pending}><FieldGroup>
       <AuthNotice state={state} />
       {state.status !== "success" ? <><Field><FieldLabel htmlFor="new-password">New password</FieldLabel><PasswordControl id="new-password" autoComplete="new-password" minLength={8} disabled={pending} invalid={state.status === "error"} describedBy={state.message ? "auth-message" : undefined} /></Field><Button disabled={pending}>{pending ? "Updating password…" : "Update password"}</Button></> : null}
