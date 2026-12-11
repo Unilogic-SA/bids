@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 type BidState = BidStage | BidOutcome
 
 const NEUTRAL = {
-  trigger: "border-transparent bg-muted text-muted-foreground hover:bg-muted/80",
+  trigger: "border-transparent bg-muted text-gray-600 hover:bg-muted/80 dark:text-neutral-300",
   dot: "bg-muted-foreground",
 }
 

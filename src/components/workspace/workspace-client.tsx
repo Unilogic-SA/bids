@@ -631,7 +631,7 @@ export function WorkspaceClient() {
               <ToggleGroupItem
                 key={value}
                 value={value}
-                className="h-8 flex-1 rounded-md! px-3 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-2xs max-md:h-9 sm:flex-none"
+                className="h-8 flex-1 rounded-md! px-3 text-gray-600 hover:bg-transparent dark:text-neutral-300 hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-2xs max-md:h-9 sm:flex-none"
               >
                 {label}
               </ToggleGroupItem>
