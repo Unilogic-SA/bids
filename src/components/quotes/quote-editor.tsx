@@ -80,7 +80,7 @@ import {
 } from "@/lib/quotes/types"
 import { cn } from "@/lib/utils"
 import { BidLink, ClientPicker, PasteLines, TargetTotal } from "./quote-editor-parts"
-import { QuoteLines } from "./quote-lines"
+import { QuoteLines, READ_ONLY } from "./quote-lines"
 import { QuotePreview } from "./quote-preview"
 import { ReadinessDialog, type ReadinessIntent } from "./quote-readiness"
 import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
@@ -741,9 +741,8 @@ function QuoteEditor({
                     />
                   )}
                 </div>
-                <fieldset disabled={locked} className={READ_ONLY}>
-                  <QuoteLines lines={draft.lines} rules={rules} lowMarginPercent={profile.low_margin_percent} readOnly={locked} onChange={(lines) => change("lines", lines)} />
-                </fieldset>
+                {/* QuoteLines disables its own inputs when locked: a phone row must still open read-only. */}
+                <QuoteLines lines={draft.lines} rules={rules} lowMarginPercent={profile.low_margin_percent} readOnly={locked} onChange={(lines) => change("lines", lines)} />
               </section>
 
               <section className="space-y-2" aria-labelledby="quote-notes">
@@ -886,7 +885,6 @@ function QuoteEditor({
 }
 
 /** Keeps locked fields readable: disabled, but not faded. */
-const READ_ONLY = "m-0 min-w-0 border-0 p-0 [&_:is(input,textarea):disabled]:cursor-default [&_:is(input,textarea):disabled]:bg-transparent [&_:is(input,textarea):disabled]:opacity-100"
 
 /** The next step for a sent quote: record what the client decided. */
 function OutcomeMenu({ onPick, disabled, className }: { onPick: (status: QuoteStatus) => void; disabled: boolean; className?: string }) {

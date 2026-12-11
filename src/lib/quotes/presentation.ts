@@ -1,3 +1,4 @@
+import { formatQuantity, formatRands, isLowMargin, lineAmount } from "./pricing"
 import { normalizeTenderTitle } from "@/lib/tenders/presentation"
 import type { Quote, QuoteLine } from "./types"
 
@@ -42,4 +43,16 @@ export function quoteLabel(quote: Pick<Quote, "number" | "revision">) {
 
 export function quoteFileName(quote: Pick<Quote, "number" | "revision">) {
   return `Quote ${quoteLabel(quote)}.pdf`
+}
+
+/** What a line's phone row shows: "Laptop", "2 × R 1 250,00", the amount and the margin flag. */
+export function lineRowSummary(line: QuoteLine, lowMarginPercent: number) {
+  const unnamed = !line.item.trim()
+  return {
+    name: unnamed ? "Unnamed item" : line.item.trim(),
+    unnamed,
+    detail: `${formatQuantity(line.quantity)} × ${formatRands(line.unit_price_cents)}`,
+    amount: formatRands(lineAmount(line.quantity, line.unit_price_cents)),
+    low: isLowMargin(line, lowMarginPercent)
+  }
 }
