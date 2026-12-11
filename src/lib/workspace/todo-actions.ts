@@ -4,6 +4,7 @@ import { workspaceClient } from "./query"
 import { TODO_COLUMNS, todoLabelSchema, type Todo, type TodoResult } from "./todos"
 
 const idSchema = z.uuid()
+const dueDateSchema = z.iso.date()
 const changedAccount: TodoResult = {
   ok: false,
   code: "unauthorized",
@@ -14,20 +15,29 @@ const invalid = (message = "Enter a to-do name of up to 200 characters."): TodoR
   code: "invalid",
   message
 })
-function result(data: unknown, error: { code?: string; message?: string } | null): TodoResult {
+function result(
+  data: unknown,
+  error: { code?: string; message?: string } | null,
+  invalidMessage?: string
+): TodoResult {
   if (!error) return { ok: true, todo: (data as Todo | null) ?? null }
   if (error.code === "PT422")
     return { ok: false, code: "limit", message: "A bid can hold 50 to-dos. Remove one to add another." }
-  if (error.code === "22023") return invalid()
+  if (error.code === "22023") return invalid(invalidMessage)
   if (error.code === "P0002") return { ok: false, code: "gone", message: "This to-do is no longer available." }
   return { ok: false, code: "unavailable", message: "Your change couldn’t be saved. Try again." }
 }
-async function call(companyId: string, rpc: string, args: Record<string, unknown>): Promise<TodoResult> {
+async function call(
+  companyId: string,
+  rpc: string,
+  args: Record<string, unknown>,
+  invalidMessage?: string
+): Promise<TodoResult> {
   try {
     const client = await workspaceClient(companyId)
     if (!client) return changedAccount
     const { data, error } = await client.supabase.rpc(rpc, { p_company_id: client.companyId, ...args })
-    return result(data, error)
+    return result(data, error, invalidMessage)
   } catch {
     return result(null, { code: "unknown" })
   }
@@ -67,6 +77,23 @@ export async function renameTodo(companyId: string, id: string, label: string) {
 export async function setTodoDone(companyId: string, id: string, done: boolean) {
   if (!idSchema.safeParse(id).success || typeof done !== "boolean") return invalid("Invalid to-do.")
   return call(companyId, "set_workspace_todo_done", { p_id: id, p_done: done })
+}
+/** Assigns a to-do to someone in the workspace, or to no one. The database checks membership. */
+export async function assignTodo(companyId: string, id: string, assigneeId: string | null) {
+  if (!idSchema.safeParse(id).success || (assigneeId !== null && !idSchema.safeParse(assigneeId).success))
+    return invalid("Invalid to-do.")
+  return call(
+    companyId,
+    "set_workspace_todo_assignee",
+    { p_id: id, p_assignee_id: assigneeId },
+    "Choose someone in this workspace."
+  )
+}
+/** Sets a to-do's due date (YYYY-MM-DD), or clears it. */
+export async function setTodoDue(companyId: string, id: string, dueOn: string | null) {
+  if (!idSchema.safeParse(id).success || (dueOn !== null && !dueDateSchema.safeParse(dueOn).success))
+    return invalid("Choose a valid date.")
+  return call(companyId, "set_workspace_todo_due", { p_id: id, p_due_on: dueOn }, "Choose a valid date.")
 }
 export async function removeTodo(companyId: string, id: string) {
   if (!idSchema.safeParse(id).success) return invalid("Invalid to-do.")

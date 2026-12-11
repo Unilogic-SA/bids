@@ -27,17 +27,21 @@ export type TodoResult =
       code: "invalid" | "limit" | "gone" | "unauthorized" | "unavailable"
       message: string
     }
-/** The four saves the list makes, one row each. */
+/** The saves the list makes, one row each. */
 export type TodoApi = {
   add: (id: string, label: string) => Promise<TodoResult>
   rename: (id: string, label: string) => Promise<TodoResult>
   setDone: (id: string, done: boolean) => Promise<TodoResult>
+  assign: (id: string, assigneeId: string | null) => Promise<TodoResult>
+  setDue: (id: string, dueOn: string | null) => Promise<TodoResult>
   remove: (id: string) => Promise<TodoResult>
 }
 type Op =
   | { kind: "add"; id: string; label: string }
   | { kind: "rename"; id: string; label: string }
   | { kind: "done"; id: string; done: boolean }
+  | { kind: "assign"; id: string; assigneeId: string | null }
+  | { kind: "due"; id: string; dueOn: string | null }
   | { kind: "remove"; id: string }
 export type TodoSnapshot = {
   items: Todo[]
@@ -48,6 +52,36 @@ export type TodoSnapshot = {
   error: string | null
   /** This person changed a to-do here, so "Saved" means something. */
   edited: boolean
+}
+/** Someone in the workspace who can be given a to-do. */
+export type TodoMember = { id: string; name: string }
+/** What the bid list shows about a bid's to-dos. */
+export type TodoSummary = {
+  todo_total: number
+  todo_open: number
+  todo_next_due: string | null
+  todo_assignees: string[]
+}
+/** Matches workspace_bid_entries, so the list can follow edits made in the panel. */
+export function summarizeTodos(items: Todo[]): TodoSummary {
+  const open = items.filter((todo) => !todo.completed_at)
+  const firstDue = new Map<string, string | null>()
+  for (const todo of open) {
+    if (!todo.assignee_id) continue
+    const due = firstDue.get(todo.assignee_id)
+    if (!firstDue.has(todo.assignee_id) || (todo.due_on && (!due || todo.due_on < due)))
+      firstDue.set(todo.assignee_id, todo.due_on)
+  }
+  const dues = open.map((todo) => todo.due_on).filter((due): due is string => Boolean(due)).sort()
+  return {
+    todo_total: items.length,
+    todo_open: open.length,
+    todo_next_due: dues[0] ?? null,
+    todo_assignees: [...firstDue]
+      .sort(([a, x], [b, y]) => (x && y ? x.localeCompare(y) : x ? -1 : y ? 1 : 0) || a.localeCompare(b))
+      .slice(0, 3)
+      .map(([id]) => id)
+  }
 }
 const order = (items: Todo[]) =>
   [...items].sort((a, b) => a.position - b.position || a.id.localeCompare(b.id))
@@ -138,6 +172,15 @@ export class TodoList {
     if (this.drafts.has(id)) this.commit(id)
     this.run({ kind: "done", id, done })
   }
+  /** One person from the workspace, or null for no one. */
+  assign(id: string, assigneeId: string | null) {
+    this.run({ kind: "assign", id, assigneeId })
+  }
+  /** A calendar date as YYYY-MM-DD in SAST, or null to clear it. */
+  setDue(id: string, dueOn: string | null) {
+    if (dueOn !== null && !/^\d{4}-\d{2}-\d{2}$/.test(dueOn)) return
+    this.run({ kind: "due", id, dueOn })
+  }
   remove(id: string) {
     this.drafts.delete(id)
     this.run({ kind: "remove", id })
@@ -181,7 +224,11 @@ export class TodoList {
             ? await this.api.rename(op.id, op.label)
             : op.kind === "done"
               ? await this.api.setDone(op.id, op.done)
-              : await this.api.remove(op.id)
+              : op.kind === "assign"
+                ? await this.api.assign(op.id, op.assigneeId)
+                : op.kind === "due"
+                  ? await this.api.setDue(op.id, op.dueOn)
+                  : await this.api.remove(op.id)
     } catch {
       result = { ok: false, code: "unavailable", message: "" }
     }
@@ -219,7 +266,11 @@ export class TodoList {
             ? todo
             : op.kind === "rename"
               ? { ...todo, label: op.label }
-              : { ...todo, completed_at: op.done ? todo.completed_at ?? new Date().toISOString() : null }
+              : op.kind === "assign"
+                ? { ...todo, assignee_id: op.assigneeId }
+                : op.kind === "due"
+                  ? { ...todo, due_on: op.dueOn }
+                  : { ...todo, completed_at: op.done ? todo.completed_at ?? new Date().toISOString() : null }
         )
     }
     return items
