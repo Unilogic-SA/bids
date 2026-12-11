@@ -4,7 +4,7 @@ import type { z } from "zod"
 
 import { type AdminSession, getAdminSession } from "@/lib/admin/auth"
 import { ADMIN_ACTION_MARK } from "@/lib/admin/guard-mark"
-import { createServiceRoleClient } from "@/lib/supabase/server"
+import { createServiceRoleClient, hasSupabaseServiceRoleConfig } from "@/lib/supabase/server"
 
 export type ServiceClient = ReturnType<typeof createServiceRoleClient>
 
@@ -68,8 +68,13 @@ export function adminAction<S extends z.ZodType, R>(
 /** One audit row when admin opens a customer's content on purpose. */
 export async function logAdminView(targetType: string, targetId: string, summary: Record<string, unknown> = {}) {
   const session = await getAdminSession()
-  if (!session) return
-  await writeAdminAuditEvent(createServiceRoleClient(), session, "content.view", { targetType, targetId, summary })
+  if (!session || !hasSupabaseServiceRoleConfig()) return
+  try {
+    await writeAdminAuditEvent(createServiceRoleClient(), session, "content.view", { targetType, targetId, summary })
+  } catch (error) {
+    // Opening the page matters more than the log row; the failure is still visible in logs.
+    console.error("admin_view_log_failed", { targetType, message: error instanceof Error ? error.message : "unknown" })
+  }
 }
 
 export async function writeAdminAuditEvent(
