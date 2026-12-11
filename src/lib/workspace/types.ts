@@ -26,6 +26,7 @@ export const OUTCOME_LABELS: Record<BidOutcome, string> = {
   not_bidding: "Not bidding",
   withdrawn: "Withdrawn"
 }
+/** An item of the old checklist array, kept for bids saved before #143. */
 export type ChecklistItem = {
   id: string
   label: string
@@ -68,6 +69,10 @@ export type WorkspaceBid = {
 export type WorkspaceEntry = WorkspaceBid & {
   tender: WorkspaceTender
   source_available: boolean
+  /** To-dos on the bid, from workspace_bid_todos. */
+  todo_total: number
+  /** To-dos not yet done. */
+  todo_open: number
 }
 export type SavedBid = Pick<
   WorkspaceBid,
@@ -79,7 +84,6 @@ export type BidPatch = Partial<
     | "stage"
     | "outcome"
     | "notes"
-    | "checklist"
     | "submitted_at"
     | "submission_reference"
     | "briefing_attended_at"

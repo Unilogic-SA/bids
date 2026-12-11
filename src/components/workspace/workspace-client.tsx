@@ -290,7 +290,7 @@ export function WorkspaceClient() {
       if (!result.ok) {
         toast.error(result.message)
         setRefresh((previous) => previous + 1)
-      } else if (!changes.checklist) {
+      } else {
         const undo = undoable && entry ? workspaceUndoPatch(bid, changes) : null
         toast.success(workspaceMutationMessage(changes), {
           action: undo && entry
@@ -300,6 +300,23 @@ export function WorkspaceClient() {
       }
     }
     return result
+  }
+  function todoCounts(bid: WorkspaceEntry, counts: Pick<WorkspaceEntry, "todo_total" | "todo_open">) {
+    const apply = (item: WorkspaceEntry) =>
+      item.id === bid.id && (item.todo_total !== counts.todo_total || item.todo_open !== counts.todo_open)
+        ? { ...item, ...counts }
+        : item
+    setPage((previous) => {
+      const items = previous.items.map(apply)
+      return items.some((item, index) => item !== previous.items[index]) ? { ...previous, items } : previous
+    })
+    if (selectedRef.current?.id === bid.id) {
+      const next = apply(selectedRef.current)
+      if (next !== selectedRef.current) {
+        selectedRef.current = next
+        setSelected(next)
+      }
+    }
   }
   function stage(bid: WorkspaceEntry, next: BidStage) {
     if (next === "submitted") {
@@ -656,6 +673,7 @@ export function WorkspaceClient() {
             onStage={stage}
             onOutcome={outcome}
             onDelete={(bid) => setConfirmation({ bid, kind: "delete" })}
+            onTodoCounts={todoCounts}
           />
         ) : selectedId && dismissedId !== selectedId && selectionError ? (
           <Alert>
@@ -735,7 +753,7 @@ export function WorkspaceClient() {
                   value={reference}
                   onChange={(event) => setReference(event.target.value)}
                 />
-                {confirmation.bid.checklist.some((item) => !item.completed) ? (
+                {confirmation.bid.todo_open > 0 ? (
                   <p className="text-xs text-muted-foreground">
                     Some to-dos are not done. You can still record a
                     submission if preparation happened elsewhere.

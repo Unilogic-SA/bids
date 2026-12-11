@@ -105,7 +105,7 @@ export function briefingAttended(
   return Boolean(bid.briefing_attended_at)
 }
 export function summarizeBid(
-  bid: import("./types").WorkspaceBid
+  bid: import("./types").WorkspaceBid & { todo_total?: number }
 ): import("./types").SavedBid {
   return {
     id: bid.id,
@@ -122,6 +122,7 @@ export function summarizeBid(
         bid.next_action ||
         bid.next_action_due_at ||
         bid.checklist_initialized ||
+        bid.todo_total ||
         bid.briefing_attended_at ||
         bid.submitted_at ||
         bid.submission_reference
@@ -168,8 +169,8 @@ export function closingUrgency(bid: WorkspaceEntry, now: number) {
 }
 /**
  * The change that puts a one-step board edit back, offered as the toast's
- * Undo. Submissions, outcomes and to-do edits have their own confirm
- * steps or inline saves, so they get none.
+ * Undo. Submissions and outcomes have their own confirm steps, so they get
+ * none. To-dos save on their own and never go through this patch.
  */
 export function workspaceUndoPatch(
   before: Pick<WorkspaceEntry, "stage" | "archived_at"> &
@@ -197,7 +198,6 @@ export function workspaceUndoPatch(
   return null
 }
 export function workspaceMutationMessage(changes: BidPatch) {
-  if (changes.checklist) return "To-dos saved"
   if (changes.briefing_attended_at !== undefined)
     return changes.briefing_attended_at
       ? "Briefing marked attended"

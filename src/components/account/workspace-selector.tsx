@@ -18,7 +18,7 @@ export function useWorkspaceSwitch(onSwitched?: (id: string) => void) {
     startTransition(async () => {
       if (!(await workspace.prepareToLeave())) {
         setError(
-          "Your checklist could not be saved. Review it before switching workspace.",
+          "A to-do couldn’t be saved. Review your to-dos before switching workspace.",
         );
         return;
       }

@@ -30,11 +30,14 @@ OpenBids; recording submission must not imply that OpenBids delivered a bid.
 
 ## Capabilities and Constraints
 
-Preserve search, stage/week filters, bulk selection/editing, to-do autosave and
+Preserve search, stage/week filters, bulk selection/editing, to-do saving and
 error recovery. There is no board view and no drag-and-drop. The old
 record-status selector stays removed; the Active, Done and Archived control
-replaces it. Flush pending to-do edits before closing or navigating; failures
-stay inline and keep the editor open without a discard-confirmation dialog. Desktop preparation
+replaces it. Each to-do is its own record and saves on its own as it changes,
+so teammates editing different to-dos never overwrite each other. Wait for
+to-do saves before closing or navigating; a failed save puts that to-do back
+and says so inline, without a discard-confirmation dialog. A bid holds at most
+50 to-dos. Desktop preparation
 uses shadcn Dialog; mobile uses Drawer. No note-taking functionality. Every bid
 starts with an empty to-do list: OpenBids adds no default or suggested to-dos,
 because each company works its own way. A compulsory briefing is marked attended

@@ -62,7 +62,7 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
     startLeave(async () => {
       setLeaveError("")
       if (!(await workspace.prepareToLeave())) {
-        setLeaveError("Save your checklist before leaving.")
+        setLeaveError("A to-do couldn’t be saved. Review your to-dos before leaving.")
         return
       }
       try {
