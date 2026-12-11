@@ -15,6 +15,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { discardGuideDraft, saveGuide, unpublishGuide } from "@/lib/content/guide-actions"
 import type { GuideForm } from "@/lib/content/guide-form"
 import { GUIDE_LIMITS } from "@/lib/content/guide-schema"
+import { uploadGuideImage } from "@/lib/content/image-actions"
+import { shrinkToWebp } from "@/lib/content/image-resize"
 import { publishContent } from "@/lib/content/publish-actions"
 
 type Option = { slug: string; title: string }
@@ -28,6 +30,8 @@ export type GuideEditorProps = {
   canPublish: boolean
   guides: Option[]
   services: Option[]
+  /** Unpublished uploads by address, as data URLs, so the editor can show them. */
+  imagePreviews: Record<string, string>
 }
 
 const field = "text-base md:text-sm"
@@ -39,6 +43,7 @@ export function GuideEditor(props: GuideEditorProps) {
   const [message, setMessage] = useState("")
   const [notice, setNotice] = useState("")
   const [pending, startTransition] = useTransition()
+  const [previews, setPreviews] = useState<Record<string, string>>(props.imagePreviews)
   const locked = props.publishing || pending
   const dirty = JSON.stringify(form) !== JSON.stringify(props.initial)
 
@@ -132,6 +137,16 @@ export function GuideEditor(props: GuideEditorProps) {
             </div>
             {help(`sections.${index}.title`)}
             {help(`sections.${index}`)}
+            <SectionImage
+              id={`section-${index}-image`}
+              image={section.image}
+              guideSlug={props.originalSlug ?? form.slug.trim().toLowerCase()}
+              previews={previews}
+              onPreview={(src, url) => setPreviews((current) => ({ ...current, [src]: url }))}
+              onChange={(image) => updateSection(index, { image })}
+            />
+            {help(`sections.${index}.image`)}
+            {help(`sections.${index}.image.alt`)}
             <ListEditor
               label="Paragraph"
               idPrefix={`section-${index}-paragraph`}
@@ -150,7 +165,7 @@ export function GuideEditor(props: GuideEditorProps) {
           </div>
         ))}
         <div>
-          <Button type="button" onClick={() => update({ sections: [...form.sections, { title: "", paragraphs: [""], steps: [] }] })}>
+          <Button type="button" onClick={() => update({ sections: [...form.sections, { title: "", image: null, paragraphs: [""], steps: [] }] })}>
             <IconPlus data-icon="inline-start" />
             Add section
           </Button>
@@ -403,5 +418,86 @@ function ConfirmButton(props: { label: string; title: string; description: strin
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+type SectionImageValue = GuideForm["sections"][number]["image"]
+
+function SectionImage(props: {
+  id: string
+  image: SectionImageValue
+  guideSlug: string
+  previews: Record<string, string>
+  onPreview: (src: string, url: string) => void
+  onChange: (image: SectionImageValue) => void
+}) {
+  const [file, setFile] = useState<File | null>(null)
+  const [alt, setAlt] = useState("")
+  const [problem, setProblem] = useState("")
+  const [uploading, setUploading] = useState(false)
+
+  if (props.image) {
+    const image = props.image
+    return (
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={`${props.id}-alt`}>Image</Label>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={props.previews[image.src] ?? image.src} alt="" width={image.width} height={image.height} className="h-auto max-h-48 w-auto max-w-full self-start rounded-md border" />
+        <Input id={`${props.id}-alt`} className={field} value={image.alt} onChange={(event) => props.onChange({ ...image, alt: event.target.value })} aria-describedby={`${props.id}-alt-help`} />
+        <p id={`${props.id}-alt-help`} className="text-xs text-muted-foreground">
+          Describe what the image shows for people who can&apos;t see it.
+        </p>
+        <Button type="button" variant="outline" className="self-start" onClick={() => props.onChange(null)}>
+          Remove image
+        </Button>
+      </div>
+    )
+  }
+
+  const upload = async () => {
+    setProblem("")
+    if (!file) return setProblem("Choose an image first.")
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(props.guideSlug)) return setProblem("Set the guide's address first.")
+    setUploading(true)
+    try {
+      const shrunk = await shrinkToWebp(file)
+      if ("problem" in shrunk) return setProblem(shrunk.problem)
+      const result = await uploadGuideImage({
+        guideSlug: props.guideSlug,
+        fileName: file.name,
+        alt,
+        width: shrunk.width,
+        height: shrunk.height,
+        file: new File([shrunk.blob], "image.webp", { type: "image/webp" }),
+      })
+      if (!result.ok) return setProblem(result.message)
+      props.onPreview(result.image.src, URL.createObjectURL(shrunk.blob))
+      props.onChange({ src: result.image.src, alt: result.image.alt, width: result.image.width, height: result.image.height })
+      setFile(null)
+      setAlt("")
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  return (
+    <details className="rounded-md border border-dashed p-3">
+      <summary className="cursor-pointer text-sm text-muted-foreground">Add an image (optional)</summary>
+      <div className="mt-3 flex flex-col gap-2">
+        <Label htmlFor={`${props.id}-file`}>Image file</Label>
+        <Input id={`${props.id}-file`} type="file" accept="image/*" className={field} onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
+        <Label htmlFor={`${props.id}-new-alt`}>Description</Label>
+        <Input id={`${props.id}-new-alt`} className={field} value={alt} onChange={(event) => setAlt(event.target.value)} placeholder="What the image shows" />
+        <p className="text-xs text-muted-foreground">It is shrunk to 1,600 pixels wide in your browser. Everything published stays in the public repository&apos;s history, so only upload images meant to be public.</p>
+        <Button type="button" className="self-start" disabled={uploading || !file || !alt.trim()} onClick={upload}>
+          {uploading ? "Uploading…" : "Upload image"}
+        </Button>
+        {problem ? (
+          <p role="alert" className="text-xs text-destructive">
+            {problem}
+          </p>
+        ) : null}
+      </div>
+    </details>
   )
 }
