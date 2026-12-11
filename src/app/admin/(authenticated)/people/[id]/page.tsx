@@ -103,7 +103,9 @@ export default async function AdminPersonPage({ params }: { params: Promise<{ id
             <ul className="divide-y rounded-lg border text-sm">
               {person.workspaces.map((workspace) => (
                 <li key={workspace.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-                  <span className="font-medium">{workspace.name ?? "Unnamed workspace"}</span>
+                  <Link href={`/admin/workspaces/${workspace.id}`} className="font-medium underline-offset-4 hover:underline">
+                    {workspace.name ?? "Unnamed workspace"}
+                  </Link>
                   <span className="text-muted-foreground">
                     {workspace.role === "owner" ? "Owner" : "Member"} · {workspace.member_count === 1 ? "1 person" : `${workspace.member_count} people`}
                   </span>
