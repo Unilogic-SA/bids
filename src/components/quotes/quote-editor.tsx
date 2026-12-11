@@ -410,7 +410,7 @@ function QuoteEditor({
   // a move back to draft. The database enforces the same rule.
   const locked = draft.status !== "draft"
   const nextStep = draft.status === "draft" ? "send" : draft.status === "sent" ? "outcome" : null
-  const readiness = useMemo(() => quoteReadiness(draft, profile), [draft, profile])
+  const readiness = useMemo(() => quoteReadiness(draft, profile, undefined, bid?.closing_at ?? null), [draft, profile, bid?.closing_at])
   const pdfReadiness = useMemo(() => ({ ...readiness, warnings: readiness.warnings.filter((issue) => issue.id !== "email") }), [readiness])
 
   /** Change the status and save it now, not on the autosave timer. */

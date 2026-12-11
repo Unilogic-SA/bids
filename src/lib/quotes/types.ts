@@ -138,6 +138,8 @@ export type QuoteBidLink = {
   title: string
   tender_no: string | null
   buyer_name: string | null
+  /** When the bid closes (ISO timestamp): the live tender's, else the saved snapshot's. */
+  closing_at?: string | null
   /** Present on the quote's own bid, so the editor can offer to move it. */
   stage?: BidStage
   outcome?: BidOutcome | null

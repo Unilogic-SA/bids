@@ -141,11 +141,12 @@ function readLogo(file: File) {
   })
 }
 
-function TextField({ id, label, value, onChange, ...props }: { id: string; label: string; value: string; onChange: (value: string) => void } & Omit<React.ComponentProps<"input">, "onChange" | "value" | "id">) {
+function TextField({ id, label, value, onChange, description, ...props }: { id: string; label: string; value: string; onChange: (value: string) => void; description?: string } & Omit<React.ComponentProps<"input">, "onChange" | "value" | "id">) {
   return (
-    <div className="grid gap-1.5">
+    <div className="grid content-start gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} value={value} onChange={(event) => onChange(event.target.value)} className="h-10 md:h-8" {...props} />
+      <Input id={id} value={value} onChange={(event) => onChange(event.target.value)} className="h-10 md:h-8" aria-describedby={description ? `${id}-description` : undefined} {...props} />
+      {description ? <p id={`${id}-description`} className="text-xs text-muted-foreground">{description}</p> : null}
     </div>
   )
 }
@@ -362,7 +363,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
             <SettingsSection title="Numbering" description="New quotes take the next free number. Numbers already used are skipped." labelledBy="settings-quotes-numbering">
               <div className="grid max-w-xl gap-4 sm:grid-cols-2">
                 <TextField id="next-number" label="Next quote number" inputMode="numeric" value={draft.next_number} onChange={(value) => set("next_number", value)} />
-                <TextField id="validity-days" label="Days a quote stays valid" inputMode="numeric" value={draft.validity_days} onChange={(value) => set("validity_days", value)} />
+                <TextField id="validity-days" label="Days a quote stays valid" inputMode="numeric" value={draft.validity_days} onChange={(value) => set("validity_days", value)} description="Quotes for a bid count from its closing date." />
               </div>
             </SettingsSection>
 

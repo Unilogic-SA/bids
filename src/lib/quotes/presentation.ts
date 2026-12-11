@@ -16,6 +16,12 @@ export function todayInSouthAfrica(now = new Date()) {
   return new Date(now.getTime() + 2 * 60 * 60 * 1000).toISOString().slice(0, 10)
 }
 
+/** The South African calendar date of a timestamp, as YYYY-MM-DD. */
+export function dateInSouthAfrica(value: string | null | undefined) {
+  const time = value ? Date.parse(value) : NaN
+  return Number.isNaN(time) ? null : todayInSouthAfrica(new Date(time))
+}
+
 export function isExpired(quote: Pick<Quote, "status" | "valid_until">, today = todayInSouthAfrica()) {
   return quote.status === "sent" && Boolean(quote.valid_until) && (quote.valid_until as string) < today
 }

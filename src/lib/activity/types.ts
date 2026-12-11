@@ -6,6 +6,8 @@ export type ActivityReason = {
     previous?: string; current?: string; status?: string; closingAt?: string; passed?: boolean; briefingAt?: string
     /** To-do reasons: the to-do, its due date (YYYY-MM-DD) and who assigned it, when known. */
     todoId?: string; label?: string; dueOn?: string | null; by?: string | null; overdue?: boolean
+    /** Closing reminder: the bid's latest quote, while it is still a draft and none is sent. */
+    draftQuote?: string
   }
   unread: boolean
   detectedAt: string
@@ -130,14 +132,15 @@ export function activityMessage(reason: ActivityReason, now = Date.now()): Activ
     action: "Open bid",
     tone: "warning",
   }
+  const draft = p.draftQuote ? ` Quote ${p.draftQuote} is still a draft.` : ""
   return p.passed ? {
     title: "Closing time has passed",
-    detail: `Closed ${date(p.closingAt)}. Record your submission or archive the bid.`,
+    detail: `Closed ${date(p.closingAt)}. Record your submission or archive the bid.${draft}`,
     action: "Record outcome",
     tone: "warning",
   } : {
     title: `Closes ${until(p.closingAt, now)}`,
-    detail: `Submissions close ${date(p.closingAt)}.`,
+    detail: `Submissions close ${date(p.closingAt)}.${draft}`,
     action: "Open bid",
     tone: "warning",
   }

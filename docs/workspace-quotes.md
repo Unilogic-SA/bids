@@ -25,7 +25,9 @@ is not applied yet) Quotes is hidden and the rest of the account still loads.
    `20261201170000_stop_conflict_retry_loop.sql`,
    `20261202090000_quotes_phase_two.sql` (bids, revisions, clients, on for all),
    `20261202180000_quotes_guard_rails.sql` (lock once sent),
-   `20261211170000_quotes_safer_records.sql` (only drafts delete; expired filter).
+   `20261211170000_quotes_safer_records.sql` (only drafts delete; expired filter),
+   `20261211230000_quotes_bid_aware_dates.sql` (validity from closing; draft
+   quote in the closing reminder; needs `20261211221500_todo_reminders.sql`).
 2. Deploy the application. The safer-records migration must be applied first:
    the list's Expired filter calls it.
 
@@ -80,7 +82,16 @@ markup % or a typed unit price; the other value follows.
 
 A bid's panel lists its quotes and has **Create quote**, which fills the
 client with the tender's buyer and the subject with the tender number and
-title. In the editor, the quote's bid can be linked, changed or unlinked.
+title. In the editor, the quote's bid can be linked, changed or unlinked, and
+its closing date shows beside it ("Closes 12 Dec 2026").
+
+A quote for a bid stays valid until the buyer evaluates it: when the bid's
+closing date is today or later in South Africa, a new quote, copy or revision
+gets Valid until = closing date + the days in Quote settings; otherwise today +
+those days. The closing date is the live tender's (which has extensions), else
+the one saved with the bid when the tender has left the catalog. Existing
+quotes keep their dates. The bell's closing reminder names the bid's quote
+while it is still a draft (see `docs/activity-inbox.md`).
 
 ## Editor tools
 
@@ -131,3 +142,6 @@ block. Among them: VAT added without a VAT number, VAT off for a VAT-registered
 business (`vat-off`), low margins, lines without a cost, a missing client email
 (not shown before a PDF), a client email that fails a simple name@domain.tld
 check (`email-format`, which also marks the field red), and a past Valid until.
+For a quote linked to a bid with a closing date: a quote dated after the bid
+closed (`after-closing`) or a Valid until before closing
+(`valid-before-closing`).

@@ -146,7 +146,9 @@ export async function readQuote(client: QuotesClient, id: string): Promise<Quote
 
 type BidRow = { id: string; tender_ocid: string; tender_snapshot: Record<string, unknown> | null; stage?: string; outcome?: string | null; version?: number }
 
-function bidLink(row: BidRow, source?: WorkspaceTitleSource): QuoteBidLink {
+type BidSource = WorkspaceTitleSource & { closing_at: string | null }
+
+function bidLink(row: BidRow, source?: BidSource): QuoteBidLink {
   const snapshot = row.tender_snapshot || {}
   const text = (key: string) => (typeof snapshot[key] === "string" && (snapshot[key] as string).trim()) || null
   // The board's title: the tender's description when the tender is still
@@ -157,6 +159,8 @@ function bidLink(row: BidRow, source?: WorkspaceTitleSource): QuoteBidLink {
     title,
     tender_no: text("tender_no"),
     buyer_name: text("buyer_name"),
+    // Same order as create_workspace_quote: the live tender has extensions.
+    closing_at: source ? source.closing_at : text("closing_at"),
     ...(row.stage ? { stage: row.stage as BidStage, outcome: (row.outcome ?? null) as BidOutcome | null, version: Number(row.version) } : {})
   }
 }
@@ -164,10 +168,10 @@ function bidLink(row: BidRow, source?: WorkspaceTitleSource): QuoteBidLink {
 /** Bid links with the same descriptive titles the board shows. */
 async function bidLinks(client: QuotesClient, rows: BidRow[]): Promise<QuoteBidLink[]> {
   const ids = Array.from(new Set(rows.map((row) => row.tender_ocid))).slice(0, 200)
-  let sources: WorkspaceTitleSource[] = []
+  let sources: BidSource[] = []
   if (ids.length) {
-    const { data, error } = await client.supabase.from("tenders").select("ocid,bid_description,title_snippet,title").in("ocid", ids).limit(200)
-    if (!error) sources = (data || []) as WorkspaceTitleSource[]
+    const { data, error } = await client.supabase.from("tenders").select("ocid,bid_description,title_snippet,title,closing_at").in("ocid", ids).limit(200)
+    if (!error) sources = (data || []) as BidSource[]
   }
   const byOcid = new Map(sources.map((source) => [source.ocid, source]))
   return rows.map((row) => bidLink(row, byOcid.get(row.tender_ocid)))

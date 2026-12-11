@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { saveQuoteClient } from "@/lib/quotes/actions"
 import { formatPercent, formatQuantity, formatRands, parseRandsToCents, priceLine, type PricingRules } from "@/lib/quotes/pricing"
 import { parsePastedLines, priceToTarget } from "@/lib/quotes/tools"
+import { dateInSouthAfrica, formatQuoteDate } from "@/lib/quotes/presentation"
 import type { QuoteBidLink, QuoteClient, QuoteLine } from "@/lib/quotes/types"
 import { cn } from "@/lib/utils"
 
@@ -110,6 +111,7 @@ export function BidLink({
       })
     return () => controller.abort()
   }, [open, bids, companyId])
+  const closes = formatQuoteDate(dateInSouthAfrica(bid?.closing_at))
   const shown = Array.isArray(bids)
     ? bids.filter((item) => `${item.title} ${item.tender_no ?? ""} ${item.buyer_name ?? ""}`.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 30)
     : []
@@ -121,9 +123,9 @@ export function BidLink({
           For bid: {bid.tender_no && bid.tender_no !== bid.title ? `${bid.tender_no} – ` : ""}
           {bid.title}
         </Link>
-      ) : (
-        <span className="text-muted-foreground">Not linked to a bid</span>
-      )}
+      ) : null}
+      {closes ? <span className="shrink-0 whitespace-nowrap text-muted-foreground">Closes {closes}</span> : null}
+      {bid ? null : <span className="text-muted-foreground">Not linked to a bid</span>}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button type="button" size="sm" variant="ghost" className="h-7 shrink-0">
