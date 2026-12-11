@@ -176,6 +176,28 @@ verification may already suffice. Submit `/sitemap.xml` from the verified
 Search Console and Bing properties once account access is available. Do not use
 the removed sitemap ping endpoints or the JobPosting Indexing API for tenders.
 
+### Bing and IndexNow
+
+Bing feeds ChatGPT search and Copilot, so it is worth the few minutes of setup.
+Both steps are done by the site owner in a dashboard; no code change is needed.
+
+1. **Cloudflare Crawler Hints.** In the Cloudflare dashboard for the
+   openbid.co.za zone, open Caching, then Configuration, and turn on Crawler
+   Hints. It is free. Cloudflare then tells IndexNow search engines (Bing,
+   Yandex and others) when a cached page changes, so new and updated tender
+   pages are picked up within hours. It was off on 11 December 2026, and the API
+   token used by agents cannot change it.
+2. **Bing Webmaster Tools.** Add `https://www.openbid.co.za`, either by
+   importing the Search Console property or by setting `BING_SITE_VERIFICATION`
+   to the token Bing gives and redeploying. Then submit
+   `https://www.openbid.co.za/sitemap.xml` under Sitemaps and check that it shows
+   as processed.
+
+The home page and every other page carry sitewide `Organization` JSON-LD from
+`src/app/layout.tsx` (name, URL and logo), which Bing and Google use for the
+site's knowledge panel. Robots rules for AI crawlers stay as they are: training
+crawlers blocked, search agents allowed.
+
 Capture the last 28/90 days of impressions, clicks, CTR, average position and
 Google-selected canonicals by page/query/device. Separate brand traffic,
 evergreen collections and short-lived notices. Reassess cohorts after 3–4 weeks,
