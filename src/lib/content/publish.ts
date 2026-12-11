@@ -134,10 +134,18 @@ export async function publishDrafts(service: ServiceClient, session: Pick<AdminS
     const commit = await github.commitToNewBranch({ branch, message: text.commitMessage, changes: plan.changes, base })
     const pull = await github.openPullRequest({ branch, title: text.title, body: text.body })
     const autoMerge = await github.enableAutoMerge(pull.nodeId)
-    await service
-      .from("content_publishes")
-      .update({ pr_number: pull.number, commit_sha: commit.commitSha, auto_merge: autoMerge, updated_at: new Date().toISOString() })
-      .eq("id", created.id)
+    const record = () =>
+      service
+        .from("content_publishes")
+        .update({ pr_number: pull.number, commit_sha: commit.commitSha, auto_merge: autoMerge, updated_at: new Date().toISOString() })
+        .eq("id", created.id)
+    const recorded = (await record()).error ? await record() : { error: null }
+    if (recorded.error) {
+      // Without the PR number this row would stay "on its way" forever and block every later publish.
+      const message = `The pull request (#${pull.number}) was opened but couldn't be recorded. Check it on GitHub before publishing again.`
+      await service.from("content_publishes").update({ status: "failed", error: message, updated_at: new Date().toISOString() }).eq("id", created.id)
+      return { result: { ok: false, message }, audit: { targetType: "content_publish", targetId: created.id, outcome: "failed", summary: { pr: pull.number, error: "record_failed" } } }
+    }
     await service.from("content_drafts").update({ publish_id: created.id }).in("id", drafts.map((draft) => draft.id))
     return {
       result: { ok: true, publishId: created.id, prNumber: pull.number },
