@@ -48,7 +48,7 @@ export function ConfirmationNotice({ state, next, onEdit }: { state: CustomerAct
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold">Check your email</h1>
+        <h1 ref={heading} tabIndex={-1} className="text-xl font-semibold tracking-tight outline-none">Check your email</h1>
         <AuthNotice state={state} />
         <p className="text-sm text-muted-foreground">You can sign in with your email and password after confirming. Your profile and company name can wait.</p>
       </div>
