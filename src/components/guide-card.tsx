@@ -61,17 +61,16 @@ export function GuideCard({
   compact?: boolean
 }) {
   const Heading = headingLevel
-  // The whole row is the link; the title underlines on hover.
+  // A plain text row: the whole row is the link and the title underlines on hover.
   return (
     <Link
       href={guidePath(guide.slug)}
       className={cn(
-        "group flex items-start gap-4 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-        compact ? "py-1" : "px-4 py-4 hover:bg-muted/50"
+        "group block rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/30",
+        compact ? "py-1" : "rounded-none px-4 py-4 hover:bg-muted/50 focus-visible:ring-inset md:px-5"
       )}
     >
-      <GuideCover slug={guide.slug} className="size-10" />
-      <article className="min-w-0 grow">
+      <article className="min-w-0">
         <Heading
           className={cn(
             "font-semibold tracking-tight text-foreground underline-offset-4 group-hover:underline",
