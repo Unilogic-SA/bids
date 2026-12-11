@@ -40,7 +40,9 @@ export function customerQuote(quote: Quote, profile: QuoteProfile): CustomerQuot
     from: [
       profile.business_name.trim(),
       profile.registration_number.trim() ? `Registration Number ${profile.registration_number.trim()}` : "",
-      profile.vat_number.trim() ? `VAT Number ${profile.vat_number.trim()}` : "",
+      // A number saved while unregistered isn't printed on a no-VAT quote: it
+      // would sit beside "Not registered for VAT".
+      profile.vat_number.trim() && (profile.vat_registered || quote.vat_rate !== null) ? `VAT Number ${profile.vat_number.trim()}` : "",
       profile.email.trim(),
       profile.phone.trim(),
       ...lines(profile.address)

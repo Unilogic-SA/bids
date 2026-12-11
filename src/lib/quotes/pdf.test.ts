@@ -86,3 +86,13 @@ test("every line is numbered from 1, in order", () => {
   const data = customerQuote(quote({ lines: [line(), line({ item: "Mouse" }), line({ item: "Bag" })] }), profile())
   assert.deepEqual(data.lines.map((row) => [row.number, row.item]), [["1", "Laptop"], ["2", "Mouse"], ["3", "Bag"]])
 })
+
+test("a VAT number saved while not registered doesn't print beside Not registered for VAT", () => {
+  const unregistered = profile({ vat_registered: false })
+  const plain = customerQuote(quote({ vat_rate: null }), unregistered)
+  assert.equal(plain.vatNote, "Not registered for VAT")
+  assert.ok(!plain.from.some((row) => row.startsWith("VAT Number")))
+  // A quote that does add VAT still shows the number.
+  assert.ok(customerQuote(quote(), unregistered).from.includes("VAT Number 4123456789"))
+  assert.ok(customerQuote(quote({ vat_rate: null }), profile()).from.includes("VAT Number 4123456789"))
+})
