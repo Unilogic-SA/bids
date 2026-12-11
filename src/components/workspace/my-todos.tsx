@@ -129,7 +129,14 @@ export function MyTodosView({
     timers.current.delete(item.id)
     const result = await setTodoDone(companyId, item.id, false).catch(() => null)
     if (!result?.ok) {
-      toast.error(result?.message ?? "Your change couldn’t be saved. Try again.")
+      if (result && result.code !== "unavailable") {
+        toast.error(result.message)
+        if (result.code === "gone") void todos.reload()
+        return
+      }
+      toast.error("Undo couldn’t be saved.", {
+        action: { label: "Try again", onClick: () => void undo(item) }
+      })
       return
     }
     onChanged()
