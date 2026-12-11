@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 
+import { amrIncludesTotp } from "@/lib/admin/access"
 import {
   ADMIN_LOGIN_PATH,
   getSafeAdminNextPath,
@@ -48,14 +49,18 @@ export async function proxy(request: NextRequest) {
   // Guests never need an Auth round trip to render public tender results.
   if (!adminRoute && !request.cookies.getAll().some(cookie => cookie.name.startsWith("sb-") && cookie.name.includes("auth-token"))) return supabaseResponse
   let claims = false
+  let passedCode = false
   try {
     const { data } = await supabase.auth.getClaims()
     claims = Boolean(data?.claims)
+    passedCode = data?.claims?.aal === "aal2" && amrIncludesTotp(data.claims.amr)
   } catch {
     // An unavailable Auth service must not gate public browsing.
   }
 
-  if (adminRoute && !claims && !isAdminLoginPath(request.nextUrl.pathname)) {
+  // Admin needs a session that also passed the authenticator code. Sending
+  // anything less to the login page here keeps the page that was asked for.
+  if (adminRoute && (!claims || !passedCode) && !isAdminLoginPath(request.nextUrl.pathname)) {
     return redirectToAdminLogin(request, supabaseResponse)
   }
 

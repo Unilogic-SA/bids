@@ -11,7 +11,6 @@ import {
 import { Button } from "@/components/ui/button"
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -66,9 +65,6 @@ export function AdminLoginForm({ defaultEmail, next }: AdminLoginFormProps) {
             aria-invalid={isInvalid}
             required
           />
-          <FieldDescription>
-            Use the email address on the admin allowlist.
-          </FieldDescription>
           {isFieldError ? <FieldError>{state.message}</FieldError> : null}
         </Field>
 
@@ -82,14 +78,11 @@ export function AdminLoginForm({ defaultEmail, next }: AdminLoginFormProps) {
             aria-invalid={isFieldError}
             required
           />
-          <FieldDescription>
-            Use the password configured for this Supabase Auth user.
-          </FieldDescription>
         </Field>
 
-        <Button type="submit" disabled={isPending}>
+        <Button type="submit" className="w-full" disabled={isPending}>
           <IconLogin data-icon="inline-start" />
-          {isPending ? "Signing in" : "Sign in"}
+          {isPending ? "Signing in" : "Continue"}
         </Button>
       </FieldGroup>
     </form>

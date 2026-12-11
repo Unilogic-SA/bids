@@ -1,3 +1,5 @@
+import "server-only"
+
 import { createServiceRoleClient, hasSupabaseServiceRoleConfig } from "@/lib/supabase/server"
 import { findService, SERVICES } from "./catalogue"
 

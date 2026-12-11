@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 }
 
 export default async function AdminPage() {
-  await requireAdminSession()
+  await requireAdminSession("/admin")
 
   const checkedAtDate = new Date()
   const [snapshot, qualityChecks] = await Promise.all([

@@ -15,6 +15,37 @@ authentication wiring request, the public header also exposes sign-in, signup,
 verified identity, workspace retry and local sign-out through the existing
 shared provider. Settings and completion prompts remain #50/#51.
 
+## Admin needs an authenticator code: 11 December 2026 (#212)
+
+`/admin` opens only for the admin account in a session that has also passed a
+6-digit code from an authenticator app (Supabase Auth TOTP, assurance level
+`aal2`). A customer sign-in as the admin email (Google or an emailed code)
+reaches the code step and nothing else.
+
+- **Where it is checked.** `src/proxy.ts` sends any `/admin/*` request without
+  an `aal2` session to `/admin/login?next=<path>`, so deep links survive.
+  `getAdminAccess()` in `src/lib/admin/auth.ts` re-checks on the server for
+  every page and action: the `admin_users` row, a verified TOTP factor, and
+  `aal2`. The rules are in `src/lib/admin/access.ts` with unit tests.
+- **Sign-in.** Step one is the admin password (skipped when already signed in).
+  Step two asks for the code; any of the admin's authenticators works.
+- **First-time setup** is offered only to a session that signed in with the
+  admin password, never to a Google or emailed-code session, so a customer-style
+  sign-in can't enrol its own factor.
+- **Security page** (`/admin/security`): add a second device, remove one while
+  another remains, and sign out every other session of the account.
+
+### Recovering from a lost authenticator
+
+1. Supabase Dashboard › Authentication › Users › the admin user › delete the
+   lost factor (or all factors if none still works).
+2. Sign in at `/admin/login` with the admin password. With no factor left, the
+   page offers setup again; with one left, enter its code and add a new device
+   on `/admin/security`.
+
+Before release, Authentication › Multi-Factor › Authenticator app (TOTP) must be
+enabled in Supabase, or setup fails and admin can't be opened.
+
 ## Email-only sign-up on Save and Add to calendar: 9 December 2026
 
 Signed-out visitors no longer save tenders on the device. **Save** and **Add to
