@@ -42,6 +42,10 @@ import { WorkspaceList } from "./workspace-list"
 import { BidPanelLoading } from "./bid-panel-loading"
 import { WorkspaceSkeleton, WorkspaceRowsSkeleton } from "./workspace-skeleton"
 import { WorkspaceStageChips } from "./workspace-stage-chips"
+import { MyTodosView, useMyTodos } from "./my-todos"
+import { Badge } from "@/components/ui/badge"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { MY_TODOS_LIMIT } from "@/lib/workspace/my-todos"
 
 import {
   OUTCOME_LABELS,
@@ -210,6 +214,17 @@ export function WorkspaceClient() {
   }, [identity, workspace.companyId, revision, refresh])
   const members = team && team.company === workspace.companyId ? team.members : null
   const selectedId = search.get("bid")
+  const tab = search.get("tab") === "todos" ? "todos" : "bids"
+  // Ticking in My to-dos changes the bid list's counts; refresh it on the way back.
+  const listStale = useRef(false)
+  const panelOpen = Boolean(selectedId && dismissedId !== selectedId)
+  const myTodos = useMyTodos(
+    workspace.companyId,
+    identity,
+    `${revision}:${refresh}:${panelOpen ? "open" : "closed"}`
+  )
+  const myCount = myTodos.data?.items.length ?? null
+  const solo = myTodos.data?.solo ?? members?.length === 1
   if (dismissedId && selectedId !== dismissedId) setDismissedId(null)
   useEffect(() => {
     if (!identity || !selectedId || dismissedId === selectedId) return
@@ -252,6 +267,27 @@ export function WorkspaceClient() {
     if (value) params.set(name, value)
     else params.delete(name)
     params.delete("page")
+    router.replace(`/workspace?${params}`, { scroll: false })
+  }
+  function changeTab(value: string) {
+    const params = new URLSearchParams(query)
+    params.delete("bid")
+    if (value === "todos") params.set("tab", "todos")
+    else {
+      params.delete("tab")
+      if (listStale.current) {
+        listStale.current = false
+        setRefresh((previous) => previous + 1)
+      }
+    }
+    router.replace(`/workspace?${params}`, { scroll: false })
+  }
+  function openBidById(id: string) {
+    selectedRequest.current++
+    setDismissedId(null)
+    setOpener(document.activeElement as HTMLElement | null)
+    const params = new URLSearchParams(query)
+    params.set("bid", id)
     router.replace(`/workspace?${params}`, { scroll: false })
   }
   function openBid(bid: WorkspaceEntry) {
@@ -490,6 +526,33 @@ export function WorkspaceClient() {
         <h1 className="text-2xl font-semibold tracking-tight">Bids</h1>
         <GuestImportPrompt />
         <ProfilePrompt />
+        <Tabs value={tab} onValueChange={changeTab}>
+          <TabsList aria-label="Bids or to-dos" className="w-full sm:w-auto group-data-horizontal/tabs:h-10 sm:group-data-horizontal/tabs:h-8">
+            <TabsTrigger value="bids" className="flex-1 sm:flex-none">
+              Bids
+            </TabsTrigger>
+            <TabsTrigger value="todos" className="flex-1 gap-1.5 sm:flex-none">
+              {solo ? "To-dos" : "My to-dos"}
+              {myCount ? (
+                <Badge variant="secondary" className="h-5 min-w-5 px-1.5 tabular-nums">
+                  {myCount >= MY_TODOS_LIMIT ? `${MY_TODOS_LIMIT}+` : myCount}
+                </Badge>
+              ) : null}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+        {tab === "todos" && workspace.companyId ? (
+          <MyTodosView
+            companyId={workspace.companyId}
+            todos={myTodos}
+            now={now}
+            onOpenBid={openBidById}
+            onChanged={() => {
+              listStale.current = true
+            }}
+          />
+        ) : (
+        <>
         <form
           className="flex flex-wrap items-center gap-x-3 gap-y-3"
           onSubmit={(event) => {
@@ -704,6 +767,8 @@ export function WorkspaceClient() {
             ) : null}
           </div>
         ) : null}
+        </>
+        )}
         {selectedId &&
         dismissedId !== selectedId &&
         selected?.id === selectedId ? (
