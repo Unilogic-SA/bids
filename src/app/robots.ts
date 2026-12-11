@@ -21,6 +21,11 @@ export default function robots(): MetadataRoute.Robots {
       // requests and half of CPU-limit failures. Link previews
       // (facebookexternalhit) and Meta's search indexer are separate agents.
       { userAgent: "meta-externalagent", disallow: "/" },
+      // Anthropic's AI training crawler: nearly all CPU-limit failures on 9 and
+      // 10 December 2026, in bursts that began within an hour of a deploy, while
+      // the edge cache was empty. Claude's search and user fetches
+      // (Claude-SearchBot, Claude-User) are separate agents and stay allowed.
+      { userAgent: "ClaudeBot", disallow: "/" },
     ],
     sitemap: absoluteUrl("/sitemap.xml"),
   }
