@@ -207,7 +207,7 @@ export function MyTodosView({
                 <li
                   key={item.id}
                   className={cn(
-                    "flex min-w-0 items-start gap-1 pr-3 transition-opacity duration-700",
+                    "flex min-w-0 items-start gap-1 pr-3",
                     done && "opacity-40"
                   )}
                 >

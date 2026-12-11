@@ -86,7 +86,7 @@ export function PublicFooter() {
       </div>
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 md:px-6 [html[data-shell=app]_&]:hidden">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <BrandLogo animated />
+          <BrandLogo />
           <nav aria-label="Public resources" className="flex flex-wrap items-center gap-x-5 gap-y-2">
             {LINKS.map(([href, label]) => (
               <Link key={href} href={href} className={linkClass}>

@@ -1,13 +1,9 @@
-"use client"
-
-import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { IconX } from "@tabler/icons-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { ActiveListingFilter } from "@/lib/tenders/navigation"
-import { cn } from "@/lib/utils"
 
 type ListingResultCountProps = {
   activeFilters?: ActiveListingFilter[]
@@ -22,40 +18,10 @@ export function ListingResultCount({
   isFiltered,
   totalCount,
 }: ListingResultCountProps) {
-  const [isScrolled, setIsScrolled] = useState(false)
-  const initialScrollY = useRef(0)
   const label = isFiltered ? "Filtered open tenders" : "Open tenders"
 
-  useEffect(() => {
-    let frame = 0
-    initialScrollY.current = window.scrollY
-
-    const update = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        setIsScrolled(window.scrollY > initialScrollY.current + 12)
-      })
-    }
-
-    update()
-    window.addEventListener("scroll", update, { passive: true })
-
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener("scroll", update)
-    }
-  }, [])
-
   return (
-    <div
-      className={cn(
-        "grid transition-[grid-template-rows,opacity,transform,margin] duration-200",
-        isScrolled
-          ? "-mb-4 -translate-y-1 grid-rows-[0fr] opacity-0"
-          : "translate-y-0 grid-rows-[1fr] opacity-100"
-      )}
-    >
-      <div className="flex min-h-0 flex-wrap items-center gap-x-2 gap-y-1.5 overflow-hidden">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <p className="text-sm font-medium text-muted-foreground max-sm:basis-full">
           <span className="text-foreground">
             {totalCount.toLocaleString("en-ZA")}
@@ -102,7 +68,6 @@ export function ListingResultCount({
             </Link>
           </Button>
         ) : null}
-      </div>
     </div>
   )
 }

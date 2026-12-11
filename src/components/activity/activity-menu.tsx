@@ -595,7 +595,7 @@ function Row({
           <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary dark:text-chart-1">
             {pending ? <Spinner className="size-3" /> : null}
             {message.action}
-            <IconArrowRight className="size-3 transition-transform group-hover/row:translate-x-0.5" aria-hidden="true" />
+            <IconArrowRight className="size-3" aria-hidden="true" />
           </span>
         </span>
       </Button>
