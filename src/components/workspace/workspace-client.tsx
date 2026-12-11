@@ -5,8 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
   IconSearch,
-  IconRefresh,
-  IconAdjustmentsHorizontal
+  IconRefresh
 } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
@@ -15,7 +14,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   Empty,
@@ -32,18 +30,7 @@ import {
   DialogDescription,
   DialogFooter
 } from "@/components/ui/dialog"
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger
-} from "@/components/ui/drawer"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { useIsMobile } from "@/hooks/use-mobile"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "./workspace-provider"
 import { GuestImportPrompt } from "./guest-import-prompt"
@@ -55,7 +42,7 @@ import { followOutcome, type outcomeQuoteOffer } from "@/lib/quotes/outcome"
 import { WorkspaceList } from "./workspace-list"
 import { BidPanelLoading } from "./bid-panel-loading"
 import { WorkspaceSkeleton, WorkspaceRowsSkeleton } from "./workspace-skeleton"
-import { WorkspaceStageChips } from "./workspace-stage-chips"
+import { WorkspaceFilterMenu } from "./workspace-filter-menu"
 import { MyTodosView, useMyTodos } from "./my-todos"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -101,7 +88,6 @@ const emptyPage: WorkspacePage = {
   counts: { saved: 0, reviewing: 0, preparing: 0, ready: 0, submitted: 0 }
 }
 export function WorkspaceClient() {
-  const mobile = useIsMobile()
   const { account, refreshAccount } = useAccount()
   const workspace = useWorkspace()
   const search = useSearchParams()
@@ -241,9 +227,6 @@ export function WorkspaceClient() {
   const membersFailed = !members && teamFailed !== null && teamFailed === workspace.companyId
   const selectedId = search.get("bid")
   const tab = search.get("tab") === "todos" ? "todos" : "bids"
-  const [filtersOpen, setFiltersOpen] = useState(false)
-  const filterCount =
-    (filters.week ? 1 : 0) + (filters.state !== "active" ? 1 : 0)
   // Ticking in My to-dos changes the bid list's counts; refresh it on the way back.
   const listStale = useRef(false)
   const panelOpen = Boolean(selectedId && dismissedId !== selectedId)
@@ -551,7 +534,7 @@ export function WorkspaceClient() {
             <Button asChild>
               <Link href="/sign-in?next=%2Fworkspace">Sign in</Link>
             </Button>
-            <Button asChild>
+            <Button asChild variant="outline">
               <Link href="/">Discover tenders</Link>
             </Button>
           </EmptyContent>
@@ -605,13 +588,13 @@ export function WorkspaceClient() {
         ) : (
         <>
         <form
-          className="flex flex-wrap items-center gap-x-3 gap-y-3"
+          className="flex flex-wrap items-center gap-2 md:flex-nowrap"
           onSubmit={(event) => {
             event.preventDefault()
             changeFilter("q", draftSearch)
           }}
         >
-          <div className="relative min-w-0 flex-1 sm:min-w-52 lg:max-w-72">
+          <div className="relative w-full min-w-0 sm:w-auto sm:flex-1 sm:min-w-52 lg:max-w-80">
             <IconSearch className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={draftSearch}
@@ -630,159 +613,57 @@ export function WorkspaceClient() {
           <span role="status" className="sr-only">
             {loading && loadedQuery === listQuery ? "Updating…" : ""}
           </span>
-          {mobile ? (
-            <Drawer open={filtersOpen} onOpenChange={setFiltersOpen}>
-              <DrawerTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="shrink-0 gap-1.5"
-                  aria-label={
-                    filterCount ? `Filters, ${filterCount} on` : "Filters"
-                  }
-                >
-                  <IconAdjustmentsHorizontal />
-                  Filters
-                  {filterCount ? (
-                    <Badge
-                      variant="secondary"
-                      className="h-5 min-w-5 px-1.5 tabular-nums"
-                    >
-                      {filterCount}
-                    </Badge>
-                  ) : null}
-                </Button>
-              </DrawerTrigger>
-              <DrawerContent>
-                <DrawerHeader className="text-left">
-                  <DrawerTitle>Filters</DrawerTitle>
-                  <DrawerDescription>Choose which bids to show.</DrawerDescription>
-                </DrawerHeader>
-                <div className="space-y-3 px-4">
-                  <ToggleGroup
-                    type="single"
-                    variant="outline"
-                    spacing={0}
-                    value={filters.state}
-                    onValueChange={changeState}
-                    aria-label="Show bids"
-                    className="w-full sm:w-auto"
-                  >
-                    {(
-                      [
-                        ["active", "Active"],
-                        ["completed", "Done"],
-                        ["archived", "Archived"]
-                      ] as const
-                    ).map(([value, label]) => (
-                      <ToggleGroupItem
-                        key={value}
-                        value={value}
-                        className="flex-1 px-3 sm:flex-none"
-                      >
-                        {label}
-                      </ToggleGroupItem>
-                    ))}
-                  </ToggleGroup>
-                  <div className="flex min-h-9 items-center gap-2 max-md:min-h-10 sm:px-1">
-                    <Checkbox
-                      id="workspace-week"
-                      checked={filters.week}
-                      onCheckedChange={(checked) =>
-                        changeFilter("week", checked ? "1" : "")
-                      }
-                    />
-                    <Label htmlFor="workspace-week" className="text-xs">
-                      Closing this week
-                    </Label>
-                  </div>
-                </div>
-                <DrawerFooter>
-                  <DrawerClose asChild>
-                    <Button>Show bids</Button>
-                  </DrawerClose>
-                  {filters.q || filters.stage !== "all" || filters.week ? (
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        clearFilters()
-                        setFiltersOpen(false)
-                      }}
-                    >
-                      Clear filters
-                    </Button>
-                  ) : null}
-                </DrawerFooter>
-              </DrawerContent>
-            </Drawer>
-          ) : (
-            <>
-              <div className="flex flex-wrap items-center gap-2">
-                <ToggleGroup
-                  type="single"
-                  variant="outline"
-                  spacing={0}
-                  value={filters.state}
-                  onValueChange={changeState}
-                  aria-label="Show bids"
-                  className="w-full sm:w-auto"
-                >
-                  {(
-                    [
-                      ["active", "Active"],
-                      ["completed", "Done"],
-                      ["archived", "Archived"]
-                    ] as const
-                  ).map(([value, label]) => (
-                    <ToggleGroupItem
-                      key={value}
-                      value={value}
-                      className="flex-1 px-3 sm:flex-none"
-                    >
-                      {label}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-                <div className="flex min-h-9 items-center gap-2 max-md:min-h-10 sm:px-1">
-                  <Checkbox
-                    id="workspace-week"
-                    checked={filters.week}
-                    onCheckedChange={(checked) =>
-                      changeFilter("week", checked ? "1" : "")
-                    }
-                  />
-                  <Label htmlFor="workspace-week" className="text-xs">
-                    Closing this week
-                  </Label>
-                </div>
-                {filters.q || filters.stage !== "all" || filters.week ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={clearFilters}
-                  >
-                    Clear filters
-                  </Button>
-                ) : null}
-              </div>
-            </>
-          )}
+          <ToggleGroup
+            type="single"
+            spacing={0}
+            value={filters.state}
+            onValueChange={changeState}
+            aria-label="Show bids"
+            className="w-full rounded-lg bg-muted p-1 sm:w-auto"
+          >
+            {(
+              [
+                ["active", "Active"],
+                ["completed", "Done"],
+                ["archived", "Archived"]
+              ] as const
+            ).map(([value, label]) => (
+              <ToggleGroupItem
+                key={value}
+                value={value}
+                className="h-8 flex-1 rounded-md! px-3 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-2xs max-md:h-9 sm:flex-none"
+              >
+                {label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <WorkspaceFilterMenu
+            stage={filters.stage}
+            counts={page.counts}
+            loading={loadedQuery !== listQuery && !error}
+            week={filters.week}
+            onSelect={(value) =>
+              changeFilter("stage", value === "all" ? "" : value)
+            }
+            onWeekChange={(week) => changeFilter("week", week ? "1" : "")}
+          />
+          {filters.q || filters.stage !== "all" || filters.week ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={clearFilters}
+            >
+              Clear filters
+            </Button>
+          ) : null}
         </form>
-        <WorkspaceStageChips
-          stage={filters.stage}
-          counts={page.counts}
-          loading={loadedQuery !== listQuery && !error}
-          onSelect={(value) =>
-            changeFilter("stage", value === "all" ? "" : value)
-          }
-        />
         {error ? (
           <Alert>
             <AlertDescription>
               Your workspace could not be loaded. Your saved work is kept.
               <Button
                 size="sm"
+                variant="outline"
                 className="ml-2"
                 onClick={() => setRefresh((value) => value + 1)}
               >
@@ -818,11 +699,11 @@ export function WorkspaceClient() {
               ) : null}
             </EmptyHeader>
             {filters.q || filters.stage !== "all" || filters.week ? (
-              <Button size="sm" onClick={clearFilters}>
+              <Button size="sm" variant="outline" onClick={clearFilters}>
                 Clear filters
               </Button>
             ) : filters.state === "active" ? (
-              <Button asChild size="sm">
+              <Button asChild size="sm" variant="outline">
                 <Link href="/">Browse tenders</Link>
               </Button>
             ) : null}
