@@ -156,7 +156,7 @@ export function MyTodosView({
     return (
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm text-muted-foreground">Your to-dos couldn’t be loaded.</p>
-        <Button size="sm" variant="outline" className="h-11 sm:h-8" onClick={() => void todos.reload()}>
+        <Button size="sm" variant="outline" className="h-11 md:h-8" onClick={() => void todos.reload()}>
           Retry
         </Button>
       </div>

@@ -187,7 +187,7 @@ export function BidPanel(props: Props) {
         onStage={props.onStage}
         onOutcome={props.onOutcome}
       />
-      <Button asChild size="sm" variant="ghost" className="h-11 sm:h-8">
+      <Button asChild size="sm" variant="ghost" className="h-11 md:h-8">
         <Link
           href={tenderHref(props.bid.tender)}
           onClick={(event) => {

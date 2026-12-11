@@ -112,7 +112,7 @@ export function WorkspaceBulkBar({
             onValueChange={(value) => setStage(value as BidStage)}
           >
             <SelectTrigger
-              className="h-11 min-w-0 flex-1 sm:h-8 sm:w-44 sm:flex-none"
+              className="h-11 min-w-0 flex-1 md:h-8 sm:w-44 sm:flex-none"
               aria-label="New stage for selected tenders"
             >
               <SelectValue placeholder="Change bid stage" />
@@ -127,7 +127,7 @@ export function WorkspaceBulkBar({
           </Select>
           <Button
             size="sm"
-            className="size-11 shrink-0 px-0 sm:h-8 sm:w-auto sm:px-2.5"
+            className="size-11 shrink-0 px-0 sm:w-auto sm:px-2.5 md:h-8"
             aria-label={
               busy
                 ? "Updating…"
@@ -151,7 +151,7 @@ export function WorkspaceBulkBar({
           <Button
             size="sm"
             variant="ghost"
-            className="size-11 shrink-0 px-0 sm:ml-auto sm:h-8 sm:w-auto sm:px-2.5"
+            className="size-11 shrink-0 px-0 sm:ml-auto sm:w-auto sm:px-2.5 md:h-8"
             aria-label="Clear selection"
             disabled={busy}
             onClick={onClear}
@@ -172,7 +172,7 @@ export function WorkspaceBulkBar({
             <Button
               size="sm"
               variant="ghost"
-              className="h-11 text-xs sm:h-7"
+              className="h-11 text-xs md:h-7"
               disabled={busy}
               onClick={onDeselectUnavailable}
             >

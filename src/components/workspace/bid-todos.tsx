@@ -80,7 +80,7 @@ export function BidTodos({
       ) : status === "error" ? (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs text-muted-foreground">To-dos couldn’t be loaded.</p>
-          <Button size="sm" variant="outline" className="h-11 sm:h-8" onClick={onRetry}>
+          <Button size="sm" variant="outline" className="h-11 md:h-8" onClick={onRetry}>
             Retry
           </Button>
         </div>
@@ -153,7 +153,7 @@ export function BidTodos({
         value={draft}
         maxLength={200}
         enterKeyHint="done"
-        className="h-11 sm:h-8"
+        className="h-11 md:h-8"
         disabled={disabled || !ready || full}
         onChange={(event) => setDraft(event.target.value)}
         onFocus={(event) => keepInView(event.currentTarget)}
@@ -333,7 +333,7 @@ function TodoDue({
           aria-label="Due date"
           min="2000-01-01"
           max="2100-12-31"
-          className="h-11 sm:h-8"
+          className="h-11 md:h-8"
           defaultValue={due ?? ""}
           onChange={(event) => {
             // Typing a year passes through years like 0020; wait for a real one.
