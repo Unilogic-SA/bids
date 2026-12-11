@@ -2,7 +2,8 @@ import { GuideCard } from "@/components/guide-card";
 import { PageHeader, PAGE_CONTAINER } from "@/components/page-header";
 import { cn } from "@/lib/utils";
 import { PublicFooter } from "@/components/public-footer";
-import { GUIDES, guidePath } from "@/lib/tenders/guides";
+import { GUIDES } from "@/lib/content/guides";
+import { guidePath } from "@/lib/tenders/guides";
 import {
   absoluteUrl,
   breadcrumbJsonLd,

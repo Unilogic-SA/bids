@@ -12,6 +12,9 @@ deploy then puts them live.
   request. Admin always starts from what is on `main`, and refuses to publish a
   draft whose file changed on `main` after the draft started, showing both
   versions instead of overwriting.
+- `guides/` holds one file per guide (`<slug>.json`) and `guides/index.json`,
+  the order they are listed in. Every guide file must be listed there, and the
+  build fails if they disagree. A guide's file name is its URL.
 - Every JSON file here must match its schema in `src/lib/content/schema.ts`.
   The test `src/lib/content/schema.test.ts` checks this in Quality.
 - The repository is public. Drafts stay in Supabase until they are published,

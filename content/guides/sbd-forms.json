@@ -1,0 +1,74 @@
+{
+  "slug": "sbd-forms",
+  "title": "SBD 1, SBD 4 and SBD 6.1: the standard bidding forms explained",
+  "description": "What the standard bidding documents SBD 1, SBD 4 and SBD 6.1 ask for, and how to fill them in so your bid isn’t disqualified.",
+  "answer": "Most government tenders include standard bidding documents (SBD forms) that you fill in, sign and return with your bid. SBD 1 is the invitation to bid with your business and tax details, SBD 4 is your disclosure of conflicts of interest, and SBD 6.1 is where you claim preference points. Municipal tenders use matching forms numbered MBD.",
+  "published": "2026-12-11",
+  "updated": "2026-12-11",
+  "checked": "2026-12-11",
+  "sections": [
+    {
+      "title": "SBD 1: invitation to bid",
+      "steps": [
+        "Your business name, postal and street address, phone, cellphone and email.",
+        "Your VAT registration number, if you have one.",
+        "Your tax compliance status PIN or CSD supplier number.",
+        "Whether you are the accredited South African representative for the goods or services, with proof if you are.",
+        "Whether you are a foreign-based supplier. Foreign suppliers answer extra questions about tax residence in South Africa.",
+        "Your total bid price, and your signature, the date and the capacity in which you sign, with proof that you may sign for the business."
+      ],
+      "paragraphs": [
+        "Part B sets the terms for bidding. You must be registered on the CSD, late bids aren’t accepted, and each joint venture partner, consortium member and subcontractor must give its own proof of tax compliance. The form warns that leaving out any of the details may make the bid invalid."
+      ]
+    },
+    {
+      "title": "SBD 4: bidder’s disclosure",
+      "paragraphs": [
+        "SBD 4 asks three questions. Is anyone in the business, such as a director, member, partner, trustee, shareholder or anyone with a controlling interest, employed by the state? Does the business, or anyone connected to it, have a relationship with someone employed by the buyer? Does anyone in the business have an interest in a related enterprise, whether or not it is bidding? If you answer yes, you give the details.",
+        "By signing, you also declare that you prepared the bid on your own, without collusion with competitors, and had no improper contact with the buyer’s officials. A bid is disqualified if the disclosure isn’t true and complete. Suppliers on National Treasury’s Register for Tender Defaulters or List of Restricted Suppliers are disqualified automatically."
+      ]
+    },
+    {
+      "title": "SBD 6.1: preference points",
+      "paragraphs": [
+        "Bids are scored on price and on specific goals. Up to R50 million, including all taxes, price counts for 80 points and specific goals for 20. Above R50 million it is 90 and 10. The buyer sets out the specific goals and the points for each in the tender.",
+        "Write the number of points you claim next to each goal, rather than ticking it, and attach the proof the tender asks for, such as a B-BBEE certificate or sworn affidavit. Claiming points you aren’t entitled to can lead to disqualification, the buyer recovering its costs, cancellation of the contract, a ban from doing business with government for up to 10 years and criminal prosecution."
+      ]
+    },
+    {
+      "title": "What it costs",
+      "paragraphs": [
+        "The forms are free. They come with the tender pack."
+      ]
+    },
+    {
+      "title": "How long it takes",
+      "paragraphs": [
+        "SBD 1 and SBD 4 take a few minutes once your CSD and tax details are in order. Leave more time for SBD 6.1, because the proof for specific goals, such as a sworn affidavit, may need to be signed in front of a commissioner of oaths."
+      ]
+    },
+    {
+      "title": "Common mistakes",
+      "steps": [
+        "Using a copy from another tender. Buyers adapt the forms, so fill in the ones in this tender pack.",
+        "Answering no on SBD 4 when a director or shareholder works for government.",
+        "Ticking goals on SBD 6.1 instead of writing the points, or claiming points without the proof.",
+        "Leaving a form unsigned, or signing without proof of authority to sign for the business."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "SBD 1, SBD 4 and SBD 6.1 forms (NHBRC tender pack)",
+      "url": "https://nhbrc.org.za/wp-content/uploads/2026/03/SBD-FORMS_-1-4-and-6.1.pdf"
+    },
+    {
+      "title": "Preference points claim form, Preferential Procurement Regulations 2022 (Limpopo Provincial Government)",
+      "url": "https://www.limpopo.gov.za/wp-content/uploads/2024/04/Preference-points-claim-form-in-terms-of-the-Preferential-Procurement-Regulations-2022-.pdf"
+    }
+  ],
+  "related": [
+    "bbbee-sworn-affidavit",
+    "csd-registration"
+  ]
+}

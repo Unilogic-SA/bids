@@ -1,0 +1,43 @@
+{
+  "slug": "reading-a-tender-notice",
+  "title": "How to read a South African tender notice",
+  "description": "Understand a tender’s reference, buyer, scope, documents and submission instructions before deciding whether to respond.",
+  "published": "2026-10-21",
+  "updated": "2026-10-21",
+  "sections": [
+    {
+      "title": "Identify the opportunity",
+      "paragraphs": [
+        "Start with the tender reference and the issuing buyer. Similar titles can refer to different notices, and a re-advertisement may have a different deadline or pack. Use the reference when comparing the listing with the official source."
+      ]
+    },
+    {
+      "title": "Separate the summary from the requirements",
+      "paragraphs": [
+        "Read the procurement subject to decide whether the work fits your business. Then open the documents: they may describe quantities, deliverables, specifications, evaluation criteria and response forms that are not visible in the short notice."
+      ]
+    },
+    {
+      "title": "Check practical constraints early",
+      "steps": [
+        "Confirm the closing time and the buyer’s submission channel.",
+        "Check briefing attendance and whether it is compulsory.",
+        "Read delivery locations, service periods and response validity requirements.",
+        "Check for amendments before you finalize pricing or submit."
+      ],
+      "paragraphs": [
+        "If information is missing or contradictory, use the contact details in the official pack to ask the buyer. Do not fill gaps with assumptions from another tender."
+      ]
+    },
+    {
+      "title": "Decide whether to prepare a response",
+      "paragraphs": [
+        "Assess your ability to meet the scope and stated requirements, the time left to prepare, and the cost of delivery. Save suitable opportunities to Workspace and build a notice-specific checklist."
+      ]
+    }
+  ],
+  "related": [
+    "tender-response-checklist",
+    "rfq-vs-rfp"
+  ]
+}

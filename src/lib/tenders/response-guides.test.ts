@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { GUIDES } from "./guides"
+import { GUIDES } from "../content/guides"
 import { isConstructionIndustry, responseGuideLinks } from "./response-guides"
 
 test("CIDB only applies to building and civil work", () => {
