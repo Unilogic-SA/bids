@@ -85,7 +85,7 @@ function CopyGroup({ page, fields, canPublish }: { page: string; fields: CopyFie
         const definition = COPY_KEYS[field.key]
         const value = values[field.key]
         const length = normalizeCopyText(value).length
-        const problem = problems[field.key] ?? (length > definition.max ? `Keep it to ${definition.max} characters.` : null)
+        const problem = problems[field.key] ?? localProblems[field.key] ?? null
         const id = `copy-${field.key}`
         const control = {
           id,
