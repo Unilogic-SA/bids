@@ -47,6 +47,15 @@ test("directory classifies subjects, bounds requests and reads only public field
         "utf8"
       )
     )
+    await db.exec(
+      await readFile(
+        new URL(
+          "../../../supabase/migrations/20261211170500_hide_outcome_notices_from_directory.sql",
+          import.meta.url
+        ),
+        "utf8"
+      )
+    )
     const notices = [
       [
         "a",
@@ -155,6 +164,39 @@ test("directory classifies subjects, bounds requests and reads only public field
     assert.equal((await read(null, null, ["Buyer"])).totalCount, 0)
     assert.equal((await read(null, null, null, 2)).items.length, 0)
     await assert.rejects(read("unsupported"), /Invalid topic/)
+
+    // Award and cancellation notices are published as open notices but are not
+    // invitations to bid, so directory pages leave them out.
+    const outcomes = [
+      "Notification of award for maintenance of lifts at Medupi Power Station",
+      "Notice of Awards: RFP04-2026 re-gravelling of roads",
+      "Notice of Successful and Non successful bidders - provision of signage",
+      "Award letter for the appointment of independent assurance services",
+      "Regret Letter - provision of boiler valve refurbishment",
+      "Cancellation- supply and repairs of cables at Kusile power station",
+      "CANCELLATION-Transformer oil inhibitor dosing",
+      "Supply of civil consumables at Lethabo Power Station. - Cancellation",
+      "Eskom Holdings SOC Limited would like to cancel the tender for a solar PV plant",
+    ]
+    const invitations = [
+      "Provision of cleaning of buildings and will be awarded as a multi-award bid",
+      "Catering services on an as and when required basis from the date of award until 30 June 2029",
+      "Registry services. The Successful Bidder will be required to manage the registry",
+      "Supply of laptops. The municipality reserves the right to cancel the tender",
+    ]
+    await db.exec("reset role")
+    for (const [index, subject] of [...outcomes, ...invitations].entries())
+      await db.query(
+        `insert into public.tenders(ocid,bid_description,province,buyer_name,industry,closing_at,derived_status) values ($1,$2,'Limpopo','Outcome Buyer','Services: General',now()+interval '3 days','open')`,
+        [`outcome-${index}`, subject]
+      )
+    await db.exec("set role anon")
+    const limpopo = await read(null, "Limpopo")
+    assert.equal(limpopo.totalCount, invitations.length)
+    assert.deepEqual(
+      limpopo.items.map((item) => Number(item.ocid.split("-")[1])).sort((a, b) => a - b),
+      invitations.map((_, index) => outcomes.length + index)
+    )
     await assert.rejects(read(null, null, null, 4001), /Invalid page/)
     await assert.rejects(read(null, "Fake province"), /Invalid province/)
     await assert.rejects(

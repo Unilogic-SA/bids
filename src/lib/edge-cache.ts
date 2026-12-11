@@ -1,5 +1,6 @@
 // Rules for the shared edge cache in custom-worker.ts (Cloudflare Worker entry).
 // See docs/cloudflare-deployment.md.
+import { isHtmlLimitedBot } from "./html-limited-bots"
 //
 // Every page cached here renders identical HTML for every visitor: account state
 // is loaded in the browser through /api/account/session.
@@ -49,10 +50,15 @@ export function getEdgeCacheEntry(request: Request, version?: string): { key: st
   if (request.headers.has("rsc") || request.headers.has("next-router-state-tree")) return null
   const url = new URL(request.url)
   if (url.searchParams.has("_rsc")) return null
+  // Crawlers in src/lib/html-limited-bots.ts get metadata in <head>; people
+  // get it streamed into the body. Keep one copy of each, so a copy rendered
+  // for a person is never served to Googlebot without its canonical.
+  const limited = isHtmlLimitedBot(request.headers.get("user-agent"))
   const tag = (key: string) => {
-    if (!version) return key
+    if (!version && !limited) return key
     const tagged = new URL(key)
-    tagged.searchParams.set("__deployment", version)
+    if (version) tagged.searchParams.set("__deployment", version)
+    if (limited) tagged.searchParams.set("__html", "limited")
     return tagged.toString()
   }
   if (LISTING_PATH.test(url.pathname)) return { key: tag(url.toString()), kind: "listing" }

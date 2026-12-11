@@ -21,6 +21,7 @@ import {
   tenderNotFoundResponse,
   withoutStrayRscParam,
 } from "./src/lib/edge-cache"
+import { isPreviewRequest, previewRobotsTxtResponse, withPreviewNoindex } from "./src/lib/preview-noindex"
 
 type WorkerContext = { waitUntil(promise: Promise<unknown>): void }
 type WorkerEnv = { CF_VERSION_METADATA?: { id?: string } }
@@ -32,49 +33,58 @@ const worker = openNextWorker as WorkerHandler
 
 export default {
   async fetch(incoming: Request, env: WorkerEnv, ctx: WorkerContext): Promise<Response> {
-    const request = withoutStrayRscParam(incoming)
-    if (isImpossibleTenderPath(request)) return tenderNotFoundResponse()
-    const signedOut = signedOutSessionResponse(request)
-    if (signedOut) return signedOut
-
-    const entry = getEdgeCacheEntry(request, env.CF_VERSION_METADATA?.id)
-    if (!entry) return worker.fetch(request, env, ctx)
-
-    const cache = (caches as unknown as { default: Cache }).default
-    const cacheKey = new Request(entry.key, { method: "GET" })
-    const maxStale = EDGE_MAX_STALE_SECONDS[entry.kind]
-
-    // Render through Next.js and store a shareable result.
-    const render = async () => {
-      const response = await worker.fetch(request, env, ctx)
-      if (!isShareableResponse(response)) return { response, stored: false }
-      const stored = new Response(response.clone().body, response)
-      stored.headers.set("Cache-Control", `public, max-age=0, s-maxage=${maxStale}`)
-      stored.headers.set(EDGE_STORED_AT_HEADER, String(Date.now()))
-      ctx.waitUntil(cache.put(cacheKey, stored))
-      return { response, stored: true }
+    // Pull request Previews (workers.dev) and local previews are never indexed.
+    if (isPreviewRequest(incoming)) {
+      if (new URL(incoming.url).pathname === "/robots.txt") return previewRobotsTxtResponse()
+      return withPreviewNoindex(await serve(incoming, env, ctx))
     }
-
-    const cached = await cache.match(cacheKey)
-    if (cached) {
-      const stale = needsRefresh(cached)
-      if (stale) {
-        // Serve this copy now and render a fresh one for the next visitor.
-        // A copy is never extended: if the render fails (or the tender is
-        // gone), the copy still expires after EDGE_MAX_STALE_SECONDS.
-        ctx.waitUntil(render().then(({ response }) => response.body?.cancel()).catch(() => undefined))
-      }
-      const hit = new Response(cached.body, cached)
-      hit.headers.delete(EDGE_STORED_AT_HEADER)
-      hit.headers.set("Cache-Control", "public, max-age=0, must-revalidate")
-      hit.headers.set("X-OpenBids-Edge-Cache", stale ? "STALE" : "HIT")
-      return hit
-    }
-
-    const { response, stored } = await render()
-    if (!stored) return response
-    const miss = new Response(response.body, response)
-    miss.headers.set("X-OpenBids-Edge-Cache", "MISS")
-    return miss
+    return serve(incoming, env, ctx)
   },
+}
+
+async function serve(incoming: Request, env: WorkerEnv, ctx: WorkerContext): Promise<Response> {
+  const request = withoutStrayRscParam(incoming)
+  if (isImpossibleTenderPath(request)) return tenderNotFoundResponse()
+  const signedOut = signedOutSessionResponse(request)
+  if (signedOut) return signedOut
+
+  const entry = getEdgeCacheEntry(request, env.CF_VERSION_METADATA?.id)
+  if (!entry) return worker.fetch(request, env, ctx)
+
+  const cache = (caches as unknown as { default: Cache }).default
+  const cacheKey = new Request(entry.key, { method: "GET" })
+  const maxStale = EDGE_MAX_STALE_SECONDS[entry.kind]
+
+  // Render through Next.js and store a shareable result.
+  const render = async () => {
+    const response = await worker.fetch(request, env, ctx)
+    if (!isShareableResponse(response)) return { response, stored: false }
+    const stored = new Response(response.clone().body, response)
+    stored.headers.set("Cache-Control", `public, max-age=0, s-maxage=${maxStale}`)
+    stored.headers.set(EDGE_STORED_AT_HEADER, String(Date.now()))
+    ctx.waitUntil(cache.put(cacheKey, stored))
+    return { response, stored: true }
+  }
+
+  const cached = await cache.match(cacheKey)
+  if (cached) {
+    const stale = needsRefresh(cached)
+    if (stale) {
+      // Serve this copy now and render a fresh one for the next visitor.
+      // A copy is never extended: if the render fails (or the tender is
+      // gone), the copy still expires after EDGE_MAX_STALE_SECONDS.
+      ctx.waitUntil(render().then(({ response }) => response.body?.cancel()).catch(() => undefined))
+    }
+    const hit = new Response(cached.body, cached)
+    hit.headers.delete(EDGE_STORED_AT_HEADER)
+    hit.headers.set("Cache-Control", "public, max-age=0, must-revalidate")
+    hit.headers.set("X-OpenBids-Edge-Cache", stale ? "STALE" : "HIT")
+    return hit
+  }
+
+  const { response, stored } = await render()
+  if (!stored) return response
+  const miss = new Response(response.body, response)
+  miss.headers.set("X-OpenBids-Edge-Cache", "MISS")
+  return miss
 }

@@ -64,6 +64,12 @@ references. Rules and tests are in `src/lib/edge-cache.ts`:
 | Discover (`/`) and buyer, industry and province directories | Full URL, including the query (search, filters, `?page=`) |
 | Tender detail (`/tenders/<ocid>`) | Path only: the query (`?from=`, tracking parameters) does not change the HTML |
 
+Search crawlers get their own copy of each page. Next.js streams page metadata
+into the body for people, but renders it in `<head>` for user agents listed in
+`htmlLimitedBots` (`src/lib/html-limited-bots.ts`). The two versions differ, so
+the cache key gains `__html=limited` for those crawlers. Without it, Googlebot
+could be served a copy rendered for a person, with no canonical in `<head>`.
+
 Only `200` HTML responses without `Set-Cookie` are stored. Client-side
 navigation payloads (`RSC`), sub-routes such as `/tenders/<ocid>/calendar`,
 `404`s and every private route bypass it. A response carries
@@ -225,7 +231,11 @@ that fails to deploy fails the required check, which also catches a bundle that
 production would reject.
 
 - URL: `https://pr-<number>-openbid.<account-subdomain>.workers.dev`. Cloudflare
-  adds `X-Robots-Tag: noindex` to workers.dev Preview URLs.
+  adds `X-Robots-Tag: noindex` to workers.dev Preview URLs. The Worker adds its
+  own too (`src/lib/preview-noindex.ts`): on any `*.workers.dev` or local host it
+  answers `robots.txt` with `Disallow: /`, sets `X-Robots-Tag: noindex, nofollow`
+  and replaces the page's robots meta tag with noindex. Previews run the same
+  bundle as production, so the host is the only reliable signal.
 - `preview_urls: true` in `wrangler.jsonc` turns on workers.dev Preview URLs.
   Production stays off workers.dev (`workers_dev: false`). The setting is applied
   by the next production deploy, or immediately from the dashboard: Workers &
