@@ -1,4 +1,4 @@
-import { TENDER_COLLECTIONS, collectionPath } from "@/lib/tenders/directory"
+import { BUYERS_INDEX_PATH, TENDER_COLLECTIONS, collectionPath } from "@/lib/tenders/directory"
 
 const publicCollectionPaths = new Set([
   "/tenders",
@@ -8,6 +8,7 @@ const publicCollectionPaths = new Set([
   "/guides/rfq-vs-rfp",
   "/guides/closing-dates-and-briefings",
   ...TENDER_COLLECTIONS.map(collectionPath),
+  BUYERS_INDEX_PATH,
 ])
 
 // Only public discovery and tender pages participate in campaign measurement.
@@ -15,7 +16,8 @@ export function isMeasurementPage(pathname: string) {
   return (
     publicCollectionPaths.has(pathname) ||
     pathname === "/" ||
-    /^\/tenders\/[^/]+\/?$/.test(pathname)
+    /^\/tenders\/[^/]+\/?$/.test(pathname) ||
+    /^\/tenders\/buyer\/[a-z0-9-]+\/?$/.test(pathname)
   )
 }
 

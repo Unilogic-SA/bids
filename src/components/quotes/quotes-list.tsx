@@ -3,6 +3,7 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { IconPlus, IconSearch, IconSettings } from "@tabler/icons-react"
+import { posthog } from "@/lib/posthog"
 import { toast } from "sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -17,7 +18,7 @@ import { createQuote } from "@/lib/quotes/actions"
 import { formatPercent, formatRands } from "@/lib/quotes/pricing"
 import { formatQuoteDate, isExpired, quoteLabel } from "@/lib/quotes/presentation"
 import { quoteExpiry } from "@/lib/quotes/expiry"
-import { QUOTE_STATUSES, type QuoteListPage } from "@/lib/quotes/types"
+import { QUOTE_LIST_FILTERS, type QuoteListPage } from "@/lib/quotes/types"
 import { isSettingsTab, useOpenSettings } from "@/components/app-shell/settings-context"
 import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
 import { useQuoteSettingsEvent } from "./quote-settings-events"
@@ -82,6 +83,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
     setCreating(true)
     const created = await createQuote(companyId)
     if (created.ok) {
+      posthog.capture("quote_created", { source: "blank" })
       router.push(`/workspace/quotes/${created.quote.id}`)
       return
     }
@@ -149,9 +151,9 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
             <SelectItem className="cursor-pointer" value="all">
               All statuses
             </SelectItem>
-            {QUOTE_STATUSES.map((value) => (
+            {QUOTE_LIST_FILTERS.map((value) => (
               <SelectItem className="cursor-pointer" key={value} value={value}>
-                <QuoteStatusLabel status={value} />
+                {value === "expired" ? <QuoteStatusLabel status="sent" expired /> : <QuoteStatusLabel status={value} />}
               </SelectItem>
             ))}
           </SelectContent>

@@ -1,10 +1,14 @@
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { PublicFooter } from "@/components/public-footer"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
-import { PROVINCE_COLLECTIONS, collectionPath } from "@/lib/tenders/directory"
+import { PROVINCE_COLLECTIONS, buyerPath, collectionPath } from "@/lib/tenders/directory"
+import { buyerForTender } from "@/lib/tenders/buyer-query"
+import { buildTenderAbout } from "@/lib/tenders/tender-about"
+import { responseGuideLinks } from "@/lib/tenders/response-guides"
 import { buildTenderPath } from "@/lib/tenders/format"
 import { getPublicTenderDetail } from "@/lib/tenders/public-detail"
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { cache, type ReactNode } from "react"
 import { IconAlertTriangle, IconClock, IconDatabaseOff } from "@tabler/icons-react"
@@ -149,6 +153,22 @@ export default async function TenderPage({ params }: TenderPageProps) {
   const provinceCollection = PROVINCE_COLLECTIONS.find((item) => item.province === tender.province)
   const related = await getRelatedTenders(tender)
   const closed = formatTenderStatus(tender) === "closed"
+  const buyerEntry = await buyerForTender(tender.buyer_name)
+  // Link only to buyer pages that meet the page rule (the rest are noindex).
+  const buyerCollection = buyerEntry?.indexable
+    ? { name: buyerEntry.name, path: buyerPath(buyerEntry.slug) }
+    : undefined
+  const about = buildTenderAbout({
+    buyer,
+    subject: description === "Tender notice" ? null : description,
+    province: getMeaningfulText(tender.province),
+    closingAt: tender.closing_at,
+    closed,
+    compulsoryBriefing: tender.compulsory_briefing,
+    briefingAt: tender.briefing_datetime,
+    documentCount: documents.length,
+  })
+  const responseGuides = closed ? [] : responseGuideLinks(tender.industry)
 
   return (
     <div className="min-h-screen bg-background">
@@ -208,6 +228,31 @@ export default async function TenderPage({ params }: TenderPageProps) {
         </Button>
 
         <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-1">
+          {about.length ? (
+            <section aria-labelledby="about-heading" className="flex min-w-0 flex-col gap-2">
+              <h2 id="about-heading" className="text-base font-semibold">
+                About this tender
+              </h2>
+              <p className="max-w-prose break-words text-sm leading-6">{about.join(" ")}</p>
+              {responseGuides.length ? (
+                <p className="text-sm leading-6 text-muted-foreground">
+                  Usually needed to respond:{" "}
+                  {responseGuides.map((guide, index) => (
+                    <span key={guide.href}>
+                      {index > 0 ? (index === responseGuides.length - 1 ? " and " : ", ") : null}
+                      <Link
+                        className="underline underline-offset-4 hover:text-primary dark:hover:text-chart-1"
+                        href={guide.href}
+                      >
+                        {guide.label}
+                      </Link>
+                    </span>
+                  ))}
+                  .
+                </p>
+              ) : null}
+            </section>
+          ) : null}
           <TenderOverview tender={tender} />
           {location ? (
             <>
@@ -258,7 +303,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
           aria-label="Related open tenders"
           className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 pb-6 md:px-6"
         >
-          <h2 className="text-base font-semibold">More open tenders from {tender.buyer_name}</h2>
+          <h2 className="text-base font-semibold">More from {buyerEntry?.name ?? tender.buyer_name}</h2>
           <TenderResultList>
           {related.map((item) => (
             <TenderListItem
@@ -273,7 +318,26 @@ export default async function TenderPage({ params }: TenderPageProps) {
             />
           ))}
           </TenderResultList>
+          {buyerCollection ? (
+            <p className="text-sm">
+              <Link
+                className="font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"
+                href={buyerCollection.path}
+              >
+                All {buyerCollection.name} tenders
+              </Link>
+            </p>
+          ) : null}
         </section>
+      ) : buyerCollection ? (
+        <p className="mx-auto w-full max-w-6xl px-4 pb-6 text-sm md:px-6">
+          <Link
+            className="font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"
+            href={buyerCollection.path}
+          >
+            All {buyerCollection.name} tenders
+          </Link>
+        </p>
       ) : null}
       <PublicFooter />
     </div>

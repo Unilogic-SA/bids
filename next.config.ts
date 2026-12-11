@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+import { HTML_LIMITED_BOTS } from "./src/lib/html-limited-bots";
 
 // Baseline security headers for every page and API route. Referrer-Policy is
 // left to the browser default (strict-origin-when-cross-origin) so the stricter
@@ -13,6 +14,9 @@ const SECURITY_HEADERS = [
 ]
 
 const nextConfig: NextConfig = {
+  // Crawlers that must see metadata in <head>: Next's default list plus plain
+  // Googlebot and the AI search agents. See src/lib/html-limited-bots.ts.
+  htmlLimitedBots: HTML_LIMITED_BOTS,
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }]
   },

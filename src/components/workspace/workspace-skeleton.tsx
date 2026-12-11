@@ -17,19 +17,6 @@ export function WorkspaceRowsSkeleton() {
     </div>
   )
 }
-export function WorkspaceBoardSkeleton() {
-  return (
-    <div className="flex gap-3 overflow-hidden" aria-label="Loading board" aria-busy="true">
-      <span className="sr-only" role="status">Loading board…</span>
-      {[1, 2, 3, 4, 5].map(value => (
-        <div key={value} className="w-full min-w-0 shrink-0 space-y-3 md:w-56 xl:flex-1" aria-hidden="true">
-          <Skeleton className="h-8 w-1/2" />
-          {[1, 2, 3].map(row => <Skeleton key={row} className="h-48 w-full" />)}
-        </div>
-      ))}
-    </div>
-  )
-}
 export function WorkspaceSkeleton() {
   return (
     <main className="mx-auto w-full space-y-5 px-4 py-6 md:px-6">
@@ -37,6 +24,9 @@ export function WorkspaceSkeleton() {
         <Skeleton className="h-10 w-full sm:h-8 sm:w-72" />
         <Skeleton className="h-10 w-36 sm:h-8" />
         <Skeleton className="h-10 w-40 sm:h-8" />
+      </div>
+      <div className="flex gap-2 overflow-hidden" aria-hidden="true">
+        {[1, 2, 3, 4, 5, 6].map(value => <Skeleton key={value} className="h-9 w-24 shrink-0 rounded-full sm:h-8" />)}
       </div>
       <WorkspaceRowsSkeleton />
     </main>

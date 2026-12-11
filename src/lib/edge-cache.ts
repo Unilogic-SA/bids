@@ -1,5 +1,6 @@
 // Rules for the shared edge cache in custom-worker.ts (Cloudflare Worker entry).
 // See docs/cloudflare-deployment.md.
+import { isHtmlLimitedBot } from "./html-limited-bots"
 //
 // Every page cached here renders identical HTML for every visitor: account state
 // is loaded in the browser through /api/account/session.
@@ -17,16 +18,16 @@ export const EDGE_MAX_STALE_SECONDS = { listing: 3600, tender: 6 * 3600 } as con
 // Header on stored copies: when the copy was rendered (milliseconds).
 export const EDGE_STORED_AT_HEADER = "X-OpenBids-Stored-At"
 
-// Discover ("/") and the buyer, industry and province directory pages. Their
-// HTML depends on the query string (search, filters, ?page=), so it is part of
-// the cache key.
-const LISTING_PATH = /^\/(?:tenders\/(?:buyer|industry|province)\/[^/]+)?$/
+// Discover ("/"), the buyer, industry and province directory pages, and the
+// A to Z buyers list. Their HTML depends on the query string (search, filters,
+// ?page=), so it is part of the cache key.
+const LISTING_PATH = /^\/(?:tenders\/(?:buyer|industry|province)\/[^/]+|tenders\/buyers)?$/
 
 // Tender detail pages (`/tenders/<ocid>`), not their sub-routes such as
 // `/calendar`. Their HTML does not depend on the query string (the `?from=` back
 // link is resolved in the browser), so the query is dropped from the cache key
 // and every visitor shares one copy per tender.
-const TENDER_DETAIL_PATH = /^\/tenders\/(?!buyer$|industry$|province$)[^/]+$/
+const TENDER_DETAIL_PATH = /^\/tenders\/(?!buyers?$|industry$|province$)[^/]+$/
 
 /**
  * The shared cache key for a request, or `null` when the request must not be
@@ -49,10 +50,15 @@ export function getEdgeCacheEntry(request: Request, version?: string): { key: st
   if (request.headers.has("rsc") || request.headers.has("next-router-state-tree")) return null
   const url = new URL(request.url)
   if (url.searchParams.has("_rsc")) return null
+  // Crawlers in src/lib/html-limited-bots.ts get metadata in <head>; people
+  // get it streamed into the body. Keep one copy of each, so a copy rendered
+  // for a person is never served to Googlebot without its canonical.
+  const limited = isHtmlLimitedBot(request.headers.get("user-agent"))
   const tag = (key: string) => {
-    if (!version) return key
+    if (!version && !limited) return key
     const tagged = new URL(key)
-    tagged.searchParams.set("__deployment", version)
+    if (version) tagged.searchParams.set("__deployment", version)
+    if (limited) tagged.searchParams.set("__html", "limited")
     return tagged.toString()
   }
   if (LISTING_PATH.test(url.pathname)) return { key: tag(url.toString()), kind: "listing" }

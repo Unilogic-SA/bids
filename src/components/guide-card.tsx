@@ -4,8 +4,13 @@ import {
   IconCalendarTime,
   IconChecklist,
   IconChevronRight,
+  IconCrane,
+  IconDatabase,
+  IconFileCertificate,
   IconFileSearch,
   IconFileText,
+  IconForms,
+  IconReceiptTax,
   IconScale,
   type Icon,
 } from "@tabler/icons-react"
@@ -29,6 +34,11 @@ const GUIDE_ICONS: Record<string, Icon> = {
   "reading-a-tender-notice": IconFileSearch,
   "rfq-vs-rfp": IconScale,
   "closing-dates-and-briefings": IconCalendarTime,
+  "csd-registration": IconDatabase,
+  "tax-compliance-status-pin": IconReceiptTax,
+  "cidb-registration": IconCrane,
+  "sbd-forms": IconForms,
+  "bbbee-sworn-affidavit": IconFileCertificate,
 }
 
 export function GuideCover({ slug, className }: { slug: string; className?: string }) {

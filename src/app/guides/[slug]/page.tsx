@@ -8,7 +8,13 @@ import { GuideShareBar } from "@/components/guide-share-bar"
 import { PublicFooter } from "@/components/public-footer"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { Separator } from "@/components/ui/separator"
-import { findGuide, GUIDES, guidePath, guideReadingMinutes } from "@/lib/tenders/guides"
+import {
+  findGuide,
+  formatGuideDate,
+  GUIDES,
+  guidePath,
+  guideReadingMinutes,
+} from "@/lib/tenders/guides"
 import { absoluteUrl, pageMetadata, stringifyJsonLd, SITE_NAME } from "@/lib/seo"
 
 type Props = { params: Promise<{ slug: string }> }
@@ -87,7 +93,7 @@ export default async function Page({ params }: Props) {
               {guide.title}
             </h1>
             <p className="mt-3 text-base leading-7 text-muted-foreground md:text-lg md:leading-8">
-              {guide.description}
+              {guide.answer ?? guide.description}
             </p>
           </header>
 
@@ -109,6 +115,27 @@ export default async function Page({ params }: Props) {
                 ) : null}
               </section>
             ))}
+            {guide.sources?.length ? (
+              <section aria-labelledby="sources-heading" className="space-y-3">
+                <h2 id="sources-heading" className="text-xl font-semibold tracking-tight">
+                  Official sources
+                </h2>
+                <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground [&_a]:underline [&_a]:underline-offset-4">
+                  {guide.sources.map((source) => (
+                    <li key={source.url} className="pl-1">
+                      <a href={source.url} target="_blank" rel="noopener noreferrer">
+                        {source.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                {guide.checked ? (
+                  <p className="text-sm text-muted-foreground">
+                    Checked on {formatGuideDate(guide.checked)}.
+                  </p>
+                ) : null}
+              </section>
+            ) : null}
           </div>
 
           <footer className="mt-10 space-y-3 text-sm leading-6 text-muted-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">

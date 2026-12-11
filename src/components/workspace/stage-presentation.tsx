@@ -45,6 +45,10 @@ export function bidStateTriggerClass(state: BidState) {
   return STATE_STYLES[state].trigger
 }
 
+export function bidStateDotClass(state: BidState) {
+  return STATE_STYLES[state].dot
+}
+
 export function BidStateLabel({ state, className }: { state: BidState; className?: string }) {
   const label =
     state in STAGE_LABELS ? STAGE_LABELS[state as BidStage] : OUTCOME_LABELS[state as BidOutcome]

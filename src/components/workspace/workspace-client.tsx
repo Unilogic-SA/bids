@@ -4,22 +4,15 @@ import dynamic from "next/dynamic"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
-  IconLayoutKanban,
-  IconList,
   IconSearch,
-  IconRefresh
+  IconRefresh,
+  IconAdjustmentsHorizontal
 } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from "@/components/ui/select"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
@@ -38,6 +31,16 @@ import {
   DialogFooter
 } from "@/components/ui/dialog"
 import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger
+} from "@/components/ui/drawer"
+import {
   Tooltip,
   TooltipProvider,
   TooltipContent,
@@ -51,14 +54,14 @@ import { ProfilePrompt } from "./profile-prompt"
 import { BidQuotesProvider } from "@/components/quotes/bid-quote-chip"
 import { WorkspaceList } from "./workspace-list"
 import { BidPanelLoading } from "./bid-panel-loading"
-import {
-  WorkspaceSkeleton,
-  WorkspaceRowsSkeleton,
-  WorkspaceBoardSkeleton
-} from "./workspace-skeleton"
+import { WorkspaceSkeleton, WorkspaceRowsSkeleton } from "./workspace-skeleton"
+import { WorkspaceStageChips } from "./workspace-stage-chips"
+import { MyTodosView, useMyTodos } from "./my-todos"
+import { Badge } from "@/components/ui/badge"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { MY_TODOS_LIMIT } from "@/lib/workspace/my-todos"
 
 import {
-  BID_STAGES,
   OUTCOME_LABELS,
   type BidStage,
   type BidOutcome,
@@ -67,25 +70,21 @@ import {
   type WorkspaceEntry,
   type WorkspacePage
 } from "@/lib/workspace/types"
-import { cn } from "@/lib/utils"
-import { BidStateLabel, bidStateTriggerClass } from "./stage-presentation"
 import {
   clearWorkspaceFilters,
   workspacePagination,
-  workspaceListQuery
+  workspaceListQuery,
+  workspaceStateQuery
 } from "@/lib/workspace/client-state"
 import { parseWorkspaceFilters } from "@/lib/workspace/validation"
-import { boardRounds, mergeBoardPages } from "@/lib/workspace/board"
+import type { TodoMember, TodoSummary } from "@/lib/workspace/todos"
+import { loadWorkspaceMembers } from "@/lib/workspace/invitation-actions"
 import {
   fromSastInput,
   sastInput,
   workspaceMutationMessage,
   workspaceUndoPatch
 } from "@/lib/workspace/presentation"
-const WorkspaceBoard = dynamic(
-  () => import("./workspace-board").then((module) => module.WorkspaceBoard),
-  { loading: () => <WorkspaceBoardSkeleton /> }
-)
 const BidPanel = dynamic(
   () => import("./bid-panel").then((module) => module.BidPanel),
   { loading: () => <BidPanelLoading /> }
@@ -108,7 +107,7 @@ export function WorkspaceClient() {
   const search = useSearchParams()
   const router = useRouter()
   const query = search.toString()
-  const listQuery = workspaceListQuery(query, mobile)
+  const listQuery = workspaceListQuery(query)
   const filters = useMemo(
     () => parseWorkspaceFilters(new URLSearchParams(listQuery)),
     [listQuery]
@@ -139,7 +138,6 @@ export function WorkspaceClient() {
   const [opener, setOpener] = useState<HTMLElement | null>(null)
   const selectedRequest = useRef(0)
   const selectedRef = useRef<WorkspaceEntry | null>(null)
-  const viewApplied = useRef(false)
   const { identity, revision, accountGuard } = workspace
   useEffect(() => {
     const clock = setInterval(() => setNow(Date.now()), 60000)
@@ -147,23 +145,6 @@ export function WorkspaceClient() {
   }, [])
   useEffect(() => {
     if (!identity) return
-    if (!mobile && !viewApplied.current) {
-      viewApplied.current = true
-      try {
-        const preferred = localStorage.getItem(
-          `openbids:workspace-view:${identity}`
-        )
-        if (
-          !new URLSearchParams(listQuery).has("view") &&
-          preferred === "board"
-        ) {
-          const params = new URLSearchParams(window.location.search)
-          params.set("view", "board")
-          router.replace(`/workspace?${params}`, { scroll: false })
-          return
-        }
-      } catch {}
-    }
     const controller = new AbortController()
     const current = accountGuard()
     const load = async () => {
@@ -172,37 +153,16 @@ export function WorkspaceClient() {
       try {
         const params = new URLSearchParams(listQuery)
         params.set("company", workspace.companyId!)
-        params.delete("bid")
-        const isBoard = filters.view === "board" && filters.state === "active"
-        if (isBoard)
-          for (const stage of BID_STAGES) params.delete(`offset_${stage}`)
-        const fetchPage = async () => {
-          const response = await fetch(`/api/workspace?${params}`, {
-            cache: "no-store",
-            credentials: "same-origin",
-            signal: controller.signal
-          })
-          if (response.status === 403) refreshAccount()
-          if (!response.ok) throw new Error("Workspace unavailable")
-          return (await response.json()) as WorkspacePage
-        }
-        const pages = [await fetchPage()]
-        if (isBoard) {
-          const rounds = boardRounds(filters.offsets, pages[0].counts)
-          for (let round = 1; round <= rounds; round++) {
-            if (!current() || controller.signal.aborted) return
-            for (const stage of BID_STAGES)
-              params.set(
-                `offset_${stage}`,
-                String(Math.min(round * 30, filters.offsets[stage] || 0))
-              )
-            pages.push(await fetchPage())
-          }
-        }
-        const data = isBoard ? mergeBoardPages(pages) : pages[0]
+        const response = await fetch(`/api/workspace?${params}`, {
+          cache: "no-store",
+          credentials: "same-origin",
+          signal: controller.signal
+        })
+        if (response.status === 403) refreshAccount()
+        if (!response.ok) throw new Error("Workspace unavailable")
+        const data = (await response.json()) as WorkspacePage
         const lastPage = Math.max(1, Math.ceil(data.total / 50))
         if (
-          !isBoard &&
           filters.page > lastPage &&
           current() &&
           !controller.signal.aborted
@@ -228,8 +188,60 @@ export function WorkspaceClient() {
     }
     void load()
     return () => controller.abort()
-  }, [listQuery, identity, revision, refresh, accountGuard, router, filters, mobile, workspace.companyId, refreshAccount])
+  }, [listQuery, identity, revision, refresh, accountGuard, router, filters, workspace.companyId, refreshAccount])
+  // People who can be given a to-do, for the panel and the list's avatars.
+  const [team, setTeam] = useState<{ company: string; members: TodoMember[] } | null>(null)
+  useEffect(() => {
+    const company = workspace.companyId
+    if (!identity || !company) return
+    let live = true
+    let latest = 0
+    // A failed read keeps the last roster, and the next focus or refresh tries again.
+    const load = () => {
+      const request = ++latest
+      void loadWorkspaceMembers(company)
+        .catch(() => null)
+        .then((value) => {
+          if (!live || request !== latest || !value) return
+          setTeam({
+            company,
+            members: value.members.map((member) => ({
+              id: member.userId,
+              name: member.displayName?.trim() || member.email || "Workspace member"
+            }))
+          })
+        })
+    }
+    load()
+    const visible = () => {
+      if (document.visibilityState === "visible" && navigator.onLine) load()
+    }
+    document.addEventListener("visibilitychange", visible)
+    window.addEventListener("online", visible)
+    window.addEventListener("focus", visible)
+    return () => {
+      live = false
+      document.removeEventListener("visibilitychange", visible)
+      window.removeEventListener("online", visible)
+      window.removeEventListener("focus", visible)
+    }
+  }, [identity, workspace.companyId, revision, refresh])
+  const members = team && team.company === workspace.companyId ? team.members : null
   const selectedId = search.get("bid")
+  const tab = search.get("tab") === "todos" ? "todos" : "bids"
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const filterCount =
+    (filters.week ? 1 : 0) + (filters.state !== "active" ? 1 : 0)
+  // Ticking in My to-dos changes the bid list's counts; refresh it on the way back.
+  const listStale = useRef(false)
+  const panelOpen = Boolean(selectedId && dismissedId !== selectedId)
+  const myTodos = useMyTodos(
+    workspace.companyId,
+    identity,
+    `${revision}:${refresh}:${panelOpen ? "open" : "closed"}`
+  )
+  const myCount = myTodos.data?.items.length ?? null
+  const solo = myTodos.data?.solo ?? members?.length === 1
   if (dismissedId && selectedId !== dismissedId) setDismissedId(null)
   useEffect(() => {
     if (!identity || !selectedId || dismissedId === selectedId) return
@@ -272,7 +284,27 @@ export function WorkspaceClient() {
     if (value) params.set(name, value)
     else params.delete(name)
     params.delete("page")
-    for (const stage of BID_STAGES) params.delete(`offset_${stage}`)
+    router.replace(`/workspace?${params}`, { scroll: false })
+  }
+  function changeTab(value: string) {
+    const params = new URLSearchParams(query)
+    params.delete("bid")
+    if (value === "todos") params.set("tab", "todos")
+    else {
+      params.delete("tab")
+      if (listStale.current) {
+        listStale.current = false
+        setRefresh((previous) => previous + 1)
+      }
+    }
+    router.replace(`/workspace?${params}`, { scroll: false })
+  }
+  function openBidById(id: string) {
+    selectedRequest.current++
+    setDismissedId(null)
+    setOpener(document.activeElement as HTMLElement | null)
+    const params = new URLSearchParams(query)
+    params.set("bid", id)
     router.replace(`/workspace?${params}`, { scroll: false })
   }
   function openBid(bid: WorkspaceEntry) {
@@ -351,7 +383,7 @@ export function WorkspaceClient() {
       if (!result.ok) {
         toast.error(result.message)
         setRefresh((previous) => previous + 1)
-      } else if (!changes.checklist) {
+      } else {
         const undo = undoable && entry ? workspaceUndoPatch(bid, changes) : null
         toast.success(workspaceMutationMessage(changes), {
           action: undo && entry
@@ -361,6 +393,27 @@ export function WorkspaceClient() {
       }
     }
     return result
+  }
+  function todoCounts(bid: WorkspaceEntry, counts: TodoSummary) {
+    const apply = (item: WorkspaceEntry) =>
+      item.id === bid.id &&
+      (item.todo_total !== counts.todo_total ||
+        item.todo_open !== counts.todo_open ||
+        item.todo_next_due !== counts.todo_next_due ||
+        item.todo_assignees.join() !== counts.todo_assignees.join())
+        ? { ...item, ...counts }
+        : item
+    setPage((previous) => {
+      const items = previous.items.map(apply)
+      return items.some((item, index) => item !== previous.items[index]) ? { ...previous, items } : previous
+    })
+    if (selectedRef.current?.id === bid.id) {
+      const next = apply(selectedRef.current)
+      if (next !== selectedRef.current) {
+        selectedRef.current = next
+        setSelected(next)
+      }
+    }
   }
   function stage(bid: WorkspaceEntry, next: BidStage) {
     if (next === "submitted") {
@@ -418,10 +471,12 @@ export function WorkspaceClient() {
       confirmationLock.current = false
     }
   }
-  function more(stage: BidStage) {
-    const params = new URLSearchParams(query)
-    params.set(`offset_${stage}`, String((filters.offsets[stage] || 0) + 30))
-    router.replace(`/workspace?${params}`, { scroll: false })
+  function changeState(value: string) {
+    if (value !== "active" && value !== "completed" && value !== "archived")
+      return
+    router.replace(`/workspace?${workspaceStateQuery(query, value)}`, {
+      scroll: false
+    })
   }
   function clearFilters() {
     setSearchDraft({ query: "", value: "" })
@@ -488,6 +543,33 @@ export function WorkspaceClient() {
         <h1 className="text-2xl font-semibold tracking-tight">Bids</h1>
         <GuestImportPrompt />
         <ProfilePrompt />
+        <Tabs value={tab} onValueChange={changeTab}>
+          <TabsList aria-label="Bids or to-dos" className="w-full sm:w-auto group-data-horizontal/tabs:h-11 sm:group-data-horizontal/tabs:h-8">
+            <TabsTrigger value="bids" className="flex-1 sm:flex-none">
+              Bids
+            </TabsTrigger>
+            <TabsTrigger value="todos" className="flex-1 gap-1.5 sm:flex-none">
+              {solo ? "To-dos" : "My to-dos"}
+              {myCount ? (
+                <Badge variant="secondary" className="h-5 min-w-5 px-1.5 tabular-nums">
+                  {myCount >= MY_TODOS_LIMIT ? `${MY_TODOS_LIMIT}+` : myCount}
+                </Badge>
+              ) : null}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+        {tab === "todos" && workspace.companyId ? (
+          <MyTodosView
+            companyId={workspace.companyId}
+            todos={myTodos}
+            now={now}
+            onOpenBid={openBidById}
+            onChanged={() => {
+              listStale.current = true
+            }}
+          />
+        ) : (
+        <>
         <form
           className="flex flex-wrap items-center gap-x-3 gap-y-3"
           onSubmit={(event) => {
@@ -495,7 +577,7 @@ export function WorkspaceClient() {
             changeFilter("q", draftSearch)
           }}
         >
-          <div className="relative w-full min-w-0 sm:w-auto sm:min-w-52 sm:flex-1 lg:max-w-72">
+          <div className="relative min-w-0 flex-1 sm:min-w-52 lg:max-w-72">
             <IconSearch className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={draftSearch}
@@ -507,161 +589,201 @@ export function WorkspaceClient() {
               aria-label="Search your workspace"
               aria-description="Press Enter to search"
               placeholder="Search your workspace"
-              className="h-10 pl-8 sm:h-8"
+              className="h-11 pl-8 sm:h-8"
               maxLength={200}
             />
           </div>
-          <div className="grid w-full grid-cols-1 items-center gap-2 sm:flex sm:w-auto sm:flex-wrap">
-            <Select
-              value={filters.stage}
-              onValueChange={(value) =>
-                changeFilter("stage", value === "all" ? "" : value)
-              }
-            >
-              <SelectTrigger
-                className={cn(
-                  "h-10 w-full cursor-pointer sm:h-8 sm:w-40",
-                  filters.stage !== "all" && bidStateTriggerClass(filters.stage)
-                )}
-                aria-label="Filter by bid stage"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem className="cursor-pointer" value="all">
-                  All stages
-                </SelectItem>
-                {BID_STAGES.map((value) => (
-                  <SelectItem
-                    className="cursor-pointer"
-                    key={value}
-                    value={value}
+          <span role="status" className="sr-only">
+            {loading && loadedQuery === listQuery ? "Updating…" : ""}
+          </span>
+          {mobile ? (
+            <Drawer open={filtersOpen} onOpenChange={setFiltersOpen}>
+              <DrawerTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 shrink-0 gap-1.5"
+                  aria-label={
+                    filterCount ? `Filters, ${filterCount} on` : "Filters"
+                  }
+                >
+                  <IconAdjustmentsHorizontal />
+                  Filters
+                  {filterCount ? (
+                    <Badge
+                      variant="secondary"
+                      className="h-5 min-w-5 px-1.5 tabular-nums"
+                    >
+                      {filterCount}
+                    </Badge>
+                  ) : null}
+                </Button>
+              </DrawerTrigger>
+              <DrawerContent>
+                <DrawerHeader className="text-left">
+                  <DrawerTitle>Filters</DrawerTitle>
+                  <DrawerDescription>Choose which bids to show.</DrawerDescription>
+                </DrawerHeader>
+                <div className="space-y-3 px-4">
+                  <ToggleGroup
+                    type="single"
+                    variant="outline"
+                    spacing={0}
+                    value={filters.state}
+                    onValueChange={changeState}
+                    aria-label="Show bids"
+                    className="w-full sm:w-auto"
                   >
-                    <BidStateLabel state={value} />
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <div className="flex min-h-10 items-center gap-2 sm:min-h-8 sm:px-1">
-              <Checkbox
-                id="workspace-week"
-                checked={filters.week}
-                onCheckedChange={(checked) =>
-                  changeFilter("week", checked ? "1" : "")
-                }
-              />
-              <Label htmlFor="workspace-week" className="text-xs">
-                Closing this week
-              </Label>
-            </div>
-            {filters.q || filters.stage !== "all" || filters.week ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={clearFilters}
-              >
-                Clear filters
-              </Button>
-            ) : null}
-          </div>
-          <div className="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto">
-            <span role="status" className="sr-only">
-              {loading && loadedQuery === listQuery ? "Updating…" : ""}
-            </span>
-            <div className="flex items-center gap-1" role="group" aria-label="Workspace view controls">
-              <Tooltip open={mobile ? false : undefined}>
-                <TooltipTrigger asChild>
+                    {(
+                      [
+                        ["active", "Active"],
+                        ["completed", "Done"],
+                        ["archived", "Archived"]
+                      ] as const
+                    ).map(([value, label]) => (
+                      <ToggleGroupItem
+                        key={value}
+                        value={value}
+                        className="h-11 flex-1 px-3 sm:h-8 sm:flex-none"
+                      >
+                        {label}
+                      </ToggleGroupItem>
+                    ))}
+                  </ToggleGroup>
+                  <div className="flex min-h-11 items-center gap-2 sm:min-h-8 sm:px-1">
+                    <Checkbox
+                      id="workspace-week"
+                      checked={filters.week}
+                      onCheckedChange={(checked) =>
+                        changeFilter("week", checked ? "1" : "")
+                      }
+                    />
+                    <Label htmlFor="workspace-week" className="text-xs">
+                      Closing this week
+                    </Label>
+                  </div>
+                </div>
+                <DrawerFooter>
+                  <DrawerClose asChild>
+                    <Button className="h-11">Show bids</Button>
+                  </DrawerClose>
+                  {filters.q || filters.stage !== "all" || filters.week ? (
+                    <Button
+                      variant="outline"
+                      className="h-11"
+                      onClick={() => {
+                        clearFilters()
+                        setFiltersOpen(false)
+                      }}
+                    >
+                      Clear filters
+                    </Button>
+                  ) : null}
+                  <Button
+                    variant="ghost"
+                    className="h-11"
+                    disabled={loading}
+                    onClick={() => {
+                      setRefresh((value) => value + 1)
+                      setFiltersOpen(false)
+                    }}
+                  >
+                    <IconRefresh />
+                    Refresh bids
+                  </Button>
+                  <Button asChild variant="ghost" className="h-11">
+                    <Link href="/">Browse tenders</Link>
+                  </Button>
+                </DrawerFooter>
+              </DrawerContent>
+            </Drawer>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <ToggleGroup
+                  type="single"
+                  variant="outline"
+                  spacing={0}
+                  value={filters.state}
+                  onValueChange={changeState}
+                  aria-label="Show bids"
+                  className="w-full sm:w-auto"
+                >
+                  {(
+                    [
+                      ["active", "Active"],
+                      ["completed", "Done"],
+                      ["archived", "Archived"]
+                    ] as const
+                  ).map(([value, label]) => (
+                    <ToggleGroupItem
+                      key={value}
+                      value={value}
+                      className="h-11 flex-1 px-3 sm:h-8 sm:flex-none"
+                    >
+                      {label}
+                    </ToggleGroupItem>
+                  ))}
+                </ToggleGroup>
+                <div className="flex min-h-11 items-center gap-2 sm:min-h-8 sm:px-1">
+                  <Checkbox
+                    id="workspace-week"
+                    checked={filters.week}
+                    onCheckedChange={(checked) =>
+                      changeFilter("week", checked ? "1" : "")
+                    }
+                  />
+                  <Label htmlFor="workspace-week" className="text-xs">
+                    Closing this week
+                  </Label>
+                </div>
+                {filters.q || filters.stage !== "all" || filters.week ? (
                   <Button
                     type="button"
-                    size="icon-sm"
-                    className="size-10 sm:size-8"
+                    size="sm"
                     variant="ghost"
-                    aria-label="Refresh workspace"
-                    disabled={loading}
-                    onClick={() => setRefresh((value) => value + 1)}
+                    onClick={clearFilters}
                   >
-                    <IconRefresh
-                      className={loading ? "animate-spin" : undefined}
-                    />
+                    Clear filters
                   </Button>
-                </TooltipTrigger>
-                <TooltipContent sideOffset={6} className="pointer-events-none">
-                  Refresh workspace
-                </TooltipContent>
-              </Tooltip>
-              {!mobile && filters.state === "active" ? (
-                <>
-                  <Tooltip open={mobile ? false : undefined}>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type="button"
-                        size="icon-sm"
-                        className="size-10 sm:size-8"
-                        variant={
-                          filters.view === "list" ? "secondary" : "ghost"
-                        }
-                        aria-label="List view"
-                        aria-pressed={filters.view === "list"}
-                        onClick={() => {
-                          try {
-                            localStorage.setItem(
-                              `openbids:workspace-view:${identity}`,
-                              "list"
-                            )
-                          } catch {}
-                          changeFilter("view", "list")
-                        }}
-                      >
-                        <IconList />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent
-                      sideOffset={6}
-                      className="pointer-events-none"
+                ) : null}
+              </div>
+              <div className="ml-auto flex items-center gap-2">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      size="icon-sm"
+                      className="size-8"
+                      variant="ghost"
+                      aria-label="Refresh workspace"
+                      disabled={loading}
+                      onClick={() => setRefresh((value) => value + 1)}
                     >
-                      List view
-                    </TooltipContent>
-                  </Tooltip>
-                  <Tooltip open={mobile ? false : undefined}>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type="button"
-                        size="icon-sm"
-                        className="size-10 sm:size-8"
-                        variant={
-                          filters.view === "board" ? "secondary" : "ghost"
-                        }
-                        aria-label="Board view"
-                        aria-pressed={filters.view === "board"}
-                        onClick={() => {
-                          try {
-                            localStorage.setItem(
-                              `openbids:workspace-view:${identity}`,
-                              "board"
-                            )
-                          } catch {}
-                          changeFilter("view", "board")
-                        }}
-                      >
-                        <IconLayoutKanban />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent
-                      sideOffset={6}
-                      className="pointer-events-none"
-                    >
-                      Board view
-                    </TooltipContent>
-                  </Tooltip>
-                </>
-              ) : null}
-            </div>
-            <Button asChild size="sm" className="h-10 sm:h-8">
-              <Link href="/">Browse tenders</Link>
-            </Button>
-          </div>
+                      <IconRefresh
+                        className={loading ? "animate-spin" : undefined}
+                      />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent sideOffset={6} className="pointer-events-none">
+                    Refresh workspace
+                  </TooltipContent>
+                </Tooltip>
+                <Button asChild size="sm">
+                  <Link href="/">Browse tenders</Link>
+                </Button>
+              </div>
+            </>
+          )}
         </form>
+        <WorkspaceStageChips
+          stage={filters.stage}
+          counts={page.counts}
+          loading={loadedQuery !== listQuery && !error}
+          onSelect={(value) =>
+            changeFilter("stage", value === "all" ? "" : value)
+          }
+        />
         {error ? (
           <Alert>
             <AlertDescription>
@@ -678,11 +800,7 @@ export function WorkspaceClient() {
           </Alert>
         ) : null}
         {!error && loadedQuery !== listQuery ? (
-          filters.view === "board" && filters.state === "active" ? (
-            <WorkspaceBoardSkeleton />
-          ) : (
-            <WorkspaceRowsSkeleton />
-          )
+          <WorkspaceRowsSkeleton />
         ) : error && loadedQuery !== listQuery ? null : !error &&
           !items.length ? (
           <Empty className="items-start justify-start gap-3 px-0 py-8 text-left">
@@ -693,16 +811,19 @@ export function WorkspaceClient() {
                   : filters.state === "active"
                     ? "Save a tender to get started"
                     : filters.state === "completed"
-                      ? "No completed bids yet"
+                      ? "No done bids yet"
                       : "No archived bids"}
               </EmptyTitle>
-              <EmptyDescription>
-                {filters.q || filters.stage !== "all" || filters.week
-                  ? "Adjust your search or clear the filters."
-                  : filters.state === "active"
-                    ? "Save a tender to prepare your response here."
-                    : "Your records will stay available here after leaving the active pipeline."}
-              </EmptyDescription>
+              {filters.q ||
+              filters.stage !== "all" ||
+              filters.week ||
+              filters.state === "active" ? (
+                <EmptyDescription>
+                  {filters.q || filters.stage !== "all" || filters.week
+                    ? "Adjust your search or clear the filters."
+                    : "Save a tender to prepare your response here."}
+                </EmptyDescription>
+              ) : null}
             </EmptyHeader>
             {filters.q || filters.stage !== "all" || filters.week ? (
               <Button size="sm" onClick={clearFilters}>
@@ -714,19 +835,6 @@ export function WorkspaceClient() {
               </Button>
             ) : null}
           </Empty>
-        ) : filters.view === "board" && filters.state === "active" ? (
-          <WorkspaceBoard
-            key={identity}
-            stageFilter={filters.stage}
-            items={items}
-            counts={page.counts}
-            pending={pending}
-            now={now}
-            onOpen={openBid}
-            onStage={stage}
-            onOutcome={outcome}
-            onMore={more}
-          />
         ) : (
           <WorkspaceList
             key={`${identity}:${listQuery}`}
@@ -738,11 +846,11 @@ export function WorkspaceClient() {
             onOpen={openBid}
             onStage={stage}
             onOutcome={outcome}
+            onArchive={(bid) => void patch(bid, { archive: true })}
+            members={members}
           />
         )}
-        {(filters.view !== "board" || filters.state !== "active") &&
-        loadedQuery === listQuery &&
-        !error ? (
+        {loadedQuery === listQuery && !error ? (
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>
               {pagination.start}–{pagination.end} of {page.total} bid
@@ -782,6 +890,8 @@ export function WorkspaceClient() {
             ) : null}
           </div>
         ) : null}
+        </>
+        )}
         {selectedId &&
         dismissedId !== selectedId &&
         selected?.id === selectedId ? (
@@ -796,6 +906,8 @@ export function WorkspaceClient() {
             onStage={stage}
             onOutcome={outcome}
             onDelete={(bid) => setConfirmation({ bid, kind: "delete" })}
+            onTodoCounts={todoCounts}
+            members={members}
           />
         ) : selectedId && dismissedId !== selectedId && selectionError ? (
           <Alert>
@@ -875,9 +987,9 @@ export function WorkspaceClient() {
                   value={reference}
                   onChange={(event) => setReference(event.target.value)}
                 />
-                {confirmation.bid.checklist.some((item) => !item.completed) ? (
+                {confirmation.bid.todo_open > 0 ? (
                   <p className="text-xs text-muted-foreground">
-                    Some checklist items are incomplete. You can still record a
+                    Some to-dos are not done. You can still record a
                     submission if preparation happened elsewhere.
                   </p>
                 ) : null}

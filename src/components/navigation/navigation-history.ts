@@ -23,6 +23,7 @@ const STATIC_LABELS: Record<string, string> = {
   "/": "Discover",
   "/tenders": "Browse tenders",
   "/guides": "Guides",
+  "/services": "Services",
   "/workspace": "Bids",
   "/workspace/quotes": "Quotes",
   "/about": "About",

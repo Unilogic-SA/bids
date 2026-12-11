@@ -2,6 +2,9 @@
 import assert from "node:assert/strict"
 const base = process.env.SEO_VERIFY_BASE_URL || "https://www.openbid.co.za"
 const origin = "https://www.openbid.co.za"
+// Google's real user agent. Plain "Googlebot" hides streaming bugs because the
+// tests must match what Google sends.
+const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
 const cases = [
   ["/", true],
   ["/?page=2", true],
@@ -11,7 +14,16 @@ const cases = [
   ["/tenders/province/gauteng?page=2", true],
   ["/tenders/industry/information-technology", true],
   ["/tenders/industry/marketing", true],
+  ["/tenders/industry/construction", true],
+  ["/tenders/industry/security", true],
+  ["/tenders/industry/cleaning", true],
   ["/tenders/buyer/sita", true],
+  ["/tenders/buyer/eskom", true],
+  ["/tenders/buyer/transnet", true],
+  ["/tenders/buyer/city-of-cape-town", true],
+  ["/tenders/buyer/city-of-tshwane", true],
+  ["/tenders/buyer/ethekwini", true],
+  ["/tenders/buyers", true],
   ["/about", true],
   ["/guides", true],
   ["/guides/tender-response-checklist", true],
@@ -23,18 +35,28 @@ let failures = 0
 for (const [path, index] of cases) {
   try {
     const response = await fetch(new URL(path, base), {
-      headers: { "User-Agent": "Googlebot" },
+      headers: { "User-Agent": GOOGLEBOT },
       signal: AbortSignal.timeout(45000),
     })
     assert.equal(response.status, 200)
     const html = await response.text()
-    const title = html.match(/<title>([^<]+)<\/title>/)?.[1]
+    // Crawlers that do not run scripts only trust metadata inside <head>, so
+    // check there rather than anywhere in the streamed body.
+    const head = html.match(/<head[^>]*>([\s\S]*?)<\/head>/)?.[1] || ""
+    for (const [name, pattern] of [
+      ["title", /<title>[^<]+<\/title>/],
+      ["description", /<meta name="description" content="[^"]+"/],
+      ["robots", /<meta name="robots" content="[^"]+"/],
+      ...(index ? [["canonical", /<link rel="canonical" href="[^"]+"/]] : []),
+    ])
+      assert.ok(pattern.test(head), `Missing ${name} in <head>`)
+    const title = head.match(/<title>([^<]+)<\/title>/)?.[1]
     assert.ok(title?.includes("OpenBids"), `Missing branded title: ${title}`)
-    const robots = html.match(/<meta name="robots" content="([^"]*)"/)?.[1] || ""
+    const robots = head.match(/<meta name="robots" content="([^"]*)"/)?.[1] || ""
     const isPreview = process.env.SEO_VERIFY_PREVIEW === "1"
     assert.equal(robots.includes("noindex"), isPreview || !index, `Unexpected robots: ${robots}`)
     if (index) {
-      const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
+      const canonical = head.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
       assert.equal(canonical?.replace(/\/$/, ""), new URL(path, origin).href.replace(/\/$/, ""))
       assert.equal((html.match(/<h1\b/g) || []).length, 1, "Expected one visible H1")
     }
@@ -53,10 +75,11 @@ for (const path of [
   "/tenders/industry/unknown",
   "/guides/unknown",
   "/tenders/buyer/sita?page=999",
+  "/tenders/buyer/no-such-buyer",
 ]) {
   try {
     const response = await fetch(new URL(path, base), {
-      headers: { "User-Agent": "Googlebot" },
+      headers: { "User-Agent": GOOGLEBOT },
       signal: AbortSignal.timeout(45000),
     })
     const html = await response.text()

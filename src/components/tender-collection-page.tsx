@@ -1,12 +1,11 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { IconArrowRight, IconChecklist, IconExternalLink, IconFileSearch } from "@tabler/icons-react"
+import { IconArrowRight, IconChecklist, IconFileSearch } from "@tabler/icons-react"
 import { ListingFilterIsland, MobileListingControls } from "@/components/listing-filter-island"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { CollectionMark } from "@/components/tender-collection-mark"
 import { PublicFooter } from "@/components/public-footer"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
-import { Badge } from "@/components/ui/badge"
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@/components/ui/empty"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -22,8 +21,12 @@ import {
   collectionPath,
   collectionPageHref,
   TENDER_COLLECTIONS,
+  FEATURED_BUYERS,
+  buyerPath,
+  type SeoTopic,
   type TenderCollection,
 } from "@/lib/tenders/directory"
+import { findMainBuyers } from "@/lib/tenders/buyer-query"
 import { getCollectionListing } from "@/lib/tenders/directory-query"
 import { buildTenderPath } from "@/lib/tenders/format"
 import { parseListingSearchParams } from "@/lib/tenders/navigation"
@@ -50,7 +53,7 @@ export async function collectionMetadata(kind: string, props: CollectionProps) {
   if (page > 1 && page > listing.pageCount) notFound()
   return pageMetadata(
     `${collection.title}${page > 1 ? ` – Page ${page}` : ""}`,
-    collection.description,
+    collection.intro,
     collectionPageHref(collection, page)
   )
 }
@@ -60,15 +63,18 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
   const collection = findCollection(kind, slug)
   if (!collection) notFound()
   const page = readPage((await props.searchParams).page)
-  const listing = await getCollectionListing(kind, slug, page)
+  const [listing, mainBuyers] = await Promise.all([
+    getCollectionListing(kind, slug, page),
+    collection.mainBuyers ? findMainBuyers(collection.mainBuyers) : [],
+  ])
   if (page > 1 && page > listing.pageCount) notFound()
   const path = collectionPath(collection)
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "@id": absoluteUrl(collectionPageHref(collection, page)),
-    name: collection.title,
-    description: collection.description,
+    name: collection.heading,
+    description: collection.intro,
     url: absoluteUrl(collectionPageHref(collection, page)),
     isPartOf: { "@id": `${absoluteUrl("/")}#website` },
     mainEntity: {
@@ -81,7 +87,9 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
       })),
     },
   }
-  const related = TENDER_COLLECTIONS.filter((item) => item.kind !== collection.kind).slice(0, 4)
+  const related = [...TENDER_COLLECTIONS, ...FEATURED_BUYERS]
+    .filter((item) => item.kind !== collection.kind)
+    .slice(0, 4)
   const filters = collectionFilters(collection)
   return (
     <>
@@ -101,27 +109,25 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
           <div className="flex items-start gap-4">
             <CollectionMark collection={collection} size="lg" className="mt-0.5 hidden sm:flex" />
             <div className="flex min-w-0 flex-col gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{collection.title}</h1>
-              <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-                {collection.description}
-              </p>
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                <Badge
-                  variant="secondary"
-                  className="bg-primary/10 text-primary tabular-nums dark:bg-primary/30 dark:text-chart-1"
-                >
-                  {listing.totalCount.toLocaleString("en-ZA")} open{" "}
-                  {listing.totalCount === 1 ? "notice" : "notices"}
-                </Badge>
-                {collection.kind !== "buyer" ? (
-                  <span className="tabular-nums">
-                    {listing.buyerCount.toLocaleString("en-ZA")}{" "}
-                    {listing.buyerCount === 1 ? "buyer" : "buyers"}
-                  </span>
-                ) : null}
-                {collection.kind !== "buyer" ? <span aria-hidden="true">·</span> : null}
-                <span>Closing soonest</span>
-              </p>
+              <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{collection.heading}</h1>
+              <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{collection.intro}</p>
+              <p className="text-sm text-muted-foreground">{openSentence(listing.totalCount)}</p>
+              {mainBuyers.length ? (
+                <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+                  Main buyers:{" "}
+                  {mainBuyers.map((buyer, index) => (
+                    <span key={buyer.slug}>
+                      {index ? ", " : null}
+                      <Link
+                        href={buyerPath(buyer.slug)}
+                        className="text-foreground underline-offset-4 hover:text-primary hover:underline dark:hover:text-chart-1"
+                      >
+                        {buyer.name}
+                      </Link>
+                    </span>
+                  ))}
+                </p>
+              ) : null}
             </div>
           </div>
         </div>
@@ -160,9 +166,9 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
                 <EmptyMedia variant="icon">
                   <IconFileSearch />
                 </EmptyMedia>
-                <EmptyTitle>No current notices in this collection</EmptyTitle>
+                <EmptyTitle>No open tenders here right now</EmptyTitle>
                 <EmptyDescription>
-                  New notices appear as the source is synchronized. Browse other collections or
+                  New notices show up here as the feed updates. You can browse other collections or
                   search all open tenders.
                 </EmptyDescription>
               </EmptyHeader>
@@ -206,29 +212,15 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
                 </span>
                 Before you respond
               </h2>
-              <p>{collection.guidance}</p>
               <p className="text-muted-foreground">
-                OpenBids is independent of the buyer. The official tender documents and amendments
-                control the requirements.{" "}
+                The buyer’s tender documents and any amendments set the requirements. OpenBids is
+                independent of the buyer.{" "}
                 <Link className="underline underline-offset-4 hover:text-primary dark:hover:text-chart-1" href="/about">
                   Read about our sources and coverage
                 </Link>
                 .
               </p>
               <ul className="flex flex-col gap-1.5 pt-1">
-                {collection.officialUrl ? (
-                  <li>
-                    <a
-                      href={collection.officialUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"
-                    >
-                      Visit {collection.name}’s official website
-                      <IconExternalLink aria-hidden="true" className="size-3.5" />
-                    </a>
-                  </li>
-                ) : null}
                 <li>
                   <Link
                     className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"
@@ -271,14 +263,29 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
 }
 
 /**
+ * Only topics whose Discover filter covers the same notices as the hub. The
+ * construction, security and cleaning hubs match on subject words across
+ * several feed industries, so no single Discover filter stands in for them
+ * and their filter panel starts empty.
+ */
+const TOPIC_FILTERS: Partial<Record<SeoTopic, { industry?: string; q?: string }>> = {
+  "information-technology": { industry: "ict" },
+  marketing: { q: "marketing" },
+}
+
+function openSentence(count: number) {
+  if (!count) return "No open tenders right now."
+  return `${count.toLocaleString("en-ZA")} open ${count === 1 ? "tender" : "tenders"}, closing soonest first.`
+}
+
+/**
  * The Discover filters that best match a collection, so visitors can keep
  * filtering from where they landed. Submitting continues on Discover.
  */
 function collectionFilters(collection: TenderCollection): ListingSearchParams {
   return parseListingSearchParams({
     region: collection.province,
-    industry: collection.topic === "information-technology" ? "ict" : undefined,
-    q: collection.topic === "marketing" ? "marketing" : undefined,
-    buyer: collection.buyers?.[0],
+    industry: collection.topic ? TOPIC_FILTERS[collection.topic]?.industry : undefined,
+    q: collection.topic ? TOPIC_FILTERS[collection.topic]?.q : undefined,
   })
 }

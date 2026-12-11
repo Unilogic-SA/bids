@@ -1,14 +1,6 @@
-import {
-  formatPercent,
-  formatQuantity,
-  formatRands,
-  lineAmount,
-  quoteTotals,
-  tierIndex,
-  tierLabel
-} from "./pricing"
+import { formatQuantity, formatRands, isLowMargin, lineAmount } from "./pricing"
 import { normalizeTenderTitle } from "@/lib/tenders/presentation"
-import type { MarkupTier, Quote, QuoteLine } from "./types"
+import type { Quote, QuoteLine } from "./types"
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -53,36 +45,14 @@ export function quoteFileName(quote: Pick<Quote, "number" | "revision">) {
   return `Quote ${quoteLabel(quote)}.pdf`
 }
 
-/**
- * Plain-text breakdown for ClickUp, in the commercial calculator's format plus
- * the totals the calculator did not have.
- */
-export function quoteBreakdown(quote: Pick<Quote, "number" | "revision" | "issue_date" | "client_name" | "subject" | "lines" | "vat_rate">, tiers: MarkupTier[]) {
-  const totals = quoteTotals(quote.lines, quote.vat_rate)
-  const out: string[] = [`Quote ${quoteLabel(quote)}`, `Quote Date: ${formatQuoteDate(quote.issue_date)}`]
-  if (quote.client_name) out.push(`Client: ${quote.client_name}`)
-  if (quote.subject) out.push(`Subject: ${quote.subject}`)
-  out.push("")
-  for (const line of quote.lines) {
-    const markup =
-      line.pricing === "tier"
-        ? `${formatPercent(line.markup_percent, 2)} (tier: ${tierLabel(tiers, tierIndex(line.unit_cost_cents, tiers))})`
-        : `${formatPercent(line.markup_percent, 2)} (${line.pricing === "markup" ? "manual" : "from price"})`
-    out.push(line.item || "Untitled item")
-    if (line.supplier) out.push(`• Supplier: ${line.supplier}`)
-    out.push(`• Cost Price: ${formatRands(line.unit_cost_cents)}`)
-    out.push(`• Markup: ${markup}`)
-    out.push(`• Unit Price: ${formatRands(line.unit_price_cents)}`)
-    out.push(`• Quantity: ${formatQuantity(line.quantity)}x`)
-    out.push(`• Line Total: ${formatRands(lineAmount(line.quantity, line.unit_price_cents))}`)
-    out.push("")
+/** What a line's phone row shows: "Laptop", "2 × R 1 250,00", the amount and the margin flag. */
+export function lineRowSummary(line: QuoteLine, lowMarginPercent: number) {
+  const unnamed = !line.item.trim()
+  return {
+    name: unnamed ? "Unnamed item" : line.item.trim(),
+    unnamed,
+    detail: `${formatQuantity(line.quantity)} × ${formatRands(line.unit_price_cents)}`,
+    amount: formatRands(lineAmount(line.quantity, line.unit_price_cents)),
+    low: isLowMargin(line, lowMarginPercent)
   }
-  out.push(`Total Cost: ${formatRands(totals.costCents)}`)
-  out.push(`Gross Profit: ${formatRands(totals.profitCents)} (margin ${formatPercent(totals.marginPercent)})`)
-  if (quote.vat_rate !== null) {
-    out.push(`Subtotal: ${formatRands(totals.subtotalCents)}`)
-    out.push(`VAT ${formatPercent(quote.vat_rate)}: ${formatRands(totals.vatCents)}`)
-  }
-  out.push(`Grand Total: ${formatRands(totals.totalCents)}`)
-  return out.join("\n")
 }

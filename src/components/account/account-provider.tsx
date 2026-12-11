@@ -2,6 +2,7 @@
 
 import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { usePathname, useSearchParams, useRouter } from "next/navigation"
+import { posthog } from "@/lib/posthog"
 import type { AccountState, AccountSnapshot } from "@/lib/auth/account-state"
 import { accountNavigationRefresh, accountRouteKey, isSameAccountAuthEvent } from "@/lib/auth/account-state"
 import { AccountTransition } from "@/lib/auth/account-transition"
@@ -33,10 +34,22 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     let confirmed: AccountState = { status: "loading" }
     let disposed = false
     let lastBroadcastIdentity: string | null | undefined
+    let identifiedUserId: string | null = null
     const transition = new AccountTransition(state => {
       if (confirmed.status === "signed-in" && state.status === "signed-in" && confirmed.workspace.id !== state.workspace.id && window.location.pathname === "/workspace") router.replace("/workspace", { scroll: true })
       confirmed = state
       identityRef.current = state.status === "signed-in" ? state.user.id : null
+      // Identify once per confirmed sign-in; reset only on leaving an identified session.
+      if (posthog.loaded) {
+        if (state.status === "signed-in" && identifiedUserId !== state.user.id) {
+          if (identifiedUserId) posthog.reset()
+          posthog.identify(state.user.id, { email: state.user.email, ...(state.profile.displayName ? { name: state.profile.displayName } : {}) })
+          identifiedUserId = state.user.id
+        } else if (state.status === "signed-out" && identifiedUserId) {
+          posthog.reset()
+          identifiedUserId = null
+        }
+      }
       setSnapshot(state)
       const identity = state.status === "signed-in" ? state.user.id : state.status === "signed-out" ? null : state.status === "unavailable" ? state.user?.id : undefined
       if (identity !== undefined && identity !== lastBroadcastIdentity) {

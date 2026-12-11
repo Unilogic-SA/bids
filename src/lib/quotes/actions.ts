@@ -120,6 +120,8 @@ export async function deleteQuote(companyId: string, id: string, version: number
     })
     if (error?.code === VERSION_CONFLICT)
       return { ok: false, code: "conflict", message: "This quote changed. Reload it before deleting." }
+    if (error && /locked/i.test(error.message))
+      return { ok: false, code: "invalid", message: "Move this quote back to draft before deleting it." }
     return error ? unavailable("The quote could not be deleted. Please retry.") : { ok: true, quote: null }
   } catch {
     return unavailable("The quote could not be deleted. Please retry.")

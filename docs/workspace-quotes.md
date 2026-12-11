@@ -23,8 +23,11 @@ is not applied yet) Quotes is hidden and the rest of the account still loads.
 
 1. Apply the migrations in order: `20261201120000_workspace_quotes.sql`,
    `20261201170000_stop_conflict_retry_loop.sql`,
-   `20261202090000_quotes_phase_two.sql` (bids, revisions, clients, on for all).
-2. Deploy the application.
+   `20261202090000_quotes_phase_two.sql` (bids, revisions, clients, on for all),
+   `20261202180000_quotes_guard_rails.sql` (lock once sent),
+   `20261211170000_quotes_safer_records.sql` (only drafts delete; expired filter).
+2. Deploy the application. The safer-records migration must be applied first:
+   the list's Expired filter calls it.
 
 Rolling back the application is safe; the tables simply go unused.
 
@@ -45,6 +48,14 @@ Rolling back the application is safe; the tables simply go unused.
 - `revision` (1 for the original): a revision keeps the number, so the key is
   `(company_id, number, revision)`. The list shows the latest revision of each
   number; the editor switches between them.
+- Statuses: draft, sent, accepted, declined. A quote that left draft is
+  locked: only its status and bid link change. **Expired** is not stored: it
+  is a sent quote past Valid until in South Africa. The list filter treats it
+  as its own status (All, Draft, Sent, Expired, Accepted, Declined), so Sent
+  means sent and not expired.
+- Only drafts can be deleted. `delete_workspace_quote` raises `Quote is locked`
+  (22023) for any other status and the delete policy has the same rule. The
+  editor disables **Delete quote** until the quote is moved back to draft.
 - `workspace_quote_clients`: saved clients per workspace, unique by name in any
   case, editable by every member.
 
@@ -80,6 +91,16 @@ title. In the editor, the quote's bid can be linked, changed or unlinked.
   lands as close as rounding allows to the amount typed.
 - **New revision**: for a quote already sent; the original stays as it was.
 
+## Lines on a phone
+
+Below the `md` breakpoint the line grid would need sideways scrolling, so each
+line shows as one row instead: item, quantity × unit price, amount and the Low
+margin flag. Tapping a row opens a drawer with that line's fields in one column
+and Move up, Move down, Duplicate line and Delete line. Edits save automatically,
+the same as the grid. **Add line** opens the new line's drawer on a
+phone. A quote that is not a draft opens the drawer read-only. From `md` up the
+grid is unchanged (`src/components/quotes/quote-lines.tsx`).
+
 ## Autosave
 
 The editor compares lines in one canonical shape (`src/lib/quotes/lines.ts`).
@@ -95,3 +116,18 @@ Download PDF) from `customerQuote()`, which carries only customer-facing fields:
 cost, markup, supplier and margin cannot reach it. The layout follows the
 existing Unilogic quote and embeds Public Sans (SIL OFL, `public/fonts/quote`).
 No Worker CPU is used for PDFs.
+
+Lines are numbered (`#` column) on the PDF and the preview. With VAT on, the
+last totals row reads **Total incl. VAT**. With VAT off, it reads **Total**;
+a business that isn't VAT registered also gets a muted **Not registered for
+VAT** line under it (`vatNote`).
+
+## Readiness check
+
+Before **Download PDF** and **Mark as sent**, `quoteReadiness()`
+(`src/lib/quotes/readiness.ts`) lists blockers (client name, a priced line,
+named lines, valid until after the quote date) and warnings. Warnings never
+block. Among them: VAT added without a VAT number, VAT off for a VAT-registered
+business (`vat-off`), low margins, lines without a cost, a missing client email
+(not shown before a PDF), a client email that fails a simple name@domain.tld
+check (`email-format`, which also marks the field red), and a past Valid until.

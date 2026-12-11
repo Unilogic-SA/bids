@@ -2,6 +2,7 @@
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { IconPlus } from "@tabler/icons-react"
+import { posthog } from "@/lib/posthog"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -51,12 +52,13 @@ export function BidQuotes({
     setCreating(true)
     if (!(await prepare().catch(() => false))) {
       setCreating(false)
-      return void toast.error("Save the bid's checklist first, then create the quote.")
+      return void toast.error("A to-do couldn’t be saved. Review the to-dos, then create the quote.")
     }
     const result = await createQuote(companyId, null, bidId).catch(() => ({ ok: false as const, message: "The quote could not be created. Try again." }))
     setCreating(false)
     if (!result.ok) return void toast.error(result.message)
     const created = result.quote
+    posthog.capture("quote_created", { source: "bid" })
     setQuotes((current) => [{ id: created.id, number: created.number, revision: created.revision, status: created.status, issue_date: created.issue_date, valid_until: created.valid_until, total_cents: created.total_cents }, ...(Array.isArray(current) ? current : [])])
     navigate(`/workspace/quotes/${result.quote.id}`)
   }

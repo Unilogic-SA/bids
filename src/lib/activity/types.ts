@@ -1,8 +1,12 @@
-export type ActivityKind = "deadline" | "cancelled" | "closing" | "briefing"
+export type ActivityKind = "deadline" | "cancelled" | "closing" | "briefing" | "todo_assigned" | "todo_due"
 export type ActivityReason = {
   key: string
   kind: ActivityKind
-  payload: { previous?: string; current?: string; status?: string; closingAt?: string; passed?: boolean; briefingAt?: string }
+  payload: {
+    previous?: string; current?: string; status?: string; closingAt?: string; passed?: boolean; briefingAt?: string
+    /** To-do reasons: the to-do, its due date (YYYY-MM-DD) and who assigned it, when known. */
+    todoId?: string; label?: string; dueOn?: string | null; by?: string | null; overdue?: boolean
+  }
   unread: boolean
   detectedAt: string
   snoozedUntil: string | null
@@ -26,10 +30,12 @@ export type ActivityPreferences = {
   reminders: boolean
   /** Compulsory briefing reminders. */
   briefings: boolean
+  /** To-dos assigned to me by someone else, and my to-dos that are due. */
+  todos: boolean
   /** How far ahead closing and briefing reminders appear. */
   leadHours: LeadHours
 }
-export const DEFAULT_PREFERENCES: ActivityPreferences = { changes: true, cancellations: true, reminders: true, briefings: true, leadHours: 24 }
+export const DEFAULT_PREFERENCES: ActivityPreferences = { changes: true, cancellations: true, reminders: true, briefings: true, todos: true, leadHours: 24 }
 export type ActivityPage = {
   items: ActivityItem[]
   total: number
@@ -76,8 +82,33 @@ export function ago(value: string, now = Date.now()) {
   return `${Math.floor(minutes / 1440)}d`
 }
 
+const DAY = new Intl.DateTimeFormat("en-ZA", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
+/** "Mon 14 Dec" for a YYYY-MM-DD due date. */
+function day(value?: string | null) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "a date not supplied"
+  return DAY.format(new Date(value + "T00:00:00Z"))
+}
+
 export function activityMessage(reason: ActivityReason, now = Date.now()): ActivityMessage {
   const p = reason.payload
+  const label = p.label?.trim() || "a to-do"
+  if (reason.kind === "todo_assigned") return {
+    title: `${p.by?.trim() || "Someone"} assigned you: ${label}`,
+    detail: p.dueOn ? `Due ${day(p.dueOn)}.` : "No due date yet.",
+    action: "Open bid",
+    tone: "muted",
+  }
+  if (reason.kind === "todo_due") return p.overdue ? {
+    title: `Overdue: ${label}`,
+    detail: `Was due ${day(p.dueOn)}. Tick it off or change the date.`,
+    action: "Open my to-dos",
+    tone: "warning",
+  } : {
+    title: `Due today: ${label}`,
+    detail: "Tick it off when it’s done.",
+    action: "Open my to-dos",
+    tone: "warning",
+  }
   if (reason.kind === "cancelled") return {
     title: p.status === "withdrawn" ? "Tender withdrawn" : "Tender cancelled",
     detail: "The buyer reports this tender is no longer going ahead. Stop work or archive the bid.",
@@ -113,6 +144,10 @@ export function activityMessage(reason: ActivityReason, now = Date.now()): Activ
 }
 export function activityBidHref(bidId: string) {
   return "/workspace?bid=" + encodeURIComponent(bidId)
+}
+/** Where tapping a bell row goes: My to-dos when its lead reason is a due to-do, otherwise the bid. */
+export function activityHref(item: Pick<ActivityItem, "bidId" | "reasons">) {
+  return item.reasons[0]?.kind === "todo_due" ? "/workspace?tab=todos" : activityBidHref(item.bidId)
 }
 export function leadLabel(hours: LeadHours) {
   return hours === 24 ? "1 day before" : hours === 72 ? "3 days before" : "1 week before"

@@ -14,7 +14,9 @@ import {
   IconChevronLeft,
   IconChevronRight,
   IconClock,
+  IconListCheck,
   IconSettings,
+  IconUserPlus,
   IconX,
 } from "@tabler/icons-react"
 import { useAccount } from "@/components/account/account-provider"
@@ -31,7 +33,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 import {
   ACTIVITY_CHANGED_EVENT,
-  activityBidHref,
+  activityHref,
   activityMessage,
   ago,
   type ActivityAction,
@@ -220,13 +222,13 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
     const current = workspace.accountGuard()
     try {
       if (!(await workspace.prepareToLeave())) {
-        setFailure({ page, message: "Your checklist could not be saved. Retry saving it before opening another bid." })
+        setFailure({ page, message: "Your to-dos could not be saved. Retry saving them before opening another bid." })
         return
       }
       if (item.unread) await update(item, "read")
       if (!alive.current || !current()) return
       onOpenChange(false)
-      router.push(activityBidHref(item.bidId))
+      router.push(activityHref(item))
     } catch {
       if (alive.current) setFailure({ page, message: "This bid could not be opened. Please retry." })
     } finally {
@@ -426,8 +428,13 @@ function KindIcon({ reason, tone }: { reason: ActivityReason; tone: ActivityTone
   if (reason.kind === "cancelled") return <IconBan {...props} />
   if (reason.kind === "briefing") return <IconCalendar {...props} />
   if (reason.kind === "closing") return <IconClock {...props} />
+  if (reason.kind === "todo_assigned") return <IconUserPlus {...props} />
+  if (reason.kind === "todo_due") return <IconListCheck {...props} />
   return tone === "warning" ? <IconAlertTriangle {...props} /> : <IconCalendarRepeat {...props} />
 }
+
+/** Extra reasons listed under the lead one before the rest are counted. */
+const ALSO_LIMIT = 3
 
 /**
  * One bid, however many things happened to it. The lead reason sets the icon
@@ -474,12 +481,17 @@ function Row({
             {subject}
           </span>
           <span className="text-xs leading-relaxed text-muted-foreground">{message.detail}</span>
-          {rest.map((reason) => (
-            <span key={reason.key} className="text-xs leading-relaxed text-muted-foreground">
+          {rest.slice(0, ALSO_LIMIT).map((reason) => (
+            <span key={reason.key} className="text-xs leading-relaxed break-words text-muted-foreground">
               <span className="font-medium text-foreground/80">Also: </span>
               {activityMessage(reason).title}
             </span>
           ))}
+          {rest.length > ALSO_LIMIT ? (
+            <span className="text-xs leading-relaxed text-muted-foreground">
+              {rest.length - ALSO_LIMIT === 1 ? "1 more on this bid" : `${rest.length - ALSO_LIMIT} more on this bid`}
+            </span>
+          ) : null}
           <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary dark:text-chart-1">
             {pending ? <Spinner className="size-3" /> : null}
             {message.action}

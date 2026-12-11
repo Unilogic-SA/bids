@@ -120,9 +120,13 @@ function formatIsoDate(value: string) {
 }
 import { getSastDateKey } from "@/lib/sast-date"
 
-/** Indexation defaults are explicit on every public page; previews stay excluded. */
+/**
+ * Indexation defaults are explicit on every public page. Previews are excluded
+ * by the Worker entry, which marks every workers.dev response noindex
+ * (src/lib/preview-noindex.ts): the bundle cannot know it is a Preview.
+ */
 export function publicRobots(index = true) {
-  const allow = index && process.env.VERCEL_ENV !== "preview"
+  const allow = index
   return {
     index: allow,
     follow: true,

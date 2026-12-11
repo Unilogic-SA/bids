@@ -1,3 +1,4 @@
+import { posthog } from "@/lib/posthog"
 import { currentCampaign, isMeasurementPage, trackGoogleEvent } from "@/lib/google-analytics"
 
 export type UmamiEventData = Record<
@@ -27,5 +28,6 @@ export function trackUmamiEvent(
 
   const campaign = isMeasurementPage(window.location.pathname) ? currentCampaign() : {}
   window.umami?.track(eventName, { ...data, ...campaign })
+  if (posthog.loaded) posthog.capture(eventName, { ...data, ...campaign })
   trackGoogleEvent(eventName, data)
 }

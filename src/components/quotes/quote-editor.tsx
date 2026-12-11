@@ -9,7 +9,6 @@ import {
   IconArrowRight,
   IconChevronDown,
   IconClipboardList,
-  IconClipboardText,
   IconCopy,
   IconDots,
   IconDownload,
@@ -25,6 +24,7 @@ import {
   IconTrash,
   IconVersions
 } from "@tabler/icons-react"
+import { posthog } from "@/lib/posthog"
 import { toast } from "sonner"
 import { useOpenSettings } from "@/components/app-shell/settings-context"
 import { useQuoteSettingsEvent } from "./quote-settings-events"
@@ -43,6 +43,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -62,8 +63,8 @@ import { STAGE_LABELS } from "@/lib/workspace/types"
 import { canonicalLine, sameValue } from "@/lib/quotes/lines"
 import { customerQuote } from "@/lib/quotes/pdf"
 import { formatPercent, formatRands, isLowMargin, parsePercent, priceLine, quoteTotals, type PricingRules } from "@/lib/quotes/pricing"
-import { formatQuoteDate, isExpired, quoteBreakdown, quoteFileName, quoteLabel } from "@/lib/quotes/presentation"
-import { quoteReadiness } from "@/lib/quotes/readiness"
+import { formatQuoteDate, isExpired, quoteFileName, quoteLabel } from "@/lib/quotes/presentation"
+import { looksLikeEmail, quoteReadiness } from "@/lib/quotes/readiness"
 import { quoteExpiry } from "@/lib/quotes/expiry"
 import {
   QUOTE_STATUS_LABELS,
@@ -79,7 +80,7 @@ import {
 } from "@/lib/quotes/types"
 import { cn } from "@/lib/utils"
 import { BidLink, ClientPicker, PasteLines, TargetTotal } from "./quote-editor-parts"
-import { QuoteLines } from "./quote-lines"
+import { QuoteLines, READ_ONLY } from "./quote-lines"
 import { QuotePreview } from "./quote-preview"
 import { ReadinessDialog, type ReadinessIntent } from "./quote-readiness"
 import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
@@ -335,15 +336,6 @@ function QuoteEditor({
     }
   }
 
-  const copyBreakdown = async () => {
-    try {
-      await navigator.clipboard.writeText(quoteBreakdown(draft, profile.markup_tiers))
-      toast.success("Breakdown copied")
-    } catch {
-      toast.error("The breakdown could not be copied.")
-    }
-  }
-
   const duplicate = async () => {
     if (busy) return
     setBusy("duplicate")
@@ -358,6 +350,7 @@ function QuoteEditor({
       toast.error(result.message)
       return
     }
+    posthog.capture("quote_created", { source: "duplicate" })
     toast.success(`Quote ${result.quote.number} created`)
     router.push(`/workspace/quotes/${result.quote.id}`)
   }
@@ -376,6 +369,7 @@ function QuoteEditor({
       toast.error(result.message)
       return
     }
+    posthog.capture("quote_revised", { revision: result.quote.revision })
     toast.success(`Quote ${quoteLabel(result.quote)} created as a draft`)
     router.push(`/workspace/quotes/${result.quote.id}`)
   }
@@ -405,6 +399,7 @@ function QuoteEditor({
       return
     }
     setConfirmDelete(false)
+    posthog.capture("quote_deleted", { status: saved.status })
     toast.success(`Quote ${quoteLabel(saved)} deleted`)
     router.push("/workspace/quotes")
   }
@@ -446,6 +441,7 @@ function QuoteEditor({
       return void toast.error(result && !result.ok ? result.message : "The bid could not be updated. Try again.")
     }
     setBid({ ...bid, stage: result.bid.stage, outcome: result.bid.outcome, version: result.bid.version })
+    posthog.capture("bid_stage_changed", { stage: result.bid.stage, outcome: result.bid.outcome, source: "quote" })
     toast.success(bidStep === "won" ? "Bid recorded as won" : "Bid marked as submitted", {
       action: { label: "Open bid", onClick: () => void go(`/workspace?bid=${bid.id}`) }
     })
@@ -455,7 +451,10 @@ function QuoteEditor({
     const done = await commitStatus("sent")
     setBusy(null)
     setCheck(null)
-    if (done) toast.success(`Quote ${quoteLabel(draft)} marked as sent`)
+    if (done) {
+      posthog.capture("quote_status_changed", { status: "sent", total_cents: draft.total_cents })
+      toast.success(`Quote ${quoteLabel(draft)} marked as sent`)
+    }
   }
 
   /** Every status change goes through here, so sending is always checked. */
@@ -464,6 +463,7 @@ function QuoteEditor({
     if (next === "sent" && draft.status === "draft") return setCheck("send")
     if (next === "draft") return setConfirmDraft(true)
     change("status", next)
+    posthog.capture("quote_status_changed", { status: next, total_cents: draft.total_cents })
     toast.success(`Quote ${quoteLabel(draft)} marked as ${QUOTE_STATUS_LABELS[next].toLowerCase()}`)
   }
 
@@ -551,10 +551,6 @@ function QuoteEditor({
                   <IconCopy />
                   Duplicate as a new quote
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={copyBreakdown}>
-                  <IconClipboardText />
-                  Copy cost breakdown
-                </DropdownMenuItem>
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>
                     <IconProgress />
@@ -569,10 +565,14 @@ function QuoteEditor({
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}>
+                {/* What the client received stays: only drafts can be deleted. */}
+                <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)} disabled={draft.status !== "draft"}>
                   <IconTrash />
                   Delete quote
                 </DropdownMenuItem>
+                {draft.status !== "draft" ? (
+                  <DropdownMenuLabel className="pt-0 text-xs font-normal text-muted-foreground">Move back to draft to delete.</DropdownMenuLabel>
+                ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -683,7 +683,15 @@ function QuoteEditor({
                   </div>
                   <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-email">Client email</Label>
-                    <Input id="client-email" type="email" value={draft.client_email} maxLength={254} onChange={(event) => change("client_email", event.target.value)} className="h-10 sm:h-8" />
+                    <Input
+                      id="client-email"
+                      type="email"
+                      value={draft.client_email}
+                      maxLength={254}
+                      aria-invalid={draft.client_email.trim() !== "" && !looksLikeEmail(draft.client_email) ? true : undefined}
+                      onChange={(event) => change("client_email", event.target.value)}
+                      className="h-10 sm:h-8"
+                    />
                   </div>
                   <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-address">Client address</Label>
@@ -733,9 +741,8 @@ function QuoteEditor({
                     />
                   )}
                 </div>
-                <fieldset disabled={locked} className={READ_ONLY}>
-                  <QuoteLines lines={draft.lines} rules={rules} lowMarginPercent={profile.low_margin_percent} readOnly={locked} onChange={(lines) => change("lines", lines)} />
-                </fieldset>
+                {/* QuoteLines disables its own inputs when locked: a phone row must still open read-only. */}
+                <QuoteLines lines={draft.lines} rules={rules} lowMarginPercent={profile.low_margin_percent} readOnly={locked} onChange={(lines) => change("lines", lines)} />
               </section>
 
               <section className="space-y-2" aria-labelledby="quote-notes">
@@ -878,7 +885,6 @@ function QuoteEditor({
 }
 
 /** Keeps locked fields readable: disabled, but not faded. */
-const READ_ONLY = "m-0 min-w-0 border-0 p-0 [&_:is(input,textarea):disabled]:cursor-default [&_:is(input,textarea):disabled]:bg-transparent [&_:is(input,textarea):disabled]:opacity-100"
 
 /** The next step for a sent quote: record what the client decided. */
 function OutcomeMenu({ onPick, disabled, className }: { onPick: (status: QuoteStatus) => void; disabled: boolean; className?: string }) {

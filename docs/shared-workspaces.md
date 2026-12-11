@@ -61,8 +61,14 @@ Never log invitation request bodies, tokens, cookies or provider credentials.
 
 The visible workspace refreshes on focus, visibility return and every 30 seconds
 while online. One provider coordinates refreshes; unchanged scopes keep selected
-bids, scrolling and checklist drafts. Version conflicts retain the local draft and
-require review before retrying. Workspace changes flush checklists and drain
+bids, scrolling and to-do names being typed. Bid version conflicts retain the
+local draft and require review before retrying. To-dos are rows in
+`workspace_bid_todos` that save one at a time, so members editing different
+to-dos never conflict; a failed to-do save is undone and explained inline.
+An assignee must be a current verified member of the to-do's workspace; the
+database checks this on every change, and removing a member clears their
+assignments in that workspace while keeping the to-dos.
+Workspace changes save typed to-do names, wait for to-do saves and drain
 in-flight batches; failure keeps the current workspace open. Generation checks
 ignore late responses after identity/scope changes. Removal denies subsequent
 reads/writes using live membership RLS and refreshes the account fallback.

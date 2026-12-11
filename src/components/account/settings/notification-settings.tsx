@@ -16,7 +16,7 @@ const FORM = "settings-notifications-form"
 type Toggle = Exclude<keyof ActivityPreferences, "leadHours">
 
 const same = (a: ActivityPreferences, b: ActivityPreferences) =>
-  a.changes === b.changes && a.cancellations === b.cancellations && a.reminders === b.reminders && a.briefings === b.briefings && a.leadHours === b.leadHours
+  a.changes === b.changes && a.cancellations === b.cancellations && a.reminders === b.reminders && a.briefings === b.briefings && a.todos === b.todos && a.leadHours === b.leadHours
 
 /**
  * Personal notification preferences for the open workspace. Every category is
@@ -160,7 +160,7 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
           >
             <FieldGroup className="gap-5">
               {row("reminders", "Closing deadlines", "Before submissions close, and once more if the closing time passes before you record a submission.")}
-              {row("briefings", "Compulsory briefings", "Before a compulsory briefing. Clears when it’s ticked off the bid checklist.")}
+              {row("briefings", "Compulsory briefings", "Before a compulsory briefing. Clears when it’s marked attended on the bid.")}
               <Field orientation="horizontal" className="gap-6" data-disabled={!draft.reminders && !draft.briefings}>
                 <FieldContent>
                   <FieldLabel htmlFor="notify-lead" className="text-sm font-medium">
@@ -185,6 +185,16 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
                   </SelectContent>
                 </Select>
               </Field>
+            </FieldGroup>
+          </SettingsSection>
+
+          <SettingsSection
+            title="To-dos"
+            description="Only your own to-dos on bids that are still open."
+            labelledBy="settings-notify-todos"
+          >
+            <FieldGroup className="gap-5">
+              {row("todos", "To-dos assigned to me and due", "When someone else assigns you a to-do, and from the day one of your to-dos is due until you tick it off.")}
             </FieldGroup>
           </SettingsSection>
 

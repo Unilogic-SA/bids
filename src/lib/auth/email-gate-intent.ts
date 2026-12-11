@@ -1,3 +1,4 @@
+import { findService, servicePath } from "../services/catalogue"
 import { getSafePublicNextPath } from "./redirects"
 
 /**
@@ -8,6 +9,8 @@ import { getSafePublicNextPath } from "./redirects"
 export type EmailGateIntent =
   | { kind: "save" | "calendar"; ocid: string }
   | { kind: "sign-in"; next: string }
+  /** Requesting a service: only the slug is stored. What the visitor typed stays in memory. */
+  | { kind: "service"; slug: string }
 export type StoredEmailGateIntent = EmailGateIntent & { at: number }
 
 export const EMAIL_GATE_INTENT_KEY = "openbids:email-gate-intent:v1"
@@ -18,7 +21,9 @@ const OCID = /^[A-Za-z0-9_-]{1,200}$/
 type IntentStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">
 
 export function intentNext(intent: EmailGateIntent) {
-  return intent.kind === "sign-in" ? getSafePublicNextPath(intent.next) : `/tenders/${intent.ocid}`
+  if (intent.kind === "sign-in") return getSafePublicNextPath(intent.next)
+  if (intent.kind === "service") return servicePath(intent.slug)
+  return `/tenders/${intent.ocid}`
 }
 
 export function parseEmailGateIntent(value: unknown, now = Date.now()): StoredEmailGateIntent | null {
@@ -29,6 +34,8 @@ export function parseEmailGateIntent(value: unknown, now = Date.now()): StoredEm
     return { kind: candidate.kind, ocid: candidate.ocid, at: candidate.at }
   if (candidate.kind === "sign-in" && typeof candidate.next === "string")
     return { kind: "sign-in", next: getSafePublicNextPath(candidate.next), at: candidate.at }
+  if (candidate.kind === "service" && typeof candidate.slug === "string" && findService(candidate.slug))
+    return { kind: "service", slug: candidate.slug, at: candidate.at }
   return null
 }
 

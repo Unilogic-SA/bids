@@ -43,7 +43,7 @@ export function NavMain({
               className="group-data-[collapsible=icon]:opacity-0"
               variant="outline"
             >
-              <Link href="#operations-data" aria-label="View operations data">
+              <Link href="/admin#operations-data" aria-label="View operations data">
                 <IconListDetails />
               </Link>
             </Button>
