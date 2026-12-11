@@ -93,7 +93,7 @@ export async function BuyerPage(props: BuyerPageProps) {
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
       <header className="border-b">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
           <SeoBreadcrumbs
             items={[
               { name: "Discover", path: "/" },
@@ -110,7 +110,7 @@ export async function BuyerPage(props: BuyerPageProps) {
           </div>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-6 md:px-6 md:py-8">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-6 md:px-6 md:py-8">
         {listing.items.length ? (
           <TenderResultList label={`Open ${buyer.name} tenders`}>
             {listing.items.map((tender, index) => (

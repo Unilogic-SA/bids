@@ -8,7 +8,7 @@ export default function TenderLoading() {
         Loading tender details…
       </span>
       <div className="border-b">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:py-6 md:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:py-6 md:px-6">
           <div className="flex items-center justify-between gap-2">
             <Skeleton className="h-8 w-20" />
             <div className="flex gap-2">
@@ -29,7 +29,7 @@ export default function TenderLoading() {
           </div>
         </div>
       </div>
-      <div className="mx-auto grid max-w-6xl gap-4 px-4 py-5 md:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
+      <div className="mx-auto grid max-w-7xl gap-4 px-4 py-5 md:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
         <Skeleton className="h-8 w-32 lg:hidden" />
         <div className="flex flex-col gap-5 lg:col-start-1 lg:row-start-1">
           {Array.from({ length: 4 }, (_, index) => (
