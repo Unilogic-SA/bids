@@ -1,0 +1,78 @@
+{
+  "slug": "tax-compliance-status-pin",
+  "title": "How to get a SARS tax compliance status (TCS) PIN",
+  "description": "Request a tax compliance status PIN on SARS eFiling so government buyers can check that your tax affairs are in order.",
+  "answer": "A tax compliance status (TCS) PIN lets a government buyer check your tax status with SARS without seeing anything else about your tax affairs. You request it yourself on eFiling or the SARS Online Query Service by asking for a “Good standing” status. SARS issues the PIN once it approves the request, and the buyer sees your status as it is on the day they check.",
+  "published": "2026-12-11",
+  "updated": "2026-12-11",
+  "checked": "2026-12-11",
+  "serviceSlug": "tax-compliance-pin",
+  "sections": [
+    {
+      "title": "What you need",
+      "steps": [
+        "An eFiling profile for the business, or access to the SARS Online Query Service.",
+        "All tax returns submitted.",
+        "No outstanding tax debt, or an approved payment arrangement with SARS.",
+        "Your registration details at SARS up to date."
+      ]
+    },
+    {
+      "title": "How to request the PIN",
+      "steps": [
+        "Log in to eFiling and open My Compliance Profile.",
+        "Check the status for registration, submission of returns and debt. Green means compliant and red means not compliant.",
+        "Fix anything shown in red first (see below).",
+        "Choose Tax Compliance Status Request and select Good standing.",
+        "Choose how many months the PIN should stay valid, then submit the request.",
+        "Once SARS approves it, get the PIN by SMS, on your TCS request dashboard or on the TCS result letter.",
+        "Give the PIN to the buyer, usually on SBD 1 next to your CSD supplier number."
+      ],
+      "paragraphs": [
+        "Each request gets its own PIN. You can cancel a PIN while it is approved, and a buyer can’t check your status with a cancelled PIN."
+      ]
+    },
+    {
+      "title": "If your status is not compliant",
+      "paragraphs": [
+        "Submit any outstanding returns, pay what you owe or ask for a payment arrangement on eFiling. SARS won’t agree a payment arrangement while returns are outstanding. Fix my Account is available for VAT and PAYE. Registration details can’t be updated on eFiling, so you visit a SARS branch for those.",
+        "If you think a red status is wrong and you can’t fix it yourself, use Challenge Status on your compliance profile."
+      ]
+    },
+    {
+      "title": "What it costs",
+      "paragraphs": [
+        "SARS doesn’t list a fee for requesting your tax compliance status, and you can do it yourself on eFiling."
+      ]
+    },
+    {
+      "title": "How long it takes",
+      "paragraphs": [
+        "SARS issues the PIN when it approves the request. Its guidance gives no fixed time for approval, so request the PIN well before a tender closes, especially if your profile shows anything in red."
+      ]
+    },
+    {
+      "title": "Common mistakes",
+      "steps": [
+        "Requesting the PIN at the last minute and finding a missing return on the compliance profile.",
+        "Treating the PIN as a once-off check. The buyer sees your status on the day they look, so a return that falls overdue later can make you non-compliant during the evaluation.",
+        "Choosing a short validity period for a tender with a long evaluation.",
+        "Forgetting that each joint venture partner and subcontractor needs its own proof of tax compliance."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "How to request your Tax Compliance Status (SARS)",
+      "url": "https://www.sars.gov.za/individuals/manage-your-tax-compliance-status/how-to-request-your-tax-compliance-status/"
+    },
+    {
+      "title": "Guide to the Tax Compliance Status functionality on eFiling (SARS)",
+      "url": "https://www.sars.gov.za/guide-to-the-tax-compliance-status-functionality-on-efiling/"
+    }
+  ],
+  "related": [
+    "csd-registration",
+    "sbd-forms"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "slug": "closing-dates-and-briefings",
+  "title": "Track tender closing dates and briefings",
+  "description": "Plan around public tender deadlines and compulsory briefings, check amendments and use calendar reminders alongside your bid checklist.",
+  "published": "2026-10-21",
+  "updated": "2026-10-21",
+  "sections": [
+    {
+      "title": "Record the exact date and time",
+      "paragraphs": [
+        "OpenBids presents tender times in South African Standard Time (SAST). Record the absolute date and time from the official notice rather than relying only on a relative label such as ‘tomorrow’. Leave time for the buyer’s submission process."
+      ]
+    },
+    {
+      "title": "Check briefings before committing time",
+      "paragraphs": [
+        "A briefing can have a different venue and an earlier deadline than the bid itself. Check whether attendance is compulsory, how to register if required, and whether an online link or physical address has been supplied. Missing information is not proof that no briefing applies."
+      ]
+    },
+    {
+      "title": "Use calendar reminders as a backup",
+      "paragraphs": [
+        "Use the tender’s calendar action to add a closing date to Google Calendar. A briefing option is available when the notice includes a briefing date. Check the created event, its time zone and your reminder settings. A calendar event is not confirmation that the buyer has not changed the deadline."
+      ]
+    },
+    {
+      "title": "Recheck before submission",
+      "steps": [
+        "Reopen the official pack and check for amendments.",
+        "Confirm the final closing time, destination and submission method.",
+        "Leave a margin for uploads, travel or delivery.",
+        "Keep proof of actual submission where the process provides it."
+      ],
+      "paragraphs": [
+        "A saved notice, reminder or preparation stage does not submit a bid. Closed notices remain useful for reference, but should not be treated as open opportunities."
+      ]
+    }
+  ],
+  "related": [
+    "tender-response-checklist",
+    "reading-a-tender-notice"
+  ]
+}

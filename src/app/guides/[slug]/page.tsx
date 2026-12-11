@@ -12,10 +12,9 @@ import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { findService, servicePath } from "@/lib/services/catalogue";
+import { findGuide, GUIDES } from "@/lib/content/guides";
 import {
-  findGuide,
   formatGuideDate,
-  GUIDES,
   guidePath,
   guideReadingMinutes,
 } from "@/lib/tenders/guides";
