@@ -81,6 +81,7 @@ export class TodoList {
   private error: string | null = null
   private edited = false
   private disposed = false
+  private revision = 0
   private snapshot: TodoSnapshot
   constructor(
     private api: TodoApi,
@@ -98,9 +99,13 @@ export class TodoList {
     }
   }
   getSnapshot = () => this.snapshot
-  /** Replaces the list with a fresh read, unless a change is in progress. */
-  load(rows: Todo[]) {
-    if (this.pending.length || this.drafts.size) return false
+  /** Marks the start of a read; pass it to load so an older read can't undo a newer save. */
+  readToken() {
+    return this.revision
+  }
+  /** Replaces the list with a fresh read, unless a change is in progress or happened since the read began. */
+  load(rows: Todo[], token = this.revision) {
+    if (this.pending.length || this.drafts.size || token !== this.revision) return false
     this.confirmed = order(rows)
     this.emit()
     return true
@@ -154,6 +159,7 @@ export class TodoList {
   private run(op: Op) {
     if (this.disposed) return
     this.pending.push(op)
+    this.revision++
     this.error = null
     this.edited = true
     this.emit()

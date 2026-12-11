@@ -116,6 +116,19 @@ test("a fresh read waits until nothing is saving, and a removed to-do disappears
   assert.deepEqual(labels(list), ["Early", "Theirs"])
 })
 
+test("a read that began before a save can't undo it", async () => {
+  const { api, calls } = server()
+  const list = new TodoList(api, BID, [row("a", "First", 0)], ids)
+  const token = list.readToken()
+  list.setDone("a", true)
+  await tick()
+  calls[0].resolve({ ok: true, todo: row("a", "First", 0, true) })
+  await list.settle()
+  assert.equal(list.load([row("a", "First", 0)], token), false)
+  assert.equal(list.getSnapshot().items[0].completed_at !== null, true)
+  assert.equal(list.load([row("a", "First", 0, true)], list.readToken()), true)
+})
+
 test("the 50th to-do is the last one the list accepts", () => {
   const { api } = server()
   const list = new TodoList(api, BID, Array.from({ length: 49 }, (_, i) => row(`r${i}`, `Item ${i}`, i)), ids)
