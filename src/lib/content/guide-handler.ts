@@ -35,6 +35,7 @@ export function serializeGuide(guide: Guide) {
       key === "sections"
         ? guide.sections.map((section) => ({
             title: section.title,
+            ...(section.image ? { image: { src: section.image.src, alt: section.image.alt, width: section.image.width, height: section.image.height } } : {}),
             ...(section.paragraphs ? { paragraphs: section.paragraphs } : {}),
             ...(section.steps ? { steps: section.steps } : {}),
           }))

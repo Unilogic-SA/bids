@@ -21,11 +21,14 @@ export function GuideArticle({
   related,
   url,
   preview = false,
+  imageSrc = (src) => src,
 }: {
   guide: Guide;
   related: Guide[];
   url: string;
   preview?: boolean;
+  /** Where to load a section image from; the preview shows unpublished uploads from their bytes. */
+  imageSrc?: (src: string) => string;
 }) {
   const path = guidePath(guide.slug);
   // Every guide ends with one blue next step: its matching service, or tenders.
@@ -69,6 +72,19 @@ export function GuideArticle({
                 <h2 className="text-xl font-semibold tracking-tight">
                   {section.title}
                 </h2>
+                {section.image ? (
+                  // A plain img with its own size, so nothing shifts as it loads.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={imageSrc(section.image.src)}
+                    alt={section.image.alt}
+                    width={section.image.width}
+                    height={section.image.height}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-auto w-full rounded-lg border"
+                  />
+                ) : null}
                 {section.paragraphs?.map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}

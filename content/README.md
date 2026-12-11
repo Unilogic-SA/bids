@@ -19,3 +19,5 @@ deploy then puts them live.
   The test `src/lib/content/schema.test.ts` checks this in Quality.
 - The repository is public. Drafts stay in Supabase until they are published,
   and commit messages never contain names or email addresses.
+
+`media.json` lists every image a guide can show: its address under `/media/guides/`, the description read out to people who can't see it, and its width and height. The images themselves are WebP files in `public/media/guides/<guide>/`. Images are uploaded and removed from `/admin/content/images` and a guide's sections, so don't add or delete files here by hand: a test checks that `media.json` and the files match.

@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { mediaEntrySchema } from "./media"
+
 /** Lowercase words joined by hyphens: the guide's URL is /guides/<slug>. */
 export const GUIDE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 export const GUIDE_FILE = /^content\/guides\/([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/
@@ -30,6 +32,8 @@ export const GUIDE_LIMITS = {
 
 export const guideSectionSchema = z.strictObject({
   title: plainText(GUIDE_LIMITS.sectionTitle),
+  /** An image published from admin, shown under the heading. */
+  image: mediaEntrySchema.optional(),
   paragraphs: z.array(plainText(GUIDE_LIMITS.paragraph)).max(20).optional(),
   steps: z.array(plainText(GUIDE_LIMITS.step)).max(30).optional(),
 })

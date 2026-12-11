@@ -9,6 +9,7 @@ import { guideFromForm, slugProblem, type GuideForm } from "./guide-form"
 import { johannesburgDate, parseGuideDraftValue, sameGuide, type GuideDraftValue } from "./guide-handler"
 import type { Guide } from "./guide-schema"
 import { GUIDES } from "./guides"
+import { loadImageDrafts, usableImageSrcs } from "./image-drafts"
 
 export type GuideDraftState = { value: GuideDraftValue; publishing: boolean; updatedAt: string }
 
@@ -68,7 +69,10 @@ export async function saveGuideDraft(
 
   const base = live ?? null
   const today = johannesburgDate(new Date())
+  const images = await loadImageDrafts(service)
+  if (images.failed) throw new Error("read image drafts failed")
   const known = {
+    images: usableImageSrcs(images.drafts),
     guides: new Set([...GUIDES.map((guide) => guide.slug), ...[...drafts].filter(([, draft]) => draft.value.guide).map(([slug]) => slug)]),
     services: new Set(SERVICES.map((service) => service.slug)),
   }
