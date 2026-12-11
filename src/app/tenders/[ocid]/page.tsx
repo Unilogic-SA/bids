@@ -50,8 +50,14 @@ import { formatClosingUrgency, normalizeTenderTitle } from "@/lib/tenders/presen
 import { formatTenderLocation } from "@/lib/tenders/location"
 import { isElapsedTenderTimestamp } from "@/lib/tenders/calendar"
 
+// Each block of a tender page is a white card with a header bar, as in Preline.
+const DETAIL_CARD =
+  "flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border bg-card pb-4 shadow-2xs *:px-4 md:pb-5 md:*:px-5"
+const DETAIL_CARD_HEADER = "border-b py-3 text-base font-semibold"
+
 // Cached and refreshed in the background every 15 minutes (ISR), instead of
 // rendering on every request. Pages are generated on first request, not at build.
+
 export const revalidate = 900
 
 export function generateStaticParams() {
@@ -176,7 +182,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
-      <header className="border-b bg-background">
+      <header className="border-b bg-card">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:py-6 md:px-6">
           <SeoBreadcrumbs
             listingRoot
@@ -227,10 +233,10 @@ export default async function TenderPage({ params }: TenderPageProps) {
           <a href="#tender-documents">Go to Documents</a>
         </Button>
 
-        <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-1">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
           {about.length ? (
-            <section aria-labelledby="about-heading" className="flex min-w-0 flex-col gap-2">
-              <h2 id="about-heading" className="text-base font-semibold">
+            <section aria-labelledby="about-heading" className={DETAIL_CARD}>
+              <h2 id="about-heading" className={DETAIL_CARD_HEADER}>
                 About this tender
               </h2>
               <p className="max-w-4xl break-words text-sm leading-6">{about.join(" ")}</p>
@@ -256,8 +262,8 @@ export default async function TenderPage({ params }: TenderPageProps) {
           <TenderOverview tender={tender} />
           {location ? (
             <>
-              <section aria-labelledby="delivery-heading" className="flex min-w-0 flex-col gap-2">
-                <h2 id="delivery-heading" className="text-base font-semibold">
+              <section aria-labelledby="delivery-heading" className={DETAIL_CARD}>
+                <h2 id="delivery-heading" className={DETAIL_CARD_HEADER}>
                   Delivery location
                 </h2>
                 <p className="break-words text-sm leading-6">{location}</p>
@@ -503,8 +509,8 @@ function TenderOverview({ tender }: { tender: TenderDetail }) {
   ].filter((fact) => fact !== null)
 
   return (
-    <section aria-labelledby="overview-heading" className="flex min-w-0 flex-col gap-2">
-      <h2 id="overview-heading" className="text-base font-semibold">
+    <section aria-labelledby="overview-heading" className={DETAIL_CARD}>
+      <h2 id="overview-heading" className={DETAIL_CARD_HEADER}>
         Tender details
       </h2>
       {facts.length ? (
@@ -574,8 +580,8 @@ function TenderBriefing({ tender }: { tender: TenderDetail }) {
   }
 
   return (
-    <section className="flex min-w-0 flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
+    <section className={DETAIL_CARD}>
+      <div className={cn(DETAIL_CARD_HEADER, "flex flex-wrap items-center gap-2")}>
         <h2 className="text-base font-semibold">{ended ? "Briefing — ended" : "Briefing"}</h2>
         {tender.compulsory_briefing === false ? (
           <Badge variant="outline">Non-compulsory</Badge>
@@ -592,8 +598,8 @@ function TenderConditions({ items }: { items: TenderConditionItem[] }) {
     items.some((item) => item.value.length > 700 || item.value.split("\n").length > 8)
 
   return (
-    <section className="flex min-w-0 flex-col gap-2">
-      <h2 className="text-base font-semibold">Conditions</h2>
+    <section className={DETAIL_CARD}>
+      <h2 className={DETAIL_CARD_HEADER}>Conditions</h2>
       {isLong ? <TenderConditionsDisclosure items={items} /> : <ConditionItems items={items} />}
     </section>
   )
@@ -621,8 +627,8 @@ function TenderContact({ tender }: { tender: TenderDetail }) {
   const telephoneTarget = getTelephoneTarget(telephone)
 
   return (
-    <section className="flex min-w-0 flex-col gap-2">
-      <h2 className="text-base font-semibold">Contact</h2>
+    <section className={DETAIL_CARD}>
+      <h2 className={DETAIL_CARD_HEADER}>Contact</h2>
       <dl className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
         {person ? <DetailItem label="Contact person" value={person} /> : null}
         {role && !areEquivalent(role, person) ? <DetailItem label="Role" value={role} /> : null}

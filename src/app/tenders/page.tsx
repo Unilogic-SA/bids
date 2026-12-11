@@ -41,7 +41,7 @@ export default function BrowseTenders() {
           />
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="flex max-w-2xl flex-col gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Browse tenders</h1>
+              <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Browse tenders</h1>
               <p className="text-sm leading-6 text-muted-foreground">
                 Choose a province, industry or buyer to see its current public procurement notices.
                 Use Discover for keyword search and more filters.
@@ -53,28 +53,27 @@ export default function BrowseTenders() {
           </div>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-6 md:px-6 md:py-8">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 md:px-6 md:py-8">
         {GROUPS.map((group) => (
           <section
             key={group.id}
             aria-labelledby={`browse-${group.id}`}
-            className="flex flex-col gap-3"
+            className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-2xs"
           >
-            <div className="flex items-center gap-2.5">
-              <span className="flex size-6 items-center justify-center rounded-md bg-primary/10 text-primary dark:bg-primary/30 dark:text-chart-1">
+            <div className="flex items-center gap-2.5 border-b px-4 py-3 md:px-5">
+              <span className="flex size-7 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                 <group.icon aria-hidden="true" className="size-3.5" />
               </span>
-              <h2 id={`browse-${group.id}`} className="text-sm font-semibold">
+              <h2 id={`browse-${group.id}`} className="text-base font-semibold">
                 {group.label}
               </h2>
             </div>
-            <ul className={cn("grid gap-2 sm:grid-cols-2 lg:grid-cols-3", group.compact && "grid-cols-2")}>
+            <ul className={cn("grid gap-1 p-2 sm:grid-cols-2 lg:grid-cols-3", group.compact && "grid-cols-2")}>
               {group.items.map((item) => (
                 <li key={collectionPath(item)}>
                   <Item
                     asChild
-                    variant="outline"
-                    className="group bg-card hover:border-primary/30 [a]:hover:bg-primary/[0.03] dark:hover:border-chart-1/30 dark:[a]:hover:bg-primary/10"
+                    className="group"
                   >
                     <Link href={collectionPath(item)}>
                       <ItemMedia>
@@ -98,7 +97,7 @@ export default function BrowseTenders() {
               ))}
             </ul>
             {group.id === "buyer" ? (
-              <p className="text-sm">
+              <p className="border-t px-4 py-3 text-sm md:px-5">
                 <Link
                   href={BUYERS_INDEX_PATH}
                   className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"

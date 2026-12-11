@@ -110,14 +110,14 @@ export function TenderDocuments({
 
   return (
     <>
-      <Card className="gap-0 shadow-none">
-        <CardHeader>
+      <Card className="gap-0">
+        <CardHeader className="border-b">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-base font-semibold">Documents</h2>
             <Badge variant="secondary">{documents.length}</Badge>
           </div>
           {documents.length > 0 ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {closed
                 ? "This tender has closed. The files stay available for reference."
                 : "Preview the files before preparing your bid."}

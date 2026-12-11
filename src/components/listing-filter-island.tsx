@@ -9,7 +9,6 @@ import { IconAdjustmentsHorizontal, IconChevronDown, IconRotate } from "@tabler/
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import {
   Field,
   FieldGroup,
@@ -55,31 +54,29 @@ type ListingFilterIslandProps = {
 
 export function ListingFilterIsland({ filters, resetHref = "/" }: ListingFilterIslandProps) {
   return (
-    <Card size="sm">
-      <Form
-        action="/"
-        onSubmit={(event) => trackFilterApply("desktop", event.currentTarget)}
-      >
-        <CardContent>
-          <SearchFilterFields filters={filters} idPrefix="desktop" includeSort />
-        </CardContent>
+    // The filter column sits straight on the page, with no card around it.
+    <Form
+      action="/"
+      className="flex flex-col gap-4"
+      onSubmit={(event) => trackFilterApply("desktop", event.currentTarget)}
+    >
+      <SearchFilterFields filters={filters} idPrefix="desktop" includeSort />
 
-        <CardFooter className="mt-4 justify-between gap-2">
-          <Button asChild size="sm" variant="outline">
-            <Link
-              href={resetHref}
-              onClick={() =>
-                trackUmamiEvent("tender_filter_reset", { surface: "desktop" })
-              }
-            >
-              <IconRotate data-icon="inline-start" />
-              Reset
-            </Link>
-          </Button>
-          <ListingSubmitButton size="sm" />
-        </CardFooter>
-      </Form>
-    </Card>
+      <div className="flex items-center justify-between gap-2 border-t pt-4">
+        <Button asChild size="sm" variant="outline">
+          <Link
+            href={resetHref}
+            onClick={() =>
+              trackUmamiEvent("tender_filter_reset", { surface: "desktop" })
+            }
+          >
+            <IconRotate data-icon="inline-start" />
+            Reset
+          </Link>
+        </Button>
+        <ListingSubmitButton size="sm" />
+      </div>
+    </Form>
   )
 }
 
