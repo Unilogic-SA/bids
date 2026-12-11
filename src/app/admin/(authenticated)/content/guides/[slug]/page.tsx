@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { requireAdminSession } from "@/lib/admin/auth"
 import { guideForEdit, loadGuideDrafts } from "@/lib/content/guide-drafts"
 import { formFromGuide } from "@/lib/content/guide-form"
+import { draftImageUrls } from "@/lib/content/image-drafts"
 import { isPublishingConfigured } from "@/lib/content/publish"
 import { guidePath } from "@/lib/tenders/guides"
 import { createServiceRoleClient } from "@/lib/supabase/server"
@@ -23,9 +24,11 @@ export default async function EditGuidePage({ params }: Props) {
   const { slug } = await params
   if (!/^[a-z0-9-]{1,80}$/.test(slug)) notFound()
   await requireAdminSession(`/admin/content/guides/${slug}`)
-  const { drafts, failed } = await loadGuideDrafts(createServiceRoleClient())
+  const service = createServiceRoleClient()
+  const { drafts, failed } = await loadGuideDrafts(service)
   const state = guideForEdit(slug, drafts)
   if (!state) notFound()
+  const previews = await draftImageUrls(service, state.guide.sections.flatMap((section) => (section.image ? [section.image.src] : [])))
   const removing = state.draft !== null && state.draft.value.guide === null
 
   return (
@@ -65,6 +68,7 @@ export default async function EditGuidePage({ params }: Props) {
             canPublish={isPublishingConfigured()}
             guides={guideOptions(drafts)}
             services={SERVICE_OPTIONS}
+          imagePreviews={previews}
           />
         )}
       </div>

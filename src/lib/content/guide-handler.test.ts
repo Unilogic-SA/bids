@@ -94,7 +94,7 @@ test("a guide can't link to one that won't be on the site", () => {
   assert.throws(() => planPublish([draft("c", { guide: guide("c", { related: ["gone"] }), base: null })], [handler], mainWith([guide("a")])), /won't be on the site/)
 })
 
-const known = { guides: new Set(["a", "b"]), services: new Set(["csd-registration"]) }
+const known = { guides: new Set(["a", "b"]), services: new Set(["csd-registration"]), images: new Set<string>() }
 const dates = { published: "2026-10-21", updated: "2026-10-21" }
 
 test("the editor's output passes the guide schema and drops empty rows", () => {
@@ -104,7 +104,7 @@ test("the editor's output passes the guide schema and drops empty rows", () => {
       slug: " New-Guide ",
       title: "  A   new guide ",
       description: "What it covers.",
-      sections: [{ title: "First", paragraphs: ["Text.", "  "], steps: ["", "Do this."] }],
+      sections: [{ title: "First", image: null, paragraphs: ["Text.", "  "], steps: ["", "Do this."] }],
       sources: [{ title: "", url: "" }],
       related: ["a", "a"],
       serviceSlug: "csd-registration",
@@ -125,7 +125,7 @@ test("the editor's output passes the guide schema and drops empty rows", () => {
 
 test("the editor names each problem by its field", () => {
   const result = guideFromForm(
-    { ...EMPTY_GUIDE_FORM, slug: "c", title: "", description: "ok", sections: [{ title: "Empty", paragraphs: [], steps: [] }], sources: [{ title: "Gov", url: "http://x.gov.za" }], related: ["zzz"], serviceSlug: "nope" },
+    { ...EMPTY_GUIDE_FORM, slug: "c", title: "", description: "ok", sections: [{ title: "Empty", image: null, paragraphs: [], steps: [] }], sources: [{ title: "Gov", url: "http://x.gov.za" }], related: ["zzz"], serviceSlug: "nope" },
     dates,
     known
   )
@@ -140,7 +140,7 @@ test("the editor names each problem by its field", () => {
 })
 
 test("every live guide round-trips through the editor unchanged", () => {
-  const all = { guides: new Set(GUIDES.map((g) => g.slug)), services: new Set(GUIDES.flatMap((g) => (g.serviceSlug ? [g.serviceSlug] : []))) }
+  const all = { guides: new Set(GUIDES.map((g) => g.slug)), services: new Set(GUIDES.flatMap((g) => (g.serviceSlug ? [g.serviceSlug] : []))), images: new Set<string>() }
   for (const g of GUIDES) {
     const result = guideFromForm(formFromGuide(g), { published: g.published, updated: g.updated }, all)
     assert.ok(result.ok, g.slug)

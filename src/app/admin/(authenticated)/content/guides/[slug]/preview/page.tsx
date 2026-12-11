@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { requireAdminSession } from "@/lib/admin/auth"
 import { guideForEdit, loadGuideDrafts } from "@/lib/content/guide-drafts"
 import { GUIDES } from "@/lib/content/guides"
+import { draftImageUrls } from "@/lib/content/image-drafts"
 import { absoluteUrl } from "@/lib/seo"
 import { guidePath } from "@/lib/tenders/guides"
 import { createServiceRoleClient } from "@/lib/supabase/server"
@@ -23,10 +24,12 @@ export default async function GuidePreviewPage({ params }: Props) {
   const { slug } = await params
   if (!/^[a-z0-9-]{1,80}$/.test(slug)) notFound()
   await requireAdminSession(`/admin/content/guides/${slug}/preview`)
-  const { drafts } = await loadGuideDrafts(createServiceRoleClient())
+  const service = createServiceRoleClient()
+  const { drafts } = await loadGuideDrafts(service)
   const state = guideForEdit(slug, drafts)
   if (!state) notFound()
   const guide = state.guide
+  const previews = await draftImageUrls(service, guide.sections.flatMap((section) => (section.image ? [section.image.src] : [])))
   const related = guide.related.flatMap((item) => drafts.get(item)?.value.guide ?? GUIDES.find((live) => live.slug === item) ?? [])
 
   return (
@@ -41,7 +44,7 @@ export default async function GuidePreviewPage({ params }: Props) {
           </AlertDescription>
         </Alert>
       </div>
-      <GuideArticle guide={guide} related={related} url={absoluteUrl(guidePath(slug))} preview />
+      <GuideArticle guide={guide} related={related} url={absoluteUrl(guidePath(slug))} preview imageSrc={(src) => previews[src] ?? src} />
     </div>
   )
 }
