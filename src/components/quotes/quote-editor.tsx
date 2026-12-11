@@ -669,17 +669,17 @@ function QuoteEditor({
       ) : null}
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 space-y-8">
+        <div className="min-w-0 space-y-4">
           {preview ? (
             <QuotePreview data={customer} />
           ) : (
             <>
-              <section className="space-y-4" aria-labelledby="quote-details">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 id="quote-details" className="text-sm font-semibold">Client and details</h2>
+              <section className="overflow-hidden rounded-xl border bg-card shadow-2xs" aria-labelledby="quote-details">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 md:px-5">
+                  <h2 id="quote-details" className="text-base font-semibold">Client and details</h2>
                   <BidLink companyId={companyId} bid={bid} onChange={linkBid} />
                 </div>
-                <fieldset disabled={locked} className={cn("grid gap-4 md:grid-cols-2", READ_ONLY)}>
+                <fieldset disabled={locked} className={cn("grid gap-4 p-4 md:grid-cols-2 md:p-5", READ_ONLY)}>
                   <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-name">Client</Label>
                     <Input id="client-name" value={draft.client_name} maxLength={200} onChange={(event) => change("client_name", event.target.value)} placeholder="Organisation name" autoComplete="off" />
@@ -738,11 +738,11 @@ function QuoteEditor({
                 </fieldset>
               </section>
 
-              <section className="space-y-3" aria-labelledby="quote-lines">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+              <section className="overflow-hidden rounded-xl border bg-card shadow-2xs" aria-labelledby="quote-lines">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 md:px-5">
                   <div>
-                    <h2 id="quote-lines" className="text-sm font-semibold">Lines</h2>
-                    <p className="text-xs text-muted-foreground">Fields with a lock are internal and never appear on the PDF.</p>
+                    <h2 id="quote-lines" className="text-base font-semibold">Lines</h2>
+                    <p className="text-sm text-muted-foreground">Fields with a lock are internal and never appear on the PDF.</p>
                   </div>
                   {locked ? null : (
                     <PricingMenu
@@ -752,21 +752,23 @@ function QuoteEditor({
                     />
                   )}
                 </div>
+                <div className="space-y-5 p-4 md:p-5">
                 {/* QuoteLines disables its own inputs when locked: a phone row must still open read-only. */}
                 <QuoteLines lines={draft.lines} rules={rules} lowMarginPercent={profile.low_margin_percent} readOnly={locked} onChange={(lines) => change("lines", lines)} />
-              </section>
 
-              <section className="space-y-2" aria-labelledby="quote-notes">
-                <h2 id="quote-notes" className="text-sm font-semibold">Notes</h2>
+              <div className="space-y-2">
+                <h3 id="quote-notes" className="text-sm font-medium">Notes</h3>
                 <Textarea aria-labelledby="quote-notes" disabled={locked} rows={3} value={draft.notes} maxLength={2000} onChange={(event) => change("notes", event.target.value)} placeholder="Optional. Printed under the total, for example delivery lead time." className="disabled:cursor-default disabled:opacity-100" />
+              </div>
+                </div>
               </section>
             </>
           )}
         </div>
 
         <aside className="lg:sticky lg:top-20" aria-label="Quote summary">
-          <div className="space-y-4 rounded-lg border p-4">
-            <h2 className="text-sm font-semibold">{preview ? "What the client sees" : "Summary"}</h2>
+          <div className="space-y-4 rounded-xl border bg-card p-4 shadow-2xs md:p-5">
+            <h2 className="text-base font-semibold">{preview ? "What the client sees" : "Summary"}</h2>
             {preview ? null : (
               <dl className="space-y-2 text-sm">
                 <Row label="Cost" value={formatRands(totals.costCents)} muted />
