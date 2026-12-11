@@ -5,9 +5,9 @@ import { IconCheck } from "@tabler/icons-react"
 import { PublicFooter } from "@/components/public-footer"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { ServiceFact } from "@/components/services/service-card"
-import { ServiceIcon } from "@/components/services/service-icon"
 import { ServiceRequestForm } from "@/components/services/service-request-form"
-import { Separator } from "@/components/ui/separator"
+import { PageHeader, PAGE_CONTAINER } from "@/components/page-header"
+import { cn } from "@/lib/utils"
 import { findService, servicePath, servicePriceLabel, SERVICES } from "@/lib/services/catalogue"
 import { absoluteUrl, pageMetadata, stringifyJsonLd, SITE_NAME } from "@/lib/seo"
 
@@ -53,34 +53,30 @@ export default async function Page({ params }: Props) {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-2xl px-4 pt-5 pb-12 md:px-6">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }} />
-        <SeoBreadcrumbs
-          items={[
-            { name: "Discover", path: "/" },
-            { name: "Services", path: "/services" },
-            { name: service.name, path },
-          ]}
-        />
-
-        <article className="mt-8">
-          <header className="space-y-4">
-            <span className="flex size-10 items-center justify-center rounded-lg border bg-muted/50 text-muted-foreground">
-              <ServiceIcon name={service.icon} className="size-5" />
-            </span>
-            <h1 className="text-2xl font-semibold tracking-tight text-balance md:text-3xl">{service.name}</h1>
-            <p className="text-base leading-7 text-muted-foreground">{service.description}</p>
-            <div className="space-y-2 pt-2">
-              <dl className="flex gap-10">
-                <ServiceFact label="Cost" value={price} large />
-                <ServiceFact label="Time" value={service.turnaround} large />
-              </dl>
-              <p className="text-sm text-muted-foreground">No payment now. We confirm what you need first.</p>
-            </div>
-          </header>
-
-          <Separator className="my-8" />
-
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }} />
+      <PageHeader
+        trail={
+          <SeoBreadcrumbs
+            items={[
+              { name: "Discover", path: "/" },
+              { name: "Services", path: "/services" },
+              { name: service.name, path },
+            ]}
+          />
+        }
+        title={service.name}
+        description={service.description}
+      >
+        <div className="space-y-2 pt-2">
+          <dl className="flex gap-10">
+            <ServiceFact label="Cost" value={price} large />
+            <ServiceFact label="Time" value={service.turnaround} large />
+          </dl>
+          <p className="text-sm text-muted-foreground">No payment now. We confirm what you need first.</p>
+        </div>
+      </PageHeader>
+      <main className={cn(PAGE_CONTAINER, "pt-8 pb-12")}>
+        <article className="max-w-3xl">
           <div className="grid gap-8 sm:grid-cols-2">
             <ServiceList title="What's included" items={service.included} />
             <ServiceList title="What you'll need" items={service.youNeed} />

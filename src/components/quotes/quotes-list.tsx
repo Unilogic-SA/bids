@@ -22,6 +22,7 @@ import { QUOTE_LIST_FILTERS, type QuoteListPage } from "@/lib/quotes/types"
 import { isSettingsTab, useOpenSettings } from "@/components/app-shell/settings-context"
 import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
 import { useQuoteSettingsEvent } from "./quote-settings-events"
+import { PageBody } from "@/components/page-header"
 import { QuotesHeading, QuotesShell } from "./quotes-shell"
 
 type ListResponse = QuoteListPage & { lowMarginPercent: number; configured: boolean; owner: boolean }
@@ -108,6 +109,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
           </>
         }
       />
+      <PageBody>
       {data && !data.configured ? (
         <Alert>
           <AlertDescription>
@@ -220,6 +222,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
           </div>
         </div>
       ) : null}
+      </PageBody>
     </>
   )
 }

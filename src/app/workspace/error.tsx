@@ -1,7 +1,9 @@
 "use client"
 import { useEffect } from "react"
 import { posthog } from "@/lib/posthog"
+import { PAGE_CONTAINER } from "@/components/page-header"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { reloadIfStaleDeployment } from "@/lib/stale-deployment"
 export default function WorkspaceError({ error, reset }: { error: Error; reset: () => void }) {
@@ -11,7 +13,7 @@ export default function WorkspaceError({ error, reset }: { error: Error; reset: 
     posthog.captureException(error)
   }, [error])
   return (
-    <main className="mx-auto w-full px-4 py-6">
+    <main className={cn(PAGE_CONTAINER, "py-8")}>
       <Alert>
         <AlertDescription>
           Your workspace could not be opened. Please retry.

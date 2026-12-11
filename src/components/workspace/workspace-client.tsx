@@ -9,6 +9,8 @@ import {
   IconAdjustmentsHorizontal
 } from "@tabler/icons-react"
 import { toast } from "sonner"
+import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -516,7 +518,7 @@ export function WorkspaceClient() {
   if (account.status === "loading") return <WorkspaceSkeleton />
   if (account.status === "unavailable")
     return (
-      <main className="mx-auto w-full px-4 py-8 md:px-6">
+      <main className={cn(PAGE_CONTAINER, "py-8")}>
         <Alert>
           <AlertDescription>
             {account.message}
@@ -533,7 +535,7 @@ export function WorkspaceClient() {
     )
   if (account.status === "signed-out")
     return (
-      <main className="mx-auto w-full px-4 py-8 md:px-6">
+      <main className={cn(PAGE_CONTAINER, "py-8")}>
         <Empty className="items-start justify-start gap-3 px-0 text-left">
           <EmptyHeader className="max-w-xl items-start gap-2">
             <EmptyTitle className="text-2xl font-semibold">Your bid workspace</EmptyTitle>
@@ -556,8 +558,9 @@ export function WorkspaceClient() {
   return (
     <TooltipProvider delayDuration={250}>
       <BidQuotesProvider refreshKey={`${identity}:${revision}:${refresh}:${quoteRefresh}`}>
-      <main inert={workspace.switching} className="mx-auto w-full min-w-0 space-y-5 px-4 py-6 md:px-6 [&_button:not([data-workspace-control]):not([data-workspace-open]):not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed">
-        <h1 className="text-2xl font-semibold tracking-tight">Bids</h1>
+      <main inert={workspace.switching} className="w-full min-w-0 [&_button:not([data-workspace-control]):not([data-workspace-open]):not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed">
+        <PageHeader title={tab === "todos" ? (solo ? "To-dos" : "My to-dos") : "Bids"} />
+        <PageBody>
         <GuestImportPrompt />
         <ProfilePrompt />
         <Tabs value={tab} onValueChange={changeTab}>
@@ -1044,6 +1047,7 @@ export function WorkspaceClient() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        </PageBody>
       </main>
       </BidQuotesProvider>
     </TooltipProvider>

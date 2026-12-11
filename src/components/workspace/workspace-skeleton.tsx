@@ -1,4 +1,6 @@
+import { PageBody, PAGE_CONTAINER } from "@/components/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
+import { cn } from "@/lib/utils"
 
 export function WorkspaceRowsSkeleton() {
   return (
@@ -19,7 +21,13 @@ export function WorkspaceRowsSkeleton() {
 }
 export function WorkspaceSkeleton() {
   return (
-    <main className="mx-auto w-full space-y-5 px-4 py-6 md:px-6">
+    <main className="w-full min-w-0">
+      <div className="border-b" aria-hidden="true">
+        <div className={cn(PAGE_CONTAINER, "py-6 md:py-8")}>
+          <Skeleton className="h-8 w-28 md:h-9" />
+        </div>
+      </div>
+      <PageBody>
       <div className="flex flex-wrap gap-3" aria-hidden="true">
         <Skeleton className="h-10 w-full sm:h-8 sm:w-72" />
         <Skeleton className="h-10 w-36 sm:h-8" />
@@ -29,6 +37,7 @@ export function WorkspaceSkeleton() {
         {[1, 2, 3, 4, 5, 6].map(value => <Skeleton key={value} className="h-9 w-24 shrink-0 rounded-full sm:h-8" />)}
       </div>
       <WorkspaceRowsSkeleton />
+      </PageBody>
     </main>
   )
 }
