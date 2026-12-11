@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server"
+import type { NextRequest } from "next/server"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -6,22 +6,24 @@ export const maxDuration = 60
 
 const ALLOWED_DOCUMENT_HOSTS = new Set(["etenders.gov.za", "www.etenders.gov.za"])
 const FETCH_TIMEOUT_MS = 15_000
+const ETENDERS_UNAVAILABLE =
+  "eTenders isn’t responding right now, so this preview can’t load. Try again later, or use Download above."
 
 export async function GET(request: NextRequest) {
   const url = new URL(request.url)
   const sourceUrl = parseSourceUrl(url.searchParams.get("url"))
 
   if (!sourceUrl || !isAllowedDocumentUrl(sourceUrl)) {
-    return NextResponse.json(
-      { error: "Unsupported document preview URL." },
-      { status: 400 }
+    return previewErrorResponse(
+      "This file can’t be previewed here. Use Download above to open it.",
+      400
     )
   }
 
   if (!isLikelyPdf(sourceUrl)) {
-    return NextResponse.json(
-      { error: "Only PDF previews are supported by this endpoint." },
-      { status: 415 }
+    return previewErrorResponse(
+      "This file can’t be previewed here. Use Download above to open it.",
+      415
     )
   }
 
@@ -35,10 +37,7 @@ export async function GET(request: NextRequest) {
     })
 
     if (!upstreamResponse.ok && upstreamResponse.status !== 206) {
-      return NextResponse.json(
-        { error: "Unable to fetch document preview." },
-        { status: 502 }
-      )
+      return previewErrorResponse(ETENDERS_UNAVAILABLE, 502)
     }
 
     return new Response(upstreamResponse.body, {
@@ -48,10 +47,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     const aborted = error instanceof Error && error.name === "AbortError"
 
-    return NextResponse.json(
-      { error: aborted ? "Document preview timed out." : "Preview failed." },
-      { status: aborted ? 504 : 502 }
-    )
+    return previewErrorResponse(ETENDERS_UNAVAILABLE, aborted ? 504 : 502)
   } finally {
     clearTimeout(timeout)
   }
@@ -129,4 +125,21 @@ function getPdfFileName(url: URL) {
     "document.pdf"
 
   return fileName.replace(/["\r\n]/g, "").replace(/\s+/g, " ")
+}
+
+// The preview opens in an iframe, which can't read the status code, so a
+// failure is a small readable page instead of JSON. No scripts, no styles
+// beyond inline ones.
+function previewErrorResponse(message: string, status: number) {
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Preview unavailable</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:14px/1.5 system-ui,sans-serif;color:#525252;background:#fafafa"><div style="max-width:22rem;padding:1.5rem;text-align:center"><p style="margin:0 0 .25rem;font-weight:600;color:#171717">Preview unavailable</p><p style="margin:0">${message}</p></div></body></html>`
+
+  return new Response(html, {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "Content-Type": "text/html; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+    },
+  })
 }

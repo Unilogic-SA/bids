@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import {
   IconDownload,
+  IconChevronRight,
   IconExternalLink,
   IconFileText,
   IconFileOff,
@@ -29,6 +30,7 @@ import {
 } from "@/components/ui/empty"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { formatDate } from "@/lib/tenders/format"
@@ -125,15 +127,24 @@ export function TenderDocuments({
         <CardContent className="px-2 pt-2">
           {documents.length > 0 ? (
             <Dialog open={open} onOpenChange={setOpen}>
-              <ul aria-label="Bid documents" className="divide-y">
-                {documents.map((document) => (
-                  <DocumentSummary
-                    document={document}
-                    key={document.id}
-                    onOpen={() => openDocument(document.id)}
-                  />
-                ))}
-              </ul>
+              <ScrollArea
+                aria-label="Bid documents"
+                className={cn(
+                  "[&_[data-slot=scroll-area-viewport]]:overscroll-contain",
+                  documents.length > 3 && "h-80 sm:h-96"
+                )}
+                type="always"
+              >
+                <div className="flex flex-col gap-1 pr-2">
+                  {documents.map((document) => (
+                    <DocumentSummary
+                      document={document}
+                      key={document.id}
+                      onOpen={() => openDocument(document.id)}
+                    />
+                  ))}
+                </div>
+              </ScrollArea>
 
               {selectedDocument ? (
                 <DocumentPreviewDialog
@@ -348,28 +359,32 @@ function DocumentSummary({
   document: TenderDocument
   onOpen: () => void
 }) {
-  // A plain row: the name and its details, and one blue Open that previews it.
+  // The whole row opens the preview; the blue name shows it can be clicked.
   return (
-    <li className="flex min-w-0 items-start gap-2.5 px-2 py-3">
-      <IconFileText aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+    <Button
+      aria-label={`Preview ${getDocumentTitle(document)}`}
+      className="group h-auto max-md:h-auto w-full min-w-0 cursor-pointer justify-start gap-2.5 px-2 py-3 text-left whitespace-normal"
+      onClick={onOpen}
+      type="button"
+      variant="ghost"
+    >
+      <IconFileText
+        aria-hidden="true"
+        className="size-5 self-start text-primary"
+      />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="line-clamp-3 break-words text-sm font-medium leading-5">
+        <span className="line-clamp-3 break-words text-sm font-medium leading-5 text-primary underline-offset-2 group-hover:underline">
           {getDocumentTitle(document)}
         </span>
-        <span className="text-xs leading-4 text-muted-foreground">
+        <span className="text-xs font-normal leading-4 text-muted-foreground">
           {formatDocumentMeta(document)}
         </span>
       </span>
-      <Button
-        aria-label={`Open ${getDocumentTitle(document)}`}
-        className="shrink-0"
-        onClick={onOpen}
-        size="sm"
-        type="button"
-      >
-        Open
-      </Button>
-    </li>
+      <IconChevronRight
+        aria-hidden="true"
+        className="size-3.5 text-muted-foreground"
+      />
+    </Button>
   )
 }
 
