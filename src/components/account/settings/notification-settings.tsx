@@ -160,7 +160,7 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
           >
             <FieldGroup className="gap-5">
               {row("reminders", "Closing deadlines", "Before submissions close, and once more if the closing time passes before you record a submission.")}
-              {row("briefings", "Compulsory briefings", "Before a compulsory briefing. Clears when it’s ticked off the bid checklist.")}
+              {row("briefings", "Compulsory briefings", "Before a compulsory briefing. Clears when it’s marked attended on the bid.")}
               <Field orientation="horizontal" className="gap-6" data-disabled={!draft.reminders && !draft.briefings}>
                 <FieldContent>
                   <FieldLabel htmlFor="notify-lead" className="text-sm font-medium">

@@ -877,7 +877,7 @@ export function WorkspaceClient() {
                 />
                 {confirmation.bid.checklist.some((item) => !item.completed) ? (
                   <p className="text-xs text-muted-foreground">
-                    Some checklist items are incomplete. You can still record a
+                    Some to-dos are not done. You can still record a
                     submission if preparation happened elsewhere.
                   </p>
                 ) : null}

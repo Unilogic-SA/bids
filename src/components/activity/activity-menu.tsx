@@ -220,7 +220,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
     const current = workspace.accountGuard()
     try {
       if (!(await workspace.prepareToLeave())) {
-        setFailure({ page, message: "Your checklist could not be saved. Retry saving it before opening another bid." })
+        setFailure({ page, message: "Your to-dos could not be saved. Retry saving them before opening another bid." })
         return
       }
       if (item.unread) await update(item, "read")
