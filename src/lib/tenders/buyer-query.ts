@@ -1,6 +1,6 @@
 import { cache } from "react"
 import { createPublicClient, hasSupabasePublicConfig } from "@/lib/supabase/server"
-import { buildBuyerDirectory, type BuyerActivity, type BuyerEntry } from "./directory"
+import { buildBuyerDirectory, pickMainBuyers, type BuyerActivity, type BuyerEntry } from "./directory"
 import type { TenderListingItem } from "./types"
 
 /** Every buyer in the feed, grouped and with the page rule applied. */
@@ -23,6 +23,16 @@ export async function buyerForTender(buyerName?: string | null) {
   } catch (error) {
     console.error("seo_buyer_directory_read_failed", { message: (error as Error).message })
     return undefined
+  }
+}
+
+/** Links for a province page. The page still renders if the directory can't be read. */
+export async function findMainBuyers(feedNames: string[]) {
+  try {
+    return pickMainBuyers(await getBuyerDirectory(), feedNames)
+  } catch (error) {
+    console.error("seo_buyer_directory_read_failed", { message: (error as Error).message })
+    return [] as BuyerEntry[]
   }
 }
 

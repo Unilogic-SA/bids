@@ -1,38 +1,143 @@
 /** Deliberately curated registry: no arbitrary topic/location permutations. */
+export type SeoTopic = "information-technology" | "marketing" | "construction" | "security" | "cleaning"
+
 export type TenderCollection = {
   kind: "province" | "industry" | "buyer"
   slug: string
+  /** Short name for links and breadcrumbs. */
   name: string
+  /** The H1, in the words people search with. */
+  heading: string
+  /** The page title. */
   title: string
-  description: string
-  guidance: string
+  /** One or two hand-written sentences, shown under the H1 and used as the meta description. */
+  intro: string
   province?: string
-  topic?: "information-technology" | "marketing"
-  buyers?: string[]
-  officialUrl?: string
+  topic?: SeoTopic
+  /** Feed buyer names linked from a province page, in order. Only indexable buyers show. */
+  mainBuyers?: string[]
 }
 
-const provinceCopy: Record<string, string> = {
-  Gauteng:
-    "Check the delivery address and briefing venue: a notice listed in Gauteng may cover work at several sites or services for a national buyer.",
-  "Western Cape":
-    "Read the delivery schedule and site list before pricing travel or delivery. Notices listed in the Western Cape can include multiple locations.",
-  "KwaZulu-Natal":
-    "Confirm the named delivery site and any compulsory site visit before preparing a response. The province label alone does not establish the place of work.",
-  "Eastern Cape":
-    "Check whether pricing must cover one site or several delivery points. Use the official documents for addresses, briefing arrangements and submission instructions.",
-  "Free State":
-    "Check the delivery address, service period and briefing arrangements in the tender pack. The listed province is a source classification rather than a guarantee of local-only work.",
-  Limpopo:
-    "Review the site list and delivery schedule before estimating transport and attendance costs. Check whether a briefing is compulsory and whether its date has passed.",
-  Mpumalanga:
-    "Confirm access requirements and exact delivery locations in the documents. Industrial and public-sector sites can have notice-specific briefing or delivery arrangements.",
-  "North West":
-    "Use the official pack to confirm the work location and submission point. These can differ from the buyer’s office or the province shown in the feed.",
-  "Northern Cape":
-    "Review distances between the named delivery points before pricing. A province-wide notice may require work at multiple sites rather than one central location.",
-  National:
-    "National notices are classified separately from the nine provinces. Check the documents for the actual service area: national classification does not necessarily mean delivery in every province.",
+type ProvinceCopy = { heading?: string; title?: string; intro: string; mainBuyers: string[] }
+
+/*
+ * Main buyers are the province's busiest buyers in the twelve months to
+ * December 2026, chosen by hand to favour buyers based in the province.
+ */
+const provinceCopy: Record<string, ProvinceCopy> = {
+  Gauteng: {
+    intro:
+      "Tenders and RFQs listed for Gauteng, from the City of Tshwane and Johannesburg Water to national departments with head offices in Pretoria. Check the site address in the documents, as some notices cover more than one place.",
+    mainBuyers: [
+      "City of Tshwane",
+      "Johannesburg Water",
+      "ESKOM",
+      "Passenger Rail Agency of South Africa",
+      "Road Accident Fund",
+    ],
+  },
+  "Western Cape": {
+    intro:
+      "Tenders and RFQs listed for the Western Cape, from the City of Cape Town, the province's district and local municipalities, and national bodies with offices in Cape Town.",
+    mainBuyers: [
+      "City of Cape Town",
+      "Cape Winelands District Municipality",
+      "Oudtshoorn Municipality",
+      "National Research Foundation",
+      "Iziko Museums of Cape Town",
+    ],
+  },
+  "KwaZulu-Natal": {
+    title: "KZN tenders: KwaZulu-Natal government tenders and RFQs",
+    intro:
+      "Tenders and RFQs listed for KwaZulu-Natal, from eThekwini, Transnet, the provincial departments and the province's local municipalities.",
+    mainBuyers: [
+      "Ethekwini Metropolitan Municipality",
+      "Transnet SOC Ltd",
+      "Kwazulu Natal - Public Works (Head Office)",
+      "Msunduzi Local Municipality",
+      "Umzimkhulu Local Municipality",
+    ],
+  },
+  "Eastern Cape": {
+    intro:
+      "Tenders and RFQs listed for the Eastern Cape. Many come from the provincial departments of health and of roads and public works, and the rest from local municipalities and national bodies.",
+    mainBuyers: [
+      "Eastern Cape - Health",
+      "Eastern Cape - Roads and Public Works",
+      "Ingquza Hill Local Municipality",
+      "Mnquma Local Municipality",
+      "Kouga Municipality",
+    ],
+  },
+  "Free State": {
+    intro:
+      "Tenders and RFQs listed for the Free State, from municipalities, water boards, provincial departments and Eskom sites in the province.",
+    mainBuyers: [
+      "ESKOM",
+      "Maluti-a-Phofung Water",
+      "Moqhaka Local Municipality",
+      "CENTLEC SOC LTD",
+      "Free State - Public Works",
+    ],
+  },
+  Limpopo: {
+    intro:
+      "Tenders and RFQs listed for Limpopo, from the provincial public works department, district and local municipalities, and Eskom.",
+    mainBuyers: [
+      "Limpopo - Public Works",
+      "Thulamela Local Municipality",
+      "Vhembe District Municipality",
+      "Polokwane Municipality",
+      "ESKOM",
+    ],
+  },
+  Mpumalanga: {
+    intro:
+      "Tenders and RFQs listed for Mpumalanga. Many come from Eskom's power stations in the province, and the rest from municipalities and provincial departments.",
+    mainBuyers: [
+      "ESKOM",
+      "Mbombela Local Municipality",
+      "South African Forestry Company Limited",
+      "Steve Tshwete Local Municipality",
+      "Msukaligwa Local Municipality",
+    ],
+  },
+  "North West": {
+    intro:
+      "Tenders and RFQs listed for North West, from Necsa, Magalies Water and the province's district and local municipalities.",
+    mainBuyers: [
+      "South African Nuclear Energy Corporation Limited",
+      "Madibeng Local Municipality",
+      "Magalies Water",
+      "Ngaka Modiri Molema District Municipality",
+      "Bojanala District Municipality",
+    ],
+  },
+  "Northern Cape": {
+    intro:
+      "Tenders and RFQs listed for the Northern Cape, from local municipalities such as Sol Plaatje and Dawid Kruiper, Alexkor and Eskom.",
+    mainBuyers: [
+      "Solplaatje Local Municipality",
+      "Dawid kruiper Local Municipality",
+      "Alexkor Limited",
+      "Siyathemba Local Municipality",
+      "ESKOM",
+    ],
+  },
+  National: {
+    heading: "National government tenders",
+    title: "National government tenders and RFQs",
+    intro:
+      "Tenders and RFQs that the feed lists as national rather than in one province, mostly from national departments and state-owned companies. Check the documents for where the work is done.",
+    mainBuyers: [
+      "ESKOM",
+      "Passenger Rail Agency of South Africa",
+      "Air Traffic and Navigation Services Company Limited",
+      "Transnet SOC Ltd",
+      "National Treasury",
+    ],
+  },
 }
 
 export const PROVINCE_COLLECTIONS: TenderCollection[] = [
@@ -46,39 +151,70 @@ export const PROVINCE_COLLECTIONS: TenderCollection[] = [
   "North West",
   "Northern Cape",
   "National",
-].map((province) => ({
-  kind: "province",
-  slug: province.toLowerCase().replaceAll(" ", "-"),
-  name: province,
-  title:
-    province === "National" ? "National government tenders" : `Government tenders in ${province}`,
-  description: `Browse current public tenders and RFQs classified as ${province} in the official feed, with buyers, closing dates and available documents.`,
-  guidance: provinceCopy[province],
-  province,
-}))
+].map((province) => {
+  const copy = provinceCopy[province]
+  return {
+    kind: "province",
+    slug: province.toLowerCase().replaceAll(" ", "-"),
+    name: province,
+    heading: copy.heading ?? `${province} tenders`,
+    title: copy.title ?? `${province} tenders: open government tenders and RFQs`,
+    intro: copy.intro,
+    province,
+    mainBuyers: copy.mainBuyers,
+  }
+})
 
 export const INDUSTRY_COLLECTIONS: TenderCollection[] = [
   {
     kind: "industry",
+    slug: "construction",
+    name: "Construction",
+    heading: "Construction tenders",
+    title: "Construction tenders: building, civil and roads work",
+    topic: "construction",
+    intro:
+      "Open building, civil, roads and maintenance work from government buyers. Many notices ask for a minimum CIDB grade, so check it before you price.",
+  },
+  {
+    kind: "industry",
+    slug: "security",
+    name: "Security",
+    heading: "Security tenders",
+    title: "Security tenders: guarding, CCTV and alarms",
+    topic: "security",
+    intro:
+      "Open tenders for guarding, armed response, CCTV and access control at government sites. Security service providers must be registered with PSIRA, and tenders for guarding usually ask for proof of registration.",
+  },
+  {
+    kind: "industry",
+    slug: "cleaning",
+    name: "Cleaning",
+    heading: "Cleaning tenders",
+    title: "Cleaning tenders: cleaning, hygiene and pest control",
+    topic: "cleaning",
+    intro:
+      "Open tenders for office and building cleaning, hygiene services and pest control at government sites. Check whether the notice has a compulsory briefing or site visit before you price.",
+  },
+  {
+    kind: "industry",
     slug: "information-technology",
     name: "IT & ICT",
+    heading: "IT and ICT tenders",
     title: "IT and ICT tenders in South Africa",
     topic: "information-technology",
-    description:
-      "Find public-sector software, computer equipment, networking, cybersecurity and ICT service opportunities, with closing dates and tender documents.",
-    guidance:
-      "Read the scope for licence terms, hardware specifications, support periods and required accreditations. This collection matches procurement subjects and selected official classifications; it does not treat every professional-services or media notice as IT.",
+    intro:
+      "Open tenders for software, computer equipment, networks and IT support from government buyers, including SITA.",
   },
   {
     kind: "industry",
     slug: "marketing",
     name: "Marketing & advertising",
+    heading: "Marketing and advertising tenders",
     title: "Marketing and advertising tenders in South Africa",
     topic: "marketing",
-    description:
-      "Browse public-sector marketing, advertising, brand, communications and market-research opportunities with official notice details and documents.",
-    guidance:
-      "Check whether the scope covers strategy, creative production, media placement or research, and whether these are separate deliverables. Read the tender pack for evaluation criteria, proof of experience and the required pricing format.",
+    intro:
+      "Open tenders for advertising, media buying, branding, communications and market research from government buyers.",
   },
 ]
 
@@ -313,6 +449,19 @@ export function buyerLetter(name: string) {
     .charAt(0)
     .toUpperCase()
   return /[A-Z]/.test(first) ? first : "#"
+}
+
+/**
+ * The indexable buyers behind a list of feed names, in the list's order and
+ * without repeats. A buyer that falls below the page rule drops out.
+ */
+export function pickMainBuyers(directory: BuyerEntry[], feedNames: string[]) {
+  const picked: BuyerEntry[] = []
+  for (const name of feedNames) {
+    const entry = directory.find((item) => item.buyers.includes(name))
+    if (entry?.indexable && !picked.includes(entry)) picked.push(entry)
+  }
+  return picked
 }
 
 export function buyerPath(slug: string) {

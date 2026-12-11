@@ -3,10 +3,14 @@ import test from "node:test"
 import {
   BUYER_IDENTITIES,
   FEATURED_BUYERS,
+  INDUSTRY_COLLECTIONS,
+  PROVINCE_COLLECTIONS,
+  TENDER_COLLECTIONS,
   buildBuyerDirectory,
   buyerLetter,
   buyerSlug,
   meetsBuyerPageRule,
+  pickMainBuyers,
   tidyBuyerName,
 } from "./directory"
 
@@ -89,4 +93,41 @@ test("unreviewed names that share a slug stay separate buyers", () => {
   assert.deepEqual(bySlug.eskom, ["ESKOM"])
   assert.deepEqual(bySlug["eskom-2"], ["Eskom!"])
   assert.equal(Object.values(bySlug).filter((names) => names.some((n) => /a.*b.*water/i.test(n))).length, 2)
+})
+
+test("hubs have a heading, a title and a short intro", () => {
+  const slugs = new Set<string>()
+  for (const collection of TENDER_COLLECTIONS) {
+    assert.ok(!slugs.has(`${collection.kind}/${collection.slug}`), collection.slug)
+    slugs.add(`${collection.kind}/${collection.slug}`)
+    assert.match(collection.heading, /tenders$/, collection.slug)
+    assert.ok(collection.title.length <= 60, `${collection.slug} title is too long`)
+    const sentences = collection.intro.split(/(?<=\.)\s+/)
+    assert.ok(sentences.length <= 2, `${collection.slug} intro is more than two sentences`)
+    assert.ok(collection.intro.length <= 260, `${collection.slug} intro is too long`)
+  }
+  for (const province of PROVINCE_COLLECTIONS) assert.ok(province.mainBuyers?.length, province.slug)
+  assert.deepEqual(
+    INDUSTRY_COLLECTIONS.map((item) => item.topic),
+    ["construction", "security", "cleaning", "information-technology", "marketing"]
+  )
+})
+
+test("main buyers link only indexable buyer pages, once each", () => {
+  const directory = buildBuyerDirectory([
+    { buyer_name: "ESKOM", open_count: 40, recent_count: 300 },
+    { buyer_name: "Ethekwini Metropolitan Municipality", open_count: 3, recent_count: 120 },
+    { buyer_name: "Tiny Local Municipality", open_count: 1, recent_count: 4 },
+  ])
+  const picked = pickMainBuyers(directory, [
+    "Ethekwini Metropolitan Municipality",
+    "Tiny Local Municipality",
+    "Not In Feed",
+    "ESKOM",
+    "ESKOM",
+  ])
+  assert.deepEqual(
+    picked.map((buyer) => buyer.slug),
+    ["ethekwini", "eskom"]
+  )
 })
