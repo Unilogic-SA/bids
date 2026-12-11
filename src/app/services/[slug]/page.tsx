@@ -6,6 +6,7 @@ import { PublicFooter } from "@/components/public-footer"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { ServiceFact } from "@/components/services/service-card"
 import { ServiceIcon } from "@/components/services/service-icon"
+import { ServiceRequestForm } from "@/components/services/service-request-form"
 import { Separator } from "@/components/ui/separator"
 import { findService, servicePath, servicePriceLabel, SERVICES } from "@/lib/services/catalogue"
 import { absoluteUrl, pageMetadata, stringifyJsonLd, SITE_NAME } from "@/lib/seo"
@@ -99,6 +100,15 @@ export default async function Page({ params }: Props) {
                 </li>
               ))}
             </ol>
+          </section>
+          <section id="request" aria-labelledby="request-heading" className="mt-8 scroll-mt-28 rounded-xl border bg-card p-4 sm:p-6">
+            <h2 id="request-heading" className="text-base font-semibold">
+              Request {service.name}
+            </h2>
+            <p className="mt-1 mb-4 text-sm text-muted-foreground">
+              Leave your details and we&rsquo;ll call you to confirm what you need.
+            </p>
+            <ServiceRequestForm slug={service.slug} name={service.name} />
           </section>
         </article>
       </main>
