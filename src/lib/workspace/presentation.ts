@@ -31,7 +31,12 @@ export function fromSastInput(value: string) {
 export function tenderHref(tender: WorkspaceTender) {
   return `/tenders/${encodeURIComponent(tender.ocid)}`
 }
-export type AttentionSignal = { kind: string; text: string }
+export type AttentionSignal = {
+  kind: string
+  text: string
+  /** The closing time has passed and the bid was never submitted. */
+  passed?: true
+}
 export function attentionSignals(
   bid: WorkspaceEntry,
   now = Date.now()
@@ -84,7 +89,8 @@ export function attentionSignals(
     if (Date.parse(tender.closing_at) < now)
       signals.push({
         kind: "close",
-        text: "Submission deadline passed — confirm submission or archive"
+        text: "Submission deadline passed — confirm submission or archive",
+        passed: true
       })
     else if (days !== null && days <= 2)
       signals.push({

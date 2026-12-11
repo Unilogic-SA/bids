@@ -57,10 +57,64 @@ function Signal({ signal }: { signal: AttentionSignal }) {
     </p>
   )
 }
-export function BidSignals({ bid, now }: { bid: WorkspaceEntry; now: number }) {
+export type DeadlineActions = {
+  disabled: boolean
+  onRecordSubmission: () => void
+  onArchive: () => void
+}
+/** The two ways out of a missed deadline, shown on the row and in the modal. */
+export function DeadlinePassedActions({
+  disabled,
+  onRecordSubmission,
+  onArchive
+}: DeadlineActions) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button
+        data-workspace-control
+        type="button"
+        size="sm"
+        variant="outline"
+        className="h-11 md:h-7"
+        disabled={disabled}
+        onClick={(event) => {
+          event.stopPropagation()
+          onRecordSubmission()
+        }}
+      >
+        Record submission
+      </Button>
+      <Button
+        data-workspace-control
+        type="button"
+        size="sm"
+        variant="ghost"
+        className="h-11 md:h-7"
+        disabled={disabled}
+        onClick={(event) => {
+          event.stopPropagation()
+          onArchive()
+        }}
+      >
+        Archive
+      </Button>
+    </div>
+  )
+}
+export function BidSignals({
+  bid,
+  now,
+  actions
+}: {
+  bid: WorkspaceEntry
+  now: number
+  actions?: DeadlineActions
+}) {
   const signals = attentionSignals(bid, now)
   if (!signals.length) return null
+  const passed = actions && signals.some((signal) => signal.passed)
   return (
+    <div className="space-y-1.5">
     <div className="flex flex-wrap items-start gap-1.5">
       <div className="min-w-0 flex-1">
         <Signal signal={signals[0]} />
@@ -92,6 +146,8 @@ export function BidSignals({ bid, now }: { bid: WorkspaceEntry; now: number }) {
           </PopoverContent>
         </Popover>
       ) : null}
+    </div>
+    {passed ? <DeadlinePassedActions {...actions} /> : null}
     </div>
   )
 }

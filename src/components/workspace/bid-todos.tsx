@@ -55,7 +55,13 @@ export function BidTodos({
     if (disabled || !ready) return
     if (list.add(draft)) setDraft("")
   }
-  const statusText = state.saving ? "Saving…" : state.edited && !state.error ? "Saved" : ""
+  // "Saved" only makes sense next to to-dos; after the last one is removed
+  // the section says nothing.
+  const statusText = state.saving
+    ? "Saving…"
+    : state.edited && !state.error && items.length
+      ? "Saved"
+      : ""
   return (
     <section className="space-y-3 border-t pt-5" aria-labelledby="bid-todos-heading">
       <div className="flex items-center justify-between">
@@ -74,7 +80,7 @@ export function BidTodos({
       ) : status === "error" ? (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs text-muted-foreground">To-dos couldn’t be loaded.</p>
-          <Button size="sm" variant="outline" className="h-10 sm:h-8" onClick={onRetry}>
+          <Button size="sm" variant="outline" className="h-11 sm:h-8" onClick={onRetry}>
             Retry
           </Button>
         </div>
@@ -83,6 +89,7 @@ export function BidTodos({
           {items.map((item, index) => (
             <div key={item.id} className="group flex flex-wrap items-center gap-x-2 gap-y-1">
               <Checkbox
+                className="relative before:absolute before:-inset-3.5 before:content-[''] sm:before:hidden"
                 aria-label={`Complete ${item.label || `to-do ${index + 1}`}`}
                 checked={item.completed_at !== null}
                 disabled={disabled}
@@ -95,7 +102,7 @@ export function BidTodos({
                 maxLength={200}
                 enterKeyHint="done"
                 className={cn(
-                  "h-10 min-w-0 flex-1 basis-0 border-transparent sm:h-8 bg-transparent px-2 shadow-none hover:border-input hover:bg-muted/40 focus-visible:border-ring focus-visible:bg-background focus-visible:text-foreground focus-visible:no-underline dark:bg-transparent",
+                  "h-11 min-w-0 flex-1 basis-0 border-transparent sm:h-8 bg-transparent px-2 shadow-none hover:border-input hover:bg-muted/40 focus-visible:border-ring focus-visible:bg-background focus-visible:text-foreground focus-visible:no-underline dark:bg-transparent",
                   item.completed_at && "text-muted-foreground line-through"
                 )}
                 disabled={disabled}
@@ -129,7 +136,7 @@ export function BidTodos({
                 size="icon-sm"
                 variant="ghost"
                 disabled={disabled}
-                className="size-10 shrink-0 text-muted-foreground hover:text-destructive sm:size-8"
+                className="size-11 shrink-0 text-muted-foreground hover:text-destructive sm:size-8"
                 aria-label={`Remove ${item.label || `to-do ${index + 1}`}`}
                 onClick={() => list.remove(item.id)}
               >
@@ -146,9 +153,10 @@ export function BidTodos({
         value={draft}
         maxLength={200}
         enterKeyHint="done"
-        className="h-10 sm:h-8"
+        className="h-11 sm:h-8"
         disabled={disabled || !ready || full}
         onChange={(event) => setDraft(event.target.value)}
+        onFocus={(event) => keepInView(event.currentTarget)}
         onKeyDown={(event) => {
           if (event.key !== "Enter" || event.nativeEvent.isComposing) return
           event.preventDefault()
@@ -165,6 +173,27 @@ export function BidTodos({
         </p>
       ) : null}
     </section>
+  )
+}
+
+/**
+ * On phones the keyboard opens after focus and can cover the input at the
+ * bottom of the drawer, so scroll it into view once the keyboard is up.
+ */
+function keepInView(input: HTMLInputElement) {
+  if (!window.matchMedia("(max-width: 767px)").matches) return
+  const viewport = window.visualViewport
+  const scroll = () => input.scrollIntoView({ block: "center", behavior: "smooth" })
+  window.setTimeout(scroll, 300)
+  if (!viewport) return
+  const onResize = () => {
+    if (document.activeElement === input) scroll()
+  }
+  viewport.addEventListener("resize", onResize)
+  input.addEventListener(
+    "blur",
+    () => viewport.removeEventListener("resize", onResize),
+    { once: true }
   )
 }
 
@@ -196,7 +225,7 @@ function TodoAssignee({
           size="icon-sm"
           variant="ghost"
           disabled={disabled}
-          className="size-10 shrink-0 rounded-full text-muted-foreground sm:size-8"
+          className="size-11 shrink-0 rounded-full text-muted-foreground sm:size-8"
           aria-label={name ? `Assigned to ${name}. Change` : `Assign ${item.label}`}
           title={name ?? "Assign"}
         >
@@ -215,7 +244,7 @@ function TodoAssignee({
             <li key={member.id ?? "none"}>
               <Button
                 variant="ghost"
-                className="h-10 w-full justify-start gap-2 px-2 font-normal sm:h-8"
+                className="h-11 w-full justify-start gap-2 px-2 font-normal sm:h-8"
                 onClick={() => pick(member.id)}
               >
                 {member.id ? (
@@ -269,8 +298,8 @@ function TodoDue({
           variant="ghost"
           disabled={disabled}
           className={cn(
-            "h-10 shrink-0 gap-1 px-2 text-xs font-normal text-muted-foreground sm:h-8",
-            !due && "w-10 px-0 sm:w-8",
+            "h-11 shrink-0 gap-1 px-2 text-xs font-normal text-muted-foreground sm:h-8",
+            !due && "w-11 px-0 sm:w-8",
             late && "text-warning",
             overdue && "text-destructive"
           )}
@@ -286,14 +315,14 @@ function TodoDue({
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 space-y-2 p-2">
         <div className="grid gap-1">
-          <Button variant="ghost" className="h-10 justify-start font-normal sm:h-8" onClick={() => pick(today)}>
+          <Button variant="ghost" className="h-11 justify-start font-normal sm:h-8" onClick={() => pick(today)}>
             Today
           </Button>
-          <Button variant="ghost" className="h-10 justify-start font-normal sm:h-8" onClick={() => pick(addDays(today, 1))}>
+          <Button variant="ghost" className="h-11 justify-start font-normal sm:h-8" onClick={() => pick(addDays(today, 1))}>
             Tomorrow
           </Button>
           {beforeClosing ? (
-            <Button variant="ghost" className="h-10 justify-start font-normal sm:h-8" onClick={() => pick(beforeClosing)}>
+            <Button variant="ghost" className="h-11 justify-start font-normal sm:h-8" onClick={() => pick(beforeClosing)}>
               Day before closing
               <span className="ml-auto text-xs text-muted-foreground">{dueLabel(beforeClosing, now)}</span>
             </Button>
@@ -304,7 +333,7 @@ function TodoDue({
           aria-label="Due date"
           min="2000-01-01"
           max="2100-12-31"
-          className="h-10 sm:h-8"
+          className="h-11 sm:h-8"
           defaultValue={due ?? ""}
           onChange={(event) => {
             // Typing a year passes through years like 0020; wait for a real one.
@@ -316,7 +345,7 @@ function TodoDue({
           <p className="text-xs text-warning">This is after the tender closes.</p>
         ) : null}
         {due ? (
-          <Button variant="ghost" className="h-10 w-full justify-start font-normal text-muted-foreground sm:h-8" onClick={() => pick(null)}>
+          <Button variant="ghost" className="h-11 w-full justify-start font-normal text-muted-foreground sm:h-8" onClick={() => pick(null)}>
             Clear date
           </Button>
         ) : null}

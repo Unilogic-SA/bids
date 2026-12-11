@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import {
   IconCheck,
   IconExternalLink,
@@ -34,7 +34,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem
 } from "@/components/ui/dropdown-menu"
-import { signalClass, SignalIcon } from "./bid-summary"
+import { DeadlinePassedActions, signalClass, SignalIcon } from "./bid-summary"
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
   attentionSignals,
@@ -174,6 +174,33 @@ export function BidPanel(props: Props) {
       ) : null}
     </>
   )
+  const navigate = () => {
+    void leave(() => router.push(tenderHref(props.bid.tender)))
+  }
+  // On phones this row sits in the drawer's fixed header so the stage stays
+  // in reach while scrolling down to the to-dos.
+  const stageRow = (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <BidStageMenu
+        bid={props.bid}
+        disabled={props.pending}
+        onStage={props.onStage}
+        onOutcome={props.onOutcome}
+      />
+      <Button asChild size="sm" variant="ghost" className="h-11 sm:h-8">
+        <Link
+          href={tenderHref(props.bid.tender)}
+          onClick={(event) => {
+            event.preventDefault()
+            navigate()
+          }}
+        >
+          Open tender
+          <IconExternalLink data-icon="inline-end" />
+        </Link>
+      </Button>
+    </div>
+  )
   const header = (
     <>
       <div className="pr-7">
@@ -234,7 +261,7 @@ export function BidPanel(props: Props) {
           void loadTodos()
         }}
         leaving={leaving || switching}
-        onNavigate={() => { void leave(() => router.push(tenderHref(props.bid.tender))) }}
+        stageRow={mobile ? null : stageRow}
         onOpen={(href) => { void leave(() => router.push(href)) }}
       />
     </div>
@@ -252,8 +279,9 @@ export function BidPanel(props: Props) {
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={restoreFocus}
         >
-          <DrawerHeader className="max-h-[30dvh] shrink-0 overflow-y-auto gap-1.5 border-b px-4 pb-3 text-left">
+          <DrawerHeader className="max-h-[40dvh] shrink-0 overflow-y-auto gap-1.5 border-b px-4 pb-3 text-left">
             {header}
+            <div className="pt-1">{stageRow}</div>
           </DrawerHeader>
           {body}
           <DrawerClose asChild>
@@ -296,23 +324,22 @@ function Preparation({
   now,
   onPatch,
   onStage,
-  onOutcome,
   onDelete,
   todos,
   todoState,
   todoStatus,
   onRetryTodos,
   leaving,
-  onNavigate,
   onOpen,
-  members
+  members,
+  stageRow
 }: Props & {
+  stageRow: ReactNode
   todos: TodoList
   todoState: TodoSnapshot
   todoStatus: TodoStatus
   onRetryTodos: () => void
   leaving: boolean
-  onNavigate: () => void
   onOpen: (href: string) => void
 }) {
   const { account } = useAccount()
@@ -321,26 +348,7 @@ function Preparation({
   const attended = briefingAttended(bid)
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <BidStageMenu
-          bid={bid}
-          disabled={pending}
-          onStage={onStage}
-          onOutcome={onOutcome}
-        />
-        <Button asChild size="sm" variant="ghost">
-          <Link
-            href={tenderHref(bid.tender)}
-            onClick={(event) => {
-              event.preventDefault()
-              onNavigate()
-            }}
-          >
-            Open tender
-            <IconExternalLink data-icon="inline-end" />
-          </Link>
-        </Button>
-      </div>
+      {stageRow}
       {signals.length ? (
         <div className="space-y-2">
           {signals.map((signal) => (
@@ -355,6 +363,15 @@ function Preparation({
               <SignalIcon kind={signal.kind} />
               <AlertDescription className={cn("text-xs", signalClass(signal.kind))}>
                 {signal.text}
+                {signal.passed ? (
+                  <div className="mt-2">
+                    <DeadlinePassedActions
+                      disabled={pending}
+                      onRecordSubmission={() => onStage(bid, "submitted")}
+                      onArchive={() => void onPatch(bid, { archive: true })}
+                    />
+                  </div>
+                ) : null}
                 {signal.kind === "deadline" ? (
                   <div className="mt-1 space-y-1">
                     <p>
@@ -409,7 +426,7 @@ function Preparation({
                     <Button
                       size="sm"
                       variant="link"
-                      className="h-10 px-1 text-xs sm:h-7"
+                      className="h-11 px-1 text-xs sm:h-7"
                       disabled={pending || leaving}
                       aria-label="Undo briefing attended"
                       onClick={() =>
@@ -423,7 +440,7 @@ function Preparation({
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-10 text-xs sm:h-7"
+                    className="h-11 text-xs sm:h-7"
                     disabled={pending || leaving}
                     onClick={() =>
                       void onPatch(bid, {

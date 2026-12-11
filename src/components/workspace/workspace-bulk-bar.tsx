@@ -1,6 +1,7 @@
 "use client"
 import { useRef, useState } from "react"
 import { toast } from "sonner"
+import { IconCheck, IconX } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -100,9 +101,10 @@ export function WorkspaceBulkBar({
         aria-label="Edit selected tenders"
         className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-2xl rounded-lg border bg-background p-2 shadow-md sm:px-3"
       >
-        <div className="grid grid-cols-[1fr_auto] items-center gap-2 sm:flex sm:flex-wrap">
-          <span className="text-xs font-medium tabular-nums sm:mr-1" role="status">
-            {items.length} selected
+        <div className="flex items-center gap-2 sm:flex-wrap">
+          <span className="shrink-0 text-xs font-medium tabular-nums sm:mr-1" role="status">
+            {items.length}
+            <span className="sr-only sm:not-sr-only"> selected</span>
           </span>
           <Select
             value={stage}
@@ -110,7 +112,7 @@ export function WorkspaceBulkBar({
             onValueChange={(value) => setStage(value as BidStage)}
           >
             <SelectTrigger
-              className="col-start-1 row-start-2 h-10 w-full sm:h-8 sm:w-44"
+              className="h-11 min-w-0 flex-1 sm:h-8 sm:w-44 sm:flex-none"
               aria-label="New stage for selected tenders"
             >
               <SelectValue placeholder="Change bid stage" />
@@ -125,7 +127,12 @@ export function WorkspaceBulkBar({
           </Select>
           <Button
             size="sm"
-            className="col-start-2 row-start-2 h-10 sm:h-8"
+            className="size-11 shrink-0 px-0 sm:h-8 sm:w-auto sm:px-2.5"
+            aria-label={
+              busy
+                ? "Updating…"
+                : `Update ${changed.length} bid${changed.length === 1 ? "" : "s"}`
+            }
             disabled={busy || disabled || blocked || !stage || !changed.length}
             onClick={() => {
               if (submitting || backward) {
@@ -134,18 +141,25 @@ export function WorkspaceBulkBar({
               } else void apply()
             }}
           >
-            {busy
-              ? "Updating…"
-              : `Update ${changed.length} bid${changed.length === 1 ? "" : "s"}`}
+            <IconCheck className="sm:hidden" aria-hidden="true" />
+            <span className="hidden sm:inline" aria-hidden="true">
+              {busy
+                ? "Updating…"
+                : `Update ${changed.length} bid${changed.length === 1 ? "" : "s"}`}
+            </span>
           </Button>
           <Button
             size="sm"
             variant="ghost"
-            className="col-start-2 row-start-1 h-10 sm:ml-auto sm:h-8"
+            className="size-11 shrink-0 px-0 sm:ml-auto sm:h-8 sm:w-auto sm:px-2.5"
+            aria-label="Clear selection"
             disabled={busy}
             onClick={onClear}
           >
-            Clear selection
+            <IconX className="sm:hidden" aria-hidden="true" />
+            <span className="hidden sm:inline" aria-hidden="true">
+              Clear selection
+            </span>
           </Button>
         </div>
         {blocked ? (
@@ -158,7 +172,7 @@ export function WorkspaceBulkBar({
             <Button
               size="sm"
               variant="ghost"
-              className="h-7 text-xs"
+              className="h-11 text-xs sm:h-7"
               disabled={busy}
               onClick={onDeselectUnavailable}
             >

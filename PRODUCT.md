@@ -48,8 +48,13 @@ where unassigned to-dos count as yours), lists every open to-do assigned to you
 on active bids, grouped Overdue, Today, This week (to Sunday), Later and No date
 in SAST, at most 200. Ticking one fades it out with an Undo toast, and the bid
 title opens the same bid modal. The tab lives in the URL as `?tab=todos`.
-Desktop preparation
-uses shadcn Dialog; mobile uses Drawer. No note-taking functionality. Every bid
+On phones the Bids header is two rows at most: search with one Filters button
+(a Drawer holding Active/Done/Archived and Closing this week, with the active
+count on the button), then the stage chips. A bid whose deadline passed without
+a recorded submission offers Record submission and Archive on its row and in
+its modal. Phone tap targets are at least 44px. Desktop preparation
+uses shadcn Dialog; mobile uses Drawer, whose fixed header keeps the title and
+stage menu in view. No note-taking functionality. Every bid
 starts with an empty to-do list: OpenBids adds no default or suggested to-dos,
 because each company works its own way. A compulsory briefing is marked attended
 on the bid itself, not as a to-do.
