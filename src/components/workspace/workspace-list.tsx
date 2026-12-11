@@ -40,6 +40,7 @@ type Props = {
   onOpen: (bid: WorkspaceEntry) => void
   onStage: (bid: WorkspaceEntry, stage: BidStage) => void
   onOutcome: (bid: WorkspaceEntry, outcome: BidOutcome | null) => void
+  onArchive: (bid: WorkspaceEntry) => void
   /** People in the workspace, for assignee initials; null while loading. */
   members: TodoMember[] | null
 }
@@ -52,7 +53,7 @@ export function WorkspaceList(props: Props) {
   const allSelected =
     eligible.length > 0 && eligible.every((bid) => selected.has(bid.id))
   return (
-    <div className={selectedItems.length ? "pb-72 sm:pb-44 md:pb-32" : ""}>
+    <div className={selectedItems.length ? "pb-32 md:pb-28" : ""}>
       <div className="overflow-hidden border-y md:rounded-lg md:border">
         <Table>
           <TableHeader className="hidden md:table-header-group">
@@ -103,7 +104,7 @@ export function WorkspaceList(props: Props) {
                 >
                   <TableCell className="row-span-2 px-0 py-0 md:px-3 md:py-2.5">
                     <Checkbox
-                      className="relative mt-1 cursor-pointer before:absolute before:-inset-3 before:content-[''] md:mt-0 md:before:hidden"
+                      className="relative mt-1 cursor-pointer before:absolute before:-inset-3.5 before:content-[''] md:mt-0 md:before:hidden"
                       aria-label={`Select ${bid.tender.title || bid.tender.tender_no || "saved tender"}`}
                       checked={selected.has(bid.id)}
                       disabled={
@@ -168,7 +169,16 @@ export function WorkspaceList(props: Props) {
                       <BidQuoteChip bidId={bid.id} />
                     </div>
                     <div className="mt-1">
-                      <BidSignals bid={bid} now={props.now} />
+                      <BidSignals
+                        bid={bid}
+                        now={props.now}
+                        actions={{
+                          disabled: busy || props.pending.has(bid.id),
+                          onRecordSubmission: () =>
+                            props.onStage(bid, "submitted"),
+                          onArchive: () => props.onArchive(bid)
+                        }}
+                      />
                     </div>
                   </TableCell>
                   <TableCell className="col-start-2 px-0 py-1 md:px-3 md:py-2.5">

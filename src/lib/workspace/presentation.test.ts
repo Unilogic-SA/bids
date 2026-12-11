@@ -75,6 +75,24 @@ test("urgent closing remains first when source and briefing alerts coexist", () 
     false
   )
 })
+test("only a missed deadline offers the record-or-archive actions", () => {
+  const passed = (closing: string) =>
+    attentionSignals(bid(closing), now).filter((signal) => signal.passed)
+  assert.equal(passed("2026-10-01T10:00:00Z").length, 1)
+  assert.equal(passed("2026-10-14T21:45:00Z").length, 0)
+  const submitted = bid("2026-10-01T10:00:00Z")
+  submitted.stage = "submitted"
+  assert.equal(
+    attentionSignals(submitted, now).some((signal) => signal.passed),
+    false
+  )
+  const archived = bid("2026-10-01T10:00:00Z")
+  archived.archived_at = "2026-10-02T10:00:00Z"
+  assert.equal(
+    attentionSignals(archived, now).some((signal) => signal.passed),
+    false
+  )
+})
 test("missing and changed closing timestamps generate meaningful change alerts", () => {
   const entry = bid(null)
   entry.acknowledged_closing_at = "invalid"

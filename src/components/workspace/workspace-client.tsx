@@ -3,7 +3,11 @@ import Link from "next/link"
 import dynamic from "next/dynamic"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { IconSearch, IconRefresh } from "@tabler/icons-react"
+import {
+  IconSearch,
+  IconRefresh,
+  IconAdjustmentsHorizontal
+} from "@tabler/icons-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -26,6 +30,16 @@ import {
   DialogDescription,
   DialogFooter
 } from "@/components/ui/dialog"
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger
+} from "@/components/ui/drawer"
 import {
   Tooltip,
   TooltipProvider,
@@ -215,6 +229,9 @@ export function WorkspaceClient() {
   const members = team && team.company === workspace.companyId ? team.members : null
   const selectedId = search.get("bid")
   const tab = search.get("tab") === "todos" ? "todos" : "bids"
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const filterCount =
+    (filters.week ? 1 : 0) + (filters.state !== "active" ? 1 : 0)
   // Ticking in My to-dos changes the bid list's counts; refresh it on the way back.
   const listStale = useRef(false)
   const panelOpen = Boolean(selectedId && dismissedId !== selectedId)
@@ -527,7 +544,7 @@ export function WorkspaceClient() {
         <GuestImportPrompt />
         <ProfilePrompt />
         <Tabs value={tab} onValueChange={changeTab}>
-          <TabsList aria-label="Bids or to-dos" className="w-full sm:w-auto group-data-horizontal/tabs:h-10 sm:group-data-horizontal/tabs:h-8">
+          <TabsList aria-label="Bids or to-dos" className="w-full sm:w-auto group-data-horizontal/tabs:h-11 sm:group-data-horizontal/tabs:h-8">
             <TabsTrigger value="bids" className="flex-1 sm:flex-none">
               Bids
             </TabsTrigger>
@@ -560,7 +577,7 @@ export function WorkspaceClient() {
             changeFilter("q", draftSearch)
           }}
         >
-          <div className="relative w-full min-w-0 sm:w-auto sm:min-w-52 sm:flex-1 lg:max-w-72">
+          <div className="relative min-w-0 flex-1 sm:min-w-52 lg:max-w-72">
             <IconSearch className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={draftSearch}
@@ -572,87 +589,192 @@ export function WorkspaceClient() {
               aria-label="Search your workspace"
               aria-description="Press Enter to search"
               placeholder="Search your workspace"
-              className="h-10 pl-8 sm:h-8"
+              className="h-11 pl-8 sm:h-8"
               maxLength={200}
             />
           </div>
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              spacing={0}
-              value={filters.state}
-              onValueChange={changeState}
-              aria-label="Show bids"
-              className="w-full sm:w-auto"
-            >
-              {(
-                [
-                  ["active", "Active"],
-                  ["completed", "Done"],
-                  ["archived", "Archived"]
-                ] as const
-              ).map(([value, label]) => (
-                <ToggleGroupItem
-                  key={value}
-                  value={value}
-                  className="h-10 flex-1 px-3 sm:h-8 sm:flex-none"
-                >
-                  {label}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-            <div className="flex min-h-10 items-center gap-2 sm:min-h-8 sm:px-1">
-              <Checkbox
-                id="workspace-week"
-                checked={filters.week}
-                onCheckedChange={(checked) =>
-                  changeFilter("week", checked ? "1" : "")
-                }
-              />
-              <Label htmlFor="workspace-week" className="text-xs">
-                Closing this week
-              </Label>
-            </div>
-            {filters.q || filters.stage !== "all" || filters.week ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={clearFilters}
-              >
-                Clear filters
-              </Button>
-            ) : null}
-          </div>
-          <div className="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto">
-            <span role="status" className="sr-only">
-              {loading && loadedQuery === listQuery ? "Updating…" : ""}
-            </span>
-            <Tooltip open={mobile ? false : undefined}>
-              <TooltipTrigger asChild>
+          <span role="status" className="sr-only">
+            {loading && loadedQuery === listQuery ? "Updating…" : ""}
+          </span>
+          {mobile ? (
+            <Drawer open={filtersOpen} onOpenChange={setFiltersOpen}>
+              <DrawerTrigger asChild>
                 <Button
                   type="button"
-                  size="icon-sm"
-                  className="size-10 sm:size-8"
-                  variant="ghost"
-                  aria-label="Refresh workspace"
-                  disabled={loading}
-                  onClick={() => setRefresh((value) => value + 1)}
+                  variant="outline"
+                  className="h-11 shrink-0 gap-1.5"
+                  aria-label={
+                    filterCount ? `Filters, ${filterCount} on` : "Filters"
+                  }
                 >
-                  <IconRefresh
-                    className={loading ? "animate-spin" : undefined}
-                  />
+                  <IconAdjustmentsHorizontal />
+                  Filters
+                  {filterCount ? (
+                    <Badge
+                      variant="secondary"
+                      className="h-5 min-w-5 px-1.5 tabular-nums"
+                    >
+                      {filterCount}
+                    </Badge>
+                  ) : null}
                 </Button>
-              </TooltipTrigger>
-              <TooltipContent sideOffset={6} className="pointer-events-none">
-                Refresh workspace
-              </TooltipContent>
-            </Tooltip>
-            <Button asChild size="sm" className="h-10 sm:h-8">
-              <Link href="/">Browse tenders</Link>
-            </Button>
-          </div>
+              </DrawerTrigger>
+              <DrawerContent>
+                <DrawerHeader className="text-left">
+                  <DrawerTitle>Filters</DrawerTitle>
+                  <DrawerDescription>Choose which bids to show.</DrawerDescription>
+                </DrawerHeader>
+                <div className="space-y-3 px-4">
+                  <ToggleGroup
+                    type="single"
+                    variant="outline"
+                    spacing={0}
+                    value={filters.state}
+                    onValueChange={changeState}
+                    aria-label="Show bids"
+                    className="w-full sm:w-auto"
+                  >
+                    {(
+                      [
+                        ["active", "Active"],
+                        ["completed", "Done"],
+                        ["archived", "Archived"]
+                      ] as const
+                    ).map(([value, label]) => (
+                      <ToggleGroupItem
+                        key={value}
+                        value={value}
+                        className="h-11 flex-1 px-3 sm:h-8 sm:flex-none"
+                      >
+                        {label}
+                      </ToggleGroupItem>
+                    ))}
+                  </ToggleGroup>
+                  <div className="flex min-h-11 items-center gap-2 sm:min-h-8 sm:px-1">
+                    <Checkbox
+                      id="workspace-week"
+                      checked={filters.week}
+                      onCheckedChange={(checked) =>
+                        changeFilter("week", checked ? "1" : "")
+                      }
+                    />
+                    <Label htmlFor="workspace-week" className="text-xs">
+                      Closing this week
+                    </Label>
+                  </div>
+                </div>
+                <DrawerFooter>
+                  <DrawerClose asChild>
+                    <Button className="h-11">Show bids</Button>
+                  </DrawerClose>
+                  {filters.q || filters.stage !== "all" || filters.week ? (
+                    <Button
+                      variant="outline"
+                      className="h-11"
+                      onClick={() => {
+                        clearFilters()
+                        setFiltersOpen(false)
+                      }}
+                    >
+                      Clear filters
+                    </Button>
+                  ) : null}
+                  <Button
+                    variant="ghost"
+                    className="h-11"
+                    disabled={loading}
+                    onClick={() => {
+                      setRefresh((value) => value + 1)
+                      setFiltersOpen(false)
+                    }}
+                  >
+                    <IconRefresh />
+                    Refresh bids
+                  </Button>
+                  <Button asChild variant="ghost" className="h-11">
+                    <Link href="/">Browse tenders</Link>
+                  </Button>
+                </DrawerFooter>
+              </DrawerContent>
+            </Drawer>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <ToggleGroup
+                  type="single"
+                  variant="outline"
+                  spacing={0}
+                  value={filters.state}
+                  onValueChange={changeState}
+                  aria-label="Show bids"
+                  className="w-full sm:w-auto"
+                >
+                  {(
+                    [
+                      ["active", "Active"],
+                      ["completed", "Done"],
+                      ["archived", "Archived"]
+                    ] as const
+                  ).map(([value, label]) => (
+                    <ToggleGroupItem
+                      key={value}
+                      value={value}
+                      className="h-11 flex-1 px-3 sm:h-8 sm:flex-none"
+                    >
+                      {label}
+                    </ToggleGroupItem>
+                  ))}
+                </ToggleGroup>
+                <div className="flex min-h-11 items-center gap-2 sm:min-h-8 sm:px-1">
+                  <Checkbox
+                    id="workspace-week"
+                    checked={filters.week}
+                    onCheckedChange={(checked) =>
+                      changeFilter("week", checked ? "1" : "")
+                    }
+                  />
+                  <Label htmlFor="workspace-week" className="text-xs">
+                    Closing this week
+                  </Label>
+                </div>
+                {filters.q || filters.stage !== "all" || filters.week ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={clearFilters}
+                  >
+                    Clear filters
+                  </Button>
+                ) : null}
+              </div>
+              <div className="ml-auto flex items-center gap-2">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      size="icon-sm"
+                      className="size-8"
+                      variant="ghost"
+                      aria-label="Refresh workspace"
+                      disabled={loading}
+                      onClick={() => setRefresh((value) => value + 1)}
+                    >
+                      <IconRefresh
+                        className={loading ? "animate-spin" : undefined}
+                      />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent sideOffset={6} className="pointer-events-none">
+                    Refresh workspace
+                  </TooltipContent>
+                </Tooltip>
+                <Button asChild size="sm">
+                  <Link href="/">Browse tenders</Link>
+                </Button>
+              </div>
+            </>
+          )}
         </form>
         <WorkspaceStageChips
           stage={filters.stage}
@@ -724,6 +846,7 @@ export function WorkspaceClient() {
             onOpen={openBid}
             onStage={stage}
             onOutcome={outcome}
+            onArchive={(bid) => void patch(bid, { archive: true })}
             members={members}
           />
         )}
