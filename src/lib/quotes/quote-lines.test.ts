@@ -28,7 +28,7 @@ test("a phone row reads the item, quantity × price, the amount and the margin f
   assert.equal(unnamed.low, true)
 })
 
-test("on a narrow card each line renders as one tappable row; the full grid shows from 56rem of card width", () => {
+test("on a narrow card each line renders as one tappable row; the full grid shows from 50rem of card width", () => {
   const html = renderToStaticMarkup(
     createElement(QuoteLines, {
       lines: [line(), line({ item: "Mouse", quantity: 1, unit_price_cents: 25_000 })],
@@ -38,12 +38,12 @@ test("on a narrow card each line renders as one tappable row; the full grid show
     })
   )
   const phone = html.slice(0, html.indexOf("<fieldset"))
-  assert.match(phone, /class="rounded-lg border @min-\[56rem\]\/lines:hidden"/)
+  assert.match(phone, /class="rounded-lg border @min-\[50rem\]\/lines:hidden"/)
   assert.equal((phone.match(/<button/g) ?? []).length, 2)
   assert.match(phone, /aria-label="Line 1: Laptop, R 25 000,00\. Edit line"/)
   assert.match(phone, /2 × R 12 500,00/)
   assert.ok(!phone.includes("<input"), "no inputs in the phone rows")
-  assert.match(html, /<fieldset class="[^"]*hidden @min-\[56rem\]\/lines:block"/)
+  assert.match(html, /<fieldset class="[^"]*hidden @min-\[50rem\]\/lines:block"/)
   assert.match(html, /class="[^"]*@container\/lines/)
 })
 

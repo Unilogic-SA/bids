@@ -55,11 +55,13 @@ export const READ_ONLY =
   "m-0 min-w-0 border-0 p-0 [&_:is(input,textarea):disabled]:cursor-default [&_:is(input,textarea):disabled]:bg-transparent [&_:is(input,textarea):disabled]:opacity-100"
 
 /**
- * The lines switch on the card's own width, not the screen's: below 56rem the
- * table's fixed columns leave the item too little room (a tablet, or a laptop
- * with the sidebar open), so lines show as rows that open in a drawer.
+ * The lines switch on the card's own width, not the screen's: below 50rem the
+ * table's fixed columns (41rem with gaps) leave the item too little room (a
+ * tablet, or a laptop with the sidebar open), so lines show as rows that open
+ * in a drawer. The widest editor gives the card 55.5rem, so desktops with room
+ * get the table.
  */
-const TABLE_MIN_WIDTH = 56 * 16
+const TABLE_MIN_WIDTH = 50 * 16
 
 // Amount fits "R 100 000 000,00". Cost and markup sit together as the internal pair.
 // The item takes whatever width is left.
@@ -116,7 +118,7 @@ export function QuoteLines({
   return (
     <div ref={container} className="@container/lines space-y-3">
       {/* Narrow card: one tappable row per line; its fields open in a drawer. */}
-      <div className="rounded-lg border @min-[56rem]/lines:hidden">
+      <div className="rounded-lg border @min-[50rem]/lines:hidden">
         {lines.length === 0 ? empty : null}
         <ol className="divide-y">
           {lines.map((line, index) => {
@@ -145,7 +147,7 @@ export function QuoteLines({
           })}
         </ol>
       </div>
-      <fieldset disabled={readOnly} className={cn(READ_ONLY, "hidden @min-[56rem]/lines:block")}>
+      <fieldset disabled={readOnly} className={cn(READ_ONLY, "hidden @min-[50rem]/lines:block")}>
       <div className="rounded-lg border">
         <div className={cn("sticky top-12 z-10 grid gap-2 rounded-t-lg border-b bg-background px-3 py-2 text-xs text-muted-foreground", GRID)}>
           <span>Item</span>
