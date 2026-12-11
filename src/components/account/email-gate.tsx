@@ -1,7 +1,7 @@
 "use client"
 
-// Email-only account gate for signed-out visitors (Save, Add to calendar, and
-// "email me a code" on /sign-in). One field, then a code; the original action
+// Email-only account gate for signed-out visitors (Save, Add to calendar,
+// Request a service, and "email me a code" on /sign-in). One field, then a code; the original action
 // completes in place. See docs/authentication.md "Email-only sign-up".
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -18,30 +18,58 @@ import { initialCustomerActionState, workspaceLabel, type CustomerActionState } 
 import { sendEmailSignInCode, verifyEmailSignInCode } from "@/lib/auth/actions"
 import { claimEmailGateIntent, clearEmailGateIntent, intentNext, storeEmailGateIntent, type EmailGateIntent } from "@/lib/auth/email-gate-intent"
 import { trackUmamiEvent } from "@/lib/analytics"
+import { findService } from "@/lib/services/catalogue"
 import { readTenderBookmarks } from "@/lib/tenders/bookmarks"
 import { acknowledgeGuestImport, BOOKMARK_CHANGE_EVENT, browserBookmarkStorage } from "@/lib/workspace/import"
 import { SocialSignIn, useSocialSignIn } from "./social-sign-in"
 
 type Step = "email" | "code" | "finishing"
 type Finishing = { intent: EmailGateIntent; newAccount: boolean }
+/** What a signed-out visitor typed into a service request. Memory only, never stored. */
+export type ServiceDraft = { slug: string; values: Record<"name" | "phone" | "company" | "note", string> }
+/** A service request to pick up once signed in: send it now (this tab's dialog) or just get the form ready. */
+export type ServiceRequestHandoff = { slug: string; send: boolean }
 type GateContext = {
   requestAccount: (intent: EmailGateIntent) => void
   finishing: Finishing | null
   complete: () => void
   calendarRequest: string | null
   setCalendarRequest: (ocid: string | null) => void
+  serviceDraft: ServiceDraft | null
+  setServiceDraft: (draft: ServiceDraft | null) => void
+  serviceRequest: ServiceRequestHandoff | null
+  setServiceRequest: (request: ServiceRequestHandoff | null) => void
 }
-const Context = createContext<GateContext>({ requestAccount: () => {}, finishing: null, complete: () => {}, calendarRequest: null, setCalendarRequest: () => {} })
+const Context = createContext<GateContext>({
+  requestAccount: () => {},
+  finishing: null,
+  complete: () => {},
+  calendarRequest: null,
+  setCalendarRequest: () => {},
+  serviceDraft: null,
+  setServiceDraft: () => {},
+  serviceRequest: null,
+  setServiceRequest: () => {},
+})
 export function useEmailGate() { return useContext(Context) }
 
 const storage = () => { try { return window.localStorage } catch { return null } }
-// Funnel events. `surface` is save | calendar | sign-in; no email or code is ever sent.
+// Funnel events. `surface` is save | calendar | service | sign-in; no email, name, phone or code is ever sent.
 const track = (name: string, data: Record<string, string | boolean | undefined> = {}) => trackUmamiEvent(`tender_signup_${name}`, data)
 
-const copy: Record<EmailGateIntent["kind"], { title: string; description: string; working: string }> = {
+const copy: Record<Exclude<EmailGateIntent["kind"], "service">, { title: string; description: string; working: string }> = {
   save: { title: "Save this tender", description: "Enter your email to get a free workspace for the tenders you’re tracking. No password needed.", working: "Saving to your workspace…" },
   calendar: { title: "Add it to your calendar", description: "Enter your email to get a free workspace and closing-date reminders in one place. No password needed.", working: "Setting up your workspace…" },
   "sign-in": { title: "Sign in with an email code", description: "We’ll email you a code. No password needed.", working: "Signing you in…" },
+}
+function gateCopy(intent: EmailGateIntent | null) {
+  if (!intent) return copy.save
+  if (intent.kind !== "service") return copy[intent.kind]
+  return {
+    title: `Request ${findService(intent.slug)?.name ?? "this service"}`,
+    description: "Enter your email so we can reach you and you can follow your request. No password needed.",
+    working: "Sending your request…",
+  }
 }
 
 export function EmailGateProvider({ children }: { children: ReactNode }) {
@@ -53,6 +81,8 @@ export function EmailGateProvider({ children }: { children: ReactNode }) {
   const [resendAfter, setResendAfter] = useState(0)
   const [finishing, setFinishing] = useState<Finishing | null>(null)
   const [calendarRequest, setCalendarRequest] = useState<string | null>(null)
+  const [serviceDraft, setServiceDraft] = useState<ServiceDraft | null>(null)
+  const [serviceRequest, setServiceRequest] = useState<ServiceRequestHandoff | null>(null)
 
   const requestAccount = useCallback((next: EmailGateIntent) => {
     setIntent(next)
@@ -94,9 +124,9 @@ export function EmailGateProvider({ children }: { children: ReactNode }) {
     setOpen(false)
   }
 
-  const text = intent ? copy[intent.kind] : copy.save
+  const text = gateCopy(intent)
   return (
-    <Context.Provider value={{ requestAccount, finishing, complete, calendarRequest, setCalendarRequest }}>
+    <Context.Provider value={{ requestAccount, finishing, complete, calendarRequest, setCalendarRequest, serviceDraft, setServiceDraft, serviceRequest, setServiceRequest }}>
       {children}
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="top-[calc(env(safe-area-inset-top)+4rem)] translate-y-0 gap-5 sm:top-[50%] sm:max-w-sm sm:translate-y-[-50%]" showCloseButton={step !== "finishing"}>
@@ -246,7 +276,7 @@ export function EmailGateRunner() {
   const { account } = useAccount()
   const router = useRouter()
   const running = useRef(false)
-  const { finishing, complete, setCalendarRequest } = gate
+  const { finishing, complete, setCalendarRequest, setServiceRequest } = gate
   useEffect(() => {
     if (!workspace.identity || running.current || account.status !== "signed-in") return
     const stored = claimEmailGateIntent(storage())
@@ -280,12 +310,17 @@ export function EmailGateRunner() {
       } else if (intent.kind === "calendar") {
         track("action_done", { surface: "calendar" })
         setCalendarRequest(intent.ocid)
+      } else if (intent.kind === "service") {
+        // This tab's dialog sends what the visitor typed straight away. Signed in
+        // elsewhere (another tab, Google): open the form ready to press Request.
+        setServiceRequest({ slug: intent.slug, send: finishing?.intent === intent })
+        if (window.location.pathname !== intentNext(intent)) router.push(intentNext(intent))
       } else {
         track("action_done", { surface: "sign-in" })
         router.push(intentNext(intent))
       }
       complete()
     })()
-  }, [workspace, account, finishing, complete, setCalendarRequest, router])
+  }, [workspace, account, finishing, complete, setCalendarRequest, setServiceRequest, router])
   return null
 }
