@@ -810,7 +810,7 @@ function QuoteEditor({
       </div>
 
       {/* Sticky inside the content column, so it never covers the sidebar. */}
-      <div data-bottom-bar className="sticky bottom-0 z-20 -mx-4 -mb-6 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:hidden">
+      <div data-bottom-bar className="sticky bottom-0 z-20 -mx-4 -mb-6 flex items-center justify-between gap-3 border-t bg-card/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:hidden">
         <div className="min-w-0 text-xs">
           <p className="font-semibold tabular-nums text-sm">{formatRands(totals.totalCents)}</p>
           <p className="text-muted-foreground">{preview ? "Customer view" : `Margin ${formatPercent(totals.marginPercent)}`}</p>

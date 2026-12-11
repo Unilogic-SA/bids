@@ -37,7 +37,7 @@ export function SignupForm({ next, configured, error = "", reason = "" }: { next
             {configured ? <AuthNotice state={state} /> : null}
             <Field data-invalid={state.status === "error"}>
               <FieldLabel htmlFor="signup-email">Email</FieldLabel>
-              <Input id="signup-email" className="bg-background" name="email" type="email" placeholder="you@example.com" autoComplete="email" defaultValue={state.email} required disabled={busy || !configured} aria-invalid={state.status === "error"} aria-describedby={state.message ? "auth-message" : undefined} />
+              <Input id="signup-email" className="bg-card" name="email" type="email" placeholder="you@example.com" autoComplete="email" defaultValue={state.email} required disabled={busy || !configured} aria-invalid={state.status === "error"} aria-describedby={state.message ? "auth-message" : undefined} />
             </Field>
             <Field data-invalid={state.status === "error"}>
               <FieldLabel htmlFor="signup-password">Password</FieldLabel>

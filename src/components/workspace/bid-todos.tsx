@@ -121,7 +121,7 @@ export function BidTodos({
                 maxLength={200}
                 enterKeyHint="done"
                 className={cn(
-                  "min-w-0 flex-1 basis-0 border-transparent bg-transparent px-2 shadow-none hover:border-input hover:bg-muted/40 focus-visible:border-ring focus-visible:bg-background focus-visible:text-foreground focus-visible:no-underline dark:bg-transparent",
+                  "min-w-0 flex-1 basis-0 border-transparent bg-transparent px-2 shadow-none hover:border-input hover:bg-muted/40 focus-visible:border-ring focus-visible:bg-card focus-visible:text-foreground focus-visible:no-underline dark:bg-transparent",
                   item.completed_at && "text-muted-foreground line-through"
                 )}
                 disabled={disabled}

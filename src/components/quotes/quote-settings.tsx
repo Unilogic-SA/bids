@@ -318,7 +318,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                 <div className="grid gap-2">
                   <span className="text-xs font-medium">Logo</span>
                   <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex size-16 items-center justify-center overflow-hidden rounded-md border bg-background">
+                    <div className="flex size-16 items-center justify-center overflow-hidden rounded-md border bg-card">
                       {draft.logo_data_url ? (
                         // eslint-disable-next-line @next/next/no-img-element -- a local data URL preview
                         <img src={draft.logo_data_url} alt="Current logo" className="max-h-full max-w-full object-contain" />
