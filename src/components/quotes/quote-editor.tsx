@@ -65,6 +65,7 @@ import { canonicalLine, sameValue } from "@/lib/quotes/lines"
 import { customerQuote } from "@/lib/quotes/pdf"
 import { formatPercent, formatRands, isLowMargin, parsePercent, priceLine, quoteTotals, type PricingRules } from "@/lib/quotes/pricing"
 import { formatQuoteDate, isExpired, quoteFileName, quoteLabel } from "@/lib/quotes/presentation"
+import { DateInput } from "@/components/date-input"
 import { looksLikeEmail, quoteReadiness } from "@/lib/quotes/readiness"
 import { quoteExpiry } from "@/lib/quotes/expiry"
 import {
@@ -721,7 +722,7 @@ function QuoteEditor({
                           id="issue-date"
                           required
                           value={draft.issue_date}
-                          onChange={(value) => {
+                          onValueChange={(value) => {
                             if (!value) return
                             change("issue_date", value)
                             if (draft.valid_until && draft.valid_until < value) change("valid_until", value)
@@ -730,7 +731,7 @@ function QuoteEditor({
                       </div>
                       <div className="grid gap-1.5">
                         <Label htmlFor="valid-until">Valid until</Label>
-                        <DateInput id="valid-until" min={draft.issue_date} value={draft.valid_until ?? ""} placeholder="No end date" onChange={(value) => change("valid_until", value || null)} />
+                        <DateInput id="valid-until" min={draft.issue_date} value={draft.valid_until ?? ""} placeholder="No end date" onValueChange={(value) => change("valid_until", value || null)} />
                       </div>
                     </div>
                   </div>
@@ -903,45 +904,6 @@ function QuoteEditor({
  * numeric format. The formatted date sits over the input; while the field has
  * focus the native value shows, so typing a date still works.
  */
-function DateInput({
-  id,
-  value,
-  min,
-  required,
-  placeholder = "",
-  onChange,
-}: {
-  id: string
-  value: string
-  min?: string
-  required?: boolean
-  placeholder?: string
-  onChange: (value: string) => void
-}) {
-  return (
-    <div className="relative">
-      <Input
-        id={id}
-        type="date"
-        min={min}
-        required={required}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="peer text-transparent focus:text-foreground"
-      />
-      <span
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-sm peer-focus:hidden",
-          !value && "text-muted-foreground",
-        )}
-      >
-        {value ? formatQuoteDate(value) : placeholder}
-      </span>
-    </div>
-  )
-}
-
 function OutcomeMenu({ onPick, disabled, className }: { onPick: (status: QuoteStatus) => void; disabled: boolean; className?: string }) {
   return (
     <DropdownMenu>

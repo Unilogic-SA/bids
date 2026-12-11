@@ -1,6 +1,9 @@
 "use client"
-import { useState } from "react"
-import { IconCalendarEvent, IconCheck, IconTrash, IconUser } from "@tabler/icons-react"
+import { useRef, useState } from "react"
+import { toast } from "sonner"
+import { IconCalendarEvent, IconCheck, IconPlus, IconTrash, IconUser, IconUserPlus } from "@tabler/icons-react"
+import { useOpenSettings } from "@/components/app-shell/settings-context"
+import { DateInput } from "@/components/date-input"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -30,6 +33,8 @@ export function BidTodos({
   disabled,
   onRetry,
   members,
+  membersFailed = false,
+  onRetryMembers,
   closingAt,
   now
 }: {
@@ -40,11 +45,13 @@ export function BidTodos({
   onRetry: () => void
   /** People in the workspace, or null while they load. */
   members: TodoMember[] | null
+  /** The roster couldn't be read, so the person picker says so instead of waiting. */
+  membersFailed?: boolean
+  /** Reads the roster again after it failed. */
+  onRetryMembers?: () => void
   closingAt: string | null
   now: number
 }) {
-  // Assigning only means something with two or more people.
-  const assignable = members !== null && members.length > 1
   const [draft, setDraft] = useState("")
   const { items } = state
   const full = items.length >= TODO_LIMIT
@@ -54,6 +61,14 @@ export function BidTodos({
     // Keep the typed text if it can't be added yet.
     if (disabled || !ready) return
     if (list.add(draft)) setDraft("")
+  }
+  // Deleting is immediate; Undo puts the to-do back with its date, person and tick.
+  const remove = (item: Todo) => {
+    list.remove(item.id)
+    toast("To-do deleted", {
+      description: item.label,
+      action: { label: "Undo", onClick: () => void list.restore(item) }
+    })
   }
   // "Saved" only makes sense next to to-dos; after the last one is removed
   // the section says nothing.
@@ -73,9 +88,8 @@ export function BidTodos({
         ) : null}
       </div>
       {status === "loading" ? (
-        <div className="space-y-2" aria-hidden="true">
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-8 w-2/3" />
+        <div aria-hidden="true">
+          <Skeleton className="h-7 w-full max-md:h-9" />
         </div>
       ) : status === "error" ? (
         <div className="flex flex-wrap items-center gap-2">
@@ -84,6 +98,11 @@ export function BidTodos({
             Retry
           </Button>
         </div>
+      ) : !items.length ? (
+        // Same height as one to-do, so the section doesn't jump when the list arrives.
+        <p className="flex h-7 items-center text-xs text-muted-foreground max-md:h-9">
+          No to-dos yet. Add the first one below.
+        </p>
       ) : (
         <div className="space-y-2">
           {items.map((item, index) => (
@@ -116,14 +135,14 @@ export function BidTodos({
               />
               {/* On phones these sit on a second line, so the name keeps the full width. */}
               <div className="order-last flex w-full items-center gap-1 pl-6 sm:order-none sm:w-auto sm:pl-0">
-                {assignable || item.assignee_id ? (
-                  <TodoAssignee
-                    item={item}
-                    members={members ?? []}
-                    disabled={disabled}
-                    onChange={(assigneeId) => list.assign(item.id, assigneeId)}
-                  />
-                ) : null}
+                <TodoAssignee
+                  item={item}
+                  members={members}
+                  failed={membersFailed}
+                  onRetry={onRetryMembers}
+                  disabled={disabled}
+                  onChange={(assigneeId) => list.assign(item.id, assigneeId)}
+                />
                 <TodoDue
                   item={item}
                   closingAt={closingAt}
@@ -137,8 +156,8 @@ export function BidTodos({
                 variant="ghost"
                 disabled={disabled}
                 className="shrink-0 text-muted-foreground hover:text-destructive"
-                aria-label={`Remove ${item.label || `to-do ${index + 1}`}`}
-                onClick={() => list.remove(item.id)}
+                aria-label={`Delete ${item.label || `to-do ${index + 1}`}`}
+                onClick={() => remove(item)}
               >
                 <IconTrash />
               </Button>
@@ -147,21 +166,34 @@ export function BidTodos({
         </div>
       )}
       {/* Not disabled while saving, so focus stays here for the next to-do. */}
-      <Input
-        aria-label="Add a to-do"
-        placeholder={full ? "50 to-dos is the most a bid can hold" : "Add a to-do"}
-        value={draft}
-        maxLength={200}
-        enterKeyHint="done"
-        disabled={disabled || !ready || full}
-        onChange={(event) => setDraft(event.target.value)}
-        onFocus={(event) => keepInView(event.currentTarget)}
-        onKeyDown={(event) => {
-          if (event.key !== "Enter" || event.nativeEvent.isComposing) return
-          event.preventDefault()
-          add()
-        }}
-      />
+      <div className="flex items-center gap-2">
+        <Input
+          aria-label="Add a to-do"
+          placeholder={full ? "50 to-dos is the most a bid can hold" : "Add a to-do"}
+          value={draft}
+          maxLength={200}
+          enterKeyHint="done"
+          disabled={disabled || !ready || full}
+          onChange={(event) => setDraft(event.target.value)}
+          onFocus={(event) => keepInView(event.currentTarget)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return
+            event.preventDefault()
+            add()
+          }}
+        />
+        <Button
+          type="button"
+          className="shrink-0"
+          disabled={disabled || !ready || full || !draft.trim()}
+          // Keep focus in the field so the next to-do can be typed straight away.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={add}
+        >
+          <IconPlus data-icon="inline-start" />
+          Add
+        </Button>
+      </div>
       {/* The live region stays mounted so screen readers hear each change. */}
       <p role="status" className={cn("text-xs text-muted-foreground", !statusText && "sr-only")}>
         {statusText}
@@ -182,7 +214,8 @@ export function BidTodos({
 function keepInView(input: HTMLInputElement) {
   if (!window.matchMedia("(max-width: 767px)").matches) return
   const viewport = window.visualViewport
-  const scroll = () => input.scrollIntoView({ block: "center", behavior: "smooth" })
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  const scroll = () => input.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" })
   window.setTimeout(scroll, 300)
   if (!viewport) return
   const onResize = () => {
@@ -196,36 +229,51 @@ function keepInView(input: HTMLInputElement) {
   )
 }
 
-const nameOf = (members: TodoMember[], id: string | null) =>
-  id ? members.find((member) => member.id === id)?.name ?? "Former member" : null
+const nameOf = (members: TodoMember[] | null, id: string | null) =>
+  !id ? null : members ? members.find((member) => member.id === id)?.name ?? "Former member" : "Someone"
 
-/** One person from the workspace, chosen from a short list. */
+/**
+ * Who does this to-do. Always shown: with teammates it lists them; when it's
+ * just you, it offers "Invite a teammate", which opens Settings on Team.
+ */
 function TodoAssignee({
   item,
   members,
+  failed,
+  onRetry,
   disabled,
   onChange
 }: {
   item: Todo
-  members: TodoMember[]
+  /** Null while the roster loads. */
+  members: TodoMember[] | null
+  failed: boolean
+  onRetry?: () => void
   disabled: boolean
   onChange: (assigneeId: string | null) => void
 }) {
   const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const openSettings = useOpenSettings()
   const name = nameOf(members, item.assignee_id)
+  const alone = members !== null && members.length <= 1
   const pick = (assigneeId: string | null) => {
     setOpen(false)
     if (assigneeId !== item.assignee_id) onChange(assigneeId)
   }
+  const options: { id: string | null; name: string }[] = members
+    ? [{ id: null, name: "No one" }, ...members.map((member) => ({ id: member.id, name: alone ? "Just you" : member.name }))]
+    : []
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          ref={trigger}
           size="icon-sm"
           variant="ghost"
           disabled={disabled}
           className="shrink-0 rounded-full text-muted-foreground"
-          aria-label={name ? `Assigned to ${name}. Change` : `Assign ${item.label}`}
+          aria-label={name ? `Assigned to ${name}. Change` : `Assign ${item.label || "this to-do"}`}
           title={name ?? "Assign"}
         >
           {name ? (
@@ -238,27 +286,52 @@ function TodoAssignee({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-60 p-1">
-        <ul className="max-h-64 overflow-y-auto" aria-label="Assign to">
-          {[{ id: null, name: "No one" }, ...members].map((member) => (
-            <li key={member.id ?? "none"}>
-              <Button
-                variant="ghost"
-                className="w-full justify-start gap-2 px-2 font-normal"
-                onClick={() => pick(member.id)}
-              >
-                {member.id ? (
-                  <Avatar size="sm">
-                    <AvatarFallback>{initials(member.name)}</AvatarFallback>
-                  </Avatar>
-                ) : (
-                  <IconUser className="size-6 p-0.5 text-muted-foreground" />
-                )}
-                <span className="min-w-0 flex-1 truncate text-left">{member.name}</span>
-                {member.id === item.assignee_id ? <IconCheck className="text-muted-foreground" /> : null}
+        {members === null ? (
+          <div role="status" className="flex flex-col items-start gap-1 px-2 py-1.5 text-xs text-muted-foreground">
+            {failed ? "Your team couldn’t be loaded." : "Loading your team…"}
+            {failed && onRetry ? (
+              <Button variant="link" size="sm" className="h-auto px-0 text-xs" onClick={onRetry}>
+                Try again
               </Button>
-            </li>
-          ))}
-        </ul>
+            ) : null}
+          </div>
+        ) : (
+          <ul className="max-h-64 overflow-y-auto" aria-label="Assign to">
+            {options.map((member) => (
+              <li key={member.id ?? "none"}>
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start gap-2 px-2 font-normal"
+                  onClick={() => pick(member.id)}
+                >
+                  {member.id ? (
+                    <Avatar size="sm">
+                      <AvatarFallback>{initials(nameOf(members, member.id) ?? member.name)}</AvatarFallback>
+                    </Avatar>
+                  ) : (
+                    <IconUser className="size-6 p-0.5 text-muted-foreground" />
+                  )}
+                  <span className="min-w-0 flex-1 truncate text-left">{member.name}</span>
+                  {member.id === item.assignee_id ? <IconCheck className="text-muted-foreground" /> : null}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-1 border-t pt-1">
+          {alone ? <p className="px-2 py-1 text-xs text-muted-foreground">It’s just you in this workspace.</p> : null}
+          <Button
+            variant="ghost"
+            className="w-full justify-start gap-2 px-2 font-normal"
+            onClick={() => {
+              setOpen(false)
+              openSettings("team", trigger.current)
+            }}
+          >
+            <IconUserPlus className="size-6 p-0.5 text-muted-foreground" />
+            Invite a teammate
+          </Button>
+        </div>
       </PopoverContent>
     </Popover>
   )
@@ -279,8 +352,11 @@ function TodoDue({
   onChange: (dueOn: string | null) => void
 }) {
   const [open, setOpen] = useState(false)
+  const [typed, setTyped] = useState(item.due_on ?? "")
   const today = sastToday(now)
-  const beforeClosing = dayBeforeClosing(closingAt)
+  // Once that day has passed the shortcut means nothing, so it goes.
+  const closingDay = dayBeforeClosing(closingAt)
+  const beforeClosing = closingDay && closingDay >= today ? closingDay : null
   const due = item.due_on
   const late = dueAfterClosing(due, closingAt)
   const overdue = !item.completed_at && isOverdue(due, now)
@@ -290,7 +366,13 @@ function TodoDue({
   }
   const label = due ? dueLabel(due, now) : null
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setTyped(due ?? "")
+        setOpen(next)
+      }}
+    >
       <PopoverTrigger asChild>
         <Button
           size="sm"
@@ -327,15 +409,15 @@ function TodoDue({
             </Button>
           ) : null}
         </div>
-        <Input
-          type="date"
+        <DateInput
           aria-label="Due date"
           min="2000-01-01"
           max="2100-12-31"
-          defaultValue={due ?? ""}
-          onChange={(event) => {
+          value={typed}
+          placeholder="Pick a date"
+          onValueChange={(value) => {
+            setTyped(value)
             // Typing a year passes through years like 0020; wait for a real one.
-            const value = event.target.value
             if (/^\d{4}-\d{2}-\d{2}$/.test(value) && value >= "2000-01-01" && value <= "2100-12-31") pick(value)
           }}
         />
