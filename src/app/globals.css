@@ -153,6 +153,20 @@
 }
 
 @layer base {
+  /* Keep the scrollbar's space, so opening a dialog or a short page doesn't shift the layout. */
+  html {
+    scrollbar-gutter: stable;
+  }
+  /* The quote editor's bottom bar (below lg): toasts rise above it. */
+  html:has([data-bottom-bar]) {
+    --toast-lift: 4.5rem;
+  }
+  @media (min-width: 1024px) {
+    html:has([data-bottom-bar]) {
+      --toast-lift: 0px;
+    }
+  }
+
   * {
     @apply border-border outline-ring/50;
   }

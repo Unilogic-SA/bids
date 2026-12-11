@@ -590,7 +590,7 @@ function QuoteEditor({
             ) : null}
         </div>
       </PageHeader>
-      <PageBody className="pb-24 lg:pb-10">
+      <PageBody className="lg:pb-10">
 
       {saveState === "conflict" ? (
         <Alert>
@@ -717,21 +717,20 @@ function QuoteEditor({
                     <div className="grid grid-cols-2 gap-3">
                       <div className="grid gap-1.5">
                         <Label htmlFor="issue-date">Date</Label>
-                        <Input
+                        <DateInput
                           id="issue-date"
-                          type="date"
                           required
                           value={draft.issue_date}
-                          onChange={(event) => {
-                            if (!event.target.value) return
-                            change("issue_date", event.target.value)
-                            if (draft.valid_until && draft.valid_until < event.target.value) change("valid_until", event.target.value)
+                          onChange={(value) => {
+                            if (!value) return
+                            change("issue_date", value)
+                            if (draft.valid_until && draft.valid_until < value) change("valid_until", value)
                           }}
                         />
                       </div>
                       <div className="grid gap-1.5">
                         <Label htmlFor="valid-until">Valid until</Label>
-                        <Input id="valid-until" type="date" min={draft.issue_date} value={draft.valid_until ?? ""} onChange={(event) => change("valid_until", event.target.value || null)} />
+                        <DateInput id="valid-until" min={draft.issue_date} value={draft.valid_until ?? ""} placeholder="No end date" onChange={(value) => change("valid_until", value || null)} />
                       </div>
                     </div>
                   </div>
@@ -809,7 +808,8 @@ function QuoteEditor({
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur lg:hidden">
+      {/* Sticky inside the content column, so it never covers the sidebar. */}
+      <div data-bottom-bar className="sticky bottom-0 z-20 -mx-4 -mb-6 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:hidden">
         <div className="min-w-0 text-xs">
           <p className="font-semibold tabular-nums text-sm">{formatRands(totals.totalCents)}</p>
           <p className="text-muted-foreground">{preview ? "Customer view" : `Margin ${formatPercent(totals.marginPercent)}`}</p>
@@ -825,7 +825,7 @@ function QuoteEditor({
               Mark as sent
             </Button>
           ) : nextStep === "outcome" ? (
-            <OutcomeMenu onPick={setStatus} disabled={busy !== null} className="h-10" />
+            <OutcomeMenu onPick={setStatus} disabled={busy !== null} />
           ) : null}
         </div>
       </div>
@@ -898,6 +898,50 @@ function QuoteEditor({
 /** Keeps locked fields readable: disabled, but not faded. */
 
 /** The next step for a sent quote: record what the client decided. */
+/**
+ * A native date picker that reads "12 Dec 2026" instead of the browser's
+ * numeric format. The formatted date sits over the input; while the field has
+ * focus the native value shows, so typing a date still works.
+ */
+function DateInput({
+  id,
+  value,
+  min,
+  required,
+  placeholder = "",
+  onChange,
+}: {
+  id: string
+  value: string
+  min?: string
+  required?: boolean
+  placeholder?: string
+  onChange: (value: string) => void
+}) {
+  return (
+    <div className="relative">
+      <Input
+        id={id}
+        type="date"
+        min={min}
+        required={required}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="peer text-transparent focus:text-foreground"
+      />
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-sm peer-focus:hidden",
+          !value && "text-muted-foreground",
+        )}
+      >
+        {value ? formatQuoteDate(value) : placeholder}
+      </span>
+    </div>
+  )
+}
+
 function OutcomeMenu({ onPick, disabled, className }: { onPick: (status: QuoteStatus) => void; disabled: boolean; className?: string }) {
   return (
     <DropdownMenu>
