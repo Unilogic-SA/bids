@@ -512,12 +512,18 @@ export const GUIDES: Guide[] = [
     description:
       "When a small business can use a B-BBEE sworn affidavit instead of a verification certificate, which level it gives you and how to sign it properly.",
     answer:
-      "If your business had total revenue of R10 million or less in its last financial year, it is an exempted micro enterprise (EME) and can show its B-BBEE level with a sworn affidavit instead of a verification certificate. A qualifying small enterprise (QSE), with revenue between R10 million and R50 million, can use an affidavit if it is at least 51% black owned. The templates are free, and you sign the affidavit in front of a commissioner of oaths.",
+      "Under the generic B-BBEE codes, if your business had total revenue of R10 million or less in its last financial year, it is an exempted micro enterprise (EME) and can show its B-BBEE level with a sworn affidavit instead of a verification certificate. A qualifying small enterprise (QSE), with revenue between R10 million and R50 million, can use an affidavit if it is at least 51% black owned. The templates are free, and you sign the affidavit in front of a commissioner of oaths.",
     published: "2026-12-11",
     updated: "2026-12-11",
     checked: "2026-12-11",
     serviceSlug: "bbbee-affidavit",
     sections: [
+      {
+        title: "If your sector has its own code",
+        paragraphs: [
+          "Some sectors have their own B-BBEE code with different revenue limits. Under the tourism sector code, for example, a business is an EME below R5 million a year and a QSE between R5 million and R45 million. Check whether a sector code covers your business, and if it does, use its limits and its affidavit template.",
+        ],
+      },
       {
         title: "Which level you get",
         paragraphs: [
@@ -579,6 +585,10 @@ export const GUIDES: Guide[] = [
       },
     ],
     sources: [
+      {
+        title: "Amended B-BBEE tourism sector code (gov.za, 26 November 2015)",
+        url: "https://www.gov.za/news/media-statements/minister-rob-davies-gazettes-amended-b-bbee-tourism-sector-code-26-nov-2015",
+      },
       {
         title: "BEE Commission sets the record straight (SAnews, 6 July 2018)",
         url: "https://www.sanews.gov.za/node/40005",
