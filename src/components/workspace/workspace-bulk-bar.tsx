@@ -194,7 +194,7 @@ export function WorkspaceBulkBar({
             </DialogTitle>
             <DialogDescription>
               {submitting
-                ? "Only confirm bids you have already submitted outside OpenBids. The selected submission time applies to every changed bid. Preparation and incomplete checklists are kept."
+                ? "Only confirm bids you have already submitted outside OpenBids. The selected submission time applies to every changed bid. Preparation and unfinished to-dos are kept."
                 : "Submission dates and references for bids moving back will be cleared. Your preparation stays available."}
             </DialogDescription>
           </DialogHeader>

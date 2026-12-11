@@ -22,18 +22,20 @@ updating the next step.
 
 Tender titles, buyer names, references, official deadlines and compulsory briefings
 are procurement context. Dates are presented in South African Standard Time.
-Workspace supports list view on every screen and Kanban on desktop, stage changes, preparation checklists,
+Workspace supports list view on every screen and Kanban on desktop, stage changes, to-dos that each team writes itself,
 submission records, outcomes and archived records. Submission happens outside
 OpenBids; recording submission must not imply that OpenBids delivered a bid.
 
 ## Capabilities and Constraints
 
 Preserve search, stage/week filters, bulk selection/editing, desktop drag-and-drop,
-checklist autosave and error recovery. The owner removed the record-status
-selector. Flush pending checklist edits before closing or navigating; failures
+to-do autosave and error recovery. The owner removed the record-status
+selector. Flush pending to-do edits before closing or navigating; failures
 stay inline and keep the editor open without a discard-confirmation dialog. Desktop preparation
-uses shadcn Dialog; mobile uses Drawer. No note-taking functionality. Checklist
-prompts do not replace the tender’s full requirements.
+uses shadcn Dialog; mobile uses Drawer. No note-taking functionality. Every bid
+starts with an empty to-do list: OpenBids adds no default or suggested to-dos,
+because each company works its own way. A compulsory briefing is marked attended
+on the bid itself, not as a to-do.
 
 The existing Next.js/React/TypeScript application uses shadcn/ui and Supabase.
 UI refinement must not change schemas, RLS or authentication or add product

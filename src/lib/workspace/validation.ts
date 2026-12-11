@@ -19,7 +19,7 @@ export const checklistSchema = z
   .max(50)
   .refine(
     (items) => new Set(items.map((item) => item.id)).size === items.length,
-    "Checklist items must be unique"
+    "To-dos must be unique"
   )
 const dateSchema = z.iso.datetime({ offset: true }).nullable()
 export const patchSchema = z
@@ -31,6 +31,7 @@ export const patchSchema = z
     submitted_at: dateSchema.optional(),
     submission_reference: z.string().trim().max(500).nullable().optional(),
     archive: z.boolean().optional(),
+    briefing_attended_at: dateSchema.optional(),
     acknowledge_deadline: z.boolean().optional()
   })
   .strict()

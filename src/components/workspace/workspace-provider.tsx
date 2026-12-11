@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
   type ReactNode
 } from "react"
+import { posthog } from "@/lib/posthog"
 import { useAccount } from "@/components/account/account-provider"
 import { saveBid, updateBid, deleteBid, importGuestBids } from "@/lib/workspace/actions"
 import { summarizeBid } from "@/lib/workspace/presentation"
@@ -305,8 +306,16 @@ function ScopedWorkspaceProvider({
     [mutate, companyId]
   )
   const update = useCallback(
-    (id: string, version: number, patch: BidPatch) =>
-      mutate(id, () => updateBid(companyId!, id, version, patch)),
+    async (id: string, version: number, patch: BidPatch) => {
+      const result = await mutate(id, () => updateBid(companyId!, id, version, patch))
+      if (result.ok && (patch.stage || patch.outcome))
+        posthog.capture("bid_stage_changed", {
+          stage: result.bid?.stage,
+          outcome: result.bid?.outcome ?? null,
+          source: "workspace"
+        })
+      return result
+    },
     [mutate, companyId]
   )
   const remove = useCallback(

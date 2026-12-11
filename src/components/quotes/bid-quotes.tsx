@@ -2,6 +2,7 @@
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { IconPlus } from "@tabler/icons-react"
+import { posthog } from "@/lib/posthog"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -57,6 +58,7 @@ export function BidQuotes({
     setCreating(false)
     if (!result.ok) return void toast.error(result.message)
     const created = result.quote
+    posthog.capture("quote_created", { source: "bid" })
     setQuotes((current) => [{ id: created.id, number: created.number, revision: created.revision, status: created.status, issue_date: created.issue_date, valid_until: created.valid_until, total_cents: created.total_cents }, ...(Array.isArray(current) ? current : [])])
     navigate(`/workspace/quotes/${result.quote.id}`)
   }

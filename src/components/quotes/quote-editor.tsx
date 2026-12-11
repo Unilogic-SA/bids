@@ -25,6 +25,7 @@ import {
   IconTrash,
   IconVersions
 } from "@tabler/icons-react"
+import { posthog } from "@/lib/posthog"
 import { toast } from "sonner"
 import { useOpenSettings } from "@/components/app-shell/settings-context"
 import { useQuoteSettingsEvent } from "./quote-settings-events"
@@ -358,6 +359,7 @@ function QuoteEditor({
       toast.error(result.message)
       return
     }
+    posthog.capture("quote_created", { source: "duplicate" })
     toast.success(`Quote ${result.quote.number} created`)
     router.push(`/workspace/quotes/${result.quote.id}`)
   }
@@ -376,6 +378,7 @@ function QuoteEditor({
       toast.error(result.message)
       return
     }
+    posthog.capture("quote_revised", { revision: result.quote.revision })
     toast.success(`Quote ${quoteLabel(result.quote)} created as a draft`)
     router.push(`/workspace/quotes/${result.quote.id}`)
   }
@@ -405,6 +408,7 @@ function QuoteEditor({
       return
     }
     setConfirmDelete(false)
+    posthog.capture("quote_deleted", { status: saved.status })
     toast.success(`Quote ${quoteLabel(saved)} deleted`)
     router.push("/workspace/quotes")
   }
@@ -446,6 +450,7 @@ function QuoteEditor({
       return void toast.error(result && !result.ok ? result.message : "The bid could not be updated. Try again.")
     }
     setBid({ ...bid, stage: result.bid.stage, outcome: result.bid.outcome, version: result.bid.version })
+    posthog.capture("bid_stage_changed", { stage: result.bid.stage, outcome: result.bid.outcome, source: "quote" })
     toast.success(bidStep === "won" ? "Bid recorded as won" : "Bid marked as submitted", {
       action: { label: "Open bid", onClick: () => void go(`/workspace?bid=${bid.id}`) }
     })
@@ -455,7 +460,10 @@ function QuoteEditor({
     const done = await commitStatus("sent")
     setBusy(null)
     setCheck(null)
-    if (done) toast.success(`Quote ${quoteLabel(draft)} marked as sent`)
+    if (done) {
+      posthog.capture("quote_status_changed", { status: "sent", total_cents: draft.total_cents })
+      toast.success(`Quote ${quoteLabel(draft)} marked as sent`)
+    }
   }
 
   /** Every status change goes through here, so sending is always checked. */
@@ -464,6 +472,7 @@ function QuoteEditor({
     if (next === "sent" && draft.status === "draft") return setCheck("send")
     if (next === "draft") return setConfirmDraft(true)
     change("status", next)
+    posthog.capture("quote_status_changed", { status: next, total_cents: draft.total_cents })
     toast.success(`Quote ${quoteLabel(draft)} marked as ${QUOTE_STATUS_LABELS[next].toLowerCase()}`)
   }
 
