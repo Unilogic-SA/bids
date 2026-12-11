@@ -48,6 +48,10 @@ where unassigned to-dos count as yours), lists every open to-do assigned to you
 on active bids, grouped Overdue, Today, This week (to Sunday), Later and No date
 in SAST, at most 200. Ticking one fades it out with an Undo toast, and the bid
 title opens the same bid modal. The tab lives in the URL as `?tab=todos`.
+The bell tells you when someone else assigns you a to-do (with their name),
+and from the day one of your to-dos is due until you tick it off. Tapping a due
+to-do opens My to-dos; an assignment opens the bid. Settings > Notifications
+has one switch for both, on by default.
 On phones the Bids header is two rows at most: search with one Filters button
 (a Drawer holding Active/Done/Archived and Closing this week, with the active
 count on the button), then the stage chips. A bid whose deadline passed without

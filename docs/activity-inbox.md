@@ -30,6 +30,27 @@ Nothing is sent by email, push, Slack, or another channel.
   person/workspace. Briefing monitoring, document changes, saved-only opt-in,
   outbound delivery and a general collaboration audit log remain outside V1.
 
+## To-do reasons (#147)
+
+Migration `20261211220000_todo_reminders.sql` adds two personal reasons:
+
+- `todo_assigned`: someone else assigned you an open to-do. The to-do trigger
+  stamps `assigned_by` and `assigned_at` whenever the assignee changes and clears
+  them with it, so a new assignment gets a new key and reassigning to yourself or
+  clearing the assignee removes the reason. Assignments made before the
+  migration have no assigner and are never shown as new. The payload carries the
+  assigner's display name only while you both belong to the workspace.
+- `todo_due`: an open to-do assigned to you, or unassigned in a one-person
+  workspace, is due today or earlier in SAST. The key includes the due date, so
+  moving the date makes it news again. Ticking the to-do off removes it.
+
+Both cover active bids only (not archived, no outcome), including bids whose
+tender has left the catalog. The `todos` preference turns both off. Tapping a
+row whose lead reason is a due to-do opens My to-dos; any other row opens the
+bid. A row lists up to three further reasons and counts the rest. Marking a
+row read sends every key on it, so the key cap is 120 and the request body cap
+is 32 KB.
+
 ## Architecture and security
 
 Migration `20261020184000_activity_inbox.sql` adds RLS-protected source events,
