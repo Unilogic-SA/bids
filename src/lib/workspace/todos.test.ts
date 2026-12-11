@@ -195,3 +195,17 @@ test("undo puts a removed to-do back with its date, person and tick", async () =
   assert.equal(await list.settle(), true)
   assert.deepEqual(labels(list), ["Price the steel"])
 })
+
+test("undo before a failed delete leaves one copy", async () => {
+  const { api, calls } = server()
+  const removed = row("a", "Price the steel", 0)
+  const list = new TodoList(api, BID, [removed], ids)
+  list.remove("a")
+  assert.equal(list.restore(removed), true)
+  await tick()
+  assert.equal(calls.some((call) => call.kind === "add"), false)
+  calls.find((call) => call.kind === "remove")!.resolve({ ok: false, code: "unavailable", message: "" })
+  assert.equal(await list.settle(), false)
+  assert.equal(calls.some((call) => call.kind === "add"), false)
+  assert.deepEqual(labels(list), ["Price the steel"])
+})

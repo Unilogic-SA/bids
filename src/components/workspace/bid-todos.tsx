@@ -34,6 +34,7 @@ export function BidTodos({
   onRetry,
   members,
   membersFailed = false,
+  onRetryMembers,
   closingAt,
   now
 }: {
@@ -46,6 +47,8 @@ export function BidTodos({
   members: TodoMember[] | null
   /** The roster couldn't be read, so the person picker says so instead of waiting. */
   membersFailed?: boolean
+  /** Reads the roster again after it failed. */
+  onRetryMembers?: () => void
   closingAt: string | null
   now: number
 }) {
@@ -136,6 +139,7 @@ export function BidTodos({
                   item={item}
                   members={members}
                   failed={membersFailed}
+                  onRetry={onRetryMembers}
                   disabled={disabled}
                   onChange={(assigneeId) => list.assign(item.id, assigneeId)}
                 />
@@ -236,6 +240,7 @@ function TodoAssignee({
   item,
   members,
   failed,
+  onRetry,
   disabled,
   onChange
 }: {
@@ -243,6 +248,7 @@ function TodoAssignee({
   /** Null while the roster loads. */
   members: TodoMember[] | null
   failed: boolean
+  onRetry?: () => void
   disabled: boolean
   onChange: (assigneeId: string | null) => void
 }) {
@@ -281,9 +287,14 @@ function TodoAssignee({
       </PopoverTrigger>
       <PopoverContent align="end" className="w-60 p-1">
         {members === null ? (
-          <p role="status" className="px-2 py-1.5 text-xs text-muted-foreground">
-            {failed ? "Your team couldn’t be loaded. Close the bid and open it again to retry." : "Loading your team…"}
-          </p>
+          <div role="status" className="flex flex-col items-start gap-1 px-2 py-1.5 text-xs text-muted-foreground">
+            {failed ? "Your team couldn’t be loaded." : "Loading your team…"}
+            {failed && onRetry ? (
+              <Button variant="link" size="sm" className="h-auto px-0 text-xs" onClick={onRetry}>
+                Try again
+              </Button>
+            ) : null}
+          </div>
         ) : (
           <ul className="max-h-64 overflow-y-auto" aria-label="Assign to">
             {options.map((member) => (

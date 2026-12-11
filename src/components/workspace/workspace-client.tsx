@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import dynamic from "next/dynamic"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
   IconSearch,
@@ -202,6 +202,8 @@ export function WorkspaceClient() {
   const [team, setTeam] = useState<{ company: string; members: TodoMember[] } | null>(null)
   // The workspace whose roster couldn't be read, so pickers can say so instead of waiting.
   const [teamFailed, setTeamFailed] = useState<string | null>(null)
+  // Bumped by the person picker's Try again.
+  const [teamAttempt, setTeamAttempt] = useState(0)
   useEffect(() => {
     const company = workspace.companyId
     if (!identity || !company) return
@@ -238,7 +240,8 @@ export function WorkspaceClient() {
       window.removeEventListener("online", visible)
       window.removeEventListener("focus", visible)
     }
-  }, [identity, workspace.companyId, revision, refresh])
+  }, [identity, workspace.companyId, revision, refresh, teamAttempt])
+  const retryMembers = useCallback(() => setTeamAttempt((value) => value + 1), [])
   const members = team && team.company === workspace.companyId ? team.members : null
   const membersFailed = !members && teamFailed !== null && teamFailed === workspace.companyId
   const selectedId = search.get("bid")
@@ -931,6 +934,7 @@ export function WorkspaceClient() {
             onTodoCounts={todoCounts}
             members={members}
             membersFailed={membersFailed}
+            onRetryMembers={retryMembers}
           />
         ) : selectedId && dismissedId !== selectedId && selectionError ? (
           <Alert>

@@ -79,6 +79,8 @@ type Props = {
   members?: TodoMember[] | null
   /** The roster couldn't be read. */
   membersFailed?: boolean
+  /** Reads the roster again. */
+  onRetryMembers?: () => void
 }
 type TodoStatus = "loading" | "ready" | "error"
 export function BidPanel(props: Props) {
@@ -350,6 +352,7 @@ function Preparation({
   onOpen,
   members,
   membersFailed,
+  onRetryMembers,
   stageRow
 }: Props & {
   stageRow: ReactNode
@@ -495,6 +498,7 @@ function Preparation({
         onRetry={onRetryTodos}
         members={members ?? null}
         membersFailed={membersFailed}
+        onRetryMembers={onRetryMembers}
         closingAt={bid.tender.closing_at}
         now={now}
       />

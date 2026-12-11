@@ -193,6 +193,20 @@ export class TodoList {
     const parsed = todoLabelSchema.safeParse(todo.label)
     if (!parsed.success || this.snapshot.items.length >= TODO_LIMIT) return false
     const id = this.makeId()
+    // Undo before the delete has settled: the copy waits for the delete, and
+    // is dropped if the delete failed, so the list never shows the to-do twice.
+    const removal = this.pending.some((op) => op.kind === "remove" && op.id === todo.id)
+      ? this.queues.get(todo.id)
+      : undefined
+    if (removal)
+      this.queues.set(
+        id,
+        removal.then(() => {
+          if (!this.confirmed.some((row) => row.id === todo.id)) return
+          this.pending = this.pending.filter((op) => op.id !== id)
+          this.emit()
+        })
+      )
     this.run({ kind: "add", id, label: parsed.data })
     if (todo.due_on) this.run({ kind: "due", id, dueOn: todo.due_on })
     if (todo.assignee_id) this.run({ kind: "assign", id, assigneeId: todo.assignee_id })
