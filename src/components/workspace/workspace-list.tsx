@@ -54,7 +54,7 @@ export function WorkspaceList(props: Props) {
     eligible.length > 0 && eligible.every((bid) => selected.has(bid.id))
   return (
     <div className={selectedItems.length ? "pb-32 md:pb-28" : ""}>
-      <div className="overflow-hidden border-y md:rounded-lg md:border">
+      <div className="overflow-hidden border-y bg-card md:rounded-xl md:border md:shadow-2xs">
         <Table>
           <TableHeader className="hidden md:table-header-group">
             <TableRow>

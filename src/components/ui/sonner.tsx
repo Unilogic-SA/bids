@@ -47,12 +47,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast gap-2.5! shadow-md!",
+          toast: "cn-toast gap-2.5! rounded-xl! border-border! bg-card! text-sm! shadow-md!",
           title: "font-medium leading-5",
           description: "text-muted-foreground! leading-5",
           actionButton:
-            "h-7! rounded-md! bg-primary! px-2.5! font-medium! text-primary-foreground! hover:bg-primary/90!",
-          cancelButton: "h-7! rounded-md! bg-muted! px-2.5! text-foreground!",
+            "h-8! rounded-lg! bg-primary! px-3! font-medium! text-primary-foreground! hover:bg-primary-hover!",
+          cancelButton: "h-8! rounded-lg! border! border-border! bg-card! px-3! text-foreground! hover:bg-muted!",
         },
       }}
       {...props}
