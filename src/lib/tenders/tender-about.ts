@@ -47,7 +47,7 @@ export function formatLongSastDate(value?: string | null) {
  * "Request for proposal for…"), which would read "asking for bids for for…".
  */
 const LEADING_ASK =
-  /^(?:(?:request|invitation)\s+(?:for|to)\s+(?:a\s+)?(?:proposals?|bids?|quotations?|quotes?|tenders?|tender)\s*(?:[:\-–]\s*)?)?(?:for\s+)?/i
+  /^(?:(?:request|invitation)\s+(?:for|to)\s+(?:a\s+)?(?:proposals?|bids?|quotations?|quotes?|tenders?)\b\s*(?:[:\-–]\s*)?)?(?:for\s+)?/i
 
 function inSentence(subject: string) {
   const trimmed = subject.trim().replace(/[.;:,\s]+$/, "")

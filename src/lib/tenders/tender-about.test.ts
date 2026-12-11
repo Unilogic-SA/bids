@@ -82,4 +82,9 @@ test("does not repeat the words the sentence already says", () => {
     buildTenderAbout({ buyer: "Eskom", subject: "Forklift repairs", now }),
     ["Eskom is asking for bids for forklift repairs."]
   )
+  // Only whole words: "bidder" is not "bid".
+  assert.deepEqual(
+    buildTenderAbout({ buyer: "Eskom", subject: "Request for bidder registration", now }),
+    ["Eskom is asking for bids for request for bidder registration."]
+  )
 })
