@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { IconArrowDown, IconArrowUp, IconCopy, IconDots, IconLock, IconPlus, IconTrash } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -24,6 +25,7 @@ import {
   tierIndex,
   type PricingRules
 } from "@/lib/quotes/pricing"
+import { lineRowSummary } from "@/lib/quotes/presentation"
 import type { QuoteLine } from "@/lib/quotes/types"
 import { cn } from "@/lib/utils"
 import { NumberInput } from "./number-input"
@@ -48,6 +50,13 @@ export function newLine(rules: PricingRules): QuoteLine {
   )
 }
 
+/** A locked quote's inputs read as plain values. */
+export const READ_ONLY =
+  "m-0 min-w-0 border-0 p-0 [&_:is(input,textarea):disabled]:cursor-default [&_:is(input,textarea):disabled]:bg-transparent [&_:is(input,textarea):disabled]:opacity-100"
+
+/** Below md (the Drawer breakpoint in useIsMobile). */
+const isPhone = () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches
+
 // Amount fits "R 100 000 000,00". Cost and markup sit together as the internal pair.
 const GRID = "md:grid-cols-[minmax(0,1fr)_4.5rem_7.5rem_6.5rem_7.5rem_8.5rem_2rem]"
 
@@ -65,6 +74,7 @@ export function QuoteLines({
   readOnly?: boolean
   onChange: (lines: QuoteLine[]) => void
 }) {
+  const [openId, setOpenId] = useState<string | null>(null)
   const update = (id: string, patch: Partial<QuoteLine>) =>
     onChange(lines.map((line) => (line.id === id ? priceLine({ ...line, ...patch }, rules) : line)))
   const move = (index: number, by: number) => {
@@ -73,9 +83,54 @@ export function QuoteLines({
     next.splice(index + by, 0, line)
     onChange(next)
   }
+  const duplicate = (index: number) => {
+    const copy = { ...lines[index], id: crypto.randomUUID() }
+    onChange([...lines.slice(0, index + 1), copy, ...lines.slice(index + 1)])
+    return copy
+  }
+  const remove = (id: string) => onChange(lines.filter((item) => item.id !== id))
+  const add = () => {
+    const line = newLine(rules)
+    onChange([...lines, line])
+    // On a phone the new line opens straight in its drawer.
+    if (isPhone()) setOpenId(line.id)
+  }
+  const openIndex = lines.findIndex((line) => line.id === openId)
+  const openLine = openIndex === -1 ? null : lines[openIndex]
+  const empty = <p className="px-3 py-6 text-sm text-muted-foreground">Add the first line: what you are quoting, the supplier&rsquo;s unit cost and the quantity.</p>
 
   return (
     <div className="space-y-3">
+      {/* Phone: one tappable row per line; its fields open in a drawer. */}
+      <div className="rounded-lg border md:hidden">
+        {lines.length === 0 ? empty : null}
+        <ol className="divide-y">
+          {lines.map((line, index) => {
+            const row = lineRowSummary(line, lowMarginPercent)
+            return (
+              <li key={line.id}>
+                <button
+                  type="button"
+                  className="flex w-full cursor-pointer items-start justify-between gap-3 px-3 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  aria-label={`Line ${index + 1}: ${row.name}, ${row.amount}. ${readOnly ? "View" : "Edit"} line`}
+                  aria-haspopup="dialog"
+                  onClick={() => setOpenId(line.id)}
+                >
+                  <span className="min-w-0">
+                    <span className={cn("block truncate text-sm", row.unnamed ? "text-muted-foreground" : "font-medium")}>{row.name}</span>
+                    <span className="block text-xs text-muted-foreground tabular-nums">{row.detail}</span>
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <span className="block whitespace-nowrap text-sm font-medium tabular-nums">{row.amount}</span>
+                    {row.low ? <span className="block text-xs font-medium text-warning">Low margin</span> : null}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+      <fieldset disabled={readOnly} className={cn(READ_ONLY, "hidden md:block")}>
       <div className="rounded-lg border">
         <div className={cn("sticky top-12 z-10 hidden gap-2 rounded-t-lg border-b bg-muted px-3 py-2 text-xs text-muted-foreground md:grid", GRID)}>
           <span>Item</span>
@@ -92,81 +147,13 @@ export function QuoteLines({
           <span className="text-right">Amount</span>
           <span className="sr-only">Actions</span>
         </div>
-        {lines.length === 0 ? (
-          <p className="px-3 py-6 text-sm text-muted-foreground">Add the first line: what you are quoting, the supplier&rsquo;s unit cost and the quantity.</p>
-        ) : null}
+        {lines.length === 0 ? empty : null}
         <ol className="divide-y">
           {lines.map((line, index) => {
-            const tier = tierIndex(line.unit_cost_cents, rules.markup_tiers)
-            const low = isLowMargin(line, lowMarginPercent)
             const label = line.item.trim() || `line ${index + 1}`
             return (
               <li key={line.id} className={cn("grid grid-cols-2 gap-x-3 gap-y-2 px-3 py-3 md:items-start md:gap-x-2", GRID)} aria-label={`Line ${index + 1}`}>
-                <ItemCell line={line} label={label} readOnly={readOnly} onChange={(patch) => update(line.id, patch)} />
-                <Field label="Qty">
-                  <NumberInput
-                    aria-label={`Quantity for ${label}`}
-                    value={line.quantity}
-                    format={quantityText}
-                    parse={parseQuantity}
-                    onCommit={(quantity) => update(line.id, { quantity })}
-                  />
-                </Field>
-                <Field label="Unit cost" internal>
-                  <NumberInput
-                    aria-label={`Supplier unit cost for ${label}, not printed`}
-                    prefix="R"
-                    value={line.unit_cost_cents}
-                    format={amountText}
-                    parse={parseRandsToCents}
-                    onCommit={(cents) => update(line.id, { unit_cost_cents: cents })}
-                    inputClassName="bg-muted/40"
-                  />
-                </Field>
-                <Field label="Markup" internal>
-                  <NumberInput
-                    aria-label={`Markup for ${label}, not printed`}
-                    suffix="%"
-                    value={line.markup_percent}
-                    format={percentText}
-                    parse={parsePercent}
-                    onCommit={(percent) => update(line.id, { pricing: "markup", markup_percent: percent })}
-                    inputClassName="bg-muted/40"
-                  />
-                  <p className="flex flex-wrap items-center justify-end gap-x-1 text-right text-xs text-muted-foreground">
-                    {line.pricing === "tier" ? (
-                      <span title="Markup from your tiers in Quote settings">Tier {tier + 1} · {formatPercent(rules.markup_tiers[tier]?.percent ?? null)}</span>
-                    ) : (
-                      <>
-                        <span>{line.pricing === "markup" ? "Manual" : "From price"}</span>
-                        {readOnly ? null : (
-                          <button
-                            type="button"
-                            className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-chart-1"
-                            onClick={() => update(line.id, { pricing: "tier" })}
-                          >
-                            Reset<span className="sr-only"> {label} to the tier markup</span>
-                          </button>
-                        )}
-                      </>
-                    )}
-                  </p>
-                </Field>
-                <Field label="Unit price">
-                  <NumberInput
-                    aria-label={`Unit price for ${label}`}
-                    prefix="R"
-                    value={line.unit_price_cents}
-                    format={amountText}
-                    parse={parseRandsToCents}
-                    onCommit={(cents) => update(line.id, { pricing: "price", unit_price_cents: cents })}
-                  />
-                  {low ? <p className="text-right text-xs font-medium text-warning">Low margin</p> : null}
-                  {!readOnly && line.unit_cost_cents === 0 && line.unit_price_cents > 0 ? <p className="text-right text-xs text-muted-foreground">No cost entered</p> : null}
-                </Field>
-                <Field label="Amount">
-                  <p className="flex h-9 items-center justify-end whitespace-nowrap text-sm font-medium tabular-nums sm:h-8">{formatRands(lineAmount(line.quantity, line.unit_price_cents))}</p>
-                </Field>
+                <LineFields line={line} label={label} rules={rules} lowMarginPercent={lowMarginPercent} readOnly={readOnly} update={(patch) => update(line.id, patch)} />
                 <div className={cn("flex items-end justify-end md:items-start", readOnly && "invisible")}>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -183,15 +170,12 @@ export function QuoteLines({
                         <IconArrowDown />
                         Move down
                       </DropdownMenuItem>
-                      <DropdownMenuItem
-                        disabled={lines.length >= 100}
-                        onSelect={() => onChange([...lines.slice(0, index + 1), { ...line, id: crypto.randomUUID() }, ...lines.slice(index + 1)])}
-                      >
+                      <DropdownMenuItem disabled={lines.length >= 100} onSelect={() => duplicate(index)}>
                         <IconCopy />
                         Duplicate line
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem variant="destructive" onSelect={() => onChange(lines.filter((item) => item.id !== line.id))}>
+                      <DropdownMenuItem variant="destructive" onSelect={() => remove(line.id)}>
                         <IconTrash />
                         Delete line
                       </DropdownMenuItem>
@@ -203,13 +187,192 @@ export function QuoteLines({
           })}
         </ol>
       </div>
+      </fieldset>
       {readOnly ? null : (
-        <Button type="button" size="sm" variant="outline" disabled={lines.length >= 100} onClick={() => onChange([...lines, newLine(rules)])}>
+        <Button type="button" size="sm" variant="outline" disabled={lines.length >= 100} onClick={add}>
           <IconPlus />
           Add line
         </Button>
       )}
+      <Drawer
+        open={openLine !== null}
+        onOpenChange={(open) => {
+          if (!open) setOpenId(null)
+        }}
+      >
+        <DrawerContent className="data-[vaul-drawer-direction=bottom]:max-h-[90dvh] [&_button:not(:disabled)]:cursor-pointer">
+          {openLine ? (
+            <LineDrawerBody
+              line={openLine}
+              index={openIndex}
+              count={lines.length}
+              rules={rules}
+              lowMarginPercent={lowMarginPercent}
+              readOnly={readOnly}
+              update={(patch) => update(openLine.id, patch)}
+              onMove={(by) => move(openIndex, by)}
+              onDuplicate={() => setOpenId(duplicate(openIndex).id)}
+              onDelete={() => {
+                setOpenId(null)
+                remove(openLine.id)
+              }}
+            />
+          ) : null}
+        </DrawerContent>
+      </Drawer>
     </div>
+  )
+}
+
+/** One line's fields in a single column, with its actions at the bottom: the phone editor. */
+export function LineDrawerBody({
+  line,
+  index,
+  count,
+  rules,
+  lowMarginPercent,
+  readOnly,
+  update,
+  onMove,
+  onDuplicate,
+  onDelete
+}: {
+  line: QuoteLine
+  index: number
+  count: number
+  rules: PricingRules
+  lowMarginPercent: number
+  readOnly: boolean
+  update: (patch: Partial<QuoteLine>) => void
+  onMove: (by: number) => void
+  onDuplicate: () => void
+  onDelete: () => void
+}) {
+  const label = line.item.trim() || `line ${index + 1}`
+  return (
+    <>
+      <DrawerHeader className="text-left">
+        <DrawerTitle>Line {index + 1}</DrawerTitle>
+        <DrawerDescription>{readOnly ? "This quote is locked, so its lines can't change." : "Changes save automatically."}</DrawerDescription>
+      </DrawerHeader>
+      <fieldset disabled={readOnly} className={cn(READ_ONLY, "grid min-h-0 gap-3 overflow-y-auto px-4 pb-3")}>
+        <LineFields line={line} label={label} rules={rules} lowMarginPercent={lowMarginPercent} readOnly={readOnly} update={update} />
+      </fieldset>
+      {readOnly ? null : (
+        <div className="grid grid-cols-2 gap-2 border-t px-4 pt-3">
+          <Button type="button" variant="outline" disabled={index === 0} onClick={() => onMove(-1)}>
+            <IconArrowUp />
+            Move up
+          </Button>
+          <Button type="button" variant="outline" disabled={index === count - 1} onClick={() => onMove(1)}>
+            <IconArrowDown />
+            Move down
+          </Button>
+          <Button type="button" variant="outline" disabled={count >= 100} onClick={onDuplicate}>
+            <IconCopy />
+            Duplicate line
+          </Button>
+          <Button type="button" variant="outline" className="text-destructive hover:text-destructive" onClick={onDelete}>
+            <IconTrash />
+            Delete line
+          </Button>
+        </div>
+      )}
+      <DrawerClose asChild>
+        <Button type="button" className="mx-4 mb-4 mt-3">
+          Done
+        </Button>
+      </DrawerClose>
+    </>
+  )
+}
+
+/** The cells of one line: a desktop grid row, or a phone drawer column. */
+function LineFields({
+  line,
+  label,
+  rules,
+  lowMarginPercent,
+  readOnly,
+  update
+}: {
+  line: QuoteLine
+  label: string
+  rules: PricingRules
+  lowMarginPercent: number
+  readOnly: boolean
+  update: (patch: Partial<QuoteLine>) => void
+}) {
+  const tier = tierIndex(line.unit_cost_cents, rules.markup_tiers)
+  const low = isLowMargin(line, lowMarginPercent)
+  return (
+    <>
+      <ItemCell line={line} label={label} readOnly={readOnly} onChange={update} />
+      <Field label="Qty">
+        <NumberInput
+          aria-label={`Quantity for ${label}`}
+          value={line.quantity}
+          format={quantityText}
+          parse={parseQuantity}
+          onCommit={(quantity) => update({ quantity })}
+        />
+      </Field>
+      <Field label="Unit cost" internal>
+        <NumberInput
+          aria-label={`Supplier unit cost for ${label}, not printed`}
+          prefix="R"
+          value={line.unit_cost_cents}
+          format={amountText}
+          parse={parseRandsToCents}
+          onCommit={(cents) => update({ unit_cost_cents: cents })}
+          inputClassName="bg-muted/40"
+        />
+      </Field>
+      <Field label="Markup" internal>
+        <NumberInput
+          aria-label={`Markup for ${label}, not printed`}
+          suffix="%"
+          value={line.markup_percent}
+          format={percentText}
+          parse={parsePercent}
+          onCommit={(percent) => update({ pricing: "markup", markup_percent: percent })}
+          inputClassName="bg-muted/40"
+        />
+        <p className="flex flex-wrap items-center justify-end gap-x-1 text-right text-xs text-muted-foreground">
+          {line.pricing === "tier" ? (
+            <span title="Markup from your tiers in Quote settings">Tier {tier + 1} · {formatPercent(rules.markup_tiers[tier]?.percent ?? null)}</span>
+          ) : (
+            <>
+              <span>{line.pricing === "markup" ? "Manual" : "From price"}</span>
+              {readOnly ? null : (
+                <button
+                  type="button"
+                  className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-chart-1"
+                  onClick={() => update({ pricing: "tier" })}
+                >
+                  Reset<span className="sr-only"> {label} to the tier markup</span>
+                </button>
+              )}
+            </>
+          )}
+        </p>
+      </Field>
+      <Field label="Unit price">
+        <NumberInput
+          aria-label={`Unit price for ${label}`}
+          prefix="R"
+          value={line.unit_price_cents}
+          format={amountText}
+          parse={parseRandsToCents}
+          onCommit={(cents) => update({ pricing: "price", unit_price_cents: cents })}
+        />
+        {low ? <p className="text-right text-xs font-medium text-warning">Low margin</p> : null}
+        {!readOnly && line.unit_cost_cents === 0 && line.unit_price_cents > 0 ? <p className="text-right text-xs text-muted-foreground">No cost entered</p> : null}
+      </Field>
+      <Field label="Amount">
+        <p className="flex h-9 items-center justify-end whitespace-nowrap text-sm font-medium tabular-nums sm:h-8">{formatRands(lineAmount(line.quantity, line.unit_price_cents))}</p>
+      </Field>
+    </>
   )
 }
 

@@ -91,6 +91,16 @@ title. In the editor, the quote's bid can be linked, changed or unlinked.
   lands as close as rounding allows to the amount typed.
 - **New revision**: for a quote already sent; the original stays as it was.
 
+## Lines on a phone
+
+Below the `md` breakpoint the line grid would need sideways scrolling, so each
+line shows as one row instead: item, quantity × unit price, amount and the Low
+margin flag. Tapping a row opens a drawer with that line's fields in one column
+and Move up, Move down, Duplicate line and Delete line. Edits save automatically,
+the same as the grid. **Add line** opens the new line's drawer on a
+phone. A quote that is not a draft opens the drawer read-only. From `md` up the
+grid is unchanged (`src/components/quotes/quote-lines.tsx`).
+
 ## Autosave
 
 The editor compares lines in one canonical shape (`src/lib/quotes/lines.ts`).
