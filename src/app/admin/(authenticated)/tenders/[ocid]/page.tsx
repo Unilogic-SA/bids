@@ -4,12 +4,15 @@ import { notFound } from "next/navigation"
 import { IconExternalLink } from "@tabler/icons-react"
 
 import { ADMIN_CARD, ADMIN_LIST, AdminFacts, AdminPage, AdminProblem, AdminSection } from "@/components/admin/parts"
+import { TenderCorrections } from "@/components/admin/tender-corrections"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { requireAdminSession } from "@/lib/admin/auth"
 import { loadTender } from "@/lib/admin/tenders"
-import { parseOcid, tenderName } from "@/lib/admin/tenders-rules"
+import { industryOptions, parseOcid, tenderName } from "@/lib/admin/tenders-rules"
 import { createServiceRoleClient } from "@/lib/supabase/server"
+import { INDUSTRY_FILTERS } from "@/lib/tenders/filters"
 import { buildTenderPath, statusLabel } from "@/lib/tenders/format"
 import { cn } from "@/lib/utils"
 
@@ -26,6 +29,7 @@ const SOURCES = [
 
 const timeFormat = new Intl.DateTimeFormat("en-ZA", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Johannesburg" })
 const formatTime = (value: unknown) => (typeof value === "string" && !Number.isNaN(Date.parse(value)) ? timeFormat.format(new Date(value)) : "Not given")
+const KNOWN_INDUSTRIES = INDUSTRY_FILTERS.flatMap((filter) => filter.rawValues)
 const text = (value: unknown) => (typeof value === "string" && value.trim() ? value : "Not given")
 
 function show(value: unknown) {
@@ -42,7 +46,7 @@ export default async function AdminTenderPage({ params }: { params: Promise<{ oc
   const ocid = parseOcid((await params).ocid)
   if (!ocid) notFound()
   await requireAdminSession(`/admin/tenders/${encodeURIComponent(ocid)}`)
-  const { tender, documents, failed } = await loadTender(createServiceRoleClient(), ocid)
+  const { tender, documents, override, failed } = await loadTender(createServiceRoleClient(), ocid)
   if (!failed && !tender) notFound()
   const trail = (name: string) => [
     { name: "Tenders", path: "/admin/tenders" },
@@ -84,6 +88,25 @@ export default async function AdminTenderPage({ params }: { params: Promise<{ oc
                 ]}
               />
             </div>
+          </AdminSection>
+          {override?.hidden_at ? (
+            <Alert>
+              <AlertDescription>
+                Hidden from public pages since {formatTime(override.hidden_at)}
+                {override.reason ? `. Reason: ${override.reason}` : ""}.
+              </AlertDescription>
+            </Alert>
+          ) : null}
+          <AdminSection title="Corrections">
+            <TenderCorrections
+              ocid={tender.ocid}
+              hidden={Boolean(override?.hidden_at)}
+              province={override?.province ?? null}
+              industry={override?.industry ?? null}
+              sourceProvince={override ? override.source_province : ((tender.province as string | null) ?? null)}
+              sourceIndustry={override ? override.source_industry : ((tender.industry as string | null) ?? null)}
+              industries={industryOptions(KNOWN_INDUSTRIES, (override?.source_industry ?? tender.industry) as string | null)}
+            />
           </AdminSection>
           <div className={cn(ADMIN_CARD, "px-4")}>
             <Accordion type="single" collapsible>

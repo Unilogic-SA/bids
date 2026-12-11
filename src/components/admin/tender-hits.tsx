@@ -16,7 +16,7 @@ export function TenderHits({ hits }: { hits: TenderHit[] }) {
           <Link href={`/admin/tenders/${encodeURIComponent(hit.ocid)}`} className={cn(ADMIN_ROW, "grid gap-0.5 px-4 py-3")}>
             <span className="line-clamp-2 text-sm font-medium">{tenderName(hit)}</span>
             <span className="truncate text-xs text-muted-foreground">
-              {[hit.tender_no, hit.buyer_name, hit.closing_at ? `Closes ${dayFormat.format(new Date(hit.closing_at))}` : null, statusLabel(hit.derived_status)].filter(Boolean).join(" · ")}
+              {[hit.admin_hidden_at ? "Hidden" : null, hit.tender_no, hit.buyer_name, hit.closing_at ? `Closes ${dayFormat.format(new Date(hit.closing_at))}` : null, statusLabel(hit.derived_status)].filter(Boolean).join(" · ")}
             </span>
           </Link>
         </li>

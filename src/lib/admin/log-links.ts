@@ -34,6 +34,9 @@ const ACTION_LABELS: Record<string, string> = {
   "tenders.refresh": "Tender refresh requested",
   "feedback.done": "Feedback marked done or new",
   "notice.save": "Notice saved",
+  "tender.hide": "Tender hidden",
+  "tender.unhide": "Tender shown again",
+  "tender.correct": "Tender corrected",
 }
 
 export function adminActionLabel(action: string) {
