@@ -137,6 +137,12 @@ export const TENDER_COLLECTIONS = [
   ...PROVINCE_COLLECTIONS,
   ...BUYER_COLLECTIONS,
 ]
+/** The buyer page that lists this exact buyer name, if there is one. */
+export function buyerCollectionFor(buyerName?: string | null) {
+  if (!buyerName) return undefined
+  return BUYER_COLLECTIONS.find((collection) => collection.buyers?.includes(buyerName))
+}
+
 export function collectionPath(collection: Pick<TenderCollection, "kind" | "slug">) {
   return `/tenders/${collection.kind}/${collection.slug}`
 }

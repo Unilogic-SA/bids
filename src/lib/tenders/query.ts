@@ -344,18 +344,18 @@ function getAvailabilityCutoff() {
 
 export async function getRelatedTenders(tender: TenderListingItem) {
   if (!hasSupabasePublicConfig() || !tender.buyer_name) return [] as TenderListingItem[]
-  let query = createPublicClient()
+  const query = createPublicClient()
     .from("tenders")
     .select(LISTING_COLUMNS)
     .eq("buyer_name", tender.buyer_name)
     .neq("ocid", tender.ocid)
     .in("derived_status", ["open", "closing_today"])
     .gt("closing_at", getAvailabilityCutoff())
-  if (tender.industry) query = query.eq("industry", tender.industry)
+  // Up to five other open notices from the same buyer, soonest closing first.
   const { data, error } = await query
     .order("closing_at", { ascending: true })
     .order("ocid", { ascending: true })
-    .limit(3)
+    .limit(5)
   if (error) {
     console.error("seo_related_tenders_read_failed", { code: error.code })
     return [] as TenderListingItem[]
