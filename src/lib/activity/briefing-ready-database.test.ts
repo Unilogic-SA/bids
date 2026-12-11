@@ -26,11 +26,15 @@ test("bids in Ready still get compulsory briefing reminders", async t => {
     "20261012112923_bid_workspace.sql",
     "20261015124223_shared_workspaces.sql",
     "20261020184000_activity_inbox.sql",
+    "20261201120000_workspace_quotes.sql",
     "20261201170000_stop_conflict_retry_loop.sql",
+    "20261202090000_quotes_phase_two.sql",
+    "20261202180000_quotes_guard_rails.sql",
     "20261206090000_notification_preferences.sql",
     "20261211120000_stop_default_todo_lists.sql",
     "20261211140000_workspace_bid_todos.sql",
     "20261211160000_workspace_todo_assignee_due.sql",
+    "20261211170000_quotes_safer_records.sql",
     "20261211200000_my_workspace_todos.sql",
     "20261211221500_todo_reminders.sql",
   ])
@@ -63,6 +67,8 @@ test("bids in Ready still get compulsory briefing reminders", async t => {
   await db.exec(await readFile("supabase/migrations/20261211233000_briefing_reminders_ready_bids.sql", "utf8"))
   await db.exec(`set role authenticated;set request.jwt.claim.sub='${A}'`)
   assert.deepEqual(await bell(), ["Ready bid"])
+  // The draft quote line on closing reminders (#189) stays.
+  assert.match(await scalar<string>("(select prosrc from pg_proc where proname='workspace_activity_candidates')"), /draftQuote/)
 
   // Marking the briefing attended clears it, and submitted bids stay quiet.
   await update("ready", { briefing_attended_at: new Date().toISOString() })

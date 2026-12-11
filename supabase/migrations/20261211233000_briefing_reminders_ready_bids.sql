@@ -1,9 +1,12 @@
 -- Compulsory briefing reminders also cover bids in Ready (redo of #131 on top
--- of the to-do reminders). Settings promise reminders for bids in Reviewing,
+-- of today's work). Settings promise reminders for bids in Reviewing,
 -- Preparing or Ready, and a bid can reach Ready before anyone attends the
 -- compulsory briefing. Missing it disqualifies the bid.
--- Same as 20261211221500_todo_reminders.sql with 'ready' added to the briefing
--- stages. Nothing else changes.
+-- Same as the function now on production, which is the one in
+-- 20261211230000_quotes_bid_aware_dates.sql (#189: 20261211221500_todo_reminders.sql
+-- plus the draft quote on the closing reminder), with 'ready' added to the
+-- briefing stages. Nothing else changes. It needs only tables already on main,
+-- so it works whichever of #189 and this lands first.
 create or replace function app_private.workspace_activity_candidates(p_company_id uuid)
 returns table(bid_id uuid,event_key text,kind text,payload jsonb,priority integer,detected_at timestamptz,title text,reference text,unread boolean,snoozed_until timestamptz)
 language sql stable security invoker set search_path='' as $$
@@ -44,9 +47,20 @@ language sql stable security invoker set search_path='' as $$
      and s.acknowledged_closing_at is distinct from s.closing_at))
   union all
   select s.id,'closing:'||extract(epoch from s.closing_at)::text,'closing',
-   jsonb_build_object('closingAt',s.closing_at,'passed',s.closing_at<=now()),3,
+   jsonb_build_object('closingAt',s.closing_at,'passed',s.closing_at<=now())
+    || case when dq.label is null then '{}'::jsonb else jsonb_build_object('draftQuote',dq.label) end,3,
    s.closing_at-s.lead,s.title,s.reference
-  from scope s where s.reminders and s.stage in ('reviewing','preparing','ready')
+  from scope s
+  -- The bid's latest quote, when it is still a draft and no quote for the bid
+  -- has gone out. Same key: the sentence drops once a quote is sent.
+  left join lateral (
+   select case when q.revision>1 then q.number::text||' Rev '||q.revision::text else q.number::text end as label
+   from (select q.number,q.revision,q.status from public.workspace_quotes q
+     where q.company_id=s.company_id and q.workspace_bid_id=s.id order by q.number desc,q.revision desc limit 1) q
+   where q.status='draft' and not exists(select 1 from public.workspace_quotes o
+     where o.company_id=s.company_id and o.workspace_bid_id=s.id and o.status in ('sent','accepted'))
+  ) dq on true
+  where s.reminders and s.stage in ('reviewing','preparing','ready')
    and s.closing_at<=now()+s.lead and s.closing_at>now()-interval '7 days' and s.created_at<s.initial_closing_at
    and not s.ended
   union all
