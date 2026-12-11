@@ -9,27 +9,59 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { useAccount } from "@/components/account/account-provider"
+import { useEmailGate } from "@/components/account/email-gate"
 import { trackUmamiEvent } from "@/lib/analytics"
 import { authPageHref } from "@/lib/auth/redirects"
 import { getServiceRequestPrefill, submitServiceRequest } from "@/lib/services/actions"
 import { servicePath } from "@/lib/services/catalogue"
-import type { ServiceRequestField, ServiceRequestResult } from "@/lib/services/request"
+import { parseServiceRequest, type ServiceRequestField, type ServiceRequestResult } from "@/lib/services/request"
+import { browserDraftStorage, clearServiceDraft, readServiceDraft, storeServiceDraft } from "@/lib/services/request-draft"
 
 type Values = Record<ServiceRequestField, string>
 const EMPTY: Values = { name: "", phone: "", company: "", note: "" }
 
 export function ServiceRequestForm({ slug, name }: { slug: string; name: string }) {
   const { account } = useAccount()
+  const gate = useEmailGate()
+  const { serviceRequest, setServiceRequest, setServiceDraft, requestAccount } = gate
   const signedIn = account.status === "signed-in"
-  const [values, setValues] = useState<Values>(EMPTY)
-  const touched = useRef<Set<ServiceRequestField>>(new Set())
+  // Signing in remounts the page, so what a visitor typed before the email
+  // gate comes back from the gate's memory. A full-page sign-in redirect
+  // (Google, or a magic link in the same tab) clears that memory, so the effect
+  // below falls back to this tab's sessionStorage copy.
+  const [draft] = useState(() => (gate.serviceDraft?.slug === slug ? gate.serviceDraft.values : null))
+  const [values, setValues] = useState<Values>(draft ?? EMPTY)
+  const valuesRef = useRef(values)
+  useEffect(() => {
+    valuesRef.current = values
+  }, [values])
+  const touched = useRef<Set<ServiceRequestField>>(
+    new Set(draft ? (Object.keys(draft) as ServiceRequestField[]).filter((field) => draft[field]) : []),
+  )
   const [result, setResult] = useState<ServiceRequestResult | null>(null)
   const [sent, setSent] = useState(false)
+  const [readyNote, setReadyNote] = useState(false)
   const [pending, startTransition] = useTransition()
   const honeypot = useRef<HTMLInputElement>(null)
   const workspaceId = signedIn ? account.workspace.id : null
   const displayName = signedIn ? account.profile.displayName : null
   const workspaceName = signedIn ? account.workspace.name : null
+
+  // Back from a full-page sign-in redirect: restore this tab's copy of the draft.
+  useEffect(() => {
+    if (draft) return
+    const stored = readServiceDraft(browserDraftStorage(), slug)
+    if (!stored) return
+    setValues((current) => {
+      const next = { ...current }
+      for (const field of Object.keys(stored) as ServiceRequestField[])
+        if (stored[field] && !touched.current.has(field)) {
+          next[field] = stored[field]
+          touched.current.add(field)
+        }
+      return next
+    })
+  }, [draft, slug])
 
   // Fill what OpenBids already knows, without overwriting anything typed.
   useEffect(() => {
@@ -56,13 +88,12 @@ export function ServiceRequestForm({ slug, name }: { slug: string; name: string 
     setValues((current) => ({ ...current, [field]: value }))
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (pending) return
+  function send(current: Values, afterSignIn = false) {
+    setReadyNote(false)
     startTransition(async () => {
       const response = await submitServiceRequest({
         slug,
-        ...values,
+        ...current,
         website: honeypot.current?.value ?? "",
         companyId: workspaceId,
       }).catch((): ServiceRequestResult => ({
@@ -73,9 +104,36 @@ export function ServiceRequestForm({ slug, name }: { slug: string; name: string 
       setResult(response)
       if (response.ok) {
         setSent(true)
+        setServiceDraft(null)
+        clearServiceDraft(browserDraftStorage())
+        // Analytics get the service only: never a name, phone or email.
         trackUmamiEvent("service_request_sent", { slug })
+        if (afterSignIn) trackUmamiEvent("tender_signup_action_done", { surface: "service" })
       }
     })
+  }
+
+  // Back from the email gate: send in place, or have the form ready to press Request.
+  useEffect(() => {
+    if (!signedIn || !workspaceId || serviceRequest?.slug !== slug) return
+    setServiceRequest(null)
+    if (serviceRequest.send) send(valuesRef.current, true)
+    else setReadyNote(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per hand-off
+  }, [signedIn, workspaceId, serviceRequest, slug, setServiceRequest])
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pending || account.status === "loading") return
+    if (signedIn) return send(values)
+    // Signed out: check the form first, then ask for an email and send in place.
+    if (honeypot.current?.value.trim()) return setSent(true)
+    const parsed = parseServiceRequest({ slug, ...values })
+    if (!parsed.ok) return setResult({ ok: false, code: "invalid", message: parsed.message, fields: parsed.fields })
+    setResult(null)
+    setServiceDraft({ slug, values })
+    storeServiceDraft(browserDraftStorage(), slug, values)
+    requestAccount({ kind: "service", slug })
   }
 
   if (sent)
@@ -131,6 +189,11 @@ export function ServiceRequestForm({ slug, name }: { slug: string; name: string 
           />
           {fieldError("note") ? <FieldError>{fieldError("note")}</FieldError> : null}
         </Field>
+        {readyNote ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            You&rsquo;re signed in. Check your details and press Request to send it.
+          </p>
+        ) : null}
         {formError ? (
           <p role="alert" className="text-sm text-destructive">
             {formError}
@@ -145,16 +208,10 @@ export function ServiceRequestForm({ slug, name }: { slug: string; name: string 
           </p>
         ) : null}
         <Field orientation="horizontal" className="flex-wrap items-center gap-x-4 gap-y-2">
-          {signedIn || account.status === "loading" ? (
-            <Button type="submit" disabled={busy} className="h-10 sm:h-9">
-              {pending ? <Spinner data-icon="inline-start" /> : null}
-              {pending ? "Sending…" : "Request"}
-            </Button>
-          ) : (
-            <Button asChild className="h-10 sm:h-9">
-              <a href={authPageHref("/sign-in", servicePath(slug))}>Sign in to request</a>
-            </Button>
-          )}
+          <Button type="submit" disabled={busy} className="h-10 sm:h-9">
+            {pending ? <Spinner data-icon="inline-start" /> : null}
+            {pending ? "Sending…" : "Request"}
+          </Button>
           <FieldDescription className="text-xs">We&rsquo;ll contact you within one working day.</FieldDescription>
         </Field>
       </FieldGroup>
