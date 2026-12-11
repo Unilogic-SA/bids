@@ -4,7 +4,9 @@
 
 The production canonical origin is `https://www.openbid.co.za`. Set
 `NEXT_PUBLIC_SITE_URL` to that origin; ephemeral deployment URLs must never become
-canonicals. Preview metadata is noindex. Public HTML is still allowed to remain
+canonicals. Previews and local runs are noindex: the Worker sets it by host
+(`*.workers.dev`, localhost), because previews run the production bundle and no
+environment variable tells them apart. Public HTML is still allowed to remain
 private/no-store because the session proxy owns its authentication boundary.
 Only public notice data is cached, for 60 seconds; no cookie or workspace data
 enters that cache. Collections query current deadlines directly.
@@ -28,6 +30,41 @@ This caught re-advertisement, seismometer and mislabeled traffic-camera matches;
 regression fixtures and refined rules remove those errors. Province counts and
 buyer identities were checked against the live public catalog. This is not a
 claim of exhaustive coverage or permanent classification accuracy.
+
+### Metadata in `<head>` for crawlers
+
+Next.js streams metadata (title, description, canonical, robots) into the body
+of dynamic pages, after the first bytes. Browsers and Google's renderer cope,
+but Google's first HTML pass and AI search agents that do not run scripts may
+not see a canonical in `<head>`. `htmlLimitedBots` in `next.config.ts` makes
+Next.js block and render metadata in `<head>` for: Next's own default list, plus
+Googlebot, Googlebot-Image, OAI-SearchBot, ChatGPT-User, PerplexityBot,
+Perplexity-User, Claude-SearchBot and Claude-User. Do not replace it with a
+match-everything pattern: people would lose streaming. The edge cache keeps a
+separate copy for these crawlers (see `docs/cloudflare-deployment.md`).
+`scripts/verify-seo.mjs` fetches with Google's real user agent and fails when
+the title, description, robots or canonical is missing from `<head>`.
+
+### Award and cancellation notices
+
+Buyers publish award letters, regret letters and cancellations as open notices.
+They are not invitations to bid, so `public.tender_is_outcome_notice(subject)`
+(migrations `20261211170500` and `20261211173000`) hides them from directory
+collections. It checks the description and the title. It is a
+subject-wording rule with database fixtures for wording that must stay listed
+("will be awarded as a multi-award bid", "from the date of award", "reserves the
+right to cancel"). Discover search still lists them; the notice pages stay
+reachable. This function is not part of the topic classifier, so changing it
+does not require rebuilding `tenders_seo_topics_open_idx`.
+
+### Discovery
+
+In December 2026 Search Console reported several directory pages, including
+`/tenders/buyer/eskom` and `/tenders/industry/information-technology`, as
+unknown to Google, although the sitemap and `/tenders` linked them. Province
+pages were known because tender pages link them in their breadcrumbs. More
+links from tender pages to buyer pages and a site-wide footer directory are
+the fix; request indexing for new hubs in Search Console after release.
 
 ## Route policy
 
