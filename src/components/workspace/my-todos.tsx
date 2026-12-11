@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
@@ -187,19 +188,19 @@ export function MyTodosView({
       </Empty>
     )
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {groupMyTodos(data.items, now).map((group) => (
-        <section key={group.key} aria-labelledby={`my-todos-${group.key}`} className="space-y-2">
+        <section key={group.key} aria-labelledby={`my-todos-${group.key}`} className="overflow-hidden rounded-xl border bg-card shadow-2xs">
           <h2
             id={`my-todos-${group.key}`}
             className={cn(
-              "text-xs font-medium text-muted-foreground",
+              "border-b bg-muted/50 px-4 py-2.5 text-xs font-medium tracking-wide text-muted-foreground uppercase",
               group.key === "overdue" && "text-destructive"
             )}
           >
             {group.label} <span className="tabular-nums">· {group.items.length}</span>
           </h2>
-          <ul className="divide-y rounded-lg border">
+          <ul className="divide-y">
             {group.items.map((item) => {
               const done = ticked.has(item.id)
               const title = normalizeTenderTitle(item.bid_title) || item.tender_no || "Saved tender"
@@ -207,7 +208,7 @@ export function MyTodosView({
                 <li
                   key={item.id}
                   className={cn(
-                    "flex min-w-0 items-start gap-1 pr-3",
+                    "flex min-w-0 items-start gap-1 pr-4",
                     done && "opacity-40"
                   )}
                 >
@@ -241,14 +242,12 @@ export function MyTodosView({
                     ) : null
                   })()}
                   {item.due_on ? (
-                    <span
-                      className={cn(
-                        "mt-2.5 shrink-0 rounded-md border px-1.5 py-0.5 text-xs tabular-nums text-muted-foreground",
-                        isOverdue(item.due_on, now) && "border-destructive/40 text-destructive"
-                      )}
+                    <Badge
+                      variant={isOverdue(item.due_on, now) ? "destructive" : "secondary"}
+                      className="mt-2.5 shrink-0 tabular-nums"
                     >
                       {dueLabel(item.due_on, now)}
-                    </span>
+                    </Badge>
                   ) : null}
                 </li>
               )

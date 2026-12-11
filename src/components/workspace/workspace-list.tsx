@@ -31,6 +31,13 @@ import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar"
 import type { TodoMember } from "@/lib/workspace/todos"
 import { dueLabel, initials, isOverdue } from "@/lib/workspace/todo-dates"
 import { cn } from "@/lib/utils"
+import { IconDots } from "@tabler/icons-react"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu"
 type Props = {
   selectionDisabled: boolean
   onBulkComplete: () => void
@@ -82,6 +89,9 @@ export function WorkspaceList(props: Props) {
               <TableHead className="min-w-56 md:w-2/5">Tender</TableHead>
               <TableHead>Bid stage</TableHead>
               <TableHead>Closing</TableHead>
+              <TableHead className="w-12">
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -169,19 +179,10 @@ export function WorkspaceList(props: Props) {
                       <BidQuoteChip bidId={bid.id} />
                     </div>
                     <div className="mt-1">
-                      <BidSignals
-                        bid={bid}
-                        now={props.now}
-                        actions={{
-                          disabled: busy || props.pending.has(bid.id),
-                          onRecordSubmission: () =>
-                            props.onStage(bid, "submitted"),
-                          onArchive: () => props.onArchive(bid)
-                        }}
-                      />
+                      <BidSignals bid={bid} now={props.now} />
                     </div>
                   </TableCell>
-                  <TableCell className="col-span-2 col-start-2 row-start-3 px-0 py-1 md:px-3 md:py-2.5">
+                  <TableCell className="col-start-2 row-start-3 px-0 py-1 md:px-3 md:py-2.5">
                     <BidStageMenu
                       bid={bid}
                       disabled={busy || props.pending.has(bid.id)}
@@ -196,6 +197,15 @@ export function WorkspaceList(props: Props) {
                   </TableCell>
                   <TableCell className="col-span-2 col-start-2 row-start-2 flex min-w-0 items-center whitespace-normal px-0 py-0 text-xs md:table-cell md:px-3 md:py-2.5">
                     <BidDeadline bid={bid} mobile={mobile} />
+                  </TableCell>
+                  <TableCell className="col-start-3 row-start-3 flex items-center justify-end px-0 py-0 md:table-cell md:px-3 md:py-2.5">
+                    <BidRowActions
+                      bid={bid}
+                      disabled={busy || props.pending.has(bid.id)}
+                      onOpen={() => props.onOpen(bid)}
+                      onRecordSubmission={() => props.onStage(bid, "submitted")}
+                      onArchive={() => props.onArchive(bid)}
+                    />
                   </TableCell>
                 </TableRow>
               )
@@ -232,6 +242,58 @@ export function WorkspaceList(props: Props) {
         />
       ) : null}
     </div>
+  )
+}
+
+/**
+ * The row's own actions sit in one "..." menu, so the list has no row
+ * buttons. Record submission shows only once a bid is ready to submit.
+ */
+function BidRowActions({
+  bid,
+  disabled,
+  onOpen,
+  onRecordSubmission,
+  onArchive
+}: {
+  bid: WorkspaceEntry
+  disabled: boolean
+  onOpen: () => void
+  onRecordSubmission: () => void
+  onArchive: () => void
+}) {
+  const title = bid.tender.title || bid.tender.tender_no || "saved tender"
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          data-workspace-control
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          disabled={disabled}
+          aria-label={`More actions for ${title}`}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <IconDots />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        className="w-48"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <DropdownMenuItem onSelect={onOpen}>Open bid</DropdownMenuItem>
+        {bid.stage === "ready" && !bid.archived_at && !bid.outcome ? (
+          <DropdownMenuItem onSelect={onRecordSubmission}>
+            Record submission
+          </DropdownMenuItem>
+        ) : null}
+        {!bid.archived_at ? (
+          <DropdownMenuItem onSelect={onArchive}>Archive</DropdownMenuItem>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 

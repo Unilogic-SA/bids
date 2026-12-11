@@ -191,7 +191,7 @@ export function BidTodos({
           onClick={add}
         >
           <IconPlus data-icon="inline-start" />
-          Add
+          Add to-do
         </Button>
       </div>
       {/* The live region stays mounted so screen readers hear each change. */}
