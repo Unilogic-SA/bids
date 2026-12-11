@@ -43,57 +43,29 @@ function isCurrent(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
-// Where the underline last sat. The header remounts on navigation, so this lets
-// the underline slide from the previous section to the new one.
-let lastUnderline: { left: number; width: number } | null = null
-
-/** A primary underline directly under the current section's label. */
+/** A primary underline directly under the current section's label. It moves without sliding. */
 function SectionUnderline({ pathname }: { pathname: string }) {
   const ref = useRef<HTMLSpanElement>(null)
-  const [style, setStyle] = useState<{ left: number; width: number; visible: boolean; animate: boolean } | null>(null)
+  const [style, setStyle] = useState<{ left: number; width: number } | null>(null)
 
   useLayoutEffect(() => {
     const nav = ref.current?.parentElement
     const current = nav?.querySelector<HTMLElement>('[aria-current="page"]')
     if (!current) {
-      lastUnderline = null
       setStyle(null)
       return
     }
     // Match the label, not the padded hit area.
     const padding = parseFloat(getComputedStyle(current).paddingLeft) || 0
-    const target = { left: current.offsetLeft + padding, width: current.offsetWidth - padding * 2 }
-    const from = lastUnderline
-    if (!from) {
-      // First appearance: grow out from the centre of the label.
-      setStyle({ ...target, visible: false, animate: false })
-    } else {
-      setStyle({ ...from, visible: true, animate: false })
-    }
-    const frame = requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        lastUnderline = target
-        setStyle({ ...target, visible: true, animate: true })
-      })
-    )
-    return () => cancelAnimationFrame(frame)
+    setStyle({ left: current.offsetLeft + padding, width: current.offsetWidth - padding * 2 })
   }, [pathname])
 
   return (
     <span
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute bottom-1 left-0 h-0.5 origin-center rounded-full bg-primary data-[animate=true]:transition-[transform,width,opacity] data-[animate=true]:duration-300 data-[animate=true]:ease-out motion-reduce:transition-none! dark:bg-sidebar-primary"
-      data-animate={style?.animate ?? false}
-      style={
-        style
-          ? {
-              width: style.width,
-              transform: `translateX(${style.left}px) scaleX(${style.visible ? 1 : 0})`,
-              opacity: style.visible ? 1 : 0,
-            }
-          : { opacity: 0, width: 0 }
-      }
+      className="pointer-events-none absolute bottom-1 left-0 h-0.5 rounded-full bg-primary dark:bg-sidebar-primary"
+      style={style ? { width: style.width, transform: `translateX(${style.left}px)` } : { opacity: 0, width: 0 }}
     />
   )
 }

@@ -154,7 +154,7 @@ export function GoogleAnalytics() {
             </Button>
             <Button
               size="sm"
-              className="relative min-w-24 overflow-hidden before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:w-1/2 before:animate-shimmer before:bg-linear-to-r before:from-transparent before:via-primary-foreground/35 before:to-transparent motion-reduce:before:hidden"
+              className="min-w-24"
               onClick={() => {
                 setAnalyticsChoice("allowed")
                 setPreferencesOpen(false)

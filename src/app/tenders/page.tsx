@@ -89,7 +89,7 @@ export default function BrowseTenders() {
                       <ItemActions className={cn(group.compact && "max-sm:hidden")}>
                         <IconArrowRight
                           aria-hidden="true"
-                          className="size-4 text-muted-foreground transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-primary motion-reduce:transition-none dark:group-hover:text-chart-1"
+                          className="size-4 text-muted-foreground transition-colors group-hover:text-primary dark:group-hover:text-chart-1"
                         />
                       </ItemActions>
                     </Link>

@@ -15,22 +15,12 @@ export function BrandMark({ className }: { className?: string }) {
   )
 }
 
-// The footer's logo carries a small moment of delight: on hover or keyboard
-// focus the mark makes one turn with a soft overshoot while a band of brand
-// blue sweeps through the wordmark. CSS only, and off under reduced motion.
-const ANIMATED_MARK =
-  "motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-safe:group-hover/brand:rotate-[360deg] motion-safe:group-focus-visible/brand:rotate-[360deg]"
-const ANIMATED_WORDMARK =
-  "bg-[linear-gradient(100deg,var(--color-foreground)_40%,#0000e7_50%,var(--color-foreground)_60%)] dark:bg-[linear-gradient(100deg,var(--color-foreground)_40%,#5c5cff_50%,var(--color-foreground)_60%)] bg-size-[250%_100%] bg-position-[100%_0] bg-clip-text text-transparent forced-colors:bg-none forced-colors:text-[CanvasText] motion-safe:transition-[background-position] motion-safe:duration-900 motion-safe:ease-out motion-safe:group-hover/brand:bg-position-[0%_0] motion-safe:group-focus-visible/brand:bg-position-[0%_0]"
-
 export function BrandLogo({
   className,
   onClick,
-  animated = false,
 }: {
   className?: string
   onClick?: () => void
-  animated?: boolean
 }) {
   return (
     <Link
@@ -42,8 +32,8 @@ export function BrandLogo({
         className
       )}
     >
-      <BrandMark className={animated ? ANIMATED_MARK : undefined} />
-      <span className={animated ? ANIMATED_WORDMARK : undefined}>OpenBids</span>
+      <BrandMark />
+      <span>OpenBids</span>
     </Link>
   )
 }

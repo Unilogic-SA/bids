@@ -54,7 +54,7 @@ export function GuideCover({ slug, className }: { slug: string; className?: stri
     >
       <GuideIcon
         stroke={1.25}
-        className="size-12 text-muted-foreground transition-transform duration-500 ease-out group-hover:scale-110 group-focus-visible:scale-110 motion-reduce:transition-none"
+        className="size-12 text-muted-foreground"
       />
       {photo ? (
         <Image
@@ -62,7 +62,7 @@ export function GuideCover({ slug, className }: { slug: string; className?: stri
           alt=""
           fill
           sizes="(min-width: 640px) 208px, 100vw"
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none"
+          className="object-cover"
         />
       ) : null}
     </div>
@@ -127,7 +127,7 @@ export function GuideCard({
               Read guide
               <IconChevronRight
                 aria-hidden="true"
-                className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                className="size-4"
               />
             </span>
           )}
