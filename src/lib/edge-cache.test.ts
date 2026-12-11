@@ -145,3 +145,21 @@ test("signed-out visitors get their session answer without Next.js", async () =>
   assert.equal(session({ method: "POST" }), null)
   assert.equal(signedOutSessionResponse(new Request(origin + "/api/account")), null)
 })
+
+test("crawlers that need metadata in <head> get their own copy", () => {
+  const googlebot = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+  const browser = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+  const request = (ua: string) => new Request(origin + "/tenders/province/gauteng?page=2", { headers: { "user-agent": ua } })
+  assert.equal(getEdgeCacheKey(request(browser), "v1"), origin + "/tenders/province/gauteng?page=2&__deployment=v1")
+  assert.equal(
+    getEdgeCacheKey(request(googlebot), "v1"),
+    origin + "/tenders/province/gauteng?page=2&__deployment=v1&__html=limited"
+  )
+  for (const ua of ["Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; OAI-SearchBot/1.3)", "Claude-User/1.0", "Mozilla/5.0 (compatible; bingbot/2.0)"]) {
+    assert.match(getEdgeCacheKey(request(ua), "v1") ?? "", /__html=limited$/, ua)
+  }
+  assert.equal(
+    getEdgeCacheKey(new Request(origin + "/tenders/ocds-9t57fa-178145?from=x", { headers: { "user-agent": googlebot } })),
+    origin + "/tenders/ocds-9t57fa-178145?__html=limited"
+  )
+})
