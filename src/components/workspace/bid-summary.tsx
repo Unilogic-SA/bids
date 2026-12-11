@@ -131,7 +131,7 @@ export function BidSignals({
               data-workspace-control
               size="sm"
               variant="ghost"
-              className="shrink-0 px-1.5 text-xs"
+              className="shrink-0 px-1.5 text-sm"
               aria-label={`Show all ${signals.length} alerts`}
             >
               +{signals.length - 1} alert{signals.length > 2 ? "s" : ""}

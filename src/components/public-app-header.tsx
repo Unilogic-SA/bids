@@ -144,7 +144,7 @@ function AppHeader({
           <div className="ml-auto flex shrink-0 items-center gap-1">
             {loading ? (
               <div role="status" aria-label="Loading account" className="flex items-center gap-2">
-                <Skeleton className="h-7 w-16" />
+                <Skeleton className="h-9 w-20" />
                 <Skeleton className="size-7 rounded-full" />
               </div>
             ) : signedIn ? (
