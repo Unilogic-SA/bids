@@ -14,6 +14,7 @@ import { ShellSidebar } from "./shell-sidebar"
 import { ShellTopbar } from "./shell-topbar"
 import { SettingsContext, isSettingsTab, type SettingsTab } from "./settings-context"
 import { SHELL_HINT_KEY } from "./shell-hint"
+import { rememberShell } from "./shell-memory"
 
 const AccountWorkspaceDialog = dynamic(
   () => import("@/components/account/account-workspace-dialog").then((module) => module.AccountWorkspaceDialog),
@@ -57,6 +58,20 @@ export function AppShell({ children }: { children: ReactNode }) {
       /* Storage can be unavailable; the shell then appears once the account loads. */
     }
   }, [account.status, signedIn])
+
+  // What the shell shows, kept in this browser so a full page load draws it at once.
+  const memory =
+    account.status === "signed-in"
+      ? JSON.stringify([account.workspace.name, account.workspace.role === "owner", Boolean(account.workspace.quotesEnabled), account.profile.displayName?.trim() || account.user.email])
+      : account.status === "signed-out"
+        ? "out"
+        : null
+  useEffect(() => {
+    if (!memory) return
+    if (memory === "out") return rememberShell(null)
+    const [workspace, owner, quotes, name] = JSON.parse(memory) as [string | null, boolean, boolean, string]
+    rememberShell({ workspace: workspace || "", owner, quotes, name })
+  }, [memory])
 
   const openSettings = useCallback((tab: SettingsTab, opener: HTMLElement | null) => setSettings({ tab, opener }), [])
 

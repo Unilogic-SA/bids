@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef } from "react"
+import { useShellMemory } from "./shell-memory"
 import { toast } from "sonner"
 import {
   IconBook2,
@@ -81,7 +82,10 @@ export function ShellSidebar({ loading }: { loading: boolean }) {
   const pathname = usePathname()
   const { account } = useAccount()
   const { isMobile, setOpenMobile } = useSidebar()
-  const quotes = account.status === "signed-in" && Boolean(account.workspace.quotesEnabled)
+  const memory = useShellMemory()
+  const quotes = account.status === "signed-in" ? Boolean(account.workspace.quotesEnabled) : Boolean(memory?.quotes)
+  // After a full page load the account reloads; the last shell in this browser stands in.
+  const steady = loading && Boolean(memory)
 
   // The mobile sheet covers the page, so it closes once the route changes.
   useEffect(() => {
@@ -95,7 +99,7 @@ export function ShellSidebar({ loading }: { loading: boolean }) {
       </SidebarHeader>
       <SidebarContent className="pt-2">
         <NavGroup label="Find work" items={FIND} pathname={pathname} />
-        {loading ? (
+        {loading && !steady ? (
           <SidebarGroup>
             <SidebarGroupLabel>Workspace</SidebarGroupLabel>
             <SidebarMenu>
@@ -165,6 +169,7 @@ function NavGroup({
 
 function WorkspaceSwitcher({ loading }: { loading: boolean }) {
   const { account } = useAccount()
+  const memory = useShellMemory()
   const { isMobile } = useSidebar()
   const { switchTo, pending, error } = useWorkspaceSwitch((id) => {
     const next = account.status === "signed-in" ? account.workspaces.find((item) => item.id === id) : null
@@ -174,6 +179,26 @@ function WorkspaceSwitcher({ loading }: { loading: boolean }) {
   const trigger = useRef<HTMLButtonElement>(null)
 
   if (loading || account.status !== "signed-in") {
+    if (memory)
+      return (
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              size="lg"
+              disabled
+              aria-label={`Workspace: ${workspaceLabel(memory.workspace)}. Loading`}
+              className="h-9 gap-2.5 px-1.5 disabled:opacity-100 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-1!"
+            >
+              <BrandMark className="size-6" />
+              <span className="grid min-w-0 flex-1 leading-tight">
+                <span className="truncate text-[13px] font-semibold tracking-tight">{workspaceLabel(memory.workspace)}</span>
+                <span className="truncate text-[11px] text-muted-foreground">{memory.owner ? "Owner" : "Member"}</span>
+              </span>
+              <IconSelector className="ml-auto text-muted-foreground" />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      )
     return (
       <SidebarMenu>
         <SidebarMenuItem className="flex h-9 items-center gap-2 px-1.5" role="status" aria-label="Loading workspace">
