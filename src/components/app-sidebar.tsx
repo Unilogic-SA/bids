@@ -11,6 +11,7 @@ import {
   IconInbox,
   IconShieldLock,
   IconTypography,
+  IconUsers,
 } from "@tabler/icons-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -39,6 +40,7 @@ const CONTENT: NavItem[] = [
 ]
 const OPERATIONS: NavItem[] = [
   { title: "Requests", url: "/admin/requests", icon: <IconInbox /> },
+  { title: "People", url: "/admin/people", icon: <IconUsers /> },
   { title: "Log", url: "/admin/log", icon: <IconHistory /> },
   { title: "Security", url: "/admin/security", icon: <IconShieldLock /> },
 ]
