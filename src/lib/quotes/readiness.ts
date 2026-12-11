@@ -1,5 +1,5 @@
 import { formatPercent, isLowMargin } from "./pricing"
-import { todayInSouthAfrica } from "./presentation"
+import { dateInSouthAfrica, formatQuoteDate, todayInSouthAfrica } from "./presentation"
 import type { Quote, QuoteProfile } from "./types"
 
 export type ReadinessIssue = { id: string; message: string }
@@ -17,7 +17,9 @@ const plural = (count: number, one: string, many: string) => (count === 1 ? `1 $
 export function quoteReadiness(
   quote: Pick<Quote, "client_name" | "client_email" | "lines" | "vat_rate" | "issue_date" | "valid_until">,
   profile: Pick<QuoteProfile, "business_name" | "vat_number" | "vat_registered" | "low_margin_percent">,
-  today = todayInSouthAfrica()
+  today = todayInSouthAfrica(),
+  /** The linked bid's closing time, when the quote is for a bid. */
+  bidClosingAt: string | null = null
 ): Readiness {
   const blockers: ReadinessIssue[] = []
   const warnings: ReadinessIssue[] = []
@@ -42,5 +44,10 @@ export function quoteReadiness(
   if (!quote.client_email.trim()) warnings.push({ id: "email", message: "No client email on the quote." })
   else if (!looksLikeEmail(quote.client_email)) warnings.push({ id: "email-format", message: "The client email looks incomplete." })
   if (quote.valid_until && quote.valid_until < today) warnings.push({ id: "expired", message: "Valid until has already passed." })
+  const closing = dateInSouthAfrica(bidClosingAt)
+  if (closing && quote.issue_date > closing)
+    warnings.push({ id: "after-closing", message: `This quote is dated after the bid closed on ${formatQuoteDate(closing)}.` })
+  else if (closing && quote.valid_until && quote.valid_until < closing)
+    warnings.push({ id: "valid-before-closing", message: "Valid until is before the bid closes, so the quote may lapse before it's evaluated." })
   return { blockers, warnings }
 }

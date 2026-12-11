@@ -18,6 +18,11 @@ Nothing is sent by email, push, Slack, or another channel.
   The same deadline has the same reminder key before and after closing; passing
   closing time updates its message without making it unread again. Overdue
   reminders expire after seven days.
+- When the bid's latest quote revision is a draft and none of its quotes is sent
+  or accepted, the reminder's payload carries `draftQuote` (the quote's label,
+  "110958" or "110958 Rev 2") and the message adds "Quote 110958 is still a
+  draft." The key is unchanged, so the sentence comes and goes without making
+  the reminder unread (`20261211230000_quotes_bid_aware_dates.sql`, #161).
 - Related reasons group into one bid row. Cancellation supersedes deadline and
   submission reasons. Ended bids discard old source events.
 - Read, dismiss, one-hour snooze and preferences are personal, persisted across
