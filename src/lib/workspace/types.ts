@@ -73,6 +73,10 @@ export type WorkspaceEntry = WorkspaceBid & {
   todo_total: number
   /** To-dos not yet done. */
   todo_open: number
+  /** Earliest due date among open to-dos (YYYY-MM-DD), or null. */
+  todo_next_due: string | null
+  /** Up to three people with open to-dos, soonest due first. */
+  todo_assignees: string[]
 }
 export type SavedBid = Pick<
   WorkspaceBid,

@@ -37,7 +37,13 @@ replaces it. Each to-do is its own record and saves on its own as it changes,
 so teammates editing different to-dos never overwrite each other. Wait for
 to-do saves before closing or navigating; a failed save puts that to-do back
 and says so inline, without a discard-confirmation dialog. A bid holds at most
-50 to-dos. Desktop preparation
+50 to-dos. A to-do is a name, at most one assignee from the workspace and an
+optional due date, nothing more. The assignee control is hidden in a one-person
+workspace. Due dates are SAST calendar days; quick picks are Today, Tomorrow and
+Day before closing, a date after closing is allowed with a warning, and overdue
+open to-dos show in the destructive colour. The bid list shows open to-dos, the
+next due date and up to three assignees; phones show only the next due date.
+Desktop preparation
 uses shadcn Dialog; mobile uses Drawer. No note-taking functionality. Every bid
 starts with an empty to-do list: OpenBids adds no default or suggested to-dos,
 because each company works its own way. A compulsory briefing is marked attended
