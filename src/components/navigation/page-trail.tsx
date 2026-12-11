@@ -67,6 +67,16 @@ export function PageTrail({ items, listingRoot, beforeLeave, actions, className 
                     <BreadcrumbLink asChild>
                       {index === 0 && listingRoot ? (
                         <TenderListingBackLink>{item.name}</TenderListingBackLink>
+                      ) : index === items.length - 2 ? (
+                        <Suspense
+                          fallback={
+                            <CrumbLink href={item.path} beforeLeave={beforeLeave}>
+                              {item.name}
+                            </CrumbLink>
+                          }
+                        >
+                          <ParentCrumbLink parent={item} beforeLeave={beforeLeave} />
+                        </Suspense>
                       ) : (
                         <CrumbLink href={item.path} beforeLeave={beforeLeave}>
                           {item.name}
@@ -130,6 +140,37 @@ function BackControl({
         <span className="truncate">{target.label}</span>
       </Link>
     </Button>
+  )
+}
+
+/**
+ * The parent crumb returns to the page the visitor came from when that page is the
+ * parent, so a filtered or paged list comes back as it was (filters, page and scroll).
+ */
+function ParentCrumbLink({ parent, beforeLeave }: { parent: TrailItem; beforeLeave?: () => Promise<boolean> }) {
+  const previous = usePreviousPage()
+  const router = useRouter()
+  if (!previous || previous.href.split(/[?#]/)[0] !== parent.path) {
+    return (
+      <CrumbLink href={parent.path} beforeLeave={beforeLeave}>
+        {parent.name}
+      </CrumbLink>
+    )
+  }
+  return (
+    <Link
+      href={previous.href}
+      onClick={(event) => {
+        if (isModified(event)) return
+        event.preventDefault()
+        void (async () => {
+          if (beforeLeave && !(await beforeLeave())) return
+          router.back()
+        })()
+      }}
+    >
+      {parent.name}
+    </Link>
   )
 }
 
