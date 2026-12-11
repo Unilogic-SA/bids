@@ -6,6 +6,8 @@ const ACTION_LABELS: Record<string, string> = {
   "admin.factor_remove": "Authenticator removed",
   "admin.sign_out_others": "Other devices signed out",
   "content.view": "Customer content opened",
+  "content.publish": "Content published",
+  "content.publish_status": "Publish moved on",
 }
 
 export function adminActionLabel(action: string) {
@@ -21,6 +23,9 @@ export function adminTargetHref(targetType: string, targetId: string | null): st
       return `/admin/requests?request=${id}`
     case "service_request_list":
       return "/admin/requests"
+    case "content":
+    case "content_publish":
+      return "/admin/content/publish"
     case "admin_factor":
     case "admin_user":
       return "/admin/security"
