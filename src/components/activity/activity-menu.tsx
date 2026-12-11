@@ -573,7 +573,7 @@ function Row({
               {item.unread ? <span className="sr-only">Unread: </span> : null}
               {message.title}
             </span>
-            <time dateTime={item.detectedAt} className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+            <time dateTime={item.detectedAt} className="shrink-0 text-xs text-muted-foreground tabular-nums">
               {ago(item.detectedAt)}
             </time>
           </span>

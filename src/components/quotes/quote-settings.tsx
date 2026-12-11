@@ -323,7 +323,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                         // eslint-disable-next-line @next/next/no-img-element -- a local data URL preview
                         <img src={draft.logo_data_url} alt="Current logo" className="max-h-full max-w-full object-contain" />
                       ) : (
-                        <span className="text-[11px] text-muted-foreground">No logo</span>
+                        <span className="text-xs text-muted-foreground">No logo</span>
                       )}
                     </div>
                     <input
