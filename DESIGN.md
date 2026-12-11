@@ -131,11 +131,15 @@ weight and position before colour to create hierarchy.
 
 Containers are `max-w-7xl` for app surfaces, `max-w-6xl` for tender detail,
 `max-w-5xl` for browse and `max-w-3xl` for reading pages, with 16px mobile and
-24px desktop padding. Page headers sit in their own band (`border-b`, 24–32px
-vertical padding) with a title, one sentence and at most one secondary action.
+24px desktop padding. Page headers sit straight on the page (no band or
+border): a 20px title on phones and 24px from `md`, one sentence and at most one
+secondary action.
 
-The header is a single 48px row: logo, primary navigation, account controls.
-Pages get it by default; only routes in `HEADERLESS_PREFIXES`
+Signed-in pages use the app frame: a white sidebar with a right border, a 56px
+white top bar with a bottom border (the logo shows in it on phones, where the
+sidebar is a sheet), and the gray-50 page below. Signed-out pages use the public
+header: a single 56px white row with logo, primary navigation and account
+controls. Pages get a header by default; only routes in `HEADERLESS_PREFIXES`
 (`src/components/public-app-header.tsx`) opt out.
 
 Navigation has two jobs and one component each. The header (signed out) and

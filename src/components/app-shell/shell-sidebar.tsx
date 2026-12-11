@@ -94,7 +94,7 @@ export function ShellSidebar({ loading }: { loading: boolean }) {
 
   return (
     <Sidebar collapsible="icon" aria-label="Workspace navigation">
-      <SidebarHeader className="min-h-12 justify-center border-b border-sidebar-border py-0 group-data-[mobile=true]:h-14">
+      <SidebarHeader className="h-14 justify-center border-b border-sidebar-border py-0">
         <WorkspaceSwitcher loading={loading} />
       </SidebarHeader>
       <SidebarContent className="pt-2">
@@ -150,8 +150,8 @@ function NavGroup({
                   asChild
                   isActive={current}
                   tooltip={item.label}
-                  // The current section reads as a blue pill, matching the brand mark.
-                  className="text-[13px] data-active:bg-sidebar-primary/10 data-active:text-sidebar-primary data-active:hover:bg-sidebar-primary/15 data-active:hover:text-sidebar-primary dark:data-active:bg-sidebar-primary/20 dark:data-active:text-sidebar-primary-foreground"
+                  // The current section reads as a gray fill with darker text, as in Preline.
+                  className="text-sm data-active:font-medium"
                 >
                   <Link href={item.href} aria-current={current ? "page" : undefined}>
                     <item.icon />
@@ -191,8 +191,8 @@ function WorkspaceSwitcher({ loading }: { loading: boolean }) {
             >
               <BrandMark className="size-6" />
               <span className="grid min-w-0 flex-1 leading-tight">
-                <span className="truncate text-[13px] font-semibold tracking-tight">{workspaceLabel(memory.workspace)}</span>
-                <span className="truncate text-[11px] text-muted-foreground">{memory.owner ? "Owner" : "Member"}</span>
+                <span className="truncate text-sm font-semibold tracking-tight">{workspaceLabel(memory.workspace)}</span>
+                <span className="truncate text-xs text-muted-foreground">{memory.owner ? "Owner" : "Member"}</span>
               </span>
               <IconSelector className="ml-auto text-muted-foreground" />
             </SidebarMenuButton>
@@ -224,8 +224,8 @@ function WorkspaceSwitcher({ loading }: { loading: boolean }) {
             >
               <BrandMark className="size-6" />
               <span className="grid min-w-0 flex-1 leading-tight">
-                <span className="truncate text-[13px] font-semibold tracking-tight">{name}</span>
-                <span className="truncate text-[11px] text-muted-foreground">
+                <span className="truncate text-sm font-semibold tracking-tight">{name}</span>
+                <span className="truncate text-xs text-muted-foreground">
                   {pending ? "Switching…" : account.workspace.role === "owner" ? "Owner" : "Member"}
                 </span>
               </span>
@@ -252,7 +252,7 @@ function WorkspaceSwitcher({ loading }: { loading: boolean }) {
                   >
                     <span className="grid min-w-0 flex-1">
                       <span className="truncate">{workspaceLabel(item.name)}</span>
-                      <span className="text-[11px] text-muted-foreground">{item.role === "owner" ? "Owner" : "Member"}</span>
+                      <span className="text-xs text-muted-foreground">{item.role === "owner" ? "Owner" : "Member"}</span>
                     </span>
                     {current ? <IconCheck aria-label="Current workspace" className="text-foreground" /> : null}
                   </DropdownMenuItem>

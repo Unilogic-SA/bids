@@ -34,13 +34,13 @@ export function PageHeader({
   titleId?: string
 }) {
   return (
-    <header className={cn("border-b", className)}>
-      <div className={cn(PAGE_CONTAINER, "flex flex-col gap-4 py-6 md:py-8")}>
+    <header className={cn(className)}>
+      <div className={cn(PAGE_CONTAINER, "flex flex-col gap-4 pt-6 pb-2 md:pt-8")}>
         {trail}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div className="flex min-w-0 flex-col gap-2">
             {eyebrow ? <p className="text-xs font-medium text-muted-foreground">{eyebrow}</p> : null}
-            <h1 id={titleId} className="text-2xl font-semibold tracking-tight md:text-3xl">
+            <h1 id={titleId} className="text-xl font-semibold tracking-tight md:text-2xl">
               {title}
             </h1>
             {description ? (
