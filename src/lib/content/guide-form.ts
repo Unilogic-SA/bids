@@ -9,7 +9,13 @@ export const guideFormSchema = z.object({
   description: z.string().max(2000),
   answer: z.string().max(4000),
   sections: z
-    .array(z.object({ title: z.string().max(1000), paragraphs: z.array(z.string().max(10000)).max(40), steps: z.array(z.string().max(4000)).max(60) }))
+    .array(
+      z.object({
+        title: z.string().max(1000),
+        image: z.object({ src: z.string().max(200), alt: z.string().max(1000), width: z.number().int(), height: z.number().int() }).nullable(),
+        paragraphs: z.array(z.string().max(10000)).max(40), steps: z.array(z.string().max(4000)).max(60),
+      })
+    )
     .max(60),
   sources: z.array(z.object({ title: z.string().max(1000), url: z.string().max(2000) })).max(40),
   related: z.array(z.string().max(200)).max(12),
@@ -31,12 +37,13 @@ const line = (text: string) => text.replace(/\s+/g, " ").trim()
 export function guideFromForm(
   form: GuideForm,
   dates: { published: string; updated: string },
-  known: { guides: ReadonlySet<string>; services: ReadonlySet<string> }
+  known: { guides: ReadonlySet<string>; services: ReadonlySet<string>; images: ReadonlySet<string> }
 ): GuideFormResult {
   const sections = form.sections.map((section) => {
     const paragraphs = section.paragraphs.map(clean).filter(Boolean)
     const steps = section.steps.map(line).filter(Boolean)
-    return { title: line(section.title), ...(paragraphs.length ? { paragraphs } : {}), ...(steps.length ? { steps } : {}) }
+    const image = section.image ? { ...section.image, alt: line(section.image.alt) } : null
+    return { title: line(section.title), ...(image ? { image } : {}), ...(paragraphs.length ? { paragraphs } : {}), ...(steps.length ? { steps } : {}) }
   })
   const sources = form.sources.map((source) => ({ title: line(source.title), url: source.url.trim() })).filter((source) => source.title || source.url)
   const slug = line(form.slug).toLowerCase()
@@ -63,6 +70,9 @@ export function guideFromForm(
   if (candidate.related.includes(slug)) problems.related = "A guide can't be related to itself."
   else if (candidate.related.some((item) => !known.guides.has(item))) problems.related = "Pick related guides from the list."
   if (candidate.serviceSlug && !known.services.has(candidate.serviceSlug)) problems.serviceSlug = "Pick a service from the list."
+  sections.forEach((section, index) => {
+    if (section.image && !known.images.has(section.image.src)) problems[`sections.${index}.image`] ??= "Upload the image again."
+  })
   if (candidate.checked && Number.isNaN(Date.parse(`${candidate.checked}T12:00:00Z`))) problems.checked = "Use a real date."
 
   if (Object.keys(problems).length > 0 || !parsed.success) return { ok: false, problems }
@@ -82,7 +92,7 @@ export function formFromGuide(guide: Guide): GuideForm {
     title: guide.title,
     description: guide.description,
     answer: guide.answer ?? "",
-    sections: guide.sections.map((section) => ({ title: section.title, paragraphs: section.paragraphs ?? [], steps: section.steps ?? [] })),
+    sections: guide.sections.map((section) => ({ title: section.title, image: section.image ?? null, paragraphs: section.paragraphs ?? [], steps: section.steps ?? [] })),
     sources: guide.sources ?? [],
     related: guide.related,
     serviceSlug: guide.serviceSlug ?? "",
@@ -95,7 +105,7 @@ export const EMPTY_GUIDE_FORM: GuideForm = {
   title: "",
   description: "",
   answer: "",
-  sections: [{ title: "", paragraphs: [""], steps: [] }],
+  sections: [{ title: "", image: null, paragraphs: [""], steps: [] }],
   sources: [],
   related: [],
   serviceSlug: "",

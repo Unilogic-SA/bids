@@ -30,6 +30,7 @@ export default async function NewGuidePage() {
           canPublish={isPublishingConfigured()}
           guides={guideOptions(drafts)}
           services={SERVICE_OPTIONS}
+          imagePreviews={{}}
         />
       </div>
     </>
