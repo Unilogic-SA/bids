@@ -1,16 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
-import { CatalogQuality } from "@/components/admin/catalog-quality"
 import { SiteHeader } from "@/components/site-header"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { requireAdminSession } from "@/lib/admin/auth"
 import { createAdminDashboard } from "@/lib/admin/dashboard"
 import { getAdminMonitoringSnapshot } from "@/lib/admin/monitoring"
-import { needsYouRows, syncLogsUrl, weekSentence } from "@/lib/admin/needs-you"
+import { needsYouRows, weekSentence } from "@/lib/admin/needs-you"
 import { loadAdminOverview } from "@/lib/admin/overview"
-import { getCatalogQualityChecks } from "@/lib/admin/quality"
 import { createServiceRoleClient } from "@/lib/supabase/server"
 
 export const dynamic = "force-dynamic"
@@ -24,9 +22,8 @@ export default async function AdminHomePage() {
   await requireAdminSession("/admin")
 
   const checkedAt = new Date()
-  const [snapshot, qualityChecks, overview] = await Promise.all([
+  const [snapshot, overview] = await Promise.all([
     getAdminMonitoringSnapshot(checkedAt),
-    getCatalogQualityChecks(checkedAt.toISOString()),
     loadAdminOverview(createServiceRoleClient(), checkedAt),
   ])
   const dashboard = createAdminDashboard(snapshot)
@@ -38,7 +35,6 @@ export default async function AdminHomePage() {
       needsLook: feedNeedsLook,
       title: dashboard.health.title,
       detail: `${dashboard.health.description}${latestFailure}`,
-      logsUrl: syncLogsUrl(process.env.NEXT_PUBLIC_SUPABASE_URL),
     },
   })
 
@@ -80,12 +76,6 @@ export default async function AdminHomePage() {
           )}
           <p className="text-sm text-muted-foreground">{weekSentence(overview.week)}</p>
         </section>
-        <div className="-mx-4 lg:-mx-6">
-          <CatalogQuality
-            checks={qualityChecks}
-            sourceDescription={dashboard.rows.find((row) => row.id === "check-source-coverage")?.detail || "Source coverage unavailable."}
-          />
-        </div>
       </div>
     </>
   )
