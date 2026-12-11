@@ -128,22 +128,25 @@ export function TenderDocuments({
           {documents.length > 0 ? (
             <Dialog open={open} onOpenChange={setOpen}>
               <ScrollArea
-                aria-label="Bid documents"
                 className={cn(
                   "[&_[data-slot=scroll-area-viewport]]:overscroll-contain",
                   documents.length > 3 && "h-80 sm:h-96"
                 )}
                 type="always"
               >
-                <div className="flex flex-col gap-1 pr-2">
+                <ul
+                  aria-label="Bid documents"
+                  className="flex flex-col gap-1 pr-2"
+                >
                   {documents.map((document) => (
-                    <DocumentSummary
-                      document={document}
-                      key={document.id}
-                      onOpen={() => openDocument(document.id)}
-                    />
+                    <li key={document.id}>
+                      <DocumentSummary
+                        document={document}
+                        onOpen={() => openDocument(document.id)}
+                      />
+                    </li>
                   ))}
-                </div>
+                </ul>
               </ScrollArea>
 
               {selectedDocument ? (
