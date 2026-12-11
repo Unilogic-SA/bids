@@ -4,7 +4,7 @@ import { toast } from "sonner"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { normalizeTenderTitle } from "@/lib/tenders/presentation"
 import { groupMyTodos, type MyTodo, type MyTodos } from "@/lib/workspace/my-todos"
@@ -80,6 +80,7 @@ export function MyTodosView({
   members = null,
   now,
   onOpenBid,
+  onShowBids,
   onChanged
 }: {
   companyId: string
@@ -88,6 +89,8 @@ export function MyTodosView({
   members?: TodoMember[] | null
   now: number
   onOpenBid: (bidId: string) => void
+  /** Back to the Bids tab, from the empty state. */
+  onShowBids: () => void
   onChanged: () => void
 }) {
   const [ticked, setTicked] = useState<Set<string>>(() => new Set())
@@ -169,10 +172,18 @@ export function MyTodosView({
   const data = todos.data!
   if (!data.items.length)
     return (
-      <Empty className="items-start justify-start px-0 py-8 text-left">
+      <Empty className="items-start justify-start gap-3 px-0 py-8 text-left">
         <EmptyHeader className="max-w-md items-start">
           <EmptyTitle>{data.solo ? "No open to-dos" : "Nothing assigned to you"}</EmptyTitle>
+          <EmptyDescription>
+            {data.solo ? "Add to-dos on a bid and they show up here." : "To-dos assigned to you on any bid show up here."}
+          </EmptyDescription>
         </EmptyHeader>
+        <EmptyContent className="flex-row items-start">
+          <Button size="sm" onClick={onShowBids}>
+            Open a bid
+          </Button>
+        </EmptyContent>
       </Empty>
     )
   return (
