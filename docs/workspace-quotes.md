@@ -93,6 +93,16 @@ the one saved with the bid when the tender has left the catalog. Existing
 quotes keep their dates. The bell's closing reminder names the bid's quote
 while it is still a draft (see `docs/activity-inbox.md`).
 
+Recording a bid's outcome offers to move its latest quote along when that
+quote is Sent: "Also mark Quote 110958 as accepted" for Won, "as declined" for
+Unsuccessful, Not bidding or Withdrawn, ticked by default. The outcome saves
+first; the quote then changes at the version the board read. If that fails
+(someone changed the quote meanwhile), the outcome stays and a toast says to
+open the quote. Drafts, settled quotes, bids without a quote and undoing an
+outcome leave the quote alone (`src/lib/quotes/outcome.ts`). While the board's
+quote list is still loading, or if it failed to load, the dialog says it
+couldn't check the bid's quote instead of offering nothing.
+
 ## Editor tools
 
 - **Paste lines**: rows copied from Excel or Google Sheets (tab separated), read
