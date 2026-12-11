@@ -2,13 +2,18 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
+import { TenderCorrections } from "@/components/admin/tender-corrections"
 import { SiteHeader } from "@/components/site-header"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { requireAdminSession } from "@/lib/admin/auth"
 import { loadTender } from "@/lib/admin/tenders"
-import { parseOcid } from "@/lib/admin/tenders-rules"
+import { industryOptions, parseOcid } from "@/lib/admin/tenders-rules"
 import { createServiceRoleClient } from "@/lib/supabase/server"
+import { INDUSTRY_FILTERS } from "@/lib/tenders/filters"
 import { buildTenderPath } from "@/lib/tenders/format"
+
+const KNOWN_INDUSTRIES = INDUSTRY_FILTERS.flatMap((filter) => filter.rawValues)
+const dateFormat = new Intl.DateTimeFormat("en-ZA", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Johannesburg" })
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Tender", robots: { index: false, follow: false, googleBot: { index: false, follow: false } } }
@@ -29,7 +34,7 @@ export default async function AdminTenderPage({ params }: { params: Promise<{ oc
   const ocid = parseOcid((await params).ocid)
   if (!ocid) notFound()
   await requireAdminSession(`/admin/tenders/${encodeURIComponent(ocid)}`)
-  const { tender, documents, failed } = await loadTender(createServiceRoleClient(), ocid)
+  const { tender, documents, override, failed } = await loadTender(createServiceRoleClient(), ocid)
   if (!failed && !tender) notFound()
 
   return (
@@ -61,6 +66,25 @@ export default async function AdminTenderPage({ params }: { params: Promise<{ oc
                 })}
               </div>
             </div>
+
+            {override?.hidden_at ? (
+              <Alert>
+                <AlertDescription>
+                  Hidden from public pages since {dateFormat.format(new Date(override.hidden_at))}
+                  {override.reason ? `. Reason: ${override.reason}` : ""}.
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
+            <TenderCorrections
+              ocid={tender.ocid}
+              hidden={Boolean(override?.hidden_at)}
+              province={override?.province ?? null}
+              industry={override?.industry ?? null}
+              sourceProvince={override ? override.source_province : ((tender.province as string | null) ?? null)}
+              sourceIndustry={override ? override.source_industry : ((tender.industry as string | null) ?? null)}
+              industries={industryOptions(KNOWN_INDUSTRIES, (override?.source_industry ?? tender.industry) as string | null)}
+            />
 
             <section className="flex flex-col gap-2" aria-labelledby="fields-heading">
               <h3 id="fields-heading" className="text-lg font-semibold">

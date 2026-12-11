@@ -48,3 +48,23 @@ export function syncRunDuration(startedAt: string, completedAt: string | null) {
   const seconds = Math.max(0, Math.round((new Date(completedAt).getTime() - new Date(startedAt).getTime()) / 1000))
   return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`
 }
+
+export const PROVINCES = ["National", "Gauteng", "Western Cape", "KwaZulu-Natal", "Eastern Cape", "Free State", "Limpopo", "Mpumalanga", "North West", "Northern Cape"] as const
+
+/** What admin last changed on a notice, as stored in tender_overrides. */
+export type TenderOverride = {
+  hidden_at: string | null
+  province: string | null
+  industry: string | null
+  reason: string | null
+  source_province: string | null
+  source_industry: string | null
+  updated_at: string
+}
+
+/** Industry choices: every source value the filters know, plus the notice's own. */
+export function industryOptions(known: string[], current: string | null | undefined) {
+  const values = new Set(known)
+  if (current) values.add(current)
+  return [...values].sort((a, b) => a.localeCompare(b))
+}

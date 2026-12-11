@@ -88,6 +88,11 @@ export default async function AdminTendersPage({ searchParams }: { searchParams:
                   <Link href={`/admin/tenders/${encodeURIComponent(hit.ocid)}`} className="font-medium underline-offset-4 hover:underline">
                     {hit.title || hit.tender_no}
                   </Link>
+                  {hit.admin_hidden_at ? (
+                    <Badge variant="secondary" className="self-start">
+                      Hidden
+                    </Badge>
+                  ) : null}
                   <span className="text-xs text-muted-foreground">
                     {[hit.tender_no, hit.buyer_name, hit.closing_at ? `Closes ${formatDay(hit.closing_at)}` : null, hit.derived_status].filter(Boolean).join(" · ")}
                   </span>

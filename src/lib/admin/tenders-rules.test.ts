@@ -37,3 +37,18 @@ test("run duration shows seconds or minutes, nothing while running", () => {
   assert.equal(syncRunDuration("2026-12-11T10:00:00Z", "2026-12-11T10:00:42Z"), "42s")
   assert.equal(syncRunDuration("2026-12-11T10:00:00Z", "2026-12-11T10:03:05Z"), "3m 5s")
 })
+
+test("industry choices are sorted, unique and include the notice's own value", async () => {
+  const { industryOptions } = await import("./tenders-rules")
+  assert.deepEqual(industryOptions(["Supplies", "Services", "Supplies"], "Odd source value"), ["Odd source value", "Services", "Supplies"])
+  assert.deepEqual(industryOptions(["B", "A"], null), ["A", "B"])
+})
+
+test("corrections accept a known province or none, and trim the industry", async () => {
+  const { correctTenderInput, hideTenderInput } = await import("./tender-corrections")
+  assert.deepEqual(correctTenderInput.parse({ ocid: "ocds-1", province: "", industry: "  ", reason: "" }), { ocid: "ocds-1", province: null, industry: null, reason: "" })
+  assert.equal(correctTenderInput.parse({ ocid: "ocds-1", province: "Limpopo", industry: "Services: Civil" }).province, "Limpopo")
+  assert.equal(correctTenderInput.safeParse({ ocid: "ocds-1", province: "Atlantis", industry: "" }).success, false)
+  assert.equal(hideTenderInput.safeParse({ ocid: "bad id", reason: "" }).success, false)
+  assert.equal(hideTenderInput.safeParse({ ocid: "ocds-1", reason: "x".repeat(501) }).success, false)
+})

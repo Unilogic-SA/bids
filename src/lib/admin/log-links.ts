@@ -23,6 +23,9 @@ const ACTION_LABELS: Record<string, string> = {
   "workspace.invitation_resend": "Invitation sent again",
   "workspace.member_remove": "Member removed",
   "tenders.refresh": "Tender refresh requested",
+  "tender.hide": "Tender hidden",
+  "tender.unhide": "Tender shown again",
+  "tender.correct": "Tender corrected",
 }
 
 export function adminActionLabel(action: string) {
