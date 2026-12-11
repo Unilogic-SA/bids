@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { QUOTE_STATUSES } from "./types"
+import { QUOTE_LIST_FILTERS, QUOTE_STATUSES } from "./types"
 
 const cents = z.number().int().min(0).max(100_000_000_000)
 const isoDate = z.iso.date()
@@ -87,7 +87,7 @@ export const quoteProfileSchema = z
 
 export const quoteListParamsSchema = z.object({
   q: z.string().max(200).catch(""),
-  status: z.enum(["all", ...QUOTE_STATUSES]).catch("all"),
+  status: z.enum(["all", ...QUOTE_LIST_FILTERS]).catch("all"),
   page: z.coerce.number().int().min(1).max(2000).catch(1)
 })
 

@@ -1,6 +1,8 @@
 import type { BidOutcome, BidStage } from "@/lib/workspace/types"
 export const QUOTE_STATUSES = ["draft", "sent", "accepted", "declined"] as const
 export type QuoteStatus = (typeof QUOTE_STATUSES)[number]
+/** The list's status filter, in menu order. "expired" is sent and past Valid until. */
+export const QUOTE_LIST_FILTERS = ["draft", "sent", "expired", "accepted", "declined"] as const
 export const QUOTE_STATUS_LABELS: Record<QuoteStatus, string> = {
   draft: "Draft",
   sent: "Sent",

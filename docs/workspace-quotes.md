@@ -23,8 +23,11 @@ is not applied yet) Quotes is hidden and the rest of the account still loads.
 
 1. Apply the migrations in order: `20261201120000_workspace_quotes.sql`,
    `20261201170000_stop_conflict_retry_loop.sql`,
-   `20261202090000_quotes_phase_two.sql` (bids, revisions, clients, on for all).
-2. Deploy the application.
+   `20261202090000_quotes_phase_two.sql` (bids, revisions, clients, on for all),
+   `20261202180000_quotes_guard_rails.sql` (lock once sent),
+   `20261211170000_quotes_safer_records.sql` (only drafts delete; expired filter).
+2. Deploy the application. The safer-records migration must be applied first:
+   the list's Expired filter calls it.
 
 Rolling back the application is safe; the tables simply go unused.
 
@@ -45,6 +48,14 @@ Rolling back the application is safe; the tables simply go unused.
 - `revision` (1 for the original): a revision keeps the number, so the key is
   `(company_id, number, revision)`. The list shows the latest revision of each
   number; the editor switches between them.
+- Statuses: draft, sent, accepted, declined. A quote that left draft is
+  locked: only its status and bid link change. **Expired** is not stored: it
+  is a sent quote past Valid until in South Africa. The list filter treats it
+  as its own status (All, Draft, Sent, Expired, Accepted, Declined), so Sent
+  means sent and not expired.
+- Only drafts can be deleted. `delete_workspace_quote` raises `Quote is locked`
+  (22023) for any other status and the delete policy has the same rule. The
+  editor disables **Delete quote** until the quote is moved back to draft.
 - `workspace_quote_clients`: saved clients per workspace, unique by name in any
   case, editable by every member.
 
