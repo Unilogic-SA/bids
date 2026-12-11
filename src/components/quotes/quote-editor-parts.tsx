@@ -63,8 +63,10 @@ export function ClientPicker({
     onSaved(result.client)
     toast.success(match ? `${result.client.name} updated` : `${result.client.name} saved to your clients`)
   }
+  // Nothing to suggest or save: render nothing, so no empty gap sits under Client.
+  if (!suggestions.length && !name) return null
   return (
-    <div className="flex min-h-6 flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5">
       {suggestions.map((client) => (
         <Button key={client.id} type="button" size="sm" variant="secondary" className="max-w-full" onClick={() => onPick(client)}>
           <span className="truncate">{client.name}</span>
