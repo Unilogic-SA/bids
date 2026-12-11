@@ -97,11 +97,12 @@ export function BidPanel(props: Props) {
     return todos.dispose
   }, [todos])
   useEffect(() => registerLeaveGuard(() => todos.settle()), [registerLeaveGuard, todos])
-  const loadTodos = useCallback(async () => {
-    const rows = await listTodos(scope.company, scope.bid).catch(() => null)
-    if (rows) todos.load(rows)
-    setTodoStatus((current) => rows ? "ready" : current === "ready" ? "ready" : "error")
-  }, [scope, todos])
+  // The list arrives asynchronously, so state only changes in the promise callback.
+  const loadTodos = useCallback(() =>
+    listTodos(scope.company, scope.bid).catch(() => null).then((rows) => {
+      if (rows) todos.load(rows)
+      setTodoStatus((current) => rows ? "ready" : current === "ready" ? "ready" : "error")
+    }), [scope, todos])
   useEffect(() => {
     void loadTodos()
     // Pick up other members' changes when the person comes back to the tab.
