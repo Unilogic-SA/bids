@@ -49,7 +49,8 @@ the title, description, robots or canonical is missing from `<head>`.
 
 Buyers publish award letters, regret letters and cancellations as open notices.
 They are not invitations to bid, so `public.tender_is_outcome_notice(subject)`
-(migration `20261211170500`) hides them from directory collections. It is a
+(migrations `20261211170500` and `20261211173000`) hides them from directory
+collections. It checks the description and the title. It is a
 subject-wording rule with database fixtures for wording that must stay listed
 ("will be awarded as a multi-award bid", "from the date of award", "reserves the
 right to cancel"). Discover search still lists them; the notice pages stay

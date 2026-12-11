@@ -56,6 +56,15 @@ test("directory classifies subjects, bounds requests and reads only public field
         "utf8"
       )
     )
+    await db.exec(
+      await readFile(
+        new URL(
+          "../../../supabase/migrations/20261211173000_outcome_notices_check_title.sql",
+          import.meta.url
+        ),
+        "utf8"
+      )
+    )
     const notices = [
       [
         "a",
@@ -190,6 +199,10 @@ test("directory classifies subjects, bounds requests and reads only public field
         `insert into public.tenders(ocid,bid_description,province,buyer_name,industry,closing_at,derived_status) values ($1,$2,'Limpopo','Outcome Buyer','Services: General',now()+interval '3 days','open')`,
         [`outcome-${index}`, subject]
       )
+    // The description repeats the invitation; only the title says regret letter.
+    await db.query(
+      `insert into public.tenders(ocid,title,bid_description,province,buyer_name,industry,closing_at,derived_status) values ('regret-title','MWP2473DX regret letter Development','Manufacture and supply of smart meters','Limpopo','Outcome Buyer','Services: General',now()+interval '3 days','open')`
+    )
     await db.exec("set role anon")
     const limpopo = await read(null, "Limpopo")
     assert.equal(limpopo.totalCount, invitations.length)
