@@ -15,6 +15,7 @@ import { authPageHref } from "@/lib/auth/redirects"
 import { getServiceRequestPrefill, submitServiceRequest } from "@/lib/services/actions"
 import { servicePath } from "@/lib/services/catalogue"
 import { parseServiceRequest, type ServiceRequestField, type ServiceRequestResult } from "@/lib/services/request"
+import { browserDraftStorage, clearServiceDraft, readServiceDraft, storeServiceDraft } from "@/lib/services/request-draft"
 
 type Values = Record<ServiceRequestField, string>
 const EMPTY: Values = { name: "", phone: "", company: "", note: "" }
@@ -25,7 +26,9 @@ export function ServiceRequestForm({ slug, name }: { slug: string; name: string 
   const { serviceRequest, setServiceRequest, setServiceDraft, requestAccount } = gate
   const signedIn = account.status === "signed-in"
   // Signing in remounts the page, so what a visitor typed before the email
-  // gate comes back from the gate's memory (never from storage).
+  // gate comes back from the gate's memory. A full-page sign-in redirect
+  // (Google, or a magic link in the same tab) clears that memory, so the effect
+  // below falls back to this tab's sessionStorage copy.
   const [draft] = useState(() => (gate.serviceDraft?.slug === slug ? gate.serviceDraft.values : null))
   const [values, setValues] = useState<Values>(draft ?? EMPTY)
   const valuesRef = useRef(values)
@@ -43,6 +46,22 @@ export function ServiceRequestForm({ slug, name }: { slug: string; name: string 
   const workspaceId = signedIn ? account.workspace.id : null
   const displayName = signedIn ? account.profile.displayName : null
   const workspaceName = signedIn ? account.workspace.name : null
+
+  // Back from a full-page sign-in redirect: restore this tab's copy of the draft.
+  useEffect(() => {
+    if (draft) return
+    const stored = readServiceDraft(browserDraftStorage(), slug)
+    if (!stored) return
+    setValues((current) => {
+      const next = { ...current }
+      for (const field of Object.keys(stored) as ServiceRequestField[])
+        if (stored[field] && !touched.current.has(field)) {
+          next[field] = stored[field]
+          touched.current.add(field)
+        }
+      return next
+    })
+  }, [draft, slug])
 
   // Fill what OpenBids already knows, without overwriting anything typed.
   useEffect(() => {
@@ -86,6 +105,7 @@ export function ServiceRequestForm({ slug, name }: { slug: string; name: string 
       if (response.ok) {
         setSent(true)
         setServiceDraft(null)
+        clearServiceDraft(browserDraftStorage())
         // Analytics get the service only: never a name, phone or email.
         trackUmamiEvent("service_request_sent", { slug })
         if (afterSignIn) trackUmamiEvent("tender_signup_action_done", { surface: "service" })
@@ -112,6 +132,7 @@ export function ServiceRequestForm({ slug, name }: { slug: string; name: string 
     if (!parsed.ok) return setResult({ ok: false, code: "invalid", message: parsed.message, fields: parsed.fields })
     setResult(null)
     setServiceDraft({ slug, values })
+    storeServiceDraft(browserDraftStorage(), slug, values)
     requestAccount({ kind: "service", slug })
   }
 
