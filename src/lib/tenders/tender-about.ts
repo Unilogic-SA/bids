@@ -42,8 +42,17 @@ export function formatLongSastDate(value?: string | null) {
 }
 
 /** Lower-case the first letter only when the first word is an ordinary word. */
+/**
+ * Notices often open with words the sentence already says ("For the…",
+ * "Request for proposal for…"), which would read "asking for bids for for…".
+ */
+const LEADING_ASK =
+  /^(?:(?:request|invitation)\s+(?:for|to)\s+(?:a\s+)?(?:proposals?|bids?|quotations?|quotes?|tenders?|tender)\s*(?:[:\-–]\s*)?)?(?:for\s+)?/i
+
 function inSentence(subject: string) {
-  const text = subject.trim().replace(/[.;:,\s]+$/, "")
+  const trimmed = subject.trim().replace(/[.;:,\s]+$/, "")
+  const stripped = trimmed.replace(LEADING_ASK, "")
+  const text = stripped || trimmed
   const first = text.split(/\s+/)[0] || ""
   if (first.length > 1 && first.slice(1) === first.slice(1).toLowerCase())
     return text.charAt(0).toLowerCase() + text.slice(1)

@@ -60,3 +60,26 @@ test("speaks in the past tense once a tender has closed", () => {
     ["Transnet asked for bids for fencing.", "Bids closed on Tuesday 1 December 2026 at 11:00."]
   )
 })
+
+test("does not repeat the words the sentence already says", () => {
+  assert.deepEqual(
+    buildTenderAbout({ buyer: "ESKOM", subject: "For the design and supply of a microgrid", now }),
+    ["ESKOM is asking for bids for the design and supply of a microgrid."]
+  )
+  assert.deepEqual(
+    buildTenderAbout({
+      buyer: "ESKOM",
+      subject: "Request for proposal for the establishment of a panel of suppliers",
+      now,
+    }),
+    ["ESKOM is asking for bids for the establishment of a panel of suppliers."]
+  )
+  assert.deepEqual(
+    buildTenderAbout({ buyer: "Transnet", subject: "Request for Quotation: fencing", now }),
+    ["Transnet is asking for bids for fencing."]
+  )
+  assert.deepEqual(
+    buildTenderAbout({ buyer: "Eskom", subject: "Forklift repairs", now }),
+    ["Eskom is asking for bids for forklift repairs."]
+  )
+})
