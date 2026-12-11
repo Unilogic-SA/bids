@@ -1,79 +1,81 @@
 import type { Metadata } from "next"
-import { IconAlertTriangle } from "@tabler/icons-react"
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
+import Link from "next/link"
 
-import { CatalogQuality } from "@/components/admin/catalog-quality"
-import { getCatalogQualityChecks } from "@/lib/admin/quality"
-import { ChartAreaInteractive } from "@/components/chart-area-interactive"
-import { DataTable } from "@/components/data-table"
-import { SectionCards } from "@/components/section-cards"
 import { SiteHeader } from "@/components/site-header"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
 import { requireAdminSession } from "@/lib/admin/auth"
 import { createAdminDashboard } from "@/lib/admin/dashboard"
 import { getAdminMonitoringSnapshot } from "@/lib/admin/monitoring"
+import { needsYouRows, weekSentence } from "@/lib/admin/needs-you"
+import { loadAdminOverview } from "@/lib/admin/overview"
+import { createServiceRoleClient } from "@/lib/supabase/server"
 
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Admin",
-  robots: {
-    index: false,
-    follow: false,
-    googleBot: {
-      index: false,
-      follow: false,
-    },
-  },
+  robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 }
 
-export default async function AdminPage() {
+export default async function AdminHomePage() {
   await requireAdminSession("/admin")
 
-  const checkedAtDate = new Date()
-  const [snapshot, qualityChecks] = await Promise.all([
-    getAdminMonitoringSnapshot(checkedAtDate),
-    getCatalogQualityChecks(checkedAtDate.toISOString()),
+  const checkedAt = new Date()
+  const [snapshot, overview] = await Promise.all([
+    getAdminMonitoringSnapshot(checkedAt),
+    loadAdminOverview(createServiceRoleClient(), checkedAt),
   ])
   const dashboard = createAdminDashboard(snapshot)
+  const feedNeedsLook = dashboard.health.tone === "attention" || dashboard.health.tone === "offline"
+  const latestFailure = snapshot.latestRun?.status === "failed" && snapshot.latestRun.message ? ` Latest failure: ${snapshot.latestRun.message}` : ""
+  const rows = needsYouRows({
+    ...overview.facts,
+    feed: {
+      needsLook: feedNeedsLook,
+      title: dashboard.health.title,
+      detail: `${dashboard.health.description}${latestFailure}`,
+    },
+  })
 
   return (
     <>
-      <SiteHeader />
-      <div className="flex flex-1 flex-col">
-        <div className="@container/main flex flex-1 flex-col gap-2">
-          <div className="flex flex-col gap-3 py-3 md:gap-4 md:py-4">
-            {dashboard.health.tone === "attention" ||
-            dashboard.health.tone === "offline" ? (
-              <div className="px-4 lg:px-6">
-                <Alert variant="destructive">
-                  <IconAlertTriangle />
-                  <AlertTitle>{dashboard.health.title}</AlertTitle>
-                  <AlertDescription>
-                    {dashboard.health.description} Open counts decrease as
-                    deadlines pass; imports must replenish them.
-                    {snapshot.latestRun?.status === "failed" && snapshot.latestRun.message
-                      ? ` Latest failure: ${snapshot.latestRun.message}`
-                      : ""}
-                  </AlertDescription>
-                </Alert>
-              </div>
-            ) : null}
-            <SectionCards cards={dashboard.cards} />
-            <CatalogQuality
-              checks={qualityChecks}
-              sourceDescription={
-                dashboard.rows.find((row) => row.id === "check-source-coverage")
-                  ?.detail || "Source coverage unavailable."
-              }
-            />
-            <div id="sync-activity" className="scroll-mt-16 px-4 lg:px-6">
-              <ChartAreaInteractive runs={snapshot.latestRuns} />
-            </div>
-            <div id="operations-data" className="scroll-mt-16">
-              <DataTable data={dashboard.rows} />
-            </div>
-          </div>
-        </div>
+      <SiteHeader title="Home" />
+      <div className="flex flex-1 flex-col gap-8 px-4 py-6 lg:px-6">
+        <section className="flex max-w-3xl flex-col gap-3" aria-labelledby="needs-you-heading">
+          <h2 id="needs-you-heading" className="text-2xl font-semibold tracking-tight">
+            Needs you
+          </h2>
+          {overview.requestsFailed ? (
+            <Alert variant="destructive">
+              <AlertDescription>Some counts couldn&apos;t be loaded. Refresh the page.</AlertDescription>
+            </Alert>
+          ) : null}
+          {rows.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nothing needs you right now.</p>
+          ) : (
+            <ul className="divide-y rounded-lg border">
+              {rows.map((row) => (
+                <li key={row.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">{row.title}</p>
+                    <p className="text-sm text-muted-foreground">{row.detail}</p>
+                  </div>
+                  <Button asChild className="shrink-0">
+                    {row.action.external ? (
+                      <a href={row.action.href} target="_blank" rel="noreferrer">
+                        {row.action.label}
+                      </a>
+                    ) : (
+                      <Link href={row.action.href}>{row.action.label}</Link>
+                    )}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-sm text-muted-foreground">{weekSentence(overview.week)}</p>
+        </section>
       </div>
     </>
   )

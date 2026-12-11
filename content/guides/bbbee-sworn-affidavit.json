@@ -1,0 +1,107 @@
+{
+  "slug": "bbbee-sworn-affidavit",
+  "title": "B-BBEE sworn affidavit for small businesses (EME and QSE)",
+  "description": "When a small business can use a B-BBEE sworn affidavit instead of a verification certificate, which level it gives you and how to sign it properly.",
+  "published": "2026-12-11",
+  "updated": "2026-12-11",
+  "answer": "Under the generic B-BBEE codes, if your business had total revenue of R10 million or less in its last financial year, it is an exempted micro enterprise (EME) and can show its B-BBEE level with a sworn affidavit instead of a verification certificate. A qualifying small enterprise (QSE), with revenue between R10 million and R50 million, can use an affidavit if it is at least 51% black owned. The templates are free, and you sign the affidavit in front of a commissioner of oaths.",
+  "sections": [
+    {
+      "title": "If your sector has its own code",
+      "paragraphs": [
+        "Some sectors have their own B-BBEE code with different revenue limits. Under the tourism sector code, for example, a business is an EME below R5 million a year and a QSE between R5 million and R45 million. Check whether a sector code covers your business, and if it does, use its limits and its affidavit template."
+      ]
+    },
+    {
+      "title": "Which level you get",
+      "paragraphs": [
+        "For an EME, black ownership sets the level: 100% black owned is Level 1 (135% procurement recognition), at least 51% is Level 2 (125%) and less than 51% is Level 4 (100%). A QSE that is 100% black owned is Level 1, and one that is at least 51% black owned is Level 2."
+      ]
+    },
+    {
+      "title": "What you need",
+      "steps": [
+        "The right template for your size and, where it applies, your sector code. Construction, for example, has its own templates.",
+        "Your total revenue for the latest financial year.",
+        "Your ownership breakdown, including black, black female and black designated group ownership.",
+        "Your CIPC registration details.",
+        "A director, member or owner who is authorised to sign for the business.",
+        "A commissioner of oaths who doesn’t work for, or have an interest in, your business."
+      ]
+    },
+    {
+      "title": "How to complete it",
+      "steps": [
+        "Fill in the business name, registration number, financial year-end, total revenue and ownership percentages.",
+        "Tick the one B-BBEE level that matches your ownership.",
+        "Sign in front of the commissioner of oaths, who signs and dates it on the same day you do.",
+        "Attach a copy to your bid where the tender asks for proof of B-BBEE status, usually with SBD 6.1.",
+        "Note the expiry date. The affidavit is valid for 12 months from the date the commissioner signs it."
+      ]
+    },
+    {
+      "title": "Other ways to show your level",
+      "paragraphs": [
+        "An EME can get a B-BBEE certificate from the CIPC instead. A business above R50 million, or a QSE that is less than 51% black owned, needs a verification certificate from a SANAS-accredited verification agency."
+      ]
+    },
+    {
+      "title": "What it costs",
+      "paragraphs": [
+        "The templates are free to download. If you qualify for an affidavit, you don’t need to pay a verification agency."
+      ]
+    },
+    {
+      "title": "How long it takes",
+      "paragraphs": [
+        "You can fill it in and have it commissioned on the same day. Plan to replace it every 12 months."
+      ]
+    },
+    {
+      "title": "Common mistakes",
+      "paragraphs": [
+        "A buyer treats an affidavit that isn’t completed correctly as invalid, and you lose the preference points it supports."
+      ],
+      "steps": [
+        "Different dates for your signature and the commissioner’s.",
+        "Using a commissioner of oaths who works for, or has an interest in, your business.",
+        "Submitting an affidavit that is more than 12 months old.",
+        "Ticking a level that doesn’t match the ownership percentages you filled in.",
+        "Paying for a B-BBEE certificate when you qualify for an affidavit. Outside the transport sector, the B-BBEE Commission has said that certificates issued to EMEs and to QSEs that are at least 51% black owned are not valid.",
+        "Overstating black ownership. Misrepresenting B-BBEE status and fronting are criminal offences."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Amended B-BBEE tourism sector code (gov.za, 26 November 2015)",
+      "url": "https://www.gov.za/news/media-statements/minister-rob-davies-gazettes-amended-b-bbee-tourism-sector-code-26-nov-2015"
+    },
+    {
+      "title": "BEE Commission sets the record straight (SAnews, 6 July 2018)",
+      "url": "https://www.sanews.gov.za/node/40005"
+    },
+    {
+      "title": "B-BBEE Exempted Micro Enterprise general affidavit (Western Cape Provincial Treasury)",
+      "url": "https://www.westerncape.gov.za/provincial-treasury/files/atoms/files/BBBEE%20Exempted%20Micro%20Enterprise%20General%20Affidavit.pdf"
+    },
+    {
+      "title": "B-BBEE Qualifying Small Enterprise general affidavit (Western Cape Provincial Treasury)",
+      "url": "https://www.westerncape.gov.za/provincial-treasury/files/atoms/files/BBBEE%20Qualifying%20Small%20Enterprise%20General%20Affidavit.pdf"
+    },
+    {
+      "title": "Guidance on completing QSE and EME affidavits (National Department of Health)",
+      "url": "https://www.health.gov.za/wp-content/uploads/2026/07/5.-HP01-2027TBI-Annexure_C_Guidance_QSE_EME_31-July-2026-1.pdf"
+    },
+    {
+      "title": "the dtic on invalid B-BBEE claims (gov.za, 14 October 2021)",
+      "url": "https://www.gov.za/news/media-statements/dtic-invalid-b-bbee-claims-14-oct-2021"
+    }
+  ],
+  "checked": "2026-12-11",
+  "serviceSlug": "bbbee-affidavit",
+  "related": [
+    "sbd-forms",
+    "csd-registration"
+  ]
+}

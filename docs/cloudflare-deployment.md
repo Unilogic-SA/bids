@@ -175,6 +175,7 @@ value, so it is never echoed or stored in shell history.
 | `SUPABASE_SECRET_KEY` | Yes: auth callback, workspace bootstrap, admin | Supabase dashboard → Project Settings → API Keys → secret key |
 | `CUSTOMER_AUTH_RECOVERY_SECRET` | Yes: password recovery | Any random value of at least 32 bytes. Rotating it only invalidates recovery links in flight |
 | `RESEND_API_KEY` | For workspace invitations and service request emails | Resend dashboard → API Keys (sending access, domain `openbid.co.za`) |
+| `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` | For Publish in the admin content editor | The "OpenBid content" GitHub App. Production Worker only: never repository secrets, never Previews. See [docs/content-publishing.md](content-publishing.md) |
 | `SERVICES_INBOX` | For service requests | The team inbox that gets "New request" emails. One or more addresses, separated by commas. Kept as a secret so it stays out of the repo and survives deploys |
 
 Production sets `WORKSPACE_INVITATIONS_ENABLED="true"`. Invitations still show as

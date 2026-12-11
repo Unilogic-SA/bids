@@ -121,7 +121,6 @@ type TenderUpsert = Record<string, unknown>
 type DocumentUpsert = Record<string, unknown>
 
 const supabaseUrl = mustGetEnv("SUPABASE_URL")
-const anonKey = mustGetEnv("SUPABASE_ANON_KEY")
 // Provided to every Edge Function by Supabase. Writes use the service role so
 // the public (anon) role needs no write access to the catalogue.
 const serviceRoleKey = mustGetEnv("SUPABASE_SERVICE_ROLE_KEY")
@@ -153,9 +152,10 @@ function readSyncSecret(request: Request) {
 }
 
 // The secret is still checked by the database (app_private.sync_settings), so
-// the cron jobs and the vault secret are unchanged.
+// the cron jobs and the vault secret are unchanged. The check runs as the
+// service role: anon and authenticated can't call it (#213).
 async function assertSyncSecret(syncSecret: string) {
-  const verifier = createClient(supabaseUrl, anonKey, {
+  const verifier = createClient(supabaseUrl, serviceRoleKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
