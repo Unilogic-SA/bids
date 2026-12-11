@@ -21,6 +21,11 @@ const unavailable: ServiceRequestResult = {
   code: "unavailable",
   message: "Your request could not be sent. Please try again.",
 }
+const rateLimited: ServiceRequestResult = {
+  ok: false,
+  code: "rate_limited",
+  message: "You've sent several requests in the last hour. We'll be in touch about those first; try again later.",
+}
 const signedOut: ServiceRequestResult = {
   ok: false,
   code: "unauthorized",
@@ -86,6 +91,8 @@ export async function submitServiceRequest(input: ServiceRequestInput): Promise<
     const client = await verifiedCustomer()
     if (!client) return signedOut
 
+    // Fast, friendly check. The database enforces the same limit atomically
+    // (20261211190000_service_request_rate_limit.sql).
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString()
     const recent = await client.supabase
       .from("service_requests")
@@ -93,12 +100,7 @@ export async function submitServiceRequest(input: ServiceRequestInput): Promise<
       .eq("user_id", client.user.id)
       .gte("created_at", since)
     if (recent.error) return unavailable
-    if ((recent.count ?? 0) >= SERVICE_REQUEST_HOURLY_LIMIT)
-      return {
-        ok: false,
-        code: "rate_limited",
-        message: "You've sent several requests in the last hour. We'll be in touch about those first; try again later.",
-      }
+    if ((recent.count ?? 0) >= SERVICE_REQUEST_HOURLY_LIMIT) return rateLimited
 
     const companyId = await memberCompany(client, input.companyId)
     const { data, error } = await client.supabase
@@ -115,6 +117,7 @@ export async function submitServiceRequest(input: ServiceRequestInput): Promise<
       })
       .select("id,created_at")
       .single()
+    if (error?.message?.includes("service_request_rate_limited")) return rateLimited
     if (error || !data) {
       console.error("service_request_insert_failed", { code: error?.code ?? "no_row" })
       return unavailable

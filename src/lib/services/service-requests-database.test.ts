@@ -15,7 +15,7 @@ test("service requests are the requester's own and the team's status stays with 
     insert into auth.users(id,email) values('${U}','u@example.test');
     create table public.tenders(ocid text primary key,tender_no text,title text,title_snippet text,bid_description text,buyer_name text,department text,closing_at timestamptz,briefing_datetime timestamptz,compulsory_briefing boolean,detail_path text,original_source_url text,detail_url text,source_listing_url text,derived_status text);
     grant select on public.tenders to authenticated;`)
-  for (const file of ["20261008153243_customer_accounts.sql", "20261012112923_bid_workspace.sql", "20261015124223_shared_workspaces.sql", "20261211180000_service_requests.sql"])
+  for (const file of ["20261008153243_customer_accounts.sql", "20261012112923_bid_workspace.sql", "20261015124223_shared_workspaces.sql", "20261211180000_service_requests.sql", "20261211190000_service_request_rate_limit.sql"])
     await db.exec(await readFile(`supabase/migrations/${file}`, "utf8"))
   const login = (id: string) => db.exec(`reset role;set role authenticated;set request.jwt.claim.sub='${id}'`)
   const service = () => db.exec("reset role;set role service_role")
@@ -57,6 +57,15 @@ test("service requests are the requester's own and the team's status stays with 
     await assert.rejects(db.query("delete from service_requests where id=$1", [id]), /permission denied/)
     await login(B)
     assert.equal((await db.query("select id from service_requests")).rows.length, 0)
+  })
+
+  await t.test("the database holds each account to 5 requests an hour", async () => {
+    await login(A)
+    // A already has 2 from the first test.
+    for (let n = 0; n < 3; n++) await insert(A, null)
+    await assert.rejects(insert(A, null), /service_request_rate_limited/)
+    await login(B)
+    assert.equal((await insert(B, null)).rows.length, 1)
   })
 
   await t.test("the database checks status, slug and lengths and keeps updated_at current", async () => {
