@@ -477,7 +477,7 @@ function DocumentPreview({
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-muted/50 p-6">
           <div
             aria-hidden="true"
-            className="flex w-full max-w-sm flex-col gap-4 rounded-lg bg-background p-6 ring-1 ring-border"
+            className="flex w-full max-w-sm flex-col gap-4 rounded-lg bg-card p-6 ring-1 ring-border"
           >
             <Skeleton className="h-4 w-2/3 motion-reduce:animate-none" />
             <Skeleton className="h-3 w-full motion-reduce:animate-none" />
@@ -504,7 +504,7 @@ function DocumentPreview({
           <img
             alt={title}
             className={cn(
-              "max-w-none rounded-lg bg-background ring-1 ring-border",
+              "max-w-none rounded-lg bg-card ring-1 ring-border",
               !loaded && "opacity-0"
             )}
             onLoad={() => setLoaded(true)}
@@ -517,7 +517,7 @@ function DocumentPreview({
       ) : (
         <iframe
           allow="fullscreen"
-          className={cn("h-full w-full bg-background", !loaded && "opacity-0")}
+          className={cn("h-full w-full bg-card", !loaded && "opacity-0")}
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
           referrerPolicy="no-referrer"

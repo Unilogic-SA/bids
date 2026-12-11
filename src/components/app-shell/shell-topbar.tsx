@@ -158,7 +158,7 @@ function TenderSearch() {
         aria-label="Search tenders"
         className="min-w-0 flex-1 md:max-w-md"
       >
-        <InputGroup className="bg-background dark:bg-input/30">
+        <InputGroup className="bg-card dark:bg-input/30">
           <InputGroupAddon>
             <IconSearch />
           </InputGroupAddon>

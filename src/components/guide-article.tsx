@@ -53,7 +53,7 @@ export function GuideArticle({
       >
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2">
           <div className="flex items-center gap-3">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full border bg-background">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full border bg-card">
               <BrandMark className="size-4" />
             </span>
             <div className="min-w-0">

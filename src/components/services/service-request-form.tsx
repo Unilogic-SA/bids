@@ -186,7 +186,7 @@ export function ServiceRequestForm({ slug, name }: { slug: string; name: string 
             disabled={pending}
             aria-invalid={Boolean(fieldError("note"))}
             onChange={(event) => change("note", event.target.value)}
-            className="min-h-20 bg-background"
+            className="min-h-20 bg-card"
           />
           {fieldError("note") ? <FieldError>{fieldError("note")}</FieldError> : null}
         </Field>
@@ -249,7 +249,7 @@ function TextField({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${inputId}-error` : undefined}
         onChange={(event) => onChange(id, event.target.value)}
-        className="bg-background"
+        className="bg-card"
         {...input}
       />
       {error ? <FieldError id={`${inputId}-error`}>{error}</FieldError> : null}

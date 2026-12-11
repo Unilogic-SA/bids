@@ -34,7 +34,7 @@ export function GuideCover({ slug, className }: { slug: string; className?: stri
   return (
     <div
       aria-hidden="true"
-      className={cn("flex shrink-0 items-center justify-center rounded-lg border bg-background", className)}
+      className={cn("flex shrink-0 items-center justify-center rounded-lg border bg-card", className)}
     >
       <GuideIcon stroke={1.5} className="size-5 text-muted-foreground" />
     </div>

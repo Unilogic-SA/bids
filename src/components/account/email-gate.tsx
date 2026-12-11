@@ -183,7 +183,7 @@ function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: 
           </Button>
         </FieldGroup>
       </form>
-      <FieldSeparator className="*:data-[slot=field-separator-content]:bg-background">or</FieldSeparator>
+      <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">or</FieldSeparator>
       <div onSubmitCapture={() => {
         storeEmailGateIntent(storage(), intent)
         track("social", { surface: intent.kind, provider: "google" })
