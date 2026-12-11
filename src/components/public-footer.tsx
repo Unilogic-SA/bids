@@ -10,6 +10,7 @@ import {
 } from "@/lib/tenders/directory"
 import { FOOTER_GUIDES, guidePath } from "@/lib/tenders/guides"
 import { AnalyticsPreferencesLink } from "@/components/google-analytics"
+import { copy } from "@/lib/content/copy"
 
 const LINKS = [
   ["/tenders", "Browse tenders"],
@@ -119,10 +120,7 @@ export function PublicFooter() {
             </details>
           ))}
         </nav>
-        <p className="text-xs text-muted-foreground">
-          Independent public tender discovery. Not affiliated with National Treasury or the issuing
-          buyers.
-        </p>
+        <p className="text-xs text-muted-foreground">{copy("footer.tagline")}</p>
       </div>
     </footer>
   )

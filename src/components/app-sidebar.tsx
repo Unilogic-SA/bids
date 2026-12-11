@@ -3,6 +3,7 @@
 import {
   IconChartArea,
   IconCloudUpload,
+  IconTypography,
   IconDashboard,
   IconDatabase,
   IconExternalLink,
@@ -41,6 +42,11 @@ const navigation = {
       title: "Requests",
       url: "/admin/requests",
       icon: <IconInbox />,
+    },
+    {
+      title: "Site copy",
+      url: "/admin/content/copy",
+      icon: <IconTypography />,
     },
     {
       title: "Publish",
