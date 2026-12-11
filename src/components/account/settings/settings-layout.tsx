@@ -39,9 +39,9 @@ export function SettingsPanel({
         <h2 className="text-base font-semibold tracking-tight">{title}</h2>
         <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 md:px-6 md:py-6">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background px-4 py-5 md:px-6 md:py-6">
         <p className="mb-5 text-sm text-muted-foreground md:hidden">{description}</p>
-        <div className="space-y-8">{children}</div>
+        <div className="space-y-4">{children}</div>
       </div>
       {footer}
     </div>
@@ -63,12 +63,12 @@ export function SettingsSection({
   labelledBy?: string
 }) {
   return (
-    <section aria-labelledby={labelledBy} className={cn("space-y-4 border-t pt-6 first:border-t-0 first:pt-0", className)}>
+    <section aria-labelledby={labelledBy} className={cn("mt-4 space-y-4 rounded-xl border bg-card p-4 shadow-2xs first:mt-0 md:p-5", className)}>
       <div className="space-y-1">
-        <h3 id={labelledBy} className="text-sm font-semibold">
+        <h3 id={labelledBy} className="text-base font-semibold">
           {title}
         </h3>
-        {description ? <p className="text-xs leading-5 text-muted-foreground">{description}</p> : null}
+        {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {children}
     </section>
