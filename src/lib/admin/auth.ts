@@ -18,6 +18,7 @@ import {
 import {
   type AdminAccessReason,
   amrIncludesPassword,
+  amrIncludesTotp,
   decideAdminAccess,
 } from "@/lib/admin/access"
 
@@ -84,6 +85,7 @@ export const getAdminAccess = cache(async (): Promise<AdminAccess> => {
     aal: sameUser ? claims?.aal : null,
     verifiedFactorCount: countVerifiedTotpFactors(user),
     signedInWithPassword: sameUser && amrIncludesPassword(claims?.amr),
+    passedTotp: sameUser && amrIncludesTotp(claims?.amr),
   })
 
   return decision.ok ? { ok: true, session: { user, admin } } : { ok: false, reason: decision.reason, user }

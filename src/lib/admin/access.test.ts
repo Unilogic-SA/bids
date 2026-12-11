@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { amrIncludesPassword, decideAdminAccess, normalizeTotpCode, type AdminAccessFacts } from "./access"
+import { amrIncludesPassword, amrIncludesTotp, decideAdminAccess, normalizeTotpCode, type AdminAccessFacts } from "./access"
 import { getSafeAdminNextPath } from "./redirects"
 
 const admin: AdminAccessFacts = {
@@ -10,6 +10,7 @@ const admin: AdminAccessFacts = {
   aal: "aal1",
   verifiedFactorCount: 1,
   signedInWithPassword: false,
+  passedTotp: false,
 }
 
 test("no session is signed-out", () => {
@@ -24,7 +25,17 @@ test("the admin with an authenticator needs the code until the session is aal2",
   assert.deepEqual(decideAdminAccess(admin), { ok: false, reason: "needs-code" })
   assert.deepEqual(decideAdminAccess({ ...admin, aal: null }), { ok: false, reason: "needs-code" })
   assert.deepEqual(decideAdminAccess({ ...admin, signedInWithPassword: true }), { ok: false, reason: "needs-code" })
-  assert.deepEqual(decideAdminAccess({ ...admin, aal: "aal2" }), { ok: true })
+  assert.deepEqual(decideAdminAccess({ ...admin, aal: "aal2", passedTotp: true }), { ok: true })
+})
+
+test("aal2 from another second factor, such as a phone code, does not open admin", () => {
+  assert.deepEqual(decideAdminAccess({ ...admin, aal: "aal2", passedTotp: false }), { ok: false, reason: "needs-code" })
+})
+
+test("totp detection reads the amr claim", () => {
+  assert.equal(amrIncludesTotp([{ method: "password", timestamp: 1 }, { method: "totp", timestamp: 2 }]), true)
+  assert.equal(amrIncludesTotp([{ method: "phone", timestamp: 2 }]), false)
+  assert.equal(amrIncludesTotp(null), false)
 })
 
 test("first-time setup is offered only after the password", () => {

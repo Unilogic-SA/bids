@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 
+import { amrIncludesTotp } from "@/lib/admin/access"
 import {
   ADMIN_LOGIN_PATH,
   getSafeAdminNextPath,
@@ -52,7 +53,7 @@ export async function proxy(request: NextRequest) {
   try {
     const { data } = await supabase.auth.getClaims()
     claims = Boolean(data?.claims)
-    passedCode = data?.claims?.aal === "aal2"
+    passedCode = data?.claims?.aal === "aal2" && amrIncludesTotp(data.claims.amr)
   } catch {
     // An unavailable Auth service must not gate public browsing.
   }
