@@ -136,7 +136,7 @@ test("to-dos move into their own table and save one at a time", async t => {
     assert.equal(await scalar("public.delete_workspace_todo($1,$2)", [companyA, chosen.id]), false)
     await assert.rejects(scalar("public.update_workspace_todo($1,$2,$3)", [companyA, chosen.id, "Gone"]), /To-do unavailable/)
     const next = await add(bidId.empty, "Next one")
-    assert.equal(next.position, 2, "positions keep counting up after a delete")
+    assert.equal(next.position, 1, "a new to-do goes after the last one left")
   })
 
   await t.test("the 51st to-do is refused with a clear message", async () => {
