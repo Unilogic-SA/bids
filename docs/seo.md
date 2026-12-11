@@ -37,7 +37,7 @@ A buyer gets an indexable page at `/tenders/buyer/{slug}` and a place in the
 A to Z list at `/tenders/buyers` when it has **at least 5 notices open now or at
 least 20 notices published in the last 12 months**. The rule is
 `BUYER_PAGE_RULE` in `src/lib/tenders/directory.ts`; the counts come from
-`public.public_buyer_activity()` (migration `20261211200000`), which reads an
+`public.public_buyer_activity()` (migration `20261211210000`), which reads an
 index-only scan and stays around 10 ms. Its open count does not run the
 award-notice check (too slow across all rows, and it does not change who passes);
 the page itself lists notices through `browse_public_tenders`, which does.

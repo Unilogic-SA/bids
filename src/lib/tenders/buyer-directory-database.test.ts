@@ -10,7 +10,7 @@ const MIGRATIONS = [
   "20261021072137_index_public_tender_topics.sql",
   "20261211170500_hide_outcome_notices_from_directory.sql",
   "20261211173000_outcome_notices_check_title.sql",
-  "20261211200000_public_buyer_directory.sql",
+  "20261211210000_public_buyer_directory.sql",
 ]
 
 test("buyer activity counts open and 12-month notices; recently closed skips award notices", async () => {

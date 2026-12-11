@@ -76,3 +76,17 @@ test("slugs, tidy names and A to Z letters", () => {
   assert.equal(buyerLetter("eThekwini Municipality"), "E")
   assert.equal(buyerLetter("1st Choice"), "#")
 })
+
+test("unreviewed names that share a slug stay separate buyers", () => {
+  const directory = buildBuyerDirectory([
+    { buyer_name: "A and B Water", open_count: 6, recent_count: 0 },
+    { buyer_name: "A&B Water", open_count: 6, recent_count: 0 },
+    { buyer_name: "a and b  water", open_count: 1, recent_count: 0 },
+    { buyer_name: "Eskom!", open_count: 1, recent_count: 0 },
+    { buyer_name: "ESKOM", open_count: 1, recent_count: 0 },
+  ])
+  const bySlug = Object.fromEntries(directory.map((entry) => [entry.slug, entry.buyers]))
+  assert.deepEqual(bySlug.eskom, ["ESKOM"])
+  assert.deepEqual(bySlug["eskom-2"], ["Eskom!"])
+  assert.equal(Object.values(bySlug).filter((names) => names.some((n) => /a.*b.*water/i.test(n))).length, 2)
+})

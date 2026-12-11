@@ -43,10 +43,12 @@ async function load(props: BuyerPageProps) {
 }
 
 export async function buyerMetadata(props: BuyerPageProps) {
-  const { buyer, page } = await load(props)
+  const { buyer, page, listing } = await load(props)
   return pageMetadata(
     `${buyer.name} tenders${page > 1 ? ` – Page ${page}` : ""}`,
-    `Open tenders from ${buyer.name}, with closing dates and tender documents, from the National Treasury eTenders feed.`,
+    listing.totalCount
+      ? `Open tenders from ${buyer.name}, with closing dates and tender documents, from the National Treasury eTenders feed.`
+      : `${buyer.name} has no open tenders right now. See its recently closed tenders, from the National Treasury eTenders feed.`,
     pageHref(buyer, page),
     buyer.indexable
   )

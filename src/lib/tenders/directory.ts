@@ -258,12 +258,24 @@ const IDENTITY_BY_FEED_NAME = new Map(
 /** Group feed names into buyers, add up their counts and apply the rule. */
 export function buildBuyerDirectory(rows: BuyerActivity[]): BuyerEntry[] {
   const entries = new Map<string, BuyerEntry>()
-  for (const row of rows) {
+  // Who owns each slug: a reviewed identity, or one unreviewed name (ignoring
+  // case and spacing). Unreviewed names never merge with anything else.
+  const owners = new Map<string, string>()
+  const reviewedFirst = (row: BuyerActivity) => (IDENTITY_BY_FEED_NAME.has(row.buyer_name?.trim()) ? 0 : 1)
+  const sorted = [...rows].sort(
+    (a, b) =>
+      reviewedFirst(a) - reviewedFirst(b) || (a.buyer_name ?? "").localeCompare(b.buyer_name ?? "")
+  )
+  for (const row of sorted) {
     const feedName = row.buyer_name?.trim()
     if (!feedName) continue
     const identity = IDENTITY_BY_FEED_NAME.get(feedName)
-    const slug = identity?.slug ?? buyerSlug(feedName)
-    if (!slug) continue
+    const owner = identity ? `identity:${identity.slug}` : `name:${feedName.toLowerCase().replace(/\s+/g, " ")}`
+    const base = identity?.slug ?? buyerSlug(feedName)
+    if (!base) continue
+    let slug = base
+    for (let n = 2; owners.has(slug) && owners.get(slug) !== owner; n += 1) slug = `${base}-${n}`
+    owners.set(slug, owner)
     const entry = entries.get(slug) ?? {
       slug,
       name: identity?.name ?? tidyBuyerName(feedName),
