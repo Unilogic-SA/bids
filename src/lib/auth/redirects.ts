@@ -7,6 +7,7 @@ const resourcePaths = new Set([
   "/guides/reading-a-tender-notice",
   "/guides/rfq-vs-rfp",
   "/guides/closing-dates-and-briefings",
+  "/services",
   "/about",
   "/privacy",
   "/terms",
