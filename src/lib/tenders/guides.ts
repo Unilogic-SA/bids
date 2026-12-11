@@ -613,6 +613,16 @@ export const GUIDES: Guide[] = [
     related: ["sbd-forms", "csd-registration"],
   },
 ]
+/** Short labels for the footer; the guide pages carry the full titles. */
+export const FOOTER_GUIDES = [
+  ["csd-registration", "CSD registration"],
+  ["tax-compliance-status-pin", "Tax compliance PIN"],
+  ["cidb-registration", "CIDB registration"],
+  ["sbd-forms", "SBD forms"],
+  ["bbbee-sworn-affidavit", "B-BBEE sworn affidavit"],
+  ["tender-response-checklist", "Tender response checklist"],
+] as const
+
 export function guidePath(slug: string) {
   return `/guides/${slug}`
 }

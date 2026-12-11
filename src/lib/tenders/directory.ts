@@ -343,6 +343,18 @@ export const FEATURED_BUYERS = FEATURED_BUYER_SLUGS.map((slug) => {
   return { kind: "buyer" as const, slug, name: identity.name }
 })
 
+/**
+ * The ten buyers in the public footer: the six featured buyers and the next
+ * four by notices in the last 12 months (December 2026). All have indexable pages.
+ */
+export const FOOTER_BUYERS = [
+  ...FEATURED_BUYERS,
+  { kind: "buyer" as const, slug: "johannesburg-water", name: "Johannesburg Water" },
+  { kind: "buyer" as const, slug: "passenger-rail-agency-of-south-africa", name: "PRASA" },
+  { kind: "buyer" as const, slug: "department-of-public-works", name: "Department of Public Works" },
+  { kind: "buyer" as const, slug: "airports-company-south-africa", name: "Airports Company South Africa" },
+]
+
 export function buyerSlug(name: string) {
   return name
     .normalize("NFKD")
