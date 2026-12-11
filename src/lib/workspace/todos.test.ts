@@ -162,7 +162,9 @@ test("a thrown request counts as a failed save", async () => {
     add: async () => { throw new Error("offline") },
     rename: async () => { throw new Error("offline") },
     setDone: async () => { throw new Error("offline") },
-    remove: async () => { throw new Error("offline") }
+    remove: async () => { throw new Error("offline") },
+    assign: async () => { throw new Error("offline") },
+    setDue: async () => { throw new Error("offline") }
   }, BID, [], ids)
   list.add("Offline")
   assert.equal(await list.settle(), false)
