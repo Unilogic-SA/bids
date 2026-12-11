@@ -95,18 +95,14 @@ export function attentionSignals(
   return signals.sort((a, b) => signalPriority(a.kind) - signalPriority(b.kind))
 }
 /**
- * Attendance is its own field since #141. Bids from before then may still
- * hold the old "Attend compulsory briefing" checklist item, which counts too.
+ * Attendance is its own field since #141. The migration copied ticked
+ * "Attend compulsory briefing" items into it, so the field alone decides and
+ * Undo always clears it. An old item is just a to-do now.
  */
 export function briefingAttended(
-  bid: Pick<WorkspaceEntry, "briefing_attended_at" | "checklist">
+  bid: Pick<WorkspaceEntry, "briefing_attended_at">
 ) {
-  return (
-    Boolean(bid.briefing_attended_at) ||
-    bid.checklist.some(
-      (item) => item.kind === "compulsory_briefing" && item.completed
-    )
-  )
+  return Boolean(bid.briefing_attended_at)
 }
 export function summarizeBid(
   bid: import("./types").WorkspaceBid

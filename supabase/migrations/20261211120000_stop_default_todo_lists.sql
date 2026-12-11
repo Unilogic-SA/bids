@@ -4,8 +4,9 @@
 -- * Attending a compulsory briefing becomes its own field on the bid,
 --   briefing_attended_at, instead of a checklist item.
 -- * Existing checklists, including items seeded before, are left exactly as they
---   are. Ticked briefing items are copied into briefing_attended_at, and unticked
---   ones still count when someone ticks them later (fallback below).
+--   are. Ticked briefing items are copied into briefing_attended_at once; from
+--   then on only that field counts, so Undo always works. An old item is just a
+--   to-do after this.
 
 alter table public.workspace_bids add column briefing_attended_at timestamptz;
 comment on column public.workspace_bids.briefing_attended_at is 'When the team marked the compulsory briefing as attended; null when not attended';
@@ -99,8 +100,7 @@ end;
 $$;
 
 -- Same as 20261206090000_notification_preferences.sql except the briefing
--- reminder: it resolves once briefing_attended_at is set, or (for bids that still
--- have one) once the old checklist item is ticked.
+-- reminder: it resolves once briefing_attended_at is set.
 create or replace function app_private.workspace_activity_candidates(p_company_id uuid)
 returns table(bid_id uuid,event_key text,kind text,payload jsonb,priority integer,detected_at timestamptz,title text,reference text,unread boolean,snoozed_until timestamptz)
 language sql stable security invoker set search_path='' as $$
@@ -144,8 +144,6 @@ language sql stable security invoker set search_path='' as $$
   from scope s where s.briefings and s.compulsory_briefing and s.stage in ('reviewing','preparing')
    and s.briefing_datetime>now() and s.briefing_datetime<=now()+s.lead and not s.ended
    and s.briefing_attended_at is null
-   and not exists(select 1 from jsonb_array_elements(s.checklist) x
-    where x->>'kind'='compulsory_briefing' and (x->>'completed')::boolean)
  )
  select c.id,c.event_key,c.kind,c.payload,c.priority,c.detected_at,c.title,c.reference,
   r.read_at is null as unread,r.snoozed_until

@@ -155,7 +155,7 @@ test("undo is offered only for one-step stage moves and archiving", () => {
   assert.equal(workspaceUndoPatch(preparing, { checklist: [] }), null)
 })
 
-test("briefing attendance reads the new field first and falls back to the old checklist item", () => {
+test("briefing attendance is read from its own field only", () => {
   const briefingBid = () => {
     const entry = bid("2026-10-20T08:00:00Z")
     entry.tender.compulsory_briefing = true
@@ -174,20 +174,22 @@ test("briefing attendance reads the new field first and falls back to the old ch
   assert.deepEqual(kinds(marked), [])
   assert.equal(briefingAttended(marked), true)
   assert.deepEqual(kinds({ ...marked, briefing_attended_at: null }), ["briefing"])
-  // Bids from before the field still have the old item.
-  const legacy = (completed: boolean) => ({
+  // An old ticked item no longer counts: the migration copied it into the
+  // field, so clearing the field (Undo) must bring the warning back.
+  const legacy = {
     ...briefingBid(),
     checklist: [
       {
         id: "00000000-0000-4000-8000-000000000001",
         label: "Attend compulsory briefing",
-        completed,
+        completed: true,
         kind: "compulsory_briefing" as const
       }
     ]
-  })
-  assert.deepEqual(kinds(legacy(true)), [])
-  assert.deepEqual(kinds(legacy(false)), ["briefing"])
+  }
+  assert.equal(briefingAttended(legacy), false)
+  assert.deepEqual(kinds(legacy), ["briefing"])
+  assert.equal(briefingAttended({ ...legacy, briefing_attended_at: "2026-10-14T08:00:00Z" }), true)
   // An ordinary to-do with the same words is not attendance.
   assert.deepEqual(
     kinds({

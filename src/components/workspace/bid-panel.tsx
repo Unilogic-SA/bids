@@ -408,20 +408,18 @@ function Preparation({
                       <IconCheck aria-hidden="true" className="size-3.5" />
                       Attended
                     </span>
-                    {bid.briefing_attended_at ? (
-                      <Button
-                        size="sm"
-                        variant="link"
-                        className="h-10 px-1 text-xs sm:h-7"
-                        disabled={pending || leaving}
-                        aria-label="Undo briefing attended"
-                        onClick={() =>
-                          void onPatch(bid, { briefing_attended_at: null })
-                        }
-                      >
-                        Undo
-                      </Button>
-                    ) : null}
+                    <Button
+                      size="sm"
+                      variant="link"
+                      className="h-10 px-1 text-xs sm:h-7"
+                      disabled={pending || leaving}
+                      aria-label="Undo briefing attended"
+                      onClick={() =>
+                        void onPatch(bid, { briefing_attended_at: null })
+                      }
+                    >
+                      Undo
+                    </Button>
                   </>
                 ) : (
                   <Button

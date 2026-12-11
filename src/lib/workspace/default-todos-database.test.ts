@@ -16,7 +16,7 @@ type Bid = {
 }
 
 // #141: moving a bid to Preparing no longer seeds a to-do list, and attending a
-// compulsory briefing is its own field with a fallback for old checklist items.
+// compulsory briefing is its own field. Old ticked items are copied into it once.
 test("to-do lists start empty and briefing attendance moves to its own field", async t => {
   const db = new PGlite()
   t.after(() => db.close())
@@ -117,9 +117,14 @@ test("to-do lists start empty and briefing attendance moves to its own field", a
     assert.deepEqual(await bell(), ["After the change", "Seeded before"])
   })
 
-  await t.test("an old briefing item ticked after the migration still counts", async () => {
+  await t.test("undo works on a backfilled bid, and old items are only to-dos now", async () => {
+    // "Ticked briefing" was backfilled, so it starts out attended.
+    assert.deepEqual(await bell(), ["After the change", "Seeded before"])
+    assert.equal((await update("ticked", { briefing_attended_at: null })).briefing_attended_at, null)
+    assert.deepEqual(await bell(), ["After the change", "Seeded before", "Ticked briefing"])
+    // Ticking an old item after the migration no longer counts as attendance.
     await tickBriefingItem("seeded")
-    assert.deepEqual(await bell(), ["After the change"])
+    assert.deepEqual(await bell(), ["After the change", "Seeded before", "Ticked briefing"])
   })
 
   await t.test("updates keep their validation and non-retryable conflict code", async () => {
