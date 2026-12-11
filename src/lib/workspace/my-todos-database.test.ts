@@ -31,7 +31,7 @@ test("my to-dos lists the caller's open to-dos on active bids", async t => {
     "20261211120000_stop_default_todo_lists.sql",
     "20261211140000_workspace_bid_todos.sql",
     "20261211160000_workspace_todo_assignee_due.sql",
-    "20261211170000_my_workspace_todos.sql"
+    "20261211200000_my_workspace_todos.sql"
   ])
     await db.exec(await readFile("supabase/migrations/" + file, "utf8"))
 
