@@ -1,11 +1,8 @@
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { PublicFooter } from "@/components/public-footer"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
-import {
-  PROVINCE_COLLECTIONS,
-  buyerCollectionFor,
-  collectionPath,
-} from "@/lib/tenders/directory"
+import { PROVINCE_COLLECTIONS, buyerPath, collectionPath } from "@/lib/tenders/directory"
+import { buyerForTender } from "@/lib/tenders/buyer-query"
 import { buildTenderAbout } from "@/lib/tenders/tender-about"
 import { responseGuideLinks } from "@/lib/tenders/response-guides"
 import { buildTenderPath } from "@/lib/tenders/format"
@@ -156,7 +153,11 @@ export default async function TenderPage({ params }: TenderPageProps) {
   const provinceCollection = PROVINCE_COLLECTIONS.find((item) => item.province === tender.province)
   const related = await getRelatedTenders(tender)
   const closed = formatTenderStatus(tender) === "closed"
-  const buyerCollection = buyerCollectionFor(tender.buyer_name)
+  const buyerEntry = await buyerForTender(tender.buyer_name)
+  // Link only to buyer pages that meet the page rule (the rest are noindex).
+  const buyerCollection = buyerEntry?.indexable
+    ? { name: buyerEntry.name, path: buyerPath(buyerEntry.slug) }
+    : undefined
   const about = buildTenderAbout({
     buyer,
     subject: description === "Tender notice" ? null : description,
@@ -302,7 +303,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
           aria-label="Related open tenders"
           className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 pb-6 md:px-6"
         >
-          <h2 className="text-base font-semibold">More from {buyerCollection?.name ?? tender.buyer_name}</h2>
+          <h2 className="text-base font-semibold">More from {buyerEntry?.name ?? tender.buyer_name}</h2>
           <TenderResultList>
           {related.map((item) => (
             <TenderListItem
@@ -321,7 +322,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
             <p className="text-sm">
               <Link
                 className="font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"
-                href={collectionPath(buyerCollection)}
+                href={buyerCollection.path}
               >
                 All {buyerCollection.name} tenders
               </Link>
@@ -332,7 +333,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
         <p className="mx-auto w-full max-w-6xl px-4 pb-6 text-sm md:px-6">
           <Link
             className="font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"
-            href={collectionPath(buyerCollection)}
+            href={buyerCollection.path}
           >
             All {buyerCollection.name} tenders
           </Link>

@@ -16,6 +16,11 @@ const cases = [
   ["/tenders/industry/marketing", true],
   ["/tenders/buyer/sita", true],
   ["/tenders/buyer/eskom", true],
+  ["/tenders/buyer/transnet", true],
+  ["/tenders/buyer/city-of-cape-town", true],
+  ["/tenders/buyer/city-of-tshwane", true],
+  ["/tenders/buyer/ethekwini", true],
+  ["/tenders/buyers", true],
   ["/about", true],
   ["/guides", true],
   ["/guides/tender-response-checklist", true],
@@ -67,6 +72,7 @@ for (const path of [
   "/tenders/industry/unknown",
   "/guides/unknown",
   "/tenders/buyer/sita?page=999",
+  "/tenders/buyer/no-such-buyer",
 ]) {
   try {
     const response = await fetch(new URL(path, base), {

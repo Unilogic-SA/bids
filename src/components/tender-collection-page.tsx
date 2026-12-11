@@ -22,6 +22,7 @@ import {
   collectionPath,
   collectionPageHref,
   TENDER_COLLECTIONS,
+  FEATURED_BUYERS,
   type TenderCollection,
 } from "@/lib/tenders/directory"
 import { getCollectionListing } from "@/lib/tenders/directory-query"
@@ -81,7 +82,9 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
       })),
     },
   }
-  const related = TENDER_COLLECTIONS.filter((item) => item.kind !== collection.kind).slice(0, 4)
+  const related = [...TENDER_COLLECTIONS, ...FEATURED_BUYERS]
+    .filter((item) => item.kind !== collection.kind)
+    .slice(0, 4)
   const filters = collectionFilters(collection)
   return (
     <>
