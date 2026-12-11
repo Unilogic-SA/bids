@@ -4,6 +4,7 @@ import { buildTenderPath } from "@/lib/tenders/format"
 import { getTenderSitemapItems } from "@/lib/tenders/query"
 import { TENDER_COLLECTIONS, collectionPath } from "@/lib/tenders/directory"
 import { GUIDES, guidePath } from "@/lib/tenders/guides"
+import { SERVICES, servicePath } from "@/lib/services/catalogue"
 
 // Rebuilt at most once an hour instead of on every crawler request.
 export const revalidate = 3600
@@ -21,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/privacy",
     "/terms",
     ...TENDER_COLLECTIONS.map(collectionPath),
+    ...SERVICES.map((service) => servicePath(service.slug)),
   ]
   return [
     ...staticPaths.map((path) => ({ url: absoluteUrl(path) })),
