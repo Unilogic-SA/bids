@@ -48,7 +48,7 @@ export default function Page() {
           }}
         />
         <MyServiceRequests />
-        <ul aria-label="Services" className="grid gap-3 md:grid-cols-2">
+        <ul aria-label="Services" className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {SERVICES.map((service) => (
             <li key={service.slug}>
               <ServiceCard service={service} />
