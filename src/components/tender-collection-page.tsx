@@ -262,12 +262,15 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
   )
 }
 
-const TOPIC_FILTERS: Record<SeoTopic, { industry?: string; q?: string }> = {
+/**
+ * Only topics whose Discover filter covers the same notices as the hub. The
+ * construction, security and cleaning hubs match on subject words across
+ * several feed industries, so no single Discover filter stands in for them
+ * and their filter panel starts empty.
+ */
+const TOPIC_FILTERS: Partial<Record<SeoTopic, { industry?: string; q?: string }>> = {
   "information-technology": { industry: "ict" },
   marketing: { q: "marketing" },
-  construction: { industry: "construction" },
-  security: { q: "security" },
-  cleaning: { q: "cleaning" },
 }
 
 function openSentence(count: number) {
@@ -282,7 +285,7 @@ function openSentence(count: number) {
 function collectionFilters(collection: TenderCollection): ListingSearchParams {
   return parseListingSearchParams({
     region: collection.province,
-    industry: collection.topic ? TOPIC_FILTERS[collection.topic].industry : undefined,
-    q: collection.topic ? TOPIC_FILTERS[collection.topic].q : undefined,
+    industry: collection.topic ? TOPIC_FILTERS[collection.topic]?.industry : undefined,
+    q: collection.topic ? TOPIC_FILTERS[collection.topic]?.q : undefined,
   })
 }

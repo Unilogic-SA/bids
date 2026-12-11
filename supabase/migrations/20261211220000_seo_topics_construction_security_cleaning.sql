@@ -21,7 +21,7 @@ as $function$
       then 'construction' end,
     case when (coalesce(p_industry, '') = 'Security and investigation activities'
       or subject ~* '\m(security.services|security.guard(s|ing)?|guarding|armed.response|access.control|CCTV|alarm.(system|systems|monitoring)|security.surveillance|aerial.surveillance|security.(personnel|officers)|patrol.duties|physical.security|electronic.security)\M')
-      and subject !~* '\m(cyber|information.security|IT.security|network.security|data.security)'
+      and subject !~* '\m(cyber|information.security|IT.security|network.security|data.security|sewer|pipe)'
       then 'security' end,
     case when subject ~* '\m(cleaning|cleaners|hygiene|sanitary|pest.control|fumigation|janitorial|deep.clean)\M'
       and subject !~* '\moccupational.hygiene\M'

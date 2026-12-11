@@ -31,6 +31,7 @@ const FIXTURES: [string, string, string[]][] = [
   ["Security risk assessment", "Security and investigation activities", ["security"]],
   ["Provision of cyber security services", "Services: Professional", ["information-technology"]],
   ["Information security audit", "Security and investigation activities", []],
+  ["Hire of a root cutter and CCTV camera for surveying sewer pipes", "Sewerage", []],
   ["Panel for medical surveillance at the municipality", "Other service activities", []],
   // Cleaning
   ["Rendering of cleaning services for 36 months", "Services: Functional (Including Cleaning and Security Services)", ["cleaning"]],
