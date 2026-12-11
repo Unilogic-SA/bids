@@ -28,15 +28,30 @@ export function BidPanelLoading() {
       router.replace(`/workspace?${params}`, { scroll: false })
     }
   }
+  // Laid out like the loaded panel (stage, dates, pricing, to-dos), so it
+  // doesn't grow in steps when the bid arrives.
+  const titleLines = (
+    <div className="space-y-2" aria-hidden="true">
+      <Skeleton className="h-5 w-3/4" />
+      <Skeleton className="h-3.5 w-1/2" />
+    </div>
+  )
   const body = (
-    <div
-      aria-busy="true"
-      className="space-y-6 overflow-y-auto px-4 py-4 sm:px-6"
-    >
-      <Skeleton className="h-6 w-3/4" />
-      <Skeleton className="h-20 w-full" />
-      <Skeleton className="h-8 w-1/2" />
-      <Skeleton className="h-40 w-full" />
+    <div aria-busy="true" className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:px-6">
+      <div className="flex items-center justify-between" aria-hidden="true">
+        <Skeleton className="h-7 w-32 max-md:h-9" />
+        <Skeleton className="hidden h-7 w-28 md:block" />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2" aria-hidden="true">
+        <Skeleton className="h-9 w-full" />
+        <Skeleton className="h-9 w-full" />
+      </div>
+      {[0, 1].map((key) => (
+        <div key={key} className="space-y-3 border-t pt-5" aria-hidden="true">
+          <Skeleton className="h-4 w-16" />
+          <Skeleton className="h-8 w-full" />
+        </div>
+      ))}
     </div>
   )
   if (mobile)
@@ -46,9 +61,10 @@ export function BidPanelLoading() {
           className="h-[90dvh] data-[vaul-drawer-direction=bottom]:max-h-[90dvh]"
           onOpenAutoFocus={(event) => event.preventDefault()}
         >
-          <DrawerHeader>
-            <DrawerTitle>Loading bid…</DrawerTitle>
-            <DrawerDescription>Preparing your bid details.</DrawerDescription>
+          <DrawerHeader className="gap-1.5 border-b px-4 pb-3 text-left">
+            <DrawerTitle className="sr-only">Loading bid…</DrawerTitle>
+            <DrawerDescription className="sr-only">Preparing your bid details.</DrawerDescription>
+            {titleLines}
           </DrawerHeader>
           {body}
         </DrawerContent>
@@ -57,9 +73,10 @@ export function BidPanelLoading() {
   return (
     <Dialog open onOpenChange={change}>
       <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
-        <DialogHeader className="border-b px-6 py-4">
-          <DialogTitle>Loading bid…</DialogTitle>
-          <DialogDescription>Preparing your bid details.</DialogDescription>
+        <DialogHeader className="gap-1.5 border-b px-6 py-4">
+          <DialogTitle className="sr-only">Loading bid…</DialogTitle>
+          <DialogDescription className="sr-only">Preparing your bid details.</DialogDescription>
+          {titleLines}
         </DialogHeader>
         {body}
       </DialogContent>
