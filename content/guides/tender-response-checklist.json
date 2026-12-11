@@ -32,14 +32,14 @@
     },
     {
       "title": "Check and submit through the specified channel",
+      "paragraphs": [
+        "Saving a tender or recording a Submitted stage in OpenBids does not send a bid to the buyer. Actual submission happens outside OpenBids."
+      ],
       "steps": [
         "Confirm that all files or physical documents are included and readable.",
         "Check the reference number, file names and any packaging instructions.",
         "Recheck amendments and the final closing time.",
         "Submit through the buyer’s designated channel and keep proof where available."
-      ],
-      "paragraphs": [
-        "Saving a tender or recording a Submitted stage in OpenBids does not send a bid to the buyer. Actual submission happens outside OpenBids."
       ]
     },
     {

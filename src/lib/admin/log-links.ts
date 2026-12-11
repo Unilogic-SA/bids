@@ -9,6 +9,9 @@ const ACTION_LABELS: Record<string, string> = {
   "content.publish": "Content published",
   "content.publish_status": "Publish moved on",
   "content.copy_save": "Site copy saved",
+  "content.guide_save": "Guide saved",
+  "content.guide_unpublish": "Guide set to come off the site",
+  "content.guide_discard": "Guide changes discarded",
 }
 
 export function adminActionLabel(action: string) {
@@ -26,6 +29,8 @@ export function adminTargetHref(targetType: string, targetId: string | null): st
       return "/admin/requests"
     case "content_copy":
       return "/admin/content/copy"
+    case "content_guide":
+      return `/admin/content/guides/${id}`
     case "content":
     case "content_publish":
       return "/admin/content/publish"
