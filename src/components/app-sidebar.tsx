@@ -3,6 +3,7 @@
 import {
   IconChartLine,
   IconBook,
+  IconBuilding,
   IconPhoto,
   IconCloudUpload,
   IconExternalLink,
@@ -41,6 +42,7 @@ const CONTENT: NavItem[] = [
 const OPERATIONS: NavItem[] = [
   { title: "Requests", url: "/admin/requests", icon: <IconInbox /> },
   { title: "People", url: "/admin/people", icon: <IconUsers /> },
+  { title: "Workspaces", url: "/admin/workspaces", icon: <IconBuilding /> },
   { title: "Log", url: "/admin/log", icon: <IconHistory /> },
   { title: "Security", url: "/admin/security", icon: <IconShieldLock /> },
 ]
