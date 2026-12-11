@@ -58,7 +58,7 @@ export const GUIDES: Guide[] = [
       {
         title: "Keep preparation in one place",
         paragraphs: [
-          "Save the notice to Workspace, adapt its preparation checklist to the tender pack, and track your stage as work progresses. If you use a shared workspace, check the preparation state together before recording submission.",
+          "Save the notice to Workspace, add to-dos from the tender pack, and track your stage as work progresses. If you use a shared workspace, check the preparation state together before recording submission.",
         ],
       },
     ],

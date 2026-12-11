@@ -161,7 +161,7 @@ export function WorkspaceList(props: Props) {
                       {bid.checklist.length ? (
                         <span className="text-xs tabular-nums text-muted-foreground">
                           {bid.checklist.filter((item) => item.completed).length}/
-                          {bid.checklist.length} complete
+                          {bid.checklist.length} to-dos done
                         </span>
                       ) : null}
                       <BidQuoteChip bidId={bid.id} />

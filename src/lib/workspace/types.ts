@@ -59,6 +59,7 @@ export type WorkspaceBid = {
   submission_reference: string | null
   tender_snapshot: WorkspaceTender
   acknowledged_closing_at: string | null
+  briefing_attended_at: string | null
   archived_at: string | null
   version: number
   created_at: string
@@ -81,6 +82,7 @@ export type BidPatch = Partial<
     | "checklist"
     | "submitted_at"
     | "submission_reference"
+    | "briefing_attended_at"
   >
 > & { archive?: boolean; acknowledge_deadline?: boolean }
 export type WorkspaceFilters = {

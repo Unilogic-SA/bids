@@ -348,7 +348,7 @@ function BidCard({
                 <IconChecklist aria-hidden="true" className="size-3.5" />
                 {bid.checklist.filter((item) => item.completed).length}/
                 {bid.checklist.length}
-                <span className="sr-only"> checklist items complete</span>
+                <span className="sr-only"> to-dos done</span>
               </span>
             ) : null}
             <BidQuoteChip bidId={bid.id} />

@@ -61,14 +61,11 @@ export function attentionSignals(
       text: "Deadline changed — review the new closing time"
     })
   const active = !bid.archived_at && !bid.outcome
-  const briefingDone = bid.checklist.some(
-    (item) => item.kind === "compulsory_briefing" && item.completed
-  )
   if (
     active &&
     tender.compulsory_briefing &&
     tender.briefing_datetime &&
-    !briefingDone
+    !briefingAttended(bid)
   ) {
     const days = differenceInSastCalendarDays(tender.briefing_datetime, now)
     if (Date.parse(tender.briefing_datetime) < now)
@@ -79,7 +76,7 @@ export function attentionSignals(
     else if (days !== null && days <= 1)
       signals.push({
         kind: "briefing",
-        text: `Compulsory briefing ${days === 0 ? "today" : "tomorrow"} — not checked off`
+        text: `Compulsory briefing ${days === 0 ? "today" : "tomorrow"} — not marked attended`
       })
   }
   if (active && bid.stage !== "submitted" && tender.closing_at) {
@@ -96,6 +93,20 @@ export function attentionSignals(
       })
   }
   return signals.sort((a, b) => signalPriority(a.kind) - signalPriority(b.kind))
+}
+/**
+ * Attendance is its own field since #141. Bids from before then may still
+ * hold the old "Attend compulsory briefing" checklist item, which counts too.
+ */
+export function briefingAttended(
+  bid: Pick<WorkspaceEntry, "briefing_attended_at" | "checklist">
+) {
+  return (
+    Boolean(bid.briefing_attended_at) ||
+    bid.checklist.some(
+      (item) => item.kind === "compulsory_briefing" && item.completed
+    )
+  )
 }
 export function summarizeBid(
   bid: import("./types").WorkspaceBid
@@ -115,6 +126,7 @@ export function summarizeBid(
         bid.next_action ||
         bid.next_action_due_at ||
         bid.checklist_initialized ||
+        bid.briefing_attended_at ||
         bid.submitted_at ||
         bid.submission_reference
       )
@@ -160,15 +172,21 @@ export function closingUrgency(bid: WorkspaceEntry, now: number) {
 }
 /**
  * The change that puts a one-step board edit back, offered as the toast's
- * Undo. Submissions, outcomes and checklist edits have their own confirm
+ * Undo. Submissions, outcomes and to-do edits have their own confirm
  * steps or inline saves, so they get none.
  */
 export function workspaceUndoPatch(
-  before: Pick<WorkspaceEntry, "stage" | "archived_at">,
+  before: Pick<WorkspaceEntry, "stage" | "archived_at"> &
+    Partial<Pick<WorkspaceEntry, "briefing_attended_at">>,
   changes: BidPatch
 ): BidPatch | null {
   const keys = Object.keys(changes)
   if (keys.length !== 1) return null
+  if (changes.briefing_attended_at !== undefined)
+    return Boolean(before.briefing_attended_at) ===
+      Boolean(changes.briefing_attended_at)
+      ? null
+      : { briefing_attended_at: before.briefing_attended_at ?? null }
   if (changes.archive !== undefined)
     return Boolean(before.archived_at) === changes.archive
       ? null
@@ -183,7 +201,11 @@ export function workspaceUndoPatch(
   return null
 }
 export function workspaceMutationMessage(changes: BidPatch) {
-  if (changes.checklist) return "Checklist saved"
+  if (changes.checklist) return "To-dos saved"
+  if (changes.briefing_attended_at !== undefined)
+    return changes.briefing_attended_at
+      ? "Briefing marked attended"
+      : "Briefing no longer marked attended"
   if (changes.archive !== undefined)
     return changes.archive ? "Bid archived" : "Restored to workspace"
   if (changes.acknowledge_deadline) return "Deadline change acknowledged"

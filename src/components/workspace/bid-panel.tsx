@@ -3,8 +3,8 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import {
+  IconCheck,
   IconExternalLink,
-  IconPlus,
   IconTrash,
   IconArchive,
   IconDots,
@@ -40,6 +40,7 @@ import { signalClass, SignalIcon } from "./bid-summary"
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
   attentionSignals,
+  briefingAttended,
   workspaceDate,
   tenderHref
 } from "@/lib/workspace/presentation"
@@ -56,9 +57,6 @@ import { useWorkspace } from "./workspace-provider"
 import { ChecklistAutosave, type ChecklistSnapshot } from "@/lib/workspace/checklist-autosave"
 import { useAccount } from "@/components/account/account-provider"
 import { BidQuotes } from "@/components/quotes/bid-quotes"
-
-/** Checklist items that the Pricing section above answers. */
-const PRICING_ITEM = /pric|quot/i
 
 type Props = {
   opener?: HTMLElement | null
@@ -209,7 +207,7 @@ export function BidPanel(props: Props) {
           if (saved) props.onDelete({ ...bid, version: autosave.getSnapshot().version })
         }) }}
         onPatch={async (bid, patch) => {
-          if (!await autosave.flush()) return { ok: false, code: "unavailable", message: "Save your checklist before continuing." }
+          if (!await autosave.flush()) return { ok: false, code: "unavailable", message: "Save your to-dos before continuing." }
           return props.onPatch({ ...bid, version: autosave.getSnapshot().version }, patch, autosave.getSnapshot().version)
         }}
       />
@@ -288,10 +286,41 @@ function Preparation({
 }) {
   const { account } = useAccount()
   const quotesCompany = account.status === "signed-in" && account.workspace.quotesEnabled ? account.workspace.id : null
-  const newItem = useRef<string | null>(null)
+  const [draft, setDraft] = useState("")
+  // "Saved" only means something once this person has changed a to-do here.
+  const [edited, setEdited] = useState(false)
   const { items: shownChecklist, status } = checklistState
   const editDisabled = leaving || (pending && status !== "saving")
   const signals = attentionSignals(bid, now)
+  const attended = briefingAttended(bid)
+  const edit: ChecklistAutosave["edit"] = (update) => {
+    setEdited(true)
+    autosave.edit(update)
+  }
+  const addTodo = () => {
+    const label = draft.trim()
+    // Keep the typed text while another change on this bid is still saving.
+    if (!label || editDisabled || shownChecklist.length >= 50) return
+    edit((items) => [
+      ...items,
+      { id: crypto.randomUUID(), label: label.slice(0, 200), completed: false }
+    ])
+    setDraft("")
+  }
+  const statusText =
+    status === "saving"
+      ? "Saving…"
+      : status === "failed"
+        ? "Save failed"
+        : status === "conflict"
+          ? "Review latest version"
+          : status === "invalid"
+            ? "Enter a to-do name"
+            : checklistState.dirty
+              ? "Saving…"
+              : edited
+                ? "Saved"
+                : ""
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -371,6 +400,46 @@ function Preparation({
                 Compulsory
               </Badge>
             ) : null}
+            {bid.tender.compulsory_briefing ? (
+              <span className="mt-1 flex flex-wrap items-center gap-1">
+                {attended ? (
+                  <>
+                    <span className="inline-flex items-center gap-1 font-medium text-success">
+                      <IconCheck aria-hidden="true" className="size-3.5" />
+                      Attended
+                    </span>
+                    {bid.briefing_attended_at ? (
+                      <Button
+                        size="sm"
+                        variant="link"
+                        className="h-10 px-1 text-xs sm:h-7"
+                        disabled={pending || leaving}
+                        aria-label="Undo briefing attended"
+                        onClick={() =>
+                          void onPatch(bid, { briefing_attended_at: null })
+                        }
+                      >
+                        Undo
+                      </Button>
+                    ) : null}
+                  </>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-10 text-xs sm:h-7"
+                    disabled={pending || leaving}
+                    onClick={() =>
+                      void onPatch(bid, {
+                        briefing_attended_at: new Date().toISOString()
+                      })
+                    }
+                  >
+                    Mark attended
+                  </Button>
+                )}
+              </span>
+            ) : null}
           </dd>
         </div>
       </dl>
@@ -392,7 +461,7 @@ function Preparation({
       {quotesCompany ? <BidQuotes companyId={quotesCompany} bidId={bid.id} disabled={leaving} prepare={() => autosave.flush()} navigate={onOpen} /> : null}
       <section className="space-y-3 border-t pt-5">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium">Checklist</h3>
+          <h3 className="text-sm font-medium">To-dos</h3>
           {shownChecklist.length ? (
             <span className="text-xs tabular-nums text-muted-foreground">
               {shownChecklist.filter((item) => item.completed).length}/
@@ -413,18 +482,11 @@ function Preparation({
                       ? { ...entry, completed: completed === true }
                       : entry
                   )
-                  autosave.edit(() => updated)
+                  edit(() => updated)
                 }}
               />
               <Input
-                ref={(node) => {
-                  if (node && newItem.current === item.id) {
-                    node.focus()
-                    node.select()
-                    newItem.current = null
-                  }
-                }}
-                aria-label={`Checklist item ${index + 1}`}
+                aria-label={`To-do ${index + 1}`}
                 aria-invalid={!item.label.trim()}
                 value={item.label}
                 maxLength={200}
@@ -434,7 +496,7 @@ function Preparation({
                 )}
                 disabled={editDisabled}
                 onChange={(event) => {
-                  autosave.edit(items =>
+                  edit(items =>
                     items.map((entry) =>
                       entry.id === item.id
                         ? { ...entry, label: event.target.value }
@@ -443,16 +505,6 @@ function Preparation({
                   )
                 }}
               />
-              {quotesCompany && PRICING_ITEM.test(item.label) ? (
-                <Button
-                  size="sm"
-                  variant="link"
-                  className="h-10 shrink-0 px-1 text-xs sm:h-8"
-                  onClick={() => document.getElementById("bid-pricing")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                >
-                  Go to pricing
-                </Button>
-              ) : null}
               <Button
                 size="icon-sm"
                 variant="ghost"
@@ -460,7 +512,7 @@ function Preparation({
                 className="size-10 shrink-0 text-muted-foreground hover:text-destructive sm:size-8"
                 aria-label={`Remove ${item.label}`}
                 onClick={() => {
-                  autosave.edit(items =>
+                  edit(items =>
                     items.filter((entry) => entry.id !== item.id)
                   )
                 }}
@@ -470,28 +522,31 @@ function Preparation({
             </div>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            className="h-10 sm:h-8"
-            variant="ghost"
-            disabled={editDisabled || shownChecklist.length >= 50}
-            onClick={() => {
-              const id = crypto.randomUUID()
-              newItem.current = id
-              autosave.edit(items => [
-                ...items,
-                {
-                  id,
-                  label: "New checklist item",
-                  completed: false
-                }
-              ])
-            }}
-          >
-            <IconPlus data-icon="inline-start" />
-            Add item
-          </Button>
+        {/* Not disabled while saving, so focus stays here for the next to-do. */}
+        <Input
+          aria-label="Add a to-do"
+          placeholder={
+            shownChecklist.length >= 50 ? "50 to-dos is the most a bid can hold" : "Add a to-do"
+          }
+          value={draft}
+          maxLength={200}
+          enterKeyHint="done"
+          className="h-10 sm:h-8"
+          disabled={leaving || shownChecklist.length >= 50}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return
+            event.preventDefault()
+            addTodo()
+          }}
+        />
+        {/* The live region stays mounted so screen readers hear each change. */}
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-2",
+            !statusText && "sr-only"
+          )}
+      >
           {status === "failed" || status === "conflict" ? (
             <Button size="sm" variant="outline" disabled={pending || leaving}
               onClick={() => void autosave.flush(status === "conflict")}>
@@ -505,17 +560,7 @@ function Preparation({
               status === "failed" ? "text-destructive" : "text-muted-foreground"
             )}
           >
-            {status === "saving"
-              ? "Saving…"
-              : status === "failed"
-                ? "Save failed"
-                : status === "conflict"
-                  ? "Review latest version"
-                  : status === "invalid"
-                    ? "Enter an item name"
-                  : checklistState.dirty
-                    ? "Saving…"
-                    : "Saved"}
+            {statusText}
           </span>
         </div>
         {status === "failed" ? (
@@ -526,10 +571,10 @@ function Preparation({
         {status === "conflict" ? (
           <Alert>
             <AlertDescription className="text-xs">
-              The checklist changed. Your draft is kept. Latest saved items:{" "}
+              The to-dos changed. Your draft is kept. Latest saved to-dos:{" "}
               {checklistState.latest
                 .map((item) => `${item.completed ? "Done: " : ""}${item.label}`)
-                .join("; ") || "No items"}
+                .join("; ") || "None"}
               . Review before retrying.
             </AlertDescription>
           </Alert>
