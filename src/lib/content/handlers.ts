@@ -1,7 +1,8 @@
+import { copyHandler } from "./copy-handler"
 import type { ContentKindHandler } from "./publish-plan"
 
 /**
- * Every kind of content admin can publish. Copy (slice 4), guides (slice 7)
- * and images (slice 8) add their handler here.
+ * Every kind of content admin can publish. Guides (slice 7) and images
+ * (slice 8) add their handler here.
  */
-export const CONTENT_HANDLERS: readonly ContentKindHandler[] = []
+export const CONTENT_HANDLERS: readonly ContentKindHandler[] = [copyHandler]

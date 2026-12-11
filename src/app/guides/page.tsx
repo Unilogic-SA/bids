@@ -10,10 +10,10 @@ import {
   stringifyJsonLd,
   SITE_NAME,
 } from "@/lib/seo";
+import { copy } from "@/lib/content/copy";
 
 const title = "Tender preparation guides";
-const description =
-  "Practical guides to reading public procurement notices, preparing a response and keeping track of deadlines.";
+const description = copy("guides.intro");
 export const metadata = pageMetadata(title, description, "/guides");
 
 // The checklist is the guide most visitors need first, so it leads the list.
