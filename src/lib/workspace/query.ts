@@ -34,20 +34,27 @@ export async function readWorkspace(
 ): Promise<WorkspacePage | null> {
   const client = await workspaceClient(companyId)
   if (!client) return null
-  const { data, error } = await client.supabase.rpc("list_workspace_bids", {
-    p_company_id: client.companyId,
-    p_q: filters.q,
-    p_state: filters.state,
-    p_stage: filters.stage,
-    p_week: filters.week,
-    p_view: filters.view,
-    p_page: filters.page,
-    p_offsets: filters.offsets
-  })
-  if (error) throw new Error("Workspace could not be loaded")
-  const page = data as WorkspacePage
+  const list = (stage: WorkspaceFilters["stage"], page: number) =>
+    client.supabase.rpc("list_workspace_bids", {
+      p_company_id: client.companyId,
+      p_q: filters.q,
+      p_state: filters.state,
+      p_stage: stage,
+      p_week: filters.week,
+      p_page: page
+    })
+  // The function counts stages after its stage filter, so a selected stage
+  // would zero the other chips. A second read with every stage, on a page past
+  // the end, returns the counts for all chips without returning rows.
+  const [result, all] = await Promise.all([
+    list(filters.stage, filters.page),
+    filters.stage === "all" ? null : list("all", 2000)
+  ])
+  if (result.error || all?.error) throw new Error("Workspace could not be loaded")
+  const page = result.data as WorkspacePage
   return {
     ...page,
+    counts: all ? (all.data as WorkspacePage).counts : page.counts,
     items: await enrichWorkspaceTitles(client.supabase, page.items)
   }
 }

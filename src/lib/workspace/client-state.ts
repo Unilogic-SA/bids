@@ -1,3 +1,5 @@
+import { BID_STAGES } from "./types"
+
 /** Generation gate prevents delayed requests from a previous identity entering private UI state. */
 export class WorkspaceGeneration {
   private generation = 0
@@ -24,26 +26,29 @@ export class WorkspaceGeneration {
   }
 }
 
-/** Sheet selection is presentation state, not a new list/filter request. */
-export function workspaceListQuery(query: string, mobile = false) {
+/**
+ * Sheet selection is presentation state, not a new list/filter request.
+ * Board links from before the list-only workspace keep working as list links.
+ */
+export function workspaceListQuery(query: string) {
   const params = new URLSearchParams(query)
   params.delete("bid")
-  if (mobile) {
-    params.set("view", "list")
-    for (const stage of ["saved", "reviewing", "preparing", "ready", "submitted"])
-      params.delete(`offset_${stage}`)
-  }
+  params.delete("view")
+  for (const stage of BID_STAGES) params.delete(`offset_${stage}`)
   return params.toString()
 }
 
-export function preferredBoardStage(
-  value: string | null
-): import("./types").BidStage {
-  return ["saved", "reviewing", "preparing", "ready", "submitted"].includes(
-    value || ""
-  )
-    ? (value as import("./types").BidStage)
-    : "saved"
+/** One state at a time; a stage chosen in another state starts over. */
+export function workspaceStateQuery(
+  query: string,
+  state: import("./types").WorkspaceFilters["state"]
+) {
+  const params = new URLSearchParams(workspaceListQuery(query))
+  if (state === "active") params.delete("state")
+  else params.set("state", state)
+  params.delete("stage")
+  params.delete("page")
+  return params.toString()
 }
 export function workspacePagination(
   total: number,
@@ -61,8 +66,7 @@ export function workspacePagination(
 }
 export function clearWorkspaceFilters(query: string) {
   const params = new URLSearchParams(query)
-  for (const name of ["q", "stage", "week", "page"]) params.delete(name)
-  for (const stage of ["saved", "reviewing", "preparing", "ready", "submitted"])
-    params.delete(`offset_${stage}`)
+  for (const name of ["q", "stage", "week", "page", "view"]) params.delete(name)
+  for (const stage of BID_STAGES) params.delete(`offset_${stage}`)
   return params.toString()
 }

@@ -32,8 +32,16 @@ test("validation rejects forged fields, invalid OCIDs, duplicate imports and ove
   assert.deepEqual(
     parseWorkspaceFilters(
       new URLSearchParams("view=board&stage=submitted&page=-1&offset_saved=31")
-    ).offsets.saved,
-    31
+    ),
+    { q: "", state: "active", stage: "submitted", week: false, page: 1 }
+  )
+  assert.equal(
+    parseWorkspaceFilters(new URLSearchParams("state=completed")).state,
+    "completed"
+  )
+  assert.equal(
+    parseWorkspaceFilters(new URLSearchParams("state=done")).state,
+    "active"
   )
 })
 test("generation excludes delayed responses, account switch and logout/login of same identity", () => {
@@ -104,43 +112,9 @@ test("SAST inputs and attention signals respect midnight, submission and changed
     /passed/
   )
 })
-test("expanded board rereads only existing pages, deduplicates and retains correct stage/count projection", async () => {
-  const { boardRounds, mergeBoardPages } = await import("./board")
-  const counts = {
-    saved: 36,
-    reviewing: 1,
-    preparing: 0,
-    ready: 0,
-    submitted: 0
-  }
-  assert.equal(boardRounds({ saved: 30 }, counts), 1)
-  assert.equal(boardRounds({ saved: 99999 }, { ...counts, saved: 0 }), 0)
-  const a = {
-    id: "a",
-    stage: "saved",
-    tender: { closing_at: "2026-10-15" }
-  } as WorkspaceEntry
-  const b = {
-    id: "b",
-    stage: "reviewing",
-    tender: { closing_at: "2026-10-14" }
-  } as WorkspaceEntry
-  const merged = mergeBoardPages([
-    { items: [a, b], total: 37, counts },
-    {
-      items: [a, { ...b, stage: "preparing" }],
-      total: 37,
-      counts: { ...counts, reviewing: 0, preparing: 1 }
-    }
-  ])
-  assert.equal(merged.items.length, 2)
-  assert.equal(merged.items[1].stage, "preparing")
-  assert.equal(merged.counts.preparing, 1)
-})
-
 test("opening and closing a bid sheet does not change the workspace list request", async () => {
   const { workspaceListQuery } = await import("./client-state")
-  const query = "view=board&q=software&state=active&offset_saved=30"
+  const query = "q=software&state=active"
   assert.equal(
     workspaceListQuery(`${query}&bid=one`),
     workspaceListQuery(query)
@@ -154,6 +128,19 @@ test("opening and closing a bid sheet does not change the workspace list request
     workspaceListQuery(query)
   )
   assert.notEqual(workspaceListQuery("q=hardware"), workspaceListQuery(query))
+})
+
+test("old board links open the list, and switching state starts the stage over", async () => {
+  const { workspaceListQuery, workspaceStateQuery } = await import("./client-state")
+  assert.equal(
+    workspaceListQuery("view=board&q=IT&offset_saved=30&bid=x"),
+    "q=IT"
+  )
+  const done = new URLSearchParams(
+    workspaceStateQuery("stage=ready&page=3&q=IT&week=1&bid=x&view=board", "completed")
+  )
+  assert.deepEqual([...done], [["q", "IT"], ["week", "1"], ["state", "completed"]])
+  assert.equal(workspaceStateQuery("state=archived&q=IT", "active"), "q=IT")
 })
 
 test("retired next-action fields are rejected while notes and checklist patches stay valid", () => {

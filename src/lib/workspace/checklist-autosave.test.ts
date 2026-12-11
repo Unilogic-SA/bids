@@ -95,9 +95,9 @@ test("unmount cleanup cancels a queued write", async () => {
   assert.equal(calls, 0)
 })
 
-test("mobile list queries override board links and offsets without dropping filters", () => {
-  const q = new URLSearchParams(workspaceListQuery("view=board&bid=x&stage=ready&q=IT&week=1&offset_ready=40", true))
-  assert.equal(q.get("view"), "list"); assert.equal(q.has("offset_ready"), false)
+test("list queries drop board links and offsets without dropping filters", () => {
+  const q = new URLSearchParams(workspaceListQuery("view=board&bid=x&stage=ready&q=IT&week=1&offset_ready=40"))
+  assert.equal(q.has("view"), false); assert.equal(q.has("offset_ready"), false)
   assert.equal(q.has("bid"), false); assert.equal(q.get("stage"), "ready")
   assert.equal(q.get("q"), "IT"); assert.equal(q.get("week"), "1")
 })

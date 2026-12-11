@@ -90,9 +90,7 @@ export type WorkspaceFilters = {
   state: "active" | "completed" | "archived"
   stage: BidStage | "all"
   week: boolean
-  view: "list" | "board"
   page: number
-  offsets: Partial<Record<BidStage, number>>
 }
 export type WorkspacePage = {
   items: WorkspaceEntry[]

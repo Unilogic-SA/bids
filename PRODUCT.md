@@ -22,15 +22,18 @@ updating the next step.
 
 Tender titles, buyer names, references, official deadlines and compulsory briefings
 are procurement context. Dates are presented in South African Standard Time.
-Workspace supports list view on every screen and Kanban on desktop, stage changes, to-dos that each team writes itself,
-submission records, outcomes and archived records. Submission happens outside
+Workspace has one list view on every screen, with stage chips that filter it,
+stage changes, to-dos that each team writes itself, submission records, outcomes
+and archived records. Active, Done and Archived switch which bids the list shows,
+so done and archived bids are reachable again. Submission happens outside
 OpenBids; recording submission must not imply that OpenBids delivered a bid.
 
 ## Capabilities and Constraints
 
-Preserve search, stage/week filters, bulk selection/editing, desktop drag-and-drop,
-to-do autosave and error recovery. The owner removed the record-status
-selector. Flush pending to-do edits before closing or navigating; failures
+Preserve search, stage/week filters, bulk selection/editing, to-do autosave and
+error recovery. There is no board view and no drag-and-drop. The old
+record-status selector stays removed; the Active, Done and Archived control
+replaces it. Flush pending to-do edits before closing or navigating; failures
 stay inline and keep the editor open without a discard-confirmation dialog. Desktop preparation
 uses shadcn Dialog; mobile uses Drawer. No note-taking functionality. Every bid
 starts with an empty to-do list: OpenBids adds no default or suggested to-dos,
