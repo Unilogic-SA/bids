@@ -1,9 +1,12 @@
 import {
   IconBolt,
   IconBuildingSkyscraper,
+  IconCrane,
   IconDeviceDesktop,
   IconServer,
+  IconShieldLock,
   IconSpeakerphone,
+  IconSpray,
   IconTrain,
   type Icon,
 } from "@tabler/icons-react"
@@ -28,6 +31,9 @@ const PROVINCE_CODES: Record<string, string> = {
 const COLLECTION_ICONS: Record<string, Icon> = {
   "information-technology": IconDeviceDesktop,
   marketing: IconSpeakerphone,
+  construction: IconCrane,
+  security: IconShieldLock,
+  cleaning: IconSpray,
   eskom: IconBolt,
   transnet: IconTrain,
   "city-of-cape-town": IconBuildingSkyscraper,

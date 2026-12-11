@@ -12,7 +12,7 @@ Only public notice data is cached, for 60 seconds; no cookie or workspace data
 enters that cache. Collections query current deadlines directly.
 
 `src/lib/tenders/directory.ts` is the deliberate publication registry: ten
-source-region collections (nine provinces plus National), two subject collections
+source-region collections (nine provinces plus National), five subject collections
 and the buyer page rule below. Unknown slugs do not create pages. Do not add
 all possible intersections, city names or years. Before expanding, verify demand,
 repeat inventory, relevance and unique utility. Keep established useful pages
@@ -30,6 +30,29 @@ This caught re-advertisement, seismometer and mislabeled traffic-camera matches;
 regression fixtures and refined rules remove those errors. Province counts and
 buyer identities were checked against the live public catalog. This is not a
 claim of exhaustive coverage or permanent classification accuracy.
+
+In December 2026 (migration `20261211220000`) construction, security and
+cleaning joined IT and marketing, and the same migration rebuilt
+`tenders_seo_topics_open_idx`. Construction uses six official classifications
+plus building, civil, roads and sewer words; security uses the security
+classification plus guarding, CCTV, alarm and access-control words, and leaves
+out cyber and information security; cleaning uses cleaning, hygiene, sanitary and
+pest-control words, and leaves out occupational hygiene surveys. A review of the
+live feed found about 310 open construction, 60 security and 60 cleaning
+notices, and caught medical surveillance, occupational hygiene and equipment
+refurbishment matches, which the rules now leave out.
+`src/lib/tenders/seo-topics-database.test.ts` holds the fixtures.
+
+### Hub pages
+
+Each province and subject hub has a heading in the words people search with
+("Gauteng tenders", "Construction tenders"), a page title, and a hand-written
+intro of one or two sentences that is also the meta description. Under the intro
+the page says how many notices are open, in one plain sentence; there are no
+count badges. Province hubs add one line of links to their main buyers: the
+feed names in `mainBuyers`, picked by hand from each province's busiest buyers
+in the last 12 months. A name only shows while its buyer page is indexable.
+Review the list when buyers change.
 
 ### Buyer pages
 

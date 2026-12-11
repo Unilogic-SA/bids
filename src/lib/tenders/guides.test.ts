@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { findService } from "../services/catalogue"
-import { findGuide, GUIDES } from "./guides"
+import { findGuide, FOOTER_GUIDES, GUIDES } from "./guides"
 
 const CHECKED_GUIDES = [
   "csd-registration",
@@ -32,4 +32,8 @@ test("checked guides open with a short answer and list official sources", () => 
 test("a guide's service exists in the services catalogue", () => {
   for (const guide of GUIDES)
     if (guide.serviceSlug) assert.ok(findService(guide.serviceSlug), guide.serviceSlug)
+})
+
+test("footer guides all exist", () => {
+  for (const [slug] of FOOTER_GUIDES) assert.ok(findGuide(slug), slug)
 })
