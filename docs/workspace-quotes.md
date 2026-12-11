@@ -95,3 +95,18 @@ Download PDF) from `customerQuote()`, which carries only customer-facing fields:
 cost, markup, supplier and margin cannot reach it. The layout follows the
 existing Unilogic quote and embeds Public Sans (SIL OFL, `public/fonts/quote`).
 No Worker CPU is used for PDFs.
+
+Lines are numbered (`#` column) on the PDF and the preview. With VAT on, the
+last totals row reads **Total incl. VAT**. With VAT off, it reads **Total**;
+a business that isn't VAT registered also gets a muted **Not registered for
+VAT** line under it (`vatNote`).
+
+## Readiness check
+
+Before **Download PDF** and **Mark as sent**, `quoteReadiness()`
+(`src/lib/quotes/readiness.ts`) lists blockers (client name, a priced line,
+named lines, valid until after the quote date) and warnings. Warnings never
+block. Among them: VAT added without a VAT number, VAT off for a VAT-registered
+business (`vat-off`), low margins, lines without a cost, a missing client email
+(not shown before a PDF), a client email that fails a simple name@domain.tld
+check (`email-format`, which also marks the field red), and a past Valid until.

@@ -64,7 +64,7 @@ import { canonicalLine, sameValue } from "@/lib/quotes/lines"
 import { customerQuote } from "@/lib/quotes/pdf"
 import { formatPercent, formatRands, isLowMargin, parsePercent, priceLine, quoteTotals, type PricingRules } from "@/lib/quotes/pricing"
 import { formatQuoteDate, isExpired, quoteBreakdown, quoteFileName, quoteLabel } from "@/lib/quotes/presentation"
-import { quoteReadiness } from "@/lib/quotes/readiness"
+import { looksLikeEmail, quoteReadiness } from "@/lib/quotes/readiness"
 import { quoteExpiry } from "@/lib/quotes/expiry"
 import {
   QUOTE_STATUS_LABELS,
@@ -692,7 +692,15 @@ function QuoteEditor({
                   </div>
                   <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-email">Client email</Label>
-                    <Input id="client-email" type="email" value={draft.client_email} maxLength={254} onChange={(event) => change("client_email", event.target.value)} className="h-10 sm:h-8" />
+                    <Input
+                      id="client-email"
+                      type="email"
+                      value={draft.client_email}
+                      maxLength={254}
+                      aria-invalid={draft.client_email.trim() !== "" && !looksLikeEmail(draft.client_email) ? true : undefined}
+                      onChange={(event) => change("client_email", event.target.value)}
+                      className="h-10 sm:h-8"
+                    />
                   </div>
                   <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-address">Client address</Label>
