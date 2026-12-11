@@ -15,6 +15,8 @@ const FAILED = { ok: false as const, message: "That didn't work. Please try agai
 const refresh = (companyId: string) => {
   revalidatePath(`/admin/workspaces/${companyId}`)
   revalidatePath("/admin/workspaces")
+  revalidatePath("/admin/requests")
+  revalidatePath("/admin")
 }
 
 const renameInput = z.object({ companyId: z.uuid(), name: workspaceNameSchema })

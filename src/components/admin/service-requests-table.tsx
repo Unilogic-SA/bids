@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useState, useTransition } from "react"
 import { IconBrandWhatsapp, IconPhone } from "@tabler/icons-react"
 import { toast } from "sonner"
@@ -30,10 +31,10 @@ export function ServiceRequestsTable({ requests, highlight }: { requests: AdminS
   }, [highlight])
 
   if (!requests.length)
-    return <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">No requests yet.</p>
+    return <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">No request matches these filters.</p>
 
   return (
-    <div className="overflow-hidden rounded-lg border">
+    <div className="overflow-x-auto rounded-lg border">
       <Table>
         <TableHeader className="bg-muted">
           <TableRow>
@@ -84,7 +85,16 @@ function RequestRow({ request, highlighted }: { request: AdminServiceRequest; hi
         <div className="text-xs text-muted-foreground">{request.priceLabel}</div>
         {request.note ? <p className="mt-1 max-w-64 text-xs whitespace-pre-wrap text-muted-foreground">{request.note}</p> : null}
       </TableCell>
-      <TableCell className="whitespace-nowrap">{request.contactName}</TableCell>
+      <TableCell>
+        <Link href={`/admin/people/${request.userId}`} className="whitespace-nowrap font-medium underline-offset-4 hover:underline">
+          {request.contactName}
+        </Link>
+        {request.workspaceId ? (
+          <Link href={`/admin/workspaces/${request.workspaceId}`} className="mt-1 block text-xs text-muted-foreground underline-offset-4 hover:underline">
+            {request.workspaceName ?? "Workspace"}
+          </Link>
+        ) : null}
+      </TableCell>
       <TableCell className="whitespace-nowrap">
         <a href={`tel:${request.phone}`} className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
           <IconPhone aria-hidden="true" className="size-3.5" />
