@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
   type ReactNode
 } from "react"
+import { onReturn } from "@/lib/on-return"
 import { posthog } from "@/lib/posthog"
 import { useAccount } from "@/components/account/account-provider"
 import { saveBid, updateBid, deleteBid, importGuestBids } from "@/lib/workspace/actions"
@@ -78,7 +79,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // and emptying a field someone had begun to fill in.
   const scope = identity || account.status
   const [first, setFirst] = useState<string | null>(null)
-  if (first === null && account.status !== "loading") setFirst(scope)
+  // A request that failed ("unavailable") says nothing about who this is, so it is
+  // not an answer: the retry that succeeds is.
+  if (first === null && account.status !== "loading" && account.status !== "unavailable") setFirst(scope)
   return (
     <ScopedWorkspaceProvider
       key={first === null || first === scope ? "first" : scope}
@@ -218,10 +221,7 @@ function ScopedWorkspaceProvider({
     const focus = () => {
       void load(true)
     }
-    const visibleFocus = () => { if (document.visibilityState === "visible" && navigator.onLine) focus() }
-    document.addEventListener("visibilitychange", visibleFocus)
-    window.addEventListener("online", visibleFocus)
-    window.addEventListener("focus", visibleFocus)
+    const stop = onReturn(focus)
     let broadcast: BroadcastChannel | null = null
     if (identity)
       try {
@@ -234,9 +234,7 @@ function ScopedWorkspaceProvider({
       refreshRef.current = () => {}
       channel.current = null
       broadcast?.close()
-      document.removeEventListener("visibilitychange", visibleFocus)
-      window.removeEventListener("online", visibleFocus)
-      window.removeEventListener("focus", visibleFocus)
+      stop()
     }
   }, [identity, companyId, gate, refreshAccount])
   useEffect(() => {
