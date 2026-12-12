@@ -269,7 +269,7 @@ function UserMenu({
           ref={trigger}
           variant="ghost"
           aria-label="Account menu"
-          className="gap-2 rounded-full px-1 data-[state=open]:bg-accent md:rounded-md md:pr-2 md:pl-1"
+          className="gap-2 rounded-full px-1 data-[state=open]:bg-muted md:rounded-md md:pr-2 md:pl-1"
         >
           <UserAvatar name={name} src={account.profile.avatarUrl} className="size-7" fallbackClassName="bg-primary/10 text-xs text-primary" />
           <span className="hidden max-w-40 truncate text-sm font-medium md:inline">

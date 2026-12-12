@@ -6,6 +6,7 @@ import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { CollectionMark } from "@/components/tender-collection-mark"
 import { PublicFooter } from "@/components/public-footer"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
+import { renderTime } from "@/lib/render-time"
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@/components/ui/empty"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -147,6 +148,7 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
             <TenderResultList label="Open tender notices">
               {listing.items.map((tender, index) => (
                 <TenderListItem
+                  renderedAt={renderTime()}
                   key={tender.ocid}
                   detailUrl={tender.detail_path || buildTenderPath(tender.ocid)}
                   title={tender.bid_description || tender.title_snippet || tender.title}

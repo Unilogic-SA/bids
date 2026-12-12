@@ -73,7 +73,8 @@ export default async function Page({ params }: Props) {
             <span className="font-semibold tabular-nums">{price}</span>
             <span className="text-muted-foreground"> · {service.turnaround}</span>
           </p>
-          <Button asChild className="w-full sm:w-auto sm:self-start">
+          {/* Jumps to the form below, whose submit is the page's one primary action. */}
+          <Button asChild variant="outline" className="w-full sm:w-auto sm:self-start">
             <a href="#request">Request this service</a>
           </Button>
         </div>
@@ -86,7 +87,7 @@ export default async function Page({ params }: Props) {
           </div>
 
           <section aria-labelledby="how-it-works" className="space-y-3">
-            <h2 id="how-it-works" className="text-base font-semibold">
+            <h2 id="how-it-works" className="font-heading text-base font-medium">
               How it works
             </h2>
             <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 marker:font-semibold marker:text-muted-foreground">
@@ -101,13 +102,13 @@ export default async function Page({ params }: Props) {
         <aside
           id="request"
           aria-labelledby="request-heading"
-          className="scroll-mt-20 rounded-xl border bg-card p-4 shadow-2xs md:p-5 lg:sticky lg:top-20"
+          className="scroll-mt-20 rounded-xl bg-card p-4 ring-1 ring-foreground/10 md:p-5 lg:sticky lg:top-20"
         >
           <dl className="mb-4 hidden gap-10 lg:flex">
             <ServiceFact label="Cost" value={price} large />
             <ServiceFact label="Time" value={service.turnaround} large />
           </dl>
-          <h2 id="request-heading" className="text-base font-semibold">
+          <h2 id="request-heading" className="font-heading text-base font-medium">
             Request {service.name}
           </h2>
           <p className="mt-1 mb-4 text-sm text-muted-foreground">
@@ -124,7 +125,7 @@ export default async function Page({ params }: Props) {
 function ServiceList({ title, items }: { title: string; items: string[] }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-base font-semibold">{title}</h2>
+      <h2 className="font-heading text-base font-medium">{title}</h2>
       <ul className="space-y-2 text-sm leading-6">
         {items.map((item) => (
           <li key={item} className="flex gap-2">

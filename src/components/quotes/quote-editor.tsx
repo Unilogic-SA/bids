@@ -80,6 +80,7 @@ import {
   type QuoteProfile,
   type QuoteRevision
 } from "@/lib/quotes/types"
+import { focusOnOpen } from "@/lib/focus"
 import { cn } from "@/lib/utils"
 import { BidLink, ClientPicker, PasteLines, TargetTotal } from "./quote-editor-parts"
 import { QuoteLines, READ_ONLY } from "./quote-lines"
@@ -674,12 +675,12 @@ function QuoteEditor({
             <QuotePreview data={customer} />
           ) : (
             <>
-              <section className="overflow-hidden rounded-xl border bg-card shadow-2xs" aria-labelledby="quote-details">
+              <section className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10" aria-labelledby="quote-details">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 md:px-5">
-                  <h2 id="quote-details" className="text-base font-semibold">Client and details</h2>
+                  <h2 id="quote-details" className="font-heading text-base font-medium">Client and details</h2>
                   <BidLink companyId={companyId} bid={bid} onChange={linkBid} />
                 </div>
-                <fieldset disabled={locked} className={cn("grid gap-4 p-4 md:grid-cols-2 md:p-5", READ_ONLY)}>
+                <fieldset disabled={locked} className={cn(READ_ONLY, "grid gap-4 p-4 md:grid-cols-2 md:p-5")}>
                   <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-name">Client</Label>
                     <Input id="client-name" value={draft.client_name} maxLength={200} onChange={(event) => change("client_name", event.target.value)} placeholder="Organisation name" autoComplete="off" />
@@ -710,12 +711,13 @@ function QuoteEditor({
                     <Label htmlFor="client-address">Client address</Label>
                     <Textarea id="client-address" rows={4} value={draft.client_address} maxLength={1000} onChange={(event) => change("client_address", event.target.value)} placeholder="One line per row" />
                   </div>
-                  <div className="grid content-start gap-4">
+                  <div className="@container grid content-start gap-4">
                     <div className="grid gap-1.5">
                       <Label htmlFor="quote-subject">Subject</Label>
                       <Textarea id="quote-subject" rows={2} value={draft.subject} maxLength={500} onChange={(event) => change("subject", event.target.value)} placeholder="REQUEST FOR QUOTATION – …" />
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    {/* Side by side only when each date field has room for its value and picker icon. */}
+                    <div className="grid gap-3 @[22rem]:grid-cols-2">
                       <div className="grid gap-1.5">
                         <Label htmlFor="issue-date">Date</Label>
                         <DateInput
@@ -738,10 +740,10 @@ function QuoteEditor({
                 </fieldset>
               </section>
 
-              <section className="overflow-hidden rounded-xl border bg-card shadow-2xs" aria-labelledby="quote-lines">
+              <section className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10" aria-labelledby="quote-lines">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 md:px-5">
                   <div>
-                    <h2 id="quote-lines" className="text-base font-semibold">Lines</h2>
+                    <h2 id="quote-lines" className="font-heading text-base font-medium">Lines</h2>
                     <p className="text-sm text-muted-foreground">Fields with a lock are internal and never appear on the PDF.</p>
                   </div>
                   {locked ? null : (
@@ -767,8 +769,8 @@ function QuoteEditor({
         </div>
 
         <aside className="lg:sticky lg:top-20" aria-label="Quote summary">
-          <div className="space-y-4 rounded-xl border bg-card p-4 shadow-2xs md:p-5">
-            <h2 className="text-base font-semibold">{preview ? "What the client sees" : "Summary"}</h2>
+          <div className="space-y-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10 md:p-5">
+            <h2 className="font-heading text-base font-medium">{preview ? "What the client sees" : "Summary"}</h2>
             {preview ? null : (
               <dl className="space-y-2 text-sm">
                 <Row label="Cost" value={formatRands(totals.costCents)} muted />
@@ -1037,7 +1039,7 @@ function ApplyMarkup({ open, onOpenChange, onApply }: { open: boolean; onOpenCha
           <div className="grid gap-2">
             <Label htmlFor="apply-markup">Markup on cost</Label>
             <div className="relative">
-              <Input id="apply-markup" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} className="pr-7 text-right tabular-nums" autoFocus />
+              <Input id="apply-markup" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} className="pr-7 text-right tabular-nums" ref={focusOnOpen} />
               <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
             </div>
           </div>

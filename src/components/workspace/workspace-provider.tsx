@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -70,9 +71,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     account.status === "signed-in"
       ? `${account.user.id}:${account.workspace.id}`
       : null
+  // A new account starts everything below afresh, so one person's drafts never
+  // reach the next. The first answer after a page load is not a new account:
+  // nothing private is on screen yet, and starting afresh there rebuilt the whole
+  // page a moment after it appeared, closing an open drawer (and the keyboard)
+  // and emptying a field someone had begun to fill in.
+  const scope = identity || account.status
+  const [first, setFirst] = useState<string | null>(null)
+  if (first === null && account.status !== "loading") setFirst(scope)
   return (
     <ScopedWorkspaceProvider
-      key={identity || account.status}
+      key={first === null || first === scope ? "first" : scope}
       identity={identity}
     >
       {children}
@@ -108,6 +117,14 @@ function ScopedWorkspaceProvider({
     value.scope(identity)
     return value
   })
+  // Before the effects of anything below, which take a token from the gate as
+  // they start loading: a token from the previous scope would discard the result.
+  useLayoutEffect(() => {
+    gate.scope(identity)
+    return () => {
+      gate.scope(null)
+    }
+  }, [gate, identity])
   const visible = useRef(new Map<string, number>())
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const refreshRef = useRef<() => void>(() => {})
@@ -213,7 +230,6 @@ function ScopedWorkspaceProvider({
         channel.current = broadcast
       } catch {}
     return () => {
-      gate.scope(null)
       for (const controller of controllers) controller.abort()
       refreshRef.current = () => {}
       channel.current = null

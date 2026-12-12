@@ -19,6 +19,7 @@ import {
   needsRefresh,
   signedOutSessionResponse,
   tenderNotFoundResponse,
+  withBrowserCacheControl,
   withoutStrayRscParam,
 } from "./src/lib/edge-cache"
 import { isPreviewRequest, previewRobotsTxtResponse, withPreviewNoindex } from "./src/lib/preview-noindex"
@@ -49,7 +50,7 @@ async function serve(incoming: Request, env: WorkerEnv, ctx: WorkerContext): Pro
   if (signedOut) return signedOut
 
   const entry = getEdgeCacheEntry(request, env.CF_VERSION_METADATA?.id)
-  if (!entry) return worker.fetch(request, env, ctx)
+  if (!entry) return withBrowserCacheControl(await worker.fetch(request, env, ctx))
 
   const cache = (caches as unknown as { default: Cache }).default
   const cacheKey = new Request(entry.key, { method: "GET" })
@@ -83,8 +84,9 @@ async function serve(incoming: Request, env: WorkerEnv, ctx: WorkerContext): Pro
   }
 
   const { response, stored } = await render()
-  if (!stored) return response
+  if (!stored) return withBrowserCacheControl(response)
   const miss = new Response(response.body, response)
+  miss.headers.set("Cache-Control", "public, max-age=0, must-revalidate")
   miss.headers.set("X-OpenBids-Edge-Cache", "MISS")
   return miss
 }

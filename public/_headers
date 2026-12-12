@@ -1,0 +1,4 @@
+# Cloudflare static asset headers (docs/cloudflare-deployment.md).
+# These file names contain a hash of their contents, so a copy never goes out of date.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

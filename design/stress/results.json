@@ -1,0 +1,218 @@
+[
+  {
+    "id": "sign-in-empty",
+    "width": 390,
+    "outcome": "pass",
+    "note": "messages=[] nativeInvalid=[\"email\",\"password\"] url=/sign-in errors=0"
+  },
+  {
+    "id": "sign-in-invalid-email",
+    "width": 390,
+    "outcome": "pass",
+    "note": "messages=[] nativeInvalid=[\"email\",\"password\"] url=/sign-in errors=0"
+  },
+  {
+    "id": "sign-up-empty",
+    "width": 390,
+    "outcome": "pass",
+    "note": "messages=[] nativeInvalid=[\"email\",\"password\"] url=/sign-up errors=0"
+  },
+  {
+    "id": "forgot-password-empty",
+    "width": 390,
+    "outcome": "pass",
+    "note": "messages=[] nativeInvalid=[\"email\"] url=/forgot-password errors=0"
+  },
+  {
+    "id": "service-request-empty",
+    "width": 390,
+    "outcome": "pass",
+    "note": "messages=[\"name\",\"Enter your name.\",\"phone\",\"Enter a South African phone number, like 082 123 4567.\"] nativeInvalid=[\"name\",\"phone\"] url=/services/csd-registration errors=0"
+  },
+  {
+    "id": "service-request-bad-phone",
+    "width": 390,
+    "outcome": "pass",
+    "note": "messages=[\"name\",\"Your name must be 200 characters or fewer.\",\"phone\",\"Enter a South African phone number, like 082 123 4567.\"] nativeInvalid=[] url=/services/csd-registration errors=0"
+  },
+  {
+    "id": "sign-in-empty",
+    "width": 768,
+    "outcome": "pass",
+    "note": "messages=[] nativeInvalid=[\"email\",\"password\"] url=/sign-in errors=0"
+  },
+  {
+    "id": "sign-in-invalid-email",
+    "width": 768,
+    "outcome": "pass",
+    "note": "messages=[] nativeInvalid=[\"email\",\"password\"] url=/sign-in errors=0"
+  },
+  {
+    "id": "sign-up-empty",
+    "width": 768,
+    "outcome": "pass",
+    "note": "messages=[] nativeInvalid=[\"email\",\"password\"] url=/sign-up errors=0"
+  },
+  {
+    "id": "forgot-password-empty",
+    "width": 768,
+    "outcome": "pass",
+    "note": "messages=[] nativeInvalid=[\"email\"] url=/forgot-password errors=0"
+  },
+  {
+    "id": "service-request-empty",
+    "width": 768,
+    "outcome": "pass",
+    "note": "messages=[\"name\",\"Enter your name.\",\"phone\",\"Enter a South African phone number, like 082 123 4567.\"] nativeInvalid=[\"name\",\"phone\"] url=/services/csd-registration errors=0"
+  },
+  {
+    "id": "service-request-bad-phone",
+    "width": 768,
+    "outcome": "pass",
+    "note": "messages=[\"name\",\"Your name must be 200 characters or fewer.\",\"phone\",\"Enter a South African phone number, like 082 123 4567.\"] nativeInvalid=[] url=/services/csd-registration errors=0"
+  },
+  {
+    "id": "sign-in-empty",
+    "width": 1440,
+    "outcome": "pass",
+    "note": "messages=[] nativeInvalid=[\"email\",\"password\"] url=/sign-in errors=0"
+  },
+  {
+    "id": "sign-in-invalid-email",
+    "width": 1440,
+    "outcome": "pass",
+    "note": "messages=[] nativeInvalid=[\"email\",\"password\"] url=/sign-in errors=0"
+  },
+  {
+    "id": "sign-up-empty",
+    "width": 1440,
+    "outcome": "pass",
+    "note": "messages=[] nativeInvalid=[\"email\",\"password\"] url=/sign-up errors=0"
+  },
+  {
+    "id": "forgot-password-empty",
+    "width": 1440,
+    "outcome": "pass",
+    "note": "messages=[] nativeInvalid=[\"email\"] url=/forgot-password errors=0"
+  },
+  {
+    "id": "service-request-empty",
+    "width": 1440,
+    "outcome": "pass",
+    "note": "messages=[\"name\",\"Enter your name.\",\"phone\",\"Enter a South African phone number, like 082 123 4567.\"] nativeInvalid=[\"name\",\"phone\"] url=/services/csd-registration errors=0"
+  },
+  {
+    "id": "service-request-bad-phone",
+    "width": 1440,
+    "outcome": "pass",
+    "note": "messages=[\"name\",\"Your name must be 200 characters or fewer.\",\"phone\",\"Enter a South African phone number, like 082 123 4567.\"] nativeInvalid=[] url=/services/csd-registration errors=0"
+  },
+  {
+    "id": "search-no-results",
+    "width": 390,
+    "outcome": "pass",
+    "note": "status=200 overflow=false errors=0 nextStep=true"
+  },
+  {
+    "id": "search-long",
+    "width": 390,
+    "outcome": "pass",
+    "note": "status=200 overflow=false errors=0 nextStep=true"
+  },
+  {
+    "id": "search-special",
+    "width": 390,
+    "outcome": "pass",
+    "note": "status=200 overflow=false errors=0 nextStep=true"
+  },
+  {
+    "id": "page-out-of-range",
+    "width": 390,
+    "outcome": "pass",
+    "note": "status=200 overflow=false errors=0 nextStep=true"
+  },
+  {
+    "id": "bad-params",
+    "width": 390,
+    "outcome": "pass",
+    "note": "status=200 overflow=false errors=0 nextStep=true"
+  },
+  {
+    "id": "search-no-results",
+    "width": 1440,
+    "outcome": "pass",
+    "note": "status=200 overflow=false errors=0 nextStep=true"
+  },
+  {
+    "id": "search-long",
+    "width": 1440,
+    "outcome": "pass",
+    "note": "status=200 overflow=false errors=0 nextStep=true"
+  },
+  {
+    "id": "search-special",
+    "width": 1440,
+    "outcome": "pass",
+    "note": "status=200 overflow=false errors=0 nextStep=true"
+  },
+  {
+    "id": "page-out-of-range",
+    "width": 1440,
+    "outcome": "pass",
+    "note": "status=200 overflow=false errors=0 nextStep=true"
+  },
+  {
+    "id": "bad-params",
+    "width": 1440,
+    "outcome": "pass",
+    "note": "status=200 overflow=false errors=0 nextStep=true"
+  },
+  {
+    "id": "phone-menu-open-close",
+    "width": 390,
+    "outcome": "pass",
+    "note": "open=1 afterEsc=0"
+  },
+  {
+    "id": "phone-filters-drawer",
+    "width": 390,
+    "outcome": "pass",
+    "note": "dialogs=1"
+  },
+  {
+    "id": "phone-tap-targets-home",
+    "width": 390,
+    "outcome": "FAIL",
+    "note": "under32px=[\"Search tenders\"]"
+  },
+  {
+    "id": "keyboard-focus-visible-home",
+    "width": 1440,
+    "outcome": "pass",
+    "note": "stops=OpenBids home | Discover | Services | Guides | Sign in | Create account | INPUT | Search tenders | All regionsNationalEaste | INPUT | All industriesServicesSu | All typesOpen bidRFQRFPR noRing=[]"
+  },
+  {
+    "id": "back-forward-list-detail",
+    "width": 1440,
+    "outcome": "FAIL",
+    "note": "detail=/ back=about:blank fwd=/"
+  },
+  {
+    "id": "refresh-detail",
+    "width": 1440,
+    "outcome": "pass",
+    "note": "errors=0"
+  },
+  {
+    "id": "dark-mode-follows-system",
+    "width": 1440,
+    "outcome": "pass",
+    "note": "html.dark=false (screenshot dark-home-1440.jpg)"
+  },
+  {
+    "id": "slow-network-navigation-feedback",
+    "width": 390,
+    "outcome": "pass",
+    "note": "loading indicators=3"
+  }
+]

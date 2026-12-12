@@ -26,7 +26,7 @@ export function ServiceCard({ service }: { service: Service }) {
     <Link
       href={servicePath(service.slug)}
       className={cn(
-        "group flex h-full items-center gap-4 rounded-xl border bg-card p-4 text-card-foreground shadow-2xs outline-none transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/30 md:p-5",
+        "group flex h-full items-center gap-4 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10 outline-none transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/30 md:p-5",
       )}
     >
       <article className="min-w-0 flex-1">

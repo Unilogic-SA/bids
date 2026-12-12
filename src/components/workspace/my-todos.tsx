@@ -190,7 +190,7 @@ export function MyTodosView({
   return (
     <div className="space-y-4">
       {groupMyTodos(data.items, now).map((group) => (
-        <section key={group.key} aria-labelledby={`my-todos-${group.key}`} className="overflow-hidden rounded-xl border bg-card shadow-2xs">
+        <section key={group.key} aria-labelledby={`my-todos-${group.key}`} className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
           <h2
             id={`my-todos-${group.key}`}
             className={cn(

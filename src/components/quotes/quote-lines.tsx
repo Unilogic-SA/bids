@@ -286,29 +286,32 @@ export function LineDrawerBody({
         <DrawerTitle>Line {index + 1}</DrawerTitle>
         <DrawerDescription>{readOnly ? "This quote is locked, so its lines can't change." : "Changes save automatically."}</DrawerDescription>
       </DrawerHeader>
-      <fieldset disabled={readOnly} className={cn(READ_ONLY, "flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pb-3")}>
-        <LineFields layout="stack" line={line} label={label} rules={rules} lowMarginPercent={lowMarginPercent} readOnly={readOnly} update={update} />
-      </fieldset>
-      {readOnly ? null : (
-        <div className="grid grid-cols-2 gap-2 border-t px-4 pt-3">
-          <Button type="button" variant="outline" disabled={index === 0} onClick={() => onMove(-1)}>
-            <IconArrowUp />
-            Move up
-          </Button>
-          <Button type="button" variant="outline" disabled={index === count - 1} onClick={() => onMove(1)}>
-            <IconArrowDown />
-            Move down
-          </Button>
-          <Button type="button" variant="outline" disabled={count >= 100} onClick={onDuplicate}>
-            <IconCopy />
-            Duplicate line
-          </Button>
-          <Button type="button" variant="outline" className="text-destructive hover:text-destructive" onClick={onDelete}>
-            <IconTrash />
-            Delete line
-          </Button>
-        </div>
-      )}
+      {/* A fieldset doesn't scroll itself, so this does. The actions scroll along, which leaves the fields more room above the keyboard. */}
+      <div className="min-h-0 overflow-y-auto overscroll-contain">
+        <fieldset disabled={readOnly} className={cn(READ_ONLY, "flex flex-col gap-3 px-4 pb-3")}>
+          <LineFields layout="stack" line={line} label={label} rules={rules} lowMarginPercent={lowMarginPercent} readOnly={readOnly} update={update} />
+        </fieldset>
+        {readOnly ? null : (
+          <div className="grid grid-cols-2 gap-2 border-t px-4 pt-3">
+            <Button type="button" variant="outline" disabled={index === 0} onClick={() => onMove(-1)}>
+              <IconArrowUp />
+              Move up
+            </Button>
+            <Button type="button" variant="outline" disabled={index === count - 1} onClick={() => onMove(1)}>
+              <IconArrowDown />
+              Move down
+            </Button>
+            <Button type="button" variant="outline" disabled={count >= 100} onClick={onDuplicate}>
+              <IconCopy />
+              Duplicate line
+            </Button>
+            <Button type="button" variant="outline" className="text-destructive hover:text-destructive" onClick={onDelete}>
+              <IconTrash />
+              Delete line
+            </Button>
+          </div>
+        )}
+      </div>
       <DrawerClose asChild>
         <Button type="button" className="mx-4 mb-4 mt-3">
           Done

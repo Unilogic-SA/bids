@@ -7,9 +7,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  /* The extended file only answers for its own letters, so it goes before Inter's fallback. */
+  --font-sans: var(--font-inter-extended), var(--font-inter);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-inter-extended), var(--font-inter);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -58,29 +59,28 @@
 }
 
 /*
- * Light theme on Preline's defaults (Tailwind gray for structure, blue for the
- * action). Values point at Tailwind's own palette variables, so nothing is typed
- * twice. Gray does the work; blue-600 is for solid buttons, links, focus and the
- * active tab bar.
+ * Theme from the shadcn preset b1YnRGtWS (radix-nova, zinc base, blue theme,
+ * Inter, Tabler icons, medium radius, bold menu accent). Zinc does the work;
+ * primary blue is for the one main action per view, links, the active nav item
+ * and highlighted menu items. Status roles (warning, success, info, critical)
+ * are OpenBids additions. See DESIGN.md.
  */
 :root {
-  /* The page. White on public reading pages; the signed-in shell sets gray-50 below. */
-  --background: var(--color-white);
-  --foreground: var(--color-gray-800);
-  --card: var(--color-white);
-  --card-foreground: var(--color-gray-800);
-  --popover: var(--color-white);
-  --popover-foreground: var(--color-gray-800);
-  --primary: var(--color-blue-600);
-  --primary-hover: var(--color-blue-700);
-  --primary-foreground: var(--color-white);
-  --secondary: var(--color-gray-100);
-  --secondary-foreground: var(--color-gray-800);
-  --muted: var(--color-gray-100);
-  --muted-foreground: var(--color-gray-500);
-  --accent: var(--color-gray-100);
-  --accent-foreground: var(--color-gray-800);
-  --destructive: var(--color-red-600);
+  /* The page. White on public reading pages; the signed-in shell sets a zinc wash below. */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.488 0.243 264.376);
+  --primary-hover: oklch(0.424 0.199 265.638);
+  --primary-foreground: oklch(0.97 0.014 254.604);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.488 0.243 264.376);
+  --accent-foreground: oklch(0.97 0.014 254.604);
+  --destructive: oklch(0.577 0.245 27.325);
   --critical-background: #fef2f2;
   --critical-foreground: #b91c1c;
   /* Status roles. Text colours meet 4.5:1 on background and on their subtle fill. */
@@ -90,49 +90,51 @@
   --success-subtle: oklch(0.97 0.03 160);
   --info: oklch(0.52 0.09 200);
   --info-subtle: oklch(0.97 0.022 205);
-  --border: var(--color-gray-200);
-  --input: var(--color-gray-200);
-  --ring: var(--color-blue-600);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.705 0.015 286.067);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
   /* 8px on controls; cards, tables and dialogs use rounded-xl (12px, set in @theme). */
-  --radius: 0.5rem;
-  --sidebar: var(--color-white);
-  --sidebar-foreground: var(--color-gray-800);
-  --sidebar-primary: var(--color-blue-600);
-  --sidebar-primary-foreground: var(--color-white);
-  --sidebar-accent: var(--color-gray-100);
-  --sidebar-accent-foreground: var(--color-gray-800);
-  --sidebar-border: var(--color-gray-200);
-  --sidebar-ring: var(--ring);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.141 0.005 285.823);
+  --sidebar-primary: oklch(0.546 0.245 262.881);
+  --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
+  --sidebar-accent: oklch(0.967 0.001 286.375);
+  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
+  --sidebar-border: oklch(0.92 0.004 286.32);
+  --sidebar-ring: oklch(0.705 0.015 286.067);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
 }
 
 /* Inside the signed-in shell the page is a light gray wash with white cards on it. */
 :root[data-shell="app"]:not(.dark) {
-  --background: var(--color-gray-50);
+  --background: oklch(0.985 0 0);
 }
 
-/* Dark theme on Preline's dark defaults. */
+/* Dark theme from the same preset. */
 .dark {
-  --background: var(--color-neutral-900);
-  --foreground: var(--color-neutral-200);
-  --card: var(--color-neutral-800);
-  --card-foreground: var(--color-neutral-200);
-  --popover: var(--color-neutral-800);
-  --popover-foreground: var(--color-neutral-200);
-  --primary: var(--color-blue-600);
-  --primary-hover: var(--color-blue-700);
-  --primary-foreground: var(--color-white);
-  --secondary: var(--color-neutral-700);
-  --secondary-foreground: var(--color-neutral-200);
-  --muted: var(--color-neutral-700);
-  --muted-foreground: var(--color-neutral-400);
-  --accent: var(--color-neutral-700);
-  --accent-foreground: var(--color-neutral-200);
-  --destructive: var(--color-red-500);
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.21 0.006 285.885);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.424 0.199 265.638);
+  --primary-hover: oklch(0.379 0.146 265.522);
+  --primary-foreground: oklch(0.97 0.014 254.604);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.424 0.199 265.638);
+  --accent-foreground: oklch(0.97 0.014 254.604);
+  --destructive: oklch(0.704 0.191 22.216);
   --critical-background: #450a0a;
   --critical-foreground: #fca5a5;
   --warning: oklch(0.82 0.13 80);
@@ -141,28 +143,29 @@
   --success-subtle: oklch(0.29 0.05 160);
   --info: oklch(0.8 0.09 205);
   --info-subtle: oklch(0.3 0.04 210);
-  --border: var(--color-neutral-700);
-  --input: var(--color-neutral-700);
-  --ring: var(--color-blue-500);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.552 0.016 285.938);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
-  --sidebar: var(--color-neutral-800);
-  --sidebar-foreground: var(--color-neutral-200);
-  --sidebar-primary: var(--color-blue-600);
-  --sidebar-primary-foreground: var(--color-white);
-  --sidebar-accent: var(--color-neutral-700);
-  --sidebar-accent-foreground: var(--color-neutral-200);
-  --sidebar-border: var(--color-neutral-700);
-  --sidebar-ring: var(--ring);
+  --sidebar: oklch(0.21 0.006 285.885);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.623 0.214 259.815);
+  --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
+  --sidebar-accent: oklch(0.274 0.006 286.033);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.552 0.016 285.938);
 }
 
 @layer base {
   /* Keep the scrollbar's space, so opening a dialog or a short page doesn't shift the layout. */
   html {
     scrollbar-gutter: stable;
+    @apply font-sans;
   }
   /* The quote editor's bottom bar (below lg): toasts rise above it. */
   html:has([data-bottom-bar]) {
@@ -252,13 +255,36 @@ body {
   overflow-x: clip;
 }
 
-/* Room for the phone tab bar (shell-tab-bar.tsx). It hides on screens with
-   their own bottom action bar, so the room goes too. Floating bars add it to
-   their bottom offset. */
+/* Room for the floating phone tab bar (shell-tab-bar.tsx): its height, its
+   gap from the bottom edge (or the home indicator) and a gap above it. It
+   hides on screens with their own bottom action bar, so the room goes too.
+   Other floating bars sit at this height, just above the tab bar. */
 @media (width < 48rem) {
   html:has([data-tab-bar]):not(:has([data-bottom-bar])) {
-    --tab-bar: calc(3.5rem + env(safe-area-inset-bottom));
+    --tab-bar: calc(3.5rem + max(0.75rem, env(safe-area-inset-bottom)) + 0.75rem);
   }
+}
+
+/* The floating tab bar slides out of the way while a text field has focus,
+   so it never covers the keyboard or the field being typed in. */
+html:has(
+    :is(
+        input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="range"], [type="file"], [type="color"]),
+        textarea,
+        [contenteditable="true"]
+      ):focus
+  )
+  [data-tab-bar] {
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 calc(100% + 2rem);
+}
+
+/* iOS opens the keyboard over the page, so drawers move up and shrink to fit
+   above it (keyboard-inset.tsx). Unlayered, to win over each drawer's own height. */
+html[data-keyboard] [data-vaul-drawer][data-vaul-drawer-direction="bottom"] {
+  bottom: var(--keyboard-inset, 0px);
+  max-height: calc(100dvh - var(--keyboard-height, 0px) - 1rem);
 }
 
 /* Phone sheets and drawers: reduced motion swaps the slide for an instant change. */

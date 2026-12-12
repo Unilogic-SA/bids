@@ -1,6 +1,7 @@
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { PublicFooter } from "@/components/public-footer"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
+import { renderTime } from "@/lib/render-time"
 import { PROVINCE_COLLECTIONS, buyerPath, collectionPath } from "@/lib/tenders/directory"
 import { buyerForTender } from "@/lib/tenders/buyer-query"
 import { buildTenderAbout } from "@/lib/tenders/tender-about"
@@ -50,10 +51,11 @@ import { formatClosingUrgency, normalizeTenderTitle } from "@/lib/tenders/presen
 import { formatTenderLocation } from "@/lib/tenders/location"
 import { isElapsedTenderTimestamp } from "@/lib/tenders/calendar"
 
-// Each block of a tender page is a white card with a header bar, as in Preline.
+// Each block of a tender page matches the shadcn Card: a hairline ring, the
+// title on top and no divider, so spacing rather than borders separates parts.
 const DETAIL_CARD =
-  "flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border bg-card pb-4 shadow-2xs *:px-4 md:pb-5 md:*:px-5"
-const DETAIL_CARD_HEADER = "border-b py-3 text-base font-semibold"
+  "flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl bg-card py-4 text-card-foreground ring-1 ring-foreground/10 *:px-4"
+const DETAIL_CARD_HEADER = "font-heading text-base font-medium leading-snug"
 
 // Cached and refreshed in the background every 15 minutes (ISR), instead of
 // rendering on every request. Pages are generated on first request, not at build.
@@ -182,7 +184,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
-      <header className="border-b bg-card">
+      <header className="border-b">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:py-6 md:px-6">
           <SeoBreadcrumbs
             listingRoot
@@ -216,7 +218,14 @@ export default async function TenderPage({ params }: TenderPageProps) {
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex min-w-0 max-w-4xl flex-col gap-2">
               <TenderReference tender={tender} />
-              <h1 className="break-words text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
+              {/* Some notices put the whole brief in the title. Long ones are cut to a few
+                  lines here; About this tender below carries the full text. */}
+              <h1
+                className={cn(
+                  "break-words font-semibold leading-snug tracking-tight",
+                  description.length > 160 ? "line-clamp-4 text-lg sm:text-xl" : "text-xl sm:text-2xl",
+                )}
+              >
                 {description}
               </h1>
               {buyer ? (
@@ -309,10 +318,11 @@ export default async function TenderPage({ params }: TenderPageProps) {
           aria-label="Related open tenders"
           className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 pb-6 md:px-6"
         >
-          <h2 className="text-base font-semibold">More from {buyerEntry?.name ?? tender.buyer_name}</h2>
+          <h2 className="font-heading text-base font-medium">More from {buyerEntry?.name ?? tender.buyer_name}</h2>
           <TenderResultList>
           {related.map((item) => (
             <TenderListItem
+              renderedAt={renderTime()}
               headingLevel="h3"
               key={item.ocid}
               detailUrl={item.detail_path || buildTenderPath(item.ocid)}
@@ -570,7 +580,7 @@ function TenderBriefing({ tender }: { tender: TenderDetail }) {
       <Alert>
         <IconAlertTriangle />
         <AlertTitle>
-          <h2 className="text-base font-semibold">
+          <h2 className="font-heading text-base font-medium">
             {ended ? "Compulsory briefing — ended" : "Compulsory briefing"}
           </h2>
         </AlertTitle>
@@ -582,7 +592,7 @@ function TenderBriefing({ tender }: { tender: TenderDetail }) {
   return (
     <section className={DETAIL_CARD}>
       <div className={cn(DETAIL_CARD_HEADER, "flex flex-wrap items-center gap-2")}>
-        <h2 className="text-base font-semibold">{ended ? "Briefing — ended" : "Briefing"}</h2>
+        <h2 className="font-heading text-base font-medium">{ended ? "Briefing — ended" : "Briefing"}</h2>
         {tender.compulsory_briefing === false ? (
           <Badge variant="outline">Non-compulsory</Badge>
         ) : null}

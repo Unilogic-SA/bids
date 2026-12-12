@@ -45,7 +45,7 @@ type PageTrailProps = {
 export function PageTrail({ items, listingRoot, beforeLeave, actions, className }: PageTrailProps) {
   const parent = items.length > 1 ? items[items.length - 2] : null
   return (
-    <div className={cn("flex min-h-8 min-w-0 items-center gap-2", className)}>
+    <div className={cn("flex min-h-8 min-w-0 flex-wrap items-center gap-x-2 gap-y-3", className)}>
       {parent ? (
         <div className="flex min-w-0 sm:hidden">
           <Suspense fallback={<BackControl target={{ href: parent.path, label: parent.name }} history={false} />}>

@@ -133,13 +133,13 @@ export function AccountWorkspaceDialog({
           {mobile ? (
             <header className="flex h-14 shrink-0 items-center gap-1 border-b bg-card px-2 pt-[env(safe-area-inset-top)]">
               {listScreen ? (
-                <DialogTitle className="flex-1 px-2 text-base font-semibold">Settings</DialogTitle>
+                <DialogTitle className="flex-1 px-2 font-heading text-base font-medium">Settings</DialogTitle>
               ) : (
                 <>
                   <Button variant="ghost" size="icon" className="shrink-0" aria-label="All settings" onClick={() => setShowList(true)}>
                     <IconChevronLeft className="size-5" />
                   </Button>
-                  <DialogTitle className="flex-1 truncate text-base font-semibold">{NAMES[current]}</DialogTitle>
+                  <DialogTitle className="flex-1 truncate font-heading text-base font-medium">{NAMES[current]}</DialogTitle>
                 </>
               )}
               <DialogClose asChild>
@@ -249,7 +249,7 @@ function NavGroup({
         {caption ? <span className="sr-only">{caption}: </span> : null}
         {label}
       </p>
-      <ul className={cn(mobile ? "divide-y overflow-hidden rounded-xl border bg-card shadow-2xs" : "space-y-0.5")}>
+      <ul className={cn(mobile ? "divide-y overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10" : "space-y-0.5")}>
         {items.map((item) => {
           const selected = item.id === active
           return (

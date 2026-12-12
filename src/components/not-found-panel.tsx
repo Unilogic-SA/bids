@@ -1,7 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { IconChevronRight } from "@tabler/icons-react";
+
 import { PageHeader, PAGE_CONTAINER } from "@/components/page-header";
+import { PublicFooter } from "@/components/public-footer";
 import { TenderSearchInput } from "@/components/tender-search-input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -43,20 +46,23 @@ export function NotFoundPanel({
         </form>
         <nav aria-label="Popular pages" className="flex flex-col gap-2">
           <h2 className="text-sm font-medium">Popular pages</h2>
-          <ul className="flex max-w-3xl flex-col divide-y border-y text-sm">
+          {/* Same width as the search above, as rows in one card with a chevron, so they read as destinations. */}
+          <ul className="flex max-w-md flex-col divide-y overflow-hidden rounded-xl bg-card text-sm ring-1 ring-foreground/10">
             {TOP_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="-mx-2 block rounded-md px-2 py-2.5 text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/30"
+                  className="flex min-h-11 items-center justify-between gap-3 px-4 py-2.5 outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
                 >
                   {link.label}
+                  <IconChevronRight aria-hidden className="size-4 text-muted-foreground" />
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
       </main>
+      <PublicFooter />
     </>
   );
 }

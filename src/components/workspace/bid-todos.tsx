@@ -174,7 +174,6 @@ export function BidTodos({
           enterKeyHint="done"
           disabled={disabled || !ready || full}
           onChange={(event) => setDraft(event.target.value)}
-          onFocus={(event) => keepInView(event.currentTarget)}
           onKeyDown={(event) => {
             if (event.key !== "Enter" || event.nativeEvent.isComposing) return
             event.preventDefault()
@@ -203,28 +202,6 @@ export function BidTodos({
         </p>
       ) : null}
     </section>
-  )
-}
-
-/**
- * On phones the keyboard opens after focus and can cover the input at the
- * bottom of the drawer, so scroll it into view once the keyboard is up.
- */
-function keepInView(input: HTMLInputElement) {
-  if (!window.matchMedia("(max-width: 767px)").matches) return
-  const viewport = window.visualViewport
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  const scroll = () => input.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" })
-  window.setTimeout(scroll, 300)
-  if (!viewport) return
-  const onResize = () => {
-    if (document.activeElement === input) scroll()
-  }
-  viewport.addEventListener("resize", onResize)
-  input.addEventListener(
-    "blur",
-    () => viewport.removeEventListener("resize", onResize),
-    { once: true }
   )
 }
 

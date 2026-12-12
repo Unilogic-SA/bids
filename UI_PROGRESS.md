@@ -1,0 +1,175 @@
+# UI overhaul progress
+
+Read `UI_OVERHAUL.md` and this file first after any context reset.
+
+Shipped to `main` in #289–#292 (see below). Local app: `npm run dev` on http://localhost:3000 (see the
+spec for `.env.local`). Screenshots are taken with a headless Chrome script at
+390, 768 and 1440px; `design/before/report.json` and `design/after/report.json`
+hold status, final URL, horizontal overflow and console errors per shot.
+
+## Status by step
+
+| Step | State |
+| --- | --- |
+| 1. Audit | Public, signed-out and signed-in routes done (signed-in checked live). Admin routes **blocked**: they need the owner's password and authenticator code. |
+| 2. Foundation | Done. Preset `b1YnRGtWS` applied (radix-nova, zinc, blue, bold menu accent). Restored: phone-sheet dialogs, toast click-through, drawer hand-off, pagination spinners, toaster placement, self-hosted Inter, hydration-safe `useIsMobile`. |
+| 3. System | Done. `DESIGN.md` rewritten. Shared shell (`PageHeader`, `PAGE_CONTAINER`, app shell, auth shell) already existed and is kept. |
+| 4. Screens | Public journeys done: card surfaces unified to the Card ring style, section titles unified, long tender titles clamped, hardcoded greys tokenised. Signed-in screens checked live at three widths and fixed for tablet and phone (#290–#292). |
+| 5. Stress test | Done for public and signed-in pages (see the tables). Not run: anything that writes production data, and admin. |
+| 6. Independent review | See below. |
+
+## Routes (public and signed-out)
+
+All checked at 390, 768, 1440. Shots: `design/before/<name>-<width>.jpg`,
+`design/after/<name>-<width>.jpg`. No horizontal overflow at any width.
+
+| Route | Name | Result |
+| --- | --- | --- |
+| / | home | pass |
+| /tenders | tenders | pass |
+| /tenders/[ocid] | tender-detail | pass (long title clamped) |
+| /tenders/buyers | buyers | pass |
+| /tenders/buyer/[slug] | buyer | pass |
+| /tenders/province/[slug] | province | pass |
+| /tenders/industry/[slug] | industry | pass |
+| /services | services | pass |
+| /services/[slug] | service | pass |
+| /guides | guides | pass |
+| /guides/[slug] | guide | pass |
+| /about, /privacy, /terms | about, privacy, terms | pass |
+| /sign-in, /sign-up, /forgot-password | sign-in, sign-up, forgot-password | pass |
+| /account/update-password (signed out) | update-password | pass, redirects to sign-in |
+| /admin/login | admin-login | pass |
+| /workspace (signed out) | workspace-signed-out | pass, sign-in prompt with next step |
+| /invitations/[bad id] | invitation-bad | pass, explains and offers a way on |
+| /tenders/[missing] | tender-missing | pass visually; returns HTTP 200 (soft 404), logged below |
+| /unknown | not-found | pass, 404 with search and links |
+
+## Shipped and tested live (owner's instruction: "ship and test live")
+
+| PR | What | Deploy |
+| --- | --- | --- |
+| #289 | Preset, surfaces, auth screens, review fixes, buyers A–Z card, 404 card list and footer, input touch areas | success |
+| #290 | Tablet: sidebar starts collapsed below 1024px, trail actions wrap, quote dates stack | success |
+| #291 | Quotes list keeps Total in view on tablets; quote details padding on phones (bug since #256) | success |
+| #292 | Quote dates stack until each has room on phones | success |
+
+Each PR passed the required `Quality` check (lint, types, tests, build on Linux)
+before merging. One automated Codex review thread (input touch area) was fixed
+and resolved.
+
+## Signed-in routes (checked live on openbid.co.za, owner's account, look only)
+
+Shots: `design/after/signed-in/<name>-<width>.jpg`; before shots in
+`design/before/signed-in/`. Phone shots are 375px (the pane's mobile preset).
+No data was changed: pages were opened, dialogs opened and closed with Esc.
+
+| Route | 1440 | 768 | 375 |
+| --- | --- | --- | --- |
+| /workspace (bids) | pass | pass after #290 (table fits, toolbar no longer clipped) | pass |
+| /workspace/quotes | pass | pass after #291 (Total visible) | pass |
+| /workspace/quotes/[id] | pass | pass after #290 (dates no longer overlap the icon) | pass after #291/#292 (padding, dates inside the card, measured) |
+| /workspace/quotes/settings (settings dialog) | pass | pass | pass (full-screen sheet) |
+| /tenders/[ocid] signed in | pass | pass after #290 (trail no longer under the actions) | pass |
+
+Console (corrected 13 December 2026): an earlier version of this file said fresh
+loads had no errors. That was wrong. The first /workspace load after a deploy
+logged a refused stylesheet from the previous build, and Discover logged React
+error #418 whenever its cached copy was old enough for a countdown to have
+changed. Both causes are fixed in the follow-up round below.
+
+**Not checked:** /admin and its sub-routes (need the admin password and
+authenticator code, which only the owner can enter), a valid invitation link, and
+anything that writes data (marking a quote sent, PDF download, saving settings).
+
+## Open issues and logged logic changes (need the owner)
+
+- `/tenders/<missing id>` renders the not-found page with HTTP 200. Returning 404
+  is a routing change, not UI, so it is logged rather than changed.
+- 4 unit tests fail on Windows only (CRLF and path separators); untouched `main`
+  fails the same 4 here. CI on Linux is unaffected.
+- The dev-only PostHog notice is now a warning, not a console error, when no token
+  is set locally.
+- Deploy skew: a tab opened before a deploy requests old `/_next/static` files
+  that no longer exist (404, then "refused to execute" errors) until it reloads.
+  Fixing it is deployment work (keep old assets for a while, or reload on a
+  failed chunk), outside this UI pass.
+- Privacy page says the app is hosted on Vercel; it runs on Cloudflare. Legal
+  copy, left for the owner.
+
+## Update: second pass
+
+### Stress tests (`design/stress/results.json`, screenshots alongside)
+
+| Check | 390 | 768 | 1440 |
+| --- | --- | --- | --- |
+| Sign-in empty / invalid email | pass | pass | pass |
+| Sign-up empty | pass | pass | pass |
+| Forgot password empty | pass | pass | pass |
+| Service request empty / 300-char name + bad phone | pass (inline errors) | pass | pass |
+| Search: no results, 500 chars, special characters | pass | n/a | pass |
+| Page out of range, bogus params | pass | n/a | pass |
+| Phone menu opens and closes on Esc | pass | n/a | n/a |
+| Phone filter drawer | pass | n/a | n/a |
+| Phone tap targets | pass (search button has a 40px hit area; all buttons gain a 4px hit area on touch) | n/a | n/a |
+| Keyboard Tab focus ring on every stop (home) | n/a | n/a | pass |
+| Browser back / forward list → detail | n/a | n/a | pass (verified by hand in the browser pane; the headless check misfired) |
+| Refresh on detail | n/a | n/a | pass |
+| Slow network navigation shows a loading state | pass | n/a | n/a |
+| Dark mode | n/a | n/a | pass: the app stays light unless the person picks dark in Appearance settings |
+| Document row stays inside its card | pass | n/a | pass |
+| Double submit | pass by code: every auth and service submit button is disabled while pending |  |  |
+| Signed-in pages and navigation | pass (live, see above) | pass | pass |
+| Expired session, failed requests, actions that write data | not run: would need a forced sign-out or changes to production data |  |  |
+
+### Signed-in screens
+
+Checked live after shipping; see "Signed-in routes" above.
+
+### Independent review (fresh subagent, 23 findings)
+
+| # | Finding | Outcome |
+| --- | --- | --- |
+| 1 | Auth screens are three different designs | fixed: forgot-password and update-password use AuthShell and lose the site header; admin login shares AUTH_CONTROLS |
+| 2 | Native browser validation on auth forms vs inline errors elsewhere | open: needs the server actions to return per-field errors (logic change) |
+| 3 | Phone controls under 40px | fixed by a touch-only 4px hit area on every Button and a 40px area on the search button; visual sizes kept to the preset |
+| 4 | Two primaries on the service page | fixed: header jump button is outline |
+| 5 | Competing primaries (Clear filters beside Apply; workspace signed-out) | fixed Clear filters; workspace signed-out keeps Sign in as its one page action (header buttons are chrome) |
+| 6 | Document row spills out of the card | fixed and measured |
+| 7 | Listing pages hand-build headers with a bottom border | kept: the band is the listing pattern; folding it into PageHeader is a refactor with no visible gain |
+| 8 | Phone shows "← Parent" instead of the full trail | kept on purpose; DESIGN.md updated to say so |
+| 9 | Section heading sizes differ in articles | partly fixed (card and section titles unified); article prose headings left |
+| 10 | Buyers A–Z as 26 cards | fixed: one card with letter rows |
+| 11 | Error pages use three patterns; signed-out workspace had no h1 | h1 fixed; 404s share one panel; the invitation and workspace prompts keep Empty, which fits their purpose |
+| 12 | Footer missing on 404 / workspace / forgot-password; 404 links look like text | fixed: 404 pages have the footer and a card list of destinations; forgot-password is an auth screen; the workspace uses the app shell, which has no footer by design |
+| 13 | Missing tender/buyer/province returns HTTP 200; 404 tab title | 404 title fixed; status code is routing logic, logged for the owner |
+| 14 | Phone tender detail puts Documents last | kept: a "Go to Documents" button sits at the top on phones; reordering is a product decision for the owner |
+| 15 | "Sort By" casing, Apply shows a search icon | fixed |
+| 16 | Phone menu is a dropdown, not a Sheet | kept: signed-in phones use the tab bar; the public dropdown works (open, Esc, tap targets tested). A Sheet is a redesign for the owner to choose |
+| 17 | Buyer pages lack the collection layout | kept: buyer pages are a different data shape (one publisher); left for a later pass |
+| 18 | Province tiles drop their arrow on phones | kept on purpose: compact tiles hide the arrow below `sm` to fit two columns; the whole tile is the link |
+| 19 | Primary buttons in several heights | partly: auth forms unified at 40px |
+| 20 | Dark-mode band on tender header | fixed: header sits on the page background |
+| 21 | Single-document preview shows a picker | fixed: picker and list hidden for one document |
+| 22 | Count and "All times SAST" wrap on phone | fixed: the count only takes its own row when filter chips follow |
+| 23 | Privacy page says Vercel hosts the app | logged for the owner: legal copy |
+
+## Follow-up round: typing on phones and speed (13 December 2026)
+
+No features changed. What was found and fixed:
+
+- **The whole page was rebuilt shortly after every load.** The account's first
+  answer changed a React key around the app. An open drawer closed, typed text was
+  lost and the keyboard dropped. Now only a change of account starts afresh.
+- **Cached pages were rebuilt when a countdown had moved on** ("Closing in 5
+  hours"). Rows now hydrate with the server's time, then update.
+- **Drawers and the keyboard.** Vaul's input handling is off. `KeyboardInset`
+  places every phone sheet above the keyboard and scrolls the field into view. The
+  fields of a quote line scroll again instead of sliding under the buttons.
+- **First load.** Inter is split so most visitors download 56 KB of fonts, not
+  219 KB. PostHog and Supabase load as their own files. Unused Radix parts are gone.
+- **Return visits.** Hashed build files are cached for a year, and browsers always
+  check a cached page, so none can show a deploy whose styles are gone.
+
+Tested with simulated Android and iOS keyboards, faked account answers and a
+throttled phone profile in Chrome. **Not tested on a physical phone.**

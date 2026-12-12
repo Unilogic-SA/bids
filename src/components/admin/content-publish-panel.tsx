@@ -52,7 +52,7 @@ export function ContentPublishPanel({ configured, pending, publishes }: { config
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3" aria-labelledby="pending-heading">
-        <h3 id="pending-heading" className="text-base font-semibold">
+        <h3 id="pending-heading" className="font-heading text-base font-medium">
           Waiting to publish
         </h3>
         {pending.length === 0 ? (
@@ -121,7 +121,7 @@ export function ContentPublishPanel({ configured, pending, publishes }: { config
       </section>
 
       <section className="flex flex-col gap-3" aria-labelledby="history-heading">
-        <h3 id="history-heading" className="text-base font-semibold">
+        <h3 id="history-heading" className="font-heading text-base font-medium">
           Recent publishes
         </h3>
         {publishes.length === 0 ? (

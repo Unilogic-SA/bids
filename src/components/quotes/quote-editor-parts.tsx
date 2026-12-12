@@ -22,6 +22,7 @@ import { formatPercent, formatQuantity, formatRands, parseRandsToCents, priceLin
 import { parsePastedLines, priceToTarget } from "@/lib/quotes/tools"
 import { dateInSouthAfrica, formatQuoteDate } from "@/lib/quotes/presentation"
 import type { QuoteBidLink, QuoteClient, QuoteLine } from "@/lib/quotes/types"
+import { focusOnOpen } from "@/lib/focus"
 import { cn } from "@/lib/utils"
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
@@ -136,7 +137,7 @@ export function BidLink({
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-[min(24rem,calc(100vw-2rem))] space-y-2 p-2">
-          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your bids" aria-label="Search your bids" autoFocus />
+          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your bids" aria-label="Search your bids" ref={focusOnOpen} />
           <div className="max-h-64 overflow-y-auto" role="listbox" aria-label="Bids">
             {bids === null ? (
               <p className="flex items-center gap-2 px-2 py-3 text-xs text-muted-foreground"><Spinner /> Loading bids…</p>
@@ -223,7 +224,7 @@ export function PasteLines({ rules, room, open, onOpenChange, onAdd }: { rules: 
           <div className="max-h-56 overflow-auto rounded-md border">
             <table className="w-full text-xs">
               <caption className="sr-only">Lines that will be added</caption>
-              <thead className="sticky top-0 bg-muted text-gray-600 dark:text-neutral-300">
+              <thead className="sticky top-0 bg-muted text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-2 py-1.5 text-left font-normal">Item</th>
                   <th scope="col" className="px-2 py-1.5 text-right font-normal">Qty</th>
@@ -286,7 +287,7 @@ export function TargetTotal({ lines, rules, open, onOpenChange, onApply }: { lin
           </DialogHeader>
           <div className="grid gap-2">
             <Label htmlFor="target-total">Selling price the client will accept (ex VAT)</Label>
-            <Input id="target-total" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} placeholder="R 0,00" className="text-right tabular-nums" autoFocus />
+            <Input id="target-total" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} placeholder="R 0,00" className="text-right tabular-nums" ref={focusOnOpen} />
             <p className="text-xs text-muted-foreground" role="status">
               {!value.trim()
                 ? "Type an amount to see the markup it needs."
