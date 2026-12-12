@@ -251,3 +251,12 @@ body {
   /* Nothing on a page can push it sideways on a phone. */
   overflow-x: clip;
 }
+
+/* Room for the phone tab bar (shell-tab-bar.tsx). It hides on screens with
+   their own bottom action bar, so the room goes too. Floating bars add it to
+   their bottom offset. */
+@media (width < 48rem) {
+  html:has([data-tab-bar]):not(:has([data-bottom-bar])) {
+    --tab-bar: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+}

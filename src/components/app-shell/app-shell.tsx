@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 import { useTrackShownPage } from "@/components/navigation/navigation-history"
 import { ShellSidebar } from "./shell-sidebar"
 import { ShellTopbar } from "./shell-topbar"
+import { ShellTabBar } from "./shell-tab-bar"
 import { SettingsContext, isSettingsTab, type SettingsTab } from "./settings-context"
 import { SHELL_HINT_KEY } from "./shell-hint"
 import { rememberShell } from "./shell-memory"
@@ -112,12 +113,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             {app ? <ShellTopbar /> : <PublicAppHeader />}
             <div
               className={cn(
-                "flex min-w-0 flex-1 flex-col",
+                "flex min-w-0 flex-1 flex-col pb-[var(--tab-bar,0px)]",
                 "[html[data-shell=app]_&]:bg-background"
               )}
             >
               {children}
             </div>
+            {app ? <ShellTabBar /> : null}
           </div>
         </SidebarProvider>
       </TooltipProvider>
