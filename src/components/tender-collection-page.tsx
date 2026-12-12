@@ -239,13 +239,13 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
                   <li key={collectionPath(item)}>
                     <Link
                       href={collectionPath(item)}
-                      className="group flex items-center gap-2.5 rounded-md px-2 py-1.5 -mx-2 text-sm transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                      className="group flex items-center gap-2.5 rounded-md px-2 py-1.5 -mx-2 text-sm max-md:py-2.5 transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
                     >
                       <CollectionMark collection={item} size="sm" />
                       <span className="min-w-0 flex-1">{item.name} tenders</span>
                       <IconArrowRight
                         aria-hidden="true"
-                        className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                        className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100"
                       />
                     </Link>
                   </li>
