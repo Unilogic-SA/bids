@@ -230,15 +230,18 @@ function DocumentPreviewDialog({
         </DialogDescription>
       </DialogHeader>
 
-      <MobileDocumentSelector
-        documents={documents}
-        selectedDocumentId={selectedDocumentId}
-        setImageZoom={setImageZoom}
-        setSelectedDocumentId={setSelectedDocumentId}
-      />
+      {/* With one document there is nothing to pick, so the picker and list stay out of the way. */}
+      {documents.length > 1 ? (
+        <MobileDocumentSelector
+          documents={documents}
+          selectedDocumentId={selectedDocumentId}
+          setImageZoom={setImageZoom}
+          setSelectedDocumentId={setSelectedDocumentId}
+        />
+      ) : null}
 
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <aside className="hidden min-h-0 overflow-hidden border-r lg:block">
+      <div className={cn("grid min-h-0 flex-1", documents.length > 1 && "lg:grid-cols-[18rem_minmax(0,1fr)]")}>
+        <aside className={cn("hidden min-h-0 overflow-hidden border-r", documents.length > 1 && "lg:block")}>
           <div
             aria-label="Tender documents"
             className="flex h-full min-h-0 flex-col overflow-y-auto overscroll-contain"
