@@ -18,10 +18,15 @@ export function KeyboardInset() {
     const update = () => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
-        const covered = Math.max(
-          0,
-          Math.round(window.innerHeight - viewport.height - viewport.offsetTop)
+        // Pinch zoom also shrinks the visual viewport, so only count it while
+        // the page is at normal scale and a text field has focus.
+        const typing = document.activeElement?.matches(
+          "input, textarea, select, [contenteditable]:not([contenteditable=false])"
         )
+        const covered =
+          typing && viewport.scale < 1.01
+            ? Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))
+            : 0
         // Small gaps come from browser toolbars, not the keyboard.
         root.style.setProperty("--keyboard-inset", covered > 80 ? `${covered}px` : "0px")
       })
@@ -29,7 +34,9 @@ export function KeyboardInset() {
     update()
     viewport.addEventListener("resize", update)
     viewport.addEventListener("scroll", update)
+    document.addEventListener("focusout", update)
     return () => {
+      document.removeEventListener("focusout", update)
       cancelAnimationFrame(frame)
       viewport.removeEventListener("resize", update)
       viewport.removeEventListener("scroll", update)
