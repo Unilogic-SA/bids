@@ -12,6 +12,7 @@ import { AccountProvider } from "@/components/account/account-provider"
 import { EmailGateProvider, EmailGateRunner } from "@/components/account/email-gate"
 import { GoogleAnalytics } from "@/components/google-analytics"
 import { Toaster } from "@/components/ui/sonner"
+import { KeyboardInset } from "@/components/keyboard-inset"
 
 const inter = localFont({
   src: "./fonts/inter.woff2",
@@ -128,6 +129,7 @@ export default function RootLayout({
             </WorkspaceProvider>
           </EmailGateProvider>
         </AccountProvider>
+        <KeyboardInset />
         <Toaster />
       </body>
       <Script
