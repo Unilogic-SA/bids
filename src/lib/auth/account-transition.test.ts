@@ -3,7 +3,7 @@ import { test } from "node:test"
 import { AccountTransition } from "./account-transition"
 import type { AccountState, AccountWorkspace } from "./account-state"
 const a = { id: "one", name: "One", role: "owner" as const }, b = { id: "two", name: "Two", role: "member" as const }
-const account = (id = "A", workspace: AccountWorkspace = a): AccountState => ({ status: "signed-in", user: { id, email: `${id}@example.test` }, profile: { displayName: id }, workspace, workspaces: [a, b], invitationsEnabled: false })
+const account = (id = "A", workspace: AccountWorkspace = a): AccountState => ({ status: "signed-in", user: { id, email: `${id}@example.test` }, profile: { displayName: id, avatarUrl: null }, workspace, workspaces: [a, b], invitationsEnabled: false })
 test("late draft flush cannot resurrect old account after signout or another identity", async () => {
   for (const replacement of [{ status: "signed-out" } as AccountState, account("B")]) {
     const states: AccountState[] = []; let resolve!: (result: boolean) => void
