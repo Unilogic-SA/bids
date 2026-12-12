@@ -183,7 +183,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
-      <header className="border-b bg-card">
+      <header className="border-b">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:py-6 md:px-6">
           <SeoBreadcrumbs
             listingRoot
