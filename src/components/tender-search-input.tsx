@@ -29,7 +29,14 @@ export function TenderSearchInput({ id, defaultValue, label, inputRef, shortcut 
     />
     <InputGroupAddon align="inline-end">
       {shortcut ? <Kbd aria-label="Control or Command plus slash">⌘ /</Kbd> : null}
-      <InputGroupButton aria-label="Search tenders" size="icon-xs" type="submit" disabled={pending}>
+      <InputGroupButton
+        aria-label="Search tenders"
+        size="icon-xs"
+        type="submit"
+        disabled={pending}
+        // A 24px button with a 40px touch area, the same trick the sidebar uses.
+        className="relative after:absolute after:-inset-2"
+      >
         {pending ? <Spinner aria-label="Searching tenders" /> : <IconSearch data-icon="inline-start" />}
       </InputGroupButton>
     </InputGroupAddon>
