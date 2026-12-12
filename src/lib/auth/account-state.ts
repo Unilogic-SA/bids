@@ -3,7 +3,7 @@ export type AccountWorkspace = { id: string; name: string | null; role: "owner" 
 export type AccountSnapshot =
   | { status: "signed-out" }
   | { status: "unavailable"; message: string; user?: AccountIdentity }
-  | { status: "signed-in"; user: AccountIdentity; profile: { displayName: string | null }; workspace: AccountWorkspace; workspaces: AccountWorkspace[]; invitationsEnabled: boolean }
+  | { status: "signed-in"; user: AccountIdentity; profile: { displayName: string | null; avatarUrl: string | null }; workspace: AccountWorkspace; workspaces: AccountWorkspace[]; invitationsEnabled: boolean }
 export type AccountState = AccountSnapshot | { status: "loading" }
 
 export type CustomerActionState = {

@@ -3,7 +3,7 @@ import { test } from "node:test"
 import { accountNavigationRefresh, accountRouteKey, isSameAccountAuthEvent, resolveWorkspace, workspaceLabel, type AccountSnapshot, type AccountState } from "./account-state"
 import { createAccountSnapshotReader } from "./snapshot-reader"
 const flush = () => new Promise(resolve => setImmediate(resolve))
-const A: AccountSnapshot = { status: "signed-in", user: { id: "A", email: "a@example.test" }, profile: { displayName: "Alice" }, workspace: { id: "one", name: null, role: "owner" }, workspaces: [{ id: "one", name: null, role: "owner" }], invitationsEnabled: false }
+const A: AccountSnapshot = { status: "signed-in", user: { id: "A", email: "a@example.test" }, profile: { displayName: "Alice", avatarUrl: null }, workspace: { id: "one", name: null, role: "owner" }, workspaces: [{ id: "one", name: null, role: "owner" }], invitationsEnabled: false }
 
 test("workspace has a useful unnamed fallback", () => { assert.equal(workspaceLabel(null), "Your workspace"); assert.equal(workspaceLabel("Named workspace"), "Named workspace") })
 test("shared reads coalesce and late previous-user responses cannot resurrect identity", async () => {
