@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic"
 import { usePathname } from "next/navigation"
-import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -16,6 +16,7 @@ import { ShellTabBar } from "./shell-tab-bar"
 import { SettingsContext, isSettingsTab, type SettingsTab } from "./settings-context"
 import { SHELL_HINT_KEY } from "./shell-hint"
 import { rememberShell } from "./shell-memory"
+import { playTabTransition } from "./tab-transition"
 
 const AccountWorkspaceDialog = dynamic(
   () => import("@/components/account/account-workspace-dialog").then((module) => module.AccountWorkspaceDialog),
@@ -45,7 +46,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<{ tab: SettingsTab; opener: HTMLElement | null } | null>(null)
   const signedIn = account.status === "signed-in"
   const app = signedIn || (account.status === "loading" && hinted)
+  const content = useRef<HTMLDivElement>(null)
   useTrackShownPage()
+
+  // A tab bar tap fades the new section in once its route renders.
+  useEffect(() => playTabTransition(content.current), [pathname])
 
   useEffect(() => {
     const root = document.documentElement
@@ -112,6 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex min-w-0 flex-1 flex-col">
             {app ? <ShellTopbar /> : <PublicAppHeader />}
             <div
+              ref={content}
               className={cn(
                 "flex min-w-0 flex-1 flex-col pb-[var(--tab-bar,0px)]",
                 "[html[data-shell=app]_&]:bg-background"
