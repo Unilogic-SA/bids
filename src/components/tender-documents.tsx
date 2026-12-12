@@ -113,7 +113,7 @@ export function TenderDocuments({
       <Card className="gap-0">
         <CardHeader className="border-b">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-semibold">Documents</h2>
+            <h2 className="font-heading text-base font-medium">Documents</h2>
             <Badge variant="secondary">{documents.length}</Badge>
           </div>
           {documents.length > 0 ? (

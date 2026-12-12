@@ -674,9 +674,9 @@ function QuoteEditor({
             <QuotePreview data={customer} />
           ) : (
             <>
-              <section className="overflow-hidden rounded-xl border bg-card shadow-2xs" aria-labelledby="quote-details">
+              <section className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10" aria-labelledby="quote-details">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 md:px-5">
-                  <h2 id="quote-details" className="text-base font-semibold">Client and details</h2>
+                  <h2 id="quote-details" className="font-heading text-base font-medium">Client and details</h2>
                   <BidLink companyId={companyId} bid={bid} onChange={linkBid} />
                 </div>
                 <fieldset disabled={locked} className={cn("grid gap-4 p-4 md:grid-cols-2 md:p-5", READ_ONLY)}>
@@ -738,10 +738,10 @@ function QuoteEditor({
                 </fieldset>
               </section>
 
-              <section className="overflow-hidden rounded-xl border bg-card shadow-2xs" aria-labelledby="quote-lines">
+              <section className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10" aria-labelledby="quote-lines">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 md:px-5">
                   <div>
-                    <h2 id="quote-lines" className="text-base font-semibold">Lines</h2>
+                    <h2 id="quote-lines" className="font-heading text-base font-medium">Lines</h2>
                     <p className="text-sm text-muted-foreground">Fields with a lock are internal and never appear on the PDF.</p>
                   </div>
                   {locked ? null : (
@@ -767,8 +767,8 @@ function QuoteEditor({
         </div>
 
         <aside className="lg:sticky lg:top-20" aria-label="Quote summary">
-          <div className="space-y-4 rounded-xl border bg-card p-4 shadow-2xs md:p-5">
-            <h2 className="text-base font-semibold">{preview ? "What the client sees" : "Summary"}</h2>
+          <div className="space-y-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10 md:p-5">
+            <h2 className="font-heading text-base font-medium">{preview ? "What the client sees" : "Summary"}</h2>
             {preview ? null : (
               <dl className="space-y-2 text-sm">
                 <Row label="Cost" value={formatRands(totals.costCents)} muted />

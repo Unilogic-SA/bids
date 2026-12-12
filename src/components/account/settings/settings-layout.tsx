@@ -66,7 +66,7 @@ export function SettingsPanel({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="hidden shrink-0 border-b px-6 pt-5 pb-4 pr-12 md:block">
-        <h2 className="text-base font-semibold tracking-tight">{title}</h2>
+        <h2 className="font-heading text-base font-medium tracking-tight">{title}</h2>
         <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background px-4 py-5 md:px-6 md:py-6">
@@ -93,9 +93,9 @@ export function SettingsSection({
   labelledBy?: string
 }) {
   return (
-    <section aria-labelledby={labelledBy} className={cn("mt-4 space-y-4 rounded-xl border bg-card p-4 shadow-2xs first:mt-0 md:p-5", className)}>
+    <section aria-labelledby={labelledBy} className={cn("mt-4 space-y-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10 first:mt-0 md:p-5", className)}>
       <div className="space-y-1">
-        <h3 id={labelledBy} className="text-base font-semibold">
+        <h3 id={labelledBy} className="font-heading text-base font-medium">
           {title}
         </h3>
         {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}

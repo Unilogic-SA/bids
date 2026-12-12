@@ -126,7 +126,7 @@ export function AvatarCropDialog({
     <Dialog open={Boolean(file)} onOpenChange={(open) => !open && !saving && onCancel()}>
       <DialogContent className="sm:max-w-sm" onWheel={(event) => loaded && !saving && zoomTo(zoom - event.deltaY / 400)}>
         <DialogHeader>
-          <DialogTitle className="text-base font-semibold">Position your photo</DialogTitle>
+          <DialogTitle className="font-heading text-base font-medium">Position your photo</DialogTitle>
           <DialogDescription>Drag to centre your face in the circle, and zoom to fit.</DialogDescription>
         </DialogHeader>
         <div className="grid justify-items-center gap-4">

@@ -64,11 +64,11 @@ export default async function BuyersIndex() {
             key={letter}
             id={`letter-${letter === "#" ? "0" : letter}`}
             aria-labelledby={`heading-${letter === "#" ? "0" : letter}`}
-            className="flex scroll-mt-20 flex-col overflow-hidden rounded-xl border bg-card shadow-2xs"
+            className="flex scroll-mt-20 flex-col overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10"
           >
             <h2
               id={`heading-${letter === "#" ? "0" : letter}`}
-              className="border-b px-4 py-3 text-base font-semibold md:px-5"
+              className="px-4 pt-4 font-heading text-base font-medium"
             >
               {letter}
             </h2>

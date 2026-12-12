@@ -9,7 +9,7 @@ import { FieldDescription } from "@/components/ui/field"
 // width (the password eye and link buttons keep their own size).
 // On phones the card frame drops away and the form fills a plain page, like an app.
 const AUTH_CARD =
-  "w-full rounded-xl border bg-card p-6 text-card-foreground shadow-2xs max-sm:rounded-none max-sm:border-0 max-sm:p-0 max-sm:shadow-none md:p-8 [&_[data-slot=button][data-size=default]]:h-10 [&_[data-slot=button][data-size=default]]:w-full [&_[data-slot=input-group]]:h-10 [&_[data-slot=input]]:h-10"
+  "w-full rounded-xl bg-card p-6 text-card-foreground ring-1 ring-foreground/10 max-sm:rounded-none max-sm:p-0 max-sm:ring-0 md:p-8 [&_[data-slot=button][data-size=default]]:h-10 [&_[data-slot=button][data-size=default]]:w-full [&_[data-slot=input-group]]:h-10 [&_[data-slot=input]]:h-10"
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (

@@ -171,7 +171,7 @@ async function TenderResults({
           ))}
         </TenderResultList>
       ) : (
-          <div className="flex flex-col items-start gap-3 rounded-xl border bg-card px-4 py-6 shadow-2xs md:px-5">
+          <div className="flex flex-col items-start gap-3 rounded-xl bg-card px-4 py-6 ring-1 ring-foreground/10 md:px-5">
             <div className="flex flex-col gap-1">
               <h2 className="text-sm font-medium">No open tenders match these filters</h2>
               <p className="text-sm text-muted-foreground">
