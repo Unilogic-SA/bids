@@ -125,7 +125,7 @@ export function GoogleAnalytics() {
         <div
           role="region"
           aria-label="Optional Google analytics"
-          className="fixed inset-x-3 bottom-[calc(var(--tab-bar,0px)+0.75rem)] z-50 flex flex-col gap-3 rounded-lg bg-popover p-3 text-xs/relaxed text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-200 animate-in fade-in-0 slide-in-from-bottom-2 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-64"
+          className="fixed inset-x-3 bottom-[calc(var(--tab-bar,0px)+0.75rem)] z-50 flex flex-col gap-3 rounded-lg bg-popover p-3 text-xs/relaxed text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-200 animate-in fade-in-0 slide-in-from-bottom-2 sm:inset-x-auto sm:right-4 sm:bottom-[calc(var(--tab-bar,0px)+1rem)] sm:w-64"
         >
           <p className="text-muted-foreground">
             <span className="text-foreground">We use optional Google analytics cookies.</span>{" "}
