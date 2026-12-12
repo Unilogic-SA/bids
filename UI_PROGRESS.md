@@ -117,15 +117,12 @@ anything that writes data (marking a quote sent, PDF download, saving settings).
 | Dark mode | n/a | n/a | pass: the app stays light unless the person picks dark in Appearance settings |
 | Document row stays inside its card | pass | n/a | pass |
 | Double submit | pass by code: every auth and service submit button is disabled while pending |  |  |
-| Expired session, failed requests, signed-in flows | **blocked**: no signed-in session on localhost |  |  |
+| Signed-in pages and navigation | pass (live, see above) | pass | pass |
+| Expired session, failed requests, actions that write data | not run: would need a forced sign-out or changes to production data |  |  |
 
 ### Signed-in screens
 
-Captured from the live site (the owner's own account, look only, no data changed),
-as "before": `design/before/signed-in/`. They already use the shadcn sidebar shell
-and inherit this branch's shared fixes, but **after** screenshots need a signed-in
-localhost session: a Google sign-in returns to openbid.co.za, and the emailed-code
-sign-in on localhost was not used.
+Checked live after shipping; see "Signed-in routes" above.
 
 ### Independent review (fresh subagent, 23 findings)
 
