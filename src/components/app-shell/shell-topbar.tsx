@@ -14,6 +14,7 @@ import {
 } from "@tabler/icons-react";
 
 import { BrandLogo } from "@/components/brand-logo";
+import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -131,7 +132,16 @@ function TenderSearch() {
   const pathname = usePathname();
   const params = useSearchParams();
   const input = useRef<HTMLInputElement>(null);
+  // Phones show a search button; tapping it opens the field across the header.
+  // Kept per page, so moving to another page closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const expanded = openOn === pathname;
+  const setExpanded = (next: boolean) => setOpenOn(next ? pathname : null);
   const onDiscover = pathname === "/" || pathname === "/tenders";
+
+  useEffect(() => {
+    if (expanded) input.current?.focus();
+  }, [expanded]);
 
   useEffect(() => {
     const focus = (event: KeyboardEvent) => {
@@ -154,11 +164,32 @@ function TenderSearch() {
         orientation="vertical"
         className="hidden data-vertical:h-4 data-vertical:self-center md:block"
       />
+      <div className="min-w-0 flex-1 md:hidden" />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label="Search tenders"
+        aria-expanded={expanded}
+        className="rounded-full md:hidden"
+        onClick={() => setExpanded(true)}
+      >
+        <IconSearch aria-hidden="true" />
+      </Button>
       <Form
         action="/"
         role="search"
         aria-label="Search tenders"
-        className="min-w-0 flex-1 md:max-w-md"
+        onSubmit={() => setExpanded(false)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setExpanded(false);
+        }}
+        className={cn(
+          "min-w-0 flex-1 md:flex md:max-w-md",
+          expanded
+            ? "absolute inset-0 z-10 flex items-center gap-2 bg-card px-2"
+            : "hidden"
+        )}
       >
         <InputGroup className="bg-card dark:bg-input/30">
           <InputGroupAddon>
@@ -180,6 +211,14 @@ function TenderSearch() {
             <Kbd aria-label="Control or Command plus K">⌘ K</Kbd>
           </InputGroupAddon>
         </InputGroup>
+        <Button
+          type="button"
+          variant="ghost"
+          className="shrink-0 md:hidden"
+          onClick={() => setExpanded(false)}
+        >
+          Cancel
+        </Button>
       </Form>
     </>
   );
