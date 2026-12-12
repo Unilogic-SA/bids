@@ -78,7 +78,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // and emptying a field someone had begun to fill in.
   const scope = identity || account.status
   const [first, setFirst] = useState<string | null>(null)
-  if (first === null && account.status !== "loading") setFirst(scope)
+  // A request that failed ("unavailable") says nothing about who this is, so it is
+  // not an answer: the retry that succeeds is.
+  if (first === null && account.status !== "loading" && account.status !== "unavailable") setFirst(scope)
   return (
     <ScopedWorkspaceProvider
       key={first === null || first === scope ? "first" : scope}

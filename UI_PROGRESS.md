@@ -173,3 +173,17 @@ No features changed. What was found and fixed:
 
 Tested with simulated Android and iOS keyboards, faked account answers and a
 throttled phone profile in Chrome. **Not tested on a physical phone.**
+
+Measured on openbid.co.za before and after #295 (headless Chrome; phone profile
+with a 4x slower CPU and 1.6 Mbps, median of 3 loads):
+
+| Page | Main content shown (LCP) | Downloaded |
+| --- | --- | --- |
+| Discover, phone | 6.1 s to 1.2 s | 1000 KB to 798 KB |
+| Tender, phone | 6.1 s to 1.2 s | 1027 KB to 876 KB |
+| Sign in, phone | 1.3 s to 1.1 s | 1038 KB to 836 KB |
+| Discover, desktop | 0.48 s to 0.36 s | 1038 KB to 877 KB |
+| Tender, desktop | 1.2 s to 0.36 s | 1130 KB to 979 KB |
+
+A follow-up fixed one more case: when the first account request failed and a retry
+worked, the page still started over.
