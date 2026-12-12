@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import type { ReactNode } from "react"
+import { useSyncExternalStore, type ReactNode } from "react"
 import { IconBuildingFactory2, IconMapPin } from "@tabler/icons-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -12,6 +12,23 @@ import { SAST_TIME_ZONE } from "@/lib/sast-date"
 import { cn } from "@/lib/utils"
 
 const NEW_BADGE_WINDOW_MS = 48 * 60 * 60 * 1_000
+
+const noSubscription = () => () => {}
+const LOADED_AT = Date.now()
+
+/**
+ * The time to count down from. Pages are cached, so the HTML can be hours old by
+ * the time a browser gets it. The first render repeats the server's time, or React
+ * finds "Closing in 5 hours" where it expects 4 and draws the whole page again.
+ * The real time follows straight after.
+ */
+function useRenderTime(renderedAt: number) {
+  return useSyncExternalStore(
+    noSubscription,
+    () => Math.max(renderedAt, LOADED_AT),
+    () => renderedAt
+  )
+}
 
 const closingDateFormatter = new Intl.DateTimeFormat("en-ZA", {
   weekday: "short",
@@ -56,6 +73,8 @@ type TenderListItemProps = {
   closingDate?: string | null
   isNew?: boolean | null
   publishedAt?: string | null
+  /** When the server rendered this row (Date.now()). */
+  renderedAt: number
   detailUrl: string
   resultId?: string
   analytics?: {
@@ -77,10 +96,12 @@ export function TenderListItem({
   closingDate,
   isNew,
   publishedAt,
+  renderedAt,
   detailUrl,
   resultId,
   analytics,
 }: TenderListItemProps) {
+  const now = useRenderTime(renderedAt)
   const Heading = headingLevel
   const displayTenderNumber = cleanText(tenderNumber)
   const displayTitle =
@@ -89,10 +110,10 @@ export function TenderListItem({
   const displayBuyer = cleanText(buyer) || "Buyer not supplied"
   const displayProvince = cleanText(province)
   const displayIndustry = cleanText(industry)
-  const closing = formatClosingUrgency(closingDate)
+  const closing = formatClosingUrgency(closingDate, now)
   const closingAt = parseTenderTimestamp(closingDate)
   const showDate = closingAt && (closing.tone === "urgent" || closing.tone === "soon")
-  const showNewBadge = Boolean(isNew && isRecentlyPublished(publishedAt))
+  const showNewBadge = Boolean(isNew && isRecentlyPublished(publishedAt, now))
 
   return (
     <Link
@@ -164,12 +185,12 @@ function cleanText(value?: string | null) {
   return text || null
 }
 
-function isRecentlyPublished(value?: string | null) {
+function isRecentlyPublished(value: string | null | undefined, now: number) {
   if (!value) return false
 
   const publishedAt = new Date(value)
   if (Number.isNaN(publishedAt.getTime())) return false
 
-  const ageMs = Date.now() - publishedAt.getTime()
+  const ageMs = now - publishedAt.getTime()
   return ageMs >= 0 && ageMs <= NEW_BADGE_WINDOW_MS
 }
