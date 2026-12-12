@@ -178,7 +178,7 @@ async function TenderResults({
                 Try another search, or clear the filters to see every open tender.
               </p>
             </div>
-            <Button asChild size="sm">
+            <Button asChild size="sm" variant="outline">
               <Link
                 data-umami-event="tender_filter_reset"
                 data-umami-event-surface="empty_results"

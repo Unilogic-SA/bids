@@ -3,7 +3,6 @@
 import { useActionState, useEffect } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { requestCustomerRecovery, updateRecoveryPassword } from "@/lib/auth/actions"
@@ -14,9 +13,9 @@ import { useAccount } from "./account-provider"
 
 export function ForgotPasswordForm({ next, configured, expired }: { next: string; configured: boolean; expired: boolean }) {
   const [state, action, pending] = useActionState(requestCustomerRecovery, initialCustomerActionState)
-  return <Card>
-    <CardHeader><CardTitle className="text-xl font-semibold tracking-tight"><h1>Reset your password</h1></CardTitle><CardDescription>We’ll email a link so you can choose a new password.</CardDescription></CardHeader>
-    <CardContent>
+  return <div className="flex flex-col gap-5">
+    <div className="flex flex-col items-center gap-1 text-center"><h1 className="text-xl font-semibold tracking-tight">Reset your password</h1><p className="text-sm text-balance text-muted-foreground">We’ll email a link so you can choose a new password.</p></div>
+    <div>
       <form action={action} aria-busy={pending}>
         <input type="hidden" name="next" value={next} />
         <FieldGroup>
@@ -29,20 +28,20 @@ export function ForgotPasswordForm({ next, configured, expired }: { next: string
           <ContinueBrowsing next={next} />
         </FieldGroup>
       </form>
-    </CardContent>
-  </Card>
+    </div>
+  </div>
 }
 
 export function UpdatePasswordForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState(updateRecoveryPassword, initialCustomerActionState)
   const { refreshAccount } = useAccount()
   useEffect(() => { if (state.status === "success") refreshAccount() }, [state.status, refreshAccount])
-  return <Card>
-    <CardHeader><CardTitle className="text-xl font-semibold tracking-tight"><h1>Choose a new password</h1></CardTitle><CardDescription>{PASSWORD_RULE}</CardDescription></CardHeader>
-    <CardContent><form action={action} aria-busy={pending}><FieldGroup>
+  return <div className="flex flex-col gap-5">
+    <div className="flex flex-col items-center gap-1 text-center"><h1 className="text-xl font-semibold tracking-tight">Choose a new password</h1><p className="text-sm text-balance text-muted-foreground">{PASSWORD_RULE}</p></div>
+    <div><form action={action} aria-busy={pending}><FieldGroup>
       <AuthNotice state={state} />
       {state.status !== "success" ? <><Field><FieldLabel htmlFor="new-password">New password</FieldLabel><PasswordControl id="new-password" autoComplete="new-password" minLength={8} disabled={pending} invalid={state.status === "error"} describedBy={state.message ? "auth-message" : undefined} /></Field><Button disabled={pending}>{pending ? "Updating password…" : "Update password"}</Button></> : null}
       <ContinueBrowsing next={next} />
-    </FieldGroup></form></CardContent>
-  </Card>
+    </FieldGroup></form></div>
+  </div>
 }

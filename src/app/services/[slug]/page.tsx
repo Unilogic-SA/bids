@@ -73,7 +73,8 @@ export default async function Page({ params }: Props) {
             <span className="font-semibold tabular-nums">{price}</span>
             <span className="text-muted-foreground"> · {service.turnaround}</span>
           </p>
-          <Button asChild className="w-full sm:w-auto sm:self-start">
+          {/* Jumps to the form below, whose submit is the page's one primary action. */}
+          <Button asChild variant="outline" className="w-full sm:w-auto sm:self-start">
             <a href="#request">Request this service</a>
           </Button>
         </div>

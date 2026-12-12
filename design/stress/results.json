@@ -183,7 +183,7 @@
     "id": "phone-tap-targets-home",
     "width": 390,
     "outcome": "FAIL",
-    "note": "under32px=[\"Search tenders\",\"SITA\"]"
+    "note": "under32px=[\"Search tenders\"]"
   },
   {
     "id": "keyboard-focus-visible-home",

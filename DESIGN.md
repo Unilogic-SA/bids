@@ -65,8 +65,9 @@ text stays in "About this tender".
   a Sheet. Footer link groups collapse into an accordion.
 - **Signed in:** the app shell. Desktop has a top bar with the account menu;
   phones get the floating tab bar at the bottom. Every screen below a section
-  shows a breadcrumb trail (`PageTrail`/`SeoBreadcrumbs`) instead of a lone back
-  button, so "back" is always in the same place.
+  shows its trail (`PageTrail`/`SeoBreadcrumbs`) above the title: the full
+  breadcrumb from `sm` up, and on phones a single "← Parent" link in that same
+  spot, so "back" is always in one place and never a floating button.
 - **Admin:** shadcn `Sidebar` with the inset layout.
 
 ## Buttons
@@ -79,6 +80,11 @@ text stays in "About this tender".
   toolbars, `icon`/`icon-sm` for icon-only buttons with an `aria-label`.
 - Tabler icons only, sized by the component (`size-4` in buttons, `size-3.5`
   in small text).
+- Touch: on coarse pointers every `Button` carries an invisible 4px hit area
+  around it (`pointer-coarse:after:-inset-1`), so 32px buttons tap like 40px
+  ones without making the desktop layout heavier.
+- Sign-in, sign-up, password reset and admin sign-in share `AuthShell` /
+  `AUTH_CONTROLS`: 40px inputs and full-width 40px buttons.
 
 ## Forms
 

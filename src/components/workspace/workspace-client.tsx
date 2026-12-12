@@ -525,7 +525,9 @@ export function WorkspaceClient() {
       <main className={cn(PAGE_CONTAINER, "py-8")}>
         <Empty className="items-start justify-start gap-3 px-0 text-left">
           <EmptyHeader className="max-w-xl items-start gap-2">
-            <EmptyTitle className="text-2xl font-semibold">Your bid workspace</EmptyTitle>
+            <EmptyTitle className="text-2xl font-semibold">
+              <h1>Your bid workspace</h1>
+            </EmptyTitle>
             <EmptyDescription className="text-sm leading-6">
               Sign in to save tenders, prepare responses and track your bids
               across devices.

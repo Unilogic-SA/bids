@@ -130,6 +130,9 @@ export function TenderDocuments({
               <ScrollArea
                 className={cn(
                   "[&_[data-slot=scroll-area-viewport]]:overscroll-contain",
+                  // Radix lays the viewport's inner div out as a table, which lets a long
+                  // file name push the row past the card. A block keeps it inside.
+                  "[&_[data-slot=scroll-area-viewport]>div]:block!",
                   documents.length > 3 && "h-80 sm:h-96"
                 )}
                 type="always"
