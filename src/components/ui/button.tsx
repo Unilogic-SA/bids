@@ -23,17 +23,18 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       // Preline's small scale: 36px with 14px text from 768px up, one step
-      // bigger (40px) on phones. sm is 32px, lg 40px. xs and icon-xs are only
+      // bigger (40px) on phones. sm is 32px (40px on phones, so every tap target
+      // reaches 40px), lg 40px. xs and icon-xs are only
       // for controls inside an input group.
       size: {
         default:
           "h-9 gap-2 px-3 max-md:h-10 has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5",
         xs: "h-6 gap-1 rounded-md px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        sm: "h-8 gap-1.5 px-2.5 max-md:h-9 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        sm: "h-8 gap-1.5 px-2.5 max-md:h-10 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         lg: "h-10 gap-2 px-4 max-md:h-11 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
         icon: "size-9 max-md:size-10",
         "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3.5",
-        "icon-sm": "size-8 max-md:size-9",
+        "icon-sm": "size-8 max-md:size-10",
         "icon-lg": "size-10 max-md:size-11",
       },
     },

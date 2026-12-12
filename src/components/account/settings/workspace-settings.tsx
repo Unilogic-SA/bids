@@ -197,7 +197,7 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
           description="You’ll lose access to this workspace’s bids and quotes. The owner can invite you again."
           labelledBy="settings-workspace-leave"
         >
-          <Button type="button" variant="destructive" className="w-fit" onClick={() => setLeaving(true)}>
+          <Button type="button" variant="outline" className="w-fit text-destructive hover:text-destructive" onClick={() => setLeaving(true)}>
             <IconDoorExit />
             Leave workspace
           </Button>

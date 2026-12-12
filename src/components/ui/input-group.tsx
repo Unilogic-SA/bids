@@ -66,14 +66,15 @@ function InputGroupAddon({
 }
 
 const inputGroupButtonVariants = cva(
-  "flex items-center gap-2 rounded-md text-sm shadow-none",
+  // The small in-field buttons keep their size but get a 40px tap area on phones.
+  "relative flex items-center gap-2 rounded-md text-sm shadow-none max-md:after:absolute max-md:after:content-['']",
   {
     variants: {
       size: {
         xs: "h-6 gap-1 rounded-md px-1.5 text-xs [&>svg:not([class*='size-'])]:size-3.5",
         sm: "h-7 gap-1 px-2",
-        "icon-xs": "size-6 p-0 has-[>svg]:p-0",
-        "icon-sm": "size-7 p-0 has-[>svg]:p-0",
+        "icon-xs": "size-6 p-0 has-[>svg]:p-0 max-md:after:-inset-2",
+        "icon-sm": "size-7 p-0 has-[>svg]:p-0 max-md:after:-inset-1.5",
       },
     },
     defaultVariants: {

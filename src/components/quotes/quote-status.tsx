@@ -8,7 +8,7 @@ type QuoteState = QuoteStatus | "expired"
 // submit" (info), accepted is done (success), declined and expired are lost
 // or past due (destructive).
 const STYLES: Record<QuoteState, { pill: string; dot: string }> = {
-  draft: { pill: "bg-muted text-muted-foreground", dot: "bg-muted-foreground" },
+  draft: { pill: "bg-muted text-gray-600 dark:text-neutral-300", dot: "bg-muted-foreground" },
   sent: { pill: "bg-info-subtle text-info", dot: "bg-info" },
   accepted: { pill: "bg-success-subtle text-success", dot: "bg-success" },
   declined: { pill: "bg-destructive/10 text-destructive", dot: "bg-destructive" },
