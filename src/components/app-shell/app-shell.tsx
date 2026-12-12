@@ -15,7 +15,7 @@ import { ShellTopbar } from "./shell-topbar"
 import { ShellTabBar } from "./shell-tab-bar"
 import { ShellGreeting } from "./shell-greeting"
 import { SettingsContext, isSettingsTab, type SettingsTab } from "./settings-context"
-import { SHELL_HINT_KEY } from "./shell-hint"
+import { COMPACT_SIDEBAR_QUERY, SHELL_HINT_KEY } from "./shell-hint"
 import { rememberShell } from "./shell-memory"
 import { playTabTransition } from "./tab-transition"
 
@@ -30,7 +30,9 @@ const noSubscription = () => () => {}
 // last confirmed session in this browser. The server never knows it, because
 // public pages are cached at the edge for everyone.
 const readHint = () => document.documentElement.dataset.shell === "app"
-const readSidebarOpen = () => !/(?:^|;\s*)sidebar_state=false/.test(document.cookie)
+const readSidebarOpen = () =>
+  !/(?:^|;\s*)sidebar_state=false/.test(document.cookie) &&
+  !window.matchMedia(COMPACT_SIDEBAR_QUERY).matches
 
 /**
  * Signed-in people get the workspace shell: a collapsible sidebar, a top bar

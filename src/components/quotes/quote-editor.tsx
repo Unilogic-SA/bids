@@ -710,12 +710,13 @@ function QuoteEditor({
                     <Label htmlFor="client-address">Client address</Label>
                     <Textarea id="client-address" rows={4} value={draft.client_address} maxLength={1000} onChange={(event) => change("client_address", event.target.value)} placeholder="One line per row" />
                   </div>
-                  <div className="grid content-start gap-4">
+                  <div className="@container grid content-start gap-4">
                     <div className="grid gap-1.5">
                       <Label htmlFor="quote-subject">Subject</Label>
                       <Textarea id="quote-subject" rows={2} value={draft.subject} maxLength={500} onChange={(event) => change("subject", event.target.value)} placeholder="REQUEST FOR QUOTATION – …" />
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    {/* Side by side only when each date field has room for its value and picker icon. */}
+                    <div className="grid gap-3 @[19rem]:grid-cols-2">
                       <div className="grid gap-1.5">
                         <Label htmlFor="issue-date">Date</Label>
                         <DateInput
