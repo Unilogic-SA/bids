@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useRef } from "react"
+import { useRef } from "react"
 import { useShellMemory } from "./shell-memory"
 import { toast } from "sonner"
 import {
@@ -81,16 +81,14 @@ const LEARN: NavItem[] = [
 export function ShellSidebar({ loading }: { loading: boolean }) {
   const pathname = usePathname()
   const { account } = useAccount()
-  const { isMobile, setOpenMobile } = useSidebar()
+  const { isMobile } = useSidebar()
   const memory = useShellMemory()
   const quotes = account.status === "signed-in" ? Boolean(account.workspace.quotesEnabled) : Boolean(memory?.quotes)
   // After a full page load the account reloads; the last shell in this browser stands in.
   const steady = loading && Boolean(memory)
 
-  // The mobile sheet covers the page, so it closes once the route changes.
-  useEffect(() => {
-    if (isMobile) setOpenMobile(false)
-  }, [pathname, isMobile, setOpenMobile])
+  // Phones navigate with the bottom tab bar; the workspace switcher lives in the account menu there.
+  if (isMobile) return null
 
   return (
     <Sidebar collapsible="icon" aria-label="Workspace navigation">
