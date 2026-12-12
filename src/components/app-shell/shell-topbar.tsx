@@ -256,6 +256,11 @@ function UserMenu({
         : null;
     if (next) toast.success(`Switched to ${workspaceLabel(next.name)}`);
   });
+  // The menu closes on select, so a failed switch is reported in a toast.
+  const switchError = workspaceSwitch.error;
+  useEffect(() => {
+    if (switchError) toast.error(switchError);
+  }, [switchError]);
   if (account.status !== "signed-in") return null;
   const name = account.profile.displayName?.trim() || account.user.email;
   const quotes = Boolean(account.workspace.quotesEnabled);
@@ -340,11 +345,6 @@ function UserMenu({
                 );
               })}
             </DropdownMenuGroup>
-            {workspaceSwitch.error ? (
-              <p role="alert" className="px-2.5 py-1.5 text-xs text-destructive">
-                {workspaceSwitch.error}
-              </p>
-            ) : null}
             <DropdownMenuSeparator />
           </div>
         ) : null}
