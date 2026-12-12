@@ -679,7 +679,7 @@ function QuoteEditor({
                   <h2 id="quote-details" className="font-heading text-base font-medium">Client and details</h2>
                   <BidLink companyId={companyId} bid={bid} onChange={linkBid} />
                 </div>
-                <fieldset disabled={locked} className={cn("grid gap-4 p-4 md:grid-cols-2 md:p-5", READ_ONLY)}>
+                <fieldset disabled={locked} className={cn(READ_ONLY, "grid gap-4 p-4 md:grid-cols-2 md:p-5")}>
                   <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-name">Client</Label>
                     <Input id="client-name" value={draft.client_name} maxLength={200} onChange={(event) => change("client_name", event.target.value)} placeholder="Organisation name" autoComplete="off" />

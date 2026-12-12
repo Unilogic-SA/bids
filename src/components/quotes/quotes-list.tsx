@@ -249,11 +249,12 @@ function QuotesTable({ data, onOpen }: { data: ListResponse; onOpen: (id: string
       <Table>
         <TableHeader className="hidden md:table-header-group">
           <TableRow>
-            <TableHead className="w-28">Quote</TableHead>
-            <TableHead className="min-w-56">Client and subject</TableHead>
-            <TableHead className="w-32">Status</TableHead>
-            <TableHead className="w-28">Date</TableHead>
-            <TableHead className="w-36">Valid until</TableHead>
+            <TableHead className="w-24">Quote</TableHead>
+            <TableHead className="min-w-40 lg:min-w-56">Client and subject</TableHead>
+            <TableHead className="w-28">Status</TableHead>
+            {/* The issue date waits for desktop width so tablets keep the total in view. */}
+            <TableHead className="hidden w-28 lg:table-cell">Date</TableHead>
+            <TableHead className="w-32">Valid until</TableHead>
             <TableHead className="w-36 text-right">Total</TableHead>
           </TableRow>
         </TableHeader>
@@ -290,7 +291,7 @@ function QuotesTable({ data, onOpen }: { data: ListResponse; onOpen: (id: string
                 <TableCell className="row-start-3 px-0 py-0 text-xs md:px-3 md:py-2.5">
                   <QuoteStatusBadge status={quote.status} expired={isExpired(quote)} />
                 </TableCell>
-                <TableCell className="hidden px-3 py-2.5 text-xs text-muted-foreground tabular-nums md:table-cell">
+                <TableCell className="hidden px-3 py-2.5 text-xs text-muted-foreground tabular-nums lg:table-cell">
                   {formatQuoteDate(quote.issue_date)}
                 </TableCell>
                 <TableCell className="row-start-3 self-center px-0 py-0 text-right text-xs tabular-nums md:px-3 md:py-2.5 md:text-left">
