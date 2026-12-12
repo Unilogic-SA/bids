@@ -716,7 +716,7 @@ function QuoteEditor({
                       <Textarea id="quote-subject" rows={2} value={draft.subject} maxLength={500} onChange={(event) => change("subject", event.target.value)} placeholder="REQUEST FOR QUOTATION – …" />
                     </div>
                     {/* Side by side only when each date field has room for its value and picker icon. */}
-                    <div className="grid gap-3 @[19rem]:grid-cols-2">
+                    <div className="grid gap-3 @[22rem]:grid-cols-2">
                       <div className="grid gap-1.5">
                         <Label htmlFor="issue-date">Date</Label>
                         <DateInput
