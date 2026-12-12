@@ -252,13 +252,29 @@ body {
   overflow-x: clip;
 }
 
-/* Room for the phone tab bar (shell-tab-bar.tsx). It hides on screens with
-   their own bottom action bar, so the room goes too. Floating bars add it to
-   their bottom offset. */
+/* Room for the floating phone tab bar (shell-tab-bar.tsx): its height, its
+   gap from the bottom edge (or the home indicator) and a gap above it. It
+   hides on screens with their own bottom action bar, so the room goes too.
+   Other floating bars sit at this height, just above the tab bar. */
 @media (width < 48rem) {
   html:has([data-tab-bar]):not(:has([data-bottom-bar])) {
-    --tab-bar: calc(3.5rem + env(safe-area-inset-bottom));
+    --tab-bar: calc(3.5rem + max(0.75rem, env(safe-area-inset-bottom)) + 0.75rem);
   }
+}
+
+/* The floating tab bar slides out of the way while a text field has focus,
+   so it never covers the keyboard or the field being typed in. */
+html:has(
+    :is(
+        input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="range"], [type="file"], [type="color"]),
+        textarea,
+        [contenteditable="true"]
+      ):focus
+  )
+  [data-tab-bar] {
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 calc(100% + 2rem);
 }
 
 /* Phone sheets and drawers: reduced motion swaps the slide for an instant change. */

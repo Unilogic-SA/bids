@@ -20,8 +20,10 @@ const TABS = [
 /**
  * The phone's main navigation for signed-in people: the same sections as the
  * sidebar, one tap away at the bottom of the screen like an app. It steps
- * aside on screens with their own bottom action bar (`data-bottom-bar`), and
- * `--tab-bar` in globals.css keeps page content and floating bars clear of it.
+ * aside on screens with their own bottom action bar (`data-bottom-bar`) and
+ * while a text field has focus, so it never sits on the keyboard. It floats
+ * as a rounded bar above the home indicator; `--tab-bar` in globals.css keeps
+ * page content and other floating bars clear of it.
  */
 export function ShellTabBar() {
   const pathname = usePathname()
@@ -35,19 +37,19 @@ export function ShellTabBar() {
     <nav
       data-tab-bar
       aria-label="Main sections"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden [html:has([data-bottom-bar])_&]:hidden print:hidden"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-full border border-border/70 bg-card/90 px-1.5 shadow-lg shadow-gray-900/10 backdrop-blur-md transition-[translate,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none md:hidden [html:has([data-bottom-bar])_&]:hidden print:hidden"
     >
-      <ul className="relative mx-auto flex h-14 max-w-lg items-stretch">
+      <ul className="relative flex h-14 items-stretch">
         {/* One highlight that slides to the current tab, so moving between sections reads as one motion. */}
         <li
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute inset-y-0 left-0 flex justify-center pt-1.5 transition-[translate,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+            "pointer-events-none absolute inset-y-1.5 left-0 flex transition-[translate,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
             active < 0 && "opacity-0"
           )}
           style={{ width: `${100 / tabs.length}%`, translate: `${Math.max(active, 0) * 100}% 0` }}
         >
-          <span className="h-7 w-14 rounded-full bg-primary/10" />
+          <span className="flex-1 rounded-full bg-primary/10" />
         </li>
         {tabs.map((tab, index) => {
           const current = index === active
@@ -60,7 +62,7 @@ export function ShellTabBar() {
                   if (!current) requestTabTransition()
                 }}
                 className={cn(
-                  "flex flex-1 flex-col items-center justify-center gap-1 text-[11px] leading-none font-medium text-muted-foreground transition-colors duration-200 select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&>svg]:transition-transform [&>svg]:duration-150 active:[&>svg]:scale-90",
+                  "flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] leading-none font-medium text-muted-foreground transition-colors duration-200 select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&>svg]:transition-transform [&>svg]:duration-150 active:[&>svg]:scale-90",
                   current && "text-primary"
                 )}
               >
