@@ -118,6 +118,13 @@ export async function updateProfilePhoto(
       await bucket.remove([path]).catch(() => null);
       return failed;
     }
+    // Removing the photo in another tab deletes recent files too. If that ran
+    // between the upload and the profile update, don't point at a missing file.
+    const stored = await bucket.exists(path).catch(() => null);
+    if (stored?.data === false) {
+      await supabase.from("profiles").update({ avatar_path: null }).eq("user_id", user.id).eq("avatar_path", path);
+      return { ok: false, message: "Your photo was removed while it saved. Upload it again." };
+    }
     await clearOtherPhotos(supabase, user.id, path);
     return { ok: true, message: "Photo saved", avatarUrl: avatarUrl(path) };
   } catch {
@@ -139,7 +146,7 @@ export async function removeProfilePhoto(expectedUserId: string): Promise<PhotoR
       .select("user_id")
       .single();
     if (error || !data) return failed;
-    await clearOtherPhotos(supabase, user.id, null);
+    await clearOtherPhotos(supabase, user.id, null, { includeRecent: true });
     return { ok: true, message: "Photo removed", avatarUrl: null };
   } catch {
     return failed;
@@ -154,12 +161,15 @@ export async function removeProfilePhoto(expectedUserId: string): Promise<PhotoR
  * Two photo changes can overlap (two tabs, a double click). So the profile is
  * read again just before deleting and the photo it points at now is kept, and
  * files from the last few minutes are left for a later change to tidy, in case
- * another request is still about to select one of them.
+ * another request is still about to select one of them. Removing a photo
+ * deletes those recent files too, because the person expects it gone; an
+ * upload still finishing in another tab then sees its file is gone and stops.
  */
 async function clearOtherPhotos(
   supabase: Awaited<ReturnType<typeof verifiedWorkspaceActor>>["supabase"],
   userId: string,
   keep: string | null,
+  { includeRecent = false }: { includeRecent?: boolean } = {},
 ) {
   try {
     const bucket = supabase.storage.from(AVATAR_BUCKET);
@@ -171,7 +181,7 @@ async function clearOtherPhotos(
     const stale = (data ?? [])
       .filter((file) => {
         const created = Date.parse(file.created_at ?? "");
-        return Number.isFinite(created) && created < cutoff;
+        return includeRecent || (Number.isFinite(created) && created < cutoff);
       })
       .map((file) => `${userId}/${file.name}`)
       .filter((path) => !inUse.has(path) && isOwnAvatarPath(userId, path));
