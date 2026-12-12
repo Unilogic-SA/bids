@@ -1,6 +1,7 @@
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { PublicFooter } from "@/components/public-footer"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
+import { renderTime } from "@/lib/render-time"
 import { PROVINCE_COLLECTIONS, buyerPath, collectionPath } from "@/lib/tenders/directory"
 import { buyerForTender } from "@/lib/tenders/buyer-query"
 import { buildTenderAbout } from "@/lib/tenders/tender-about"
@@ -321,6 +322,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
           <TenderResultList>
           {related.map((item) => (
             <TenderListItem
+              renderedAt={renderTime()}
               headingLevel="h3"
               key={item.ocid}
               detailUrl={item.detail_path || buildTenderPath(item.ocid)}

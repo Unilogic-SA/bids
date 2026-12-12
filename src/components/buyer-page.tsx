@@ -4,6 +4,7 @@ import { IconArrowRight, IconExternalLink } from "@tabler/icons-react"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { PublicFooter } from "@/components/public-footer"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
+import { renderTime } from "@/lib/render-time"
 import {
   Pagination,
   PaginationContent,
@@ -115,6 +116,7 @@ export async function BuyerPage(props: BuyerPageProps) {
           <TenderResultList label={`Open ${buyer.name} tenders`}>
             {listing.items.map((tender, index) => (
               <TenderListItem
+                renderedAt={renderTime()}
                 key={tender.ocid}
                 detailUrl={tender.detail_path || buildTenderPath(tender.ocid)}
                 title={tender.bid_description || tender.title_snippet || tender.title}
@@ -163,6 +165,7 @@ export async function BuyerPage(props: BuyerPageProps) {
             <TenderResultList>
               {recentlyClosed.map((tender) => (
                 <TenderListItem
+                  renderedAt={renderTime()}
                   headingLevel="h3"
                   key={tender.ocid}
                   detailUrl={tender.detail_path || buildTenderPath(tender.ocid)}

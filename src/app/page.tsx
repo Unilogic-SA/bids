@@ -8,6 +8,7 @@ import { redirect } from "next/navigation"
 import { ListingFilterIsland, MobileListingControls } from "@/components/listing-filter-island"
 import { ListingResultCount } from "@/components/listing-result-count"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
+import { renderTime } from "@/lib/render-time"
 import { Button } from "@/components/ui/button"
 import {
   Pagination,
@@ -145,6 +146,7 @@ async function TenderResults({
         <TenderResultList label="Tender results">
           {listing.items.map((tender, index) => (
             <TenderListItem
+              renderedAt={renderTime()}
               key={tender.ocid}
               analytics={{
                 activeFilterCount,

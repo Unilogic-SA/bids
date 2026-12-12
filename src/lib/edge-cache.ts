@@ -101,6 +101,22 @@ export function signedOutSessionResponse(request: Request): Response | null {
   })
 }
 
+/**
+ * Next.js labels cached pages `s-maxage=31536000, stale-while-revalidate=2592000`.
+ * That is meant for a shared cache that is emptied on deploy, but browsers follow
+ * stale-while-revalidate too: for up to 30 days they could show a page, or the
+ * data of a prefetched link, from an earlier deploy whose styles and scripts are
+ * gone. Pages and their data are therefore always checked before reuse.
+ */
+export function withBrowserCacheControl(response: Response): Response {
+  const contentType = response.headers.get("content-type") ?? ""
+  if (!contentType.includes("text/html") && !contentType.includes("text/x-component")) return response
+  if (!response.headers.get("cache-control")?.includes("s-maxage")) return response
+  const checked = new Response(response.body, response)
+  checked.headers.set("Cache-Control", "public, max-age=0, must-revalidate")
+  return checked
+}
+
 export function isShareableResponse(response: Response) {
   const contentType = response.headers.get("content-type") ?? ""
   return response.status === 200 && !response.headers.has("set-cookie") && contentType.includes("text/html")

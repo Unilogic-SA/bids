@@ -7,7 +7,6 @@ import type { AccountState, AccountSnapshot } from "@/lib/auth/account-state"
 import { accountNavigationRefresh, accountRouteKey, isSameAccountAuthEvent } from "@/lib/auth/account-state"
 import { AccountTransition } from "@/lib/auth/account-transition"
 import { createAccountSnapshotReader } from "@/lib/auth/snapshot-reader"
-import { createBrowserAuthClient } from "@/lib/supabase/client"
 
 const AccountContext = createContext<{ account: AccountState; refreshAccount: (options?: { foreground?: boolean }) => void; registerWorkspaceGuard: (guard: () => Promise<boolean>) => () => void }>({ account: { status: "loading" }, refreshAccount: () => {}, registerWorkspaceGuard: () => () => {} })
 export function useAccount() { return useContext(AccountContext) }
@@ -40,7 +39,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       confirmed = state
       identityRef.current = state.status === "signed-in" ? state.user.id : null
       // Identify once per confirmed sign-in; reset only on leaving an identified session.
-      if (posthog.loaded) {
+      if (posthog.active) {
         if (state.status === "signed-in" && identifiedUserId !== state.user.id) {
           if (identifiedUserId) posthog.reset()
           posthog.identify(state.user.id, { email: state.user.email, ...(state.profile.displayName ? { name: state.profile.displayName } : {}) })
@@ -65,16 +64,22 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     const refresh = (foreground = false) => reader.refresh({ background: !foreground })
     refreshRef.current = refresh
     navigateRef.current = background => reader.refresh({ background })
-    const client = createBrowserAuthClient()
-    // Queue work outside Supabase's synchronous callback/lock.
-    const subscription = client?.auth.onAuthStateChange((event, session) => {
-      if (event === "INITIAL_SESSION") return
-      // Supabase emits SIGNED_IN on refocus too. Only a new identity or
-      // explicit sign-out should tear down private drafts and the app shell.
-      const background = isSameAccountAuthEvent(event, session?.user.id, confirmed)
-      if (!background) reader.refresh()
-      else queueMicrotask(() => { if (!disposed) reader.refresh({ background: true }) })
-    })
+    let unsubscribe = () => {}
+    // Its own file, fetched once the page is interactive: the account itself
+    // comes from the session request below, so nothing on screen waits for it.
+    void import("@/lib/supabase/client").then(({ createBrowserAuthClient }) => {
+      if (disposed) return
+      // Queue work outside Supabase's synchronous callback/lock.
+      const subscription = createBrowserAuthClient()?.auth.onAuthStateChange((event, session) => {
+        if (event === "INITIAL_SESSION") return
+        // Supabase emits SIGNED_IN on refocus too. Only a new identity or
+        // explicit sign-out should tear down private drafts and the app shell.
+        const background = isSameAccountAuthEvent(event, session?.user.id, confirmed)
+        if (!background) reader.refresh()
+        else queueMicrotask(() => { if (!disposed) reader.refresh({ background: true }) })
+      })
+      unsubscribe = () => subscription?.data.subscription.unsubscribe()
+    }, () => { /* The session request, focus and other tabs still keep the account current. */ })
     let channel: BroadcastChannel | null = null
     try {
       channel = new BroadcastChannel("openbids-account")
@@ -93,7 +98,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       disposed = true
       reader.dispose()
       transition.dispose()
-      subscription?.data.subscription.unsubscribe()
+      unsubscribe()
       channel?.close()
       channelRef.current = null
       refreshRef.current = () => {}

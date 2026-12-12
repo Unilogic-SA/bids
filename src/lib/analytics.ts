@@ -28,6 +28,6 @@ export function trackUmamiEvent(
 
   const campaign = isMeasurementPage(window.location.pathname) ? currentCampaign() : {}
   window.umami?.track(eventName, { ...data, ...campaign })
-  if (posthog.loaded) posthog.capture(eventName, { ...data, ...campaign })
+  posthog.capture(eventName, { ...data, ...campaign })
   trackGoogleEvent(eventName, data)
 }
