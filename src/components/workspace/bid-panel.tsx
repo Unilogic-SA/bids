@@ -3,6 +3,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { loadingDrawerElapsed } from "./bid-panel-loading"
+import { prefersReducedMotion } from "@/lib/reduced-motion"
 import {
   IconCheck,
   IconExternalLink,
@@ -304,7 +305,12 @@ export function BidPanel(props: Props) {
       <Drawer
         open={drawerOpen}
         onOpenChange={(open) => {
-          if (!open) void leave(() => setDrawerOpen(false))
+          if (open) return
+          // Vaul reports the close on a fixed 500ms timer, so with reduced
+          // motion (no slide) the bid closes at once instead.
+          void leave(
+            prefersReducedMotion() ? props.onClose : () => setDrawerOpen(false)
+          )
         }}
         onAnimationEnd={(shown) => {
           if (!shown) props.onClose()

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/drawer"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { prefersReducedMotion } from "@/lib/reduced-motion"
 
 // When the phone placeholder gives way to the loaded bid (or to another
 // placeholder), the next drawer carries on the same slide-in instead of
@@ -50,7 +51,8 @@ export function BidPanelLoading() {
   function change(next: boolean) {
     if (next) return
     // On phones the drawer slides away first, then the address changes.
-    if (mobile) setOpen(false)
+    // With reduced motion there is no slide, so it changes at once.
+    if (mobile && !prefersReducedMotion()) setOpen(false)
     else leave()
   }
   // Laid out like the loaded panel (stage, dates, pricing, to-dos), so it
