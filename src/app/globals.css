@@ -260,3 +260,14 @@ body {
     --tab-bar: calc(3.5rem + env(safe-area-inset-bottom));
   }
 }
+
+/* Phone sheets and drawers: reduced motion swaps the slide for an instant change. */
+@media (prefers-reduced-motion: reduce) {
+  [data-vaul-drawer],
+  [data-vaul-overlay],
+  [data-slot="dialog-content"],
+  [data-slot="dialog-overlay"] {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

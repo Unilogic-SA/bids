@@ -2,6 +2,8 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
+import { loadingDrawerElapsed } from "./bid-panel-loading"
+import { prefersReducedMotion } from "@/lib/reduced-motion"
 import {
   IconCheck,
   IconExternalLink,
@@ -157,6 +159,9 @@ export function BidPanel(props: Props) {
     }
   }
   const close = () => { void leave(props.onClose) }
+  // Phones: carry on the placeholder's slide-in, and slide away before the bid closes.
+  const [enterElapsed] = useState(() => loadingDrawerElapsed())
+  const [drawerOpen, setDrawerOpen] = useState(true)
   useEffect(() => {
     if (!todoState.dirty) return
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault() }
@@ -298,12 +303,21 @@ export function BidPanel(props: Props) {
   if (mobile)
     return (
       <Drawer
-        open
+        open={drawerOpen}
         onOpenChange={(open) => {
-          if (!open) close()
+          if (open) return
+          // Vaul reports the close on a fixed 500ms timer, so with reduced
+          // motion (no slide) the bid closes at once instead.
+          void leave(
+            prefersReducedMotion() ? props.onClose : () => setDrawerOpen(false)
+          )
+        }}
+        onAnimationEnd={(shown) => {
+          if (!shown) props.onClose()
         }}
       >
         <DrawerContent
+          enterElapsed={drawerOpen ? enterElapsed : 0}
           className="h-[90dvh] data-[vaul-drawer-direction=bottom]:max-h-[90dvh] [&_button:not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed"
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={restoreFocus}

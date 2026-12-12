@@ -113,6 +113,12 @@ export function QuoteLines({
   }
   const openIndex = lines.findIndex((line) => line.id === openId)
   const openLine = openIndex === -1 ? null : lines[openIndex]
+  // The drawer keeps showing the last line while it slides away, so it closes
+  // whole instead of emptying mid-animation.
+  const [shown, setShown] = useState<{ line: QuoteLine; index: number } | null>(null)
+  if (openLine && (shown?.line !== openLine || shown.index !== openIndex)) setShown({ line: openLine, index: openIndex })
+  const drawerLine = openLine ?? shown?.line ?? null
+  const drawerIndex = openLine ? openIndex : (shown?.index ?? 0)
   const empty = <p className="px-3 py-6 text-sm text-muted-foreground">Add the first line: what you are quoting, the supplier&rsquo;s unit cost and the quantity.</p>
 
   return (
@@ -219,18 +225,25 @@ export function QuoteLines({
         }}
       >
         <DrawerContent className="data-[vaul-drawer-direction=bottom]:max-h-[90dvh] [&_button:not(:disabled)]:cursor-pointer">
-          {openLine ? (
+          {drawerLine ? (
             <LineDrawerBody
-              line={openLine}
-              index={openIndex}
+              line={drawerLine}
+              index={drawerIndex}
               count={lines.length}
               rules={rules}
               lowMarginPercent={lowMarginPercent}
               readOnly={readOnly}
-              update={(patch) => update(openLine.id, patch)}
-              onMove={(by) => move(openIndex, by)}
-              onDuplicate={() => setOpenId(duplicate(openIndex).id)}
+              update={(patch) => {
+                if (openLine) update(openLine.id, patch)
+              }}
+              onMove={(by) => {
+                if (openLine) move(openIndex, by)
+              }}
+              onDuplicate={() => {
+                if (openLine) setOpenId(duplicate(openIndex).id)
+              }}
               onDelete={() => {
+                if (!openLine) return
                 setOpenId(null)
                 remove(openLine.id)
               }}
