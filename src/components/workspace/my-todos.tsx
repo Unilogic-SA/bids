@@ -1,7 +1,7 @@
 "use client"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { UserAvatar } from "@/components/account/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { normalizeTenderTitle } from "@/lib/tenders/presentation"
 import { groupMyTodos, type MyTodo, type MyTodos } from "@/lib/workspace/my-todos"
 import { listMyTodos, setTodoDone } from "@/lib/workspace/todo-actions"
-import { dueLabel, initials, isOverdue } from "@/lib/workspace/todo-dates"
+import { dueLabel, isOverdue } from "@/lib/workspace/todo-dates"
 import type { TodoMember } from "@/lib/workspace/todos"
 import { cn } from "@/lib/utils"
 
@@ -236,9 +236,7 @@ export function MyTodosView({
                   {(() => {
                     const assignee = item.assignee_id ? members?.find((member) => member.id === item.assignee_id) : null
                     return assignee ? (
-                      <Avatar size="sm" className="mt-2 shrink-0" title={`Assigned to ${assignee.name}`}>
-                        <AvatarFallback aria-label={`Assigned to ${assignee.name}`}>{initials(assignee.name)}</AvatarFallback>
-                      </Avatar>
+                      <UserAvatar size="sm" className="mt-2 shrink-0" name={assignee.name} src={assignee.avatarUrl} title={`Assigned to ${assignee.name}`} label={`Assigned to ${assignee.name}`} />
                     ) : null
                   })()}
                   {item.due_on ? (

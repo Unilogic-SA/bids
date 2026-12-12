@@ -37,9 +37,5 @@ export function dueLabel(dueOn: string, now: number | Date = Date.now()) {
   if (days > 1 && days < 7) return weekday.format(date)
   return dueOn.slice(0, 4) === today.slice(0, 4) ? shortDate.format(date) : longDate.format(date)
 }
-/** Up to two letters for an avatar. */
-export function initials(name: string) {
-  const words = name.replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean)
-  const letters = words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] ?? "?").slice(0, 2)
-  return letters.toUpperCase()
-}
+/** Up to two letters for an avatar (kept here for existing imports). */
+export { avatarInitials as initials } from "@/lib/profile/avatar"
