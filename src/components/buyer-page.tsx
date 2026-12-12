@@ -157,7 +157,7 @@ export async function BuyerPage(props: BuyerPageProps) {
         ) : null}
         {recentlyClosed.length ? (
           <section aria-labelledby="recently-closed" className="flex flex-col gap-3">
-            <h2 id="recently-closed" className="text-base font-semibold">
+            <h2 id="recently-closed" className="font-heading text-base font-medium">
               Recently closed
             </h2>
             <TenderResultList>

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { cn } from "@/lib/utils"
 
 import { BrandLogo } from "@/components/brand-logo"
 import {
@@ -55,10 +56,11 @@ const SIGNED_IN_LINKS = [
 /** One group's links; under 640px each group folds behind a closed <details>. */
 function DirectoryLinks({ id, links }: { id: string; links: readonly (readonly [string, string])[] }) {
   return (
-    <ul aria-labelledby={id} className="flex flex-col gap-1.5">
+    <ul aria-labelledby={id} className="flex flex-col sm:gap-1.5">
       {links.map(([href, label]) => (
         <li key={href}>
-          <Link href={href} className={linkClass}>
+          {/* 32px rows on phones so short names like SITA are easy to tap. */}
+          <Link href={href} className={cn(linkClass, "inline-flex min-h-8 items-center sm:min-h-0")}>
             {label}
           </Link>
         </li>

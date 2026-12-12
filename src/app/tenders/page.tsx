@@ -58,13 +58,13 @@ export default function BrowseTenders() {
           <section
             key={group.id}
             aria-labelledby={`browse-${group.id}`}
-            className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-2xs"
+            className="flex flex-col overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10"
           >
             <div className="flex items-center gap-2.5 border-b px-4 py-3 md:px-5">
               <span className="flex size-7 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                 <group.icon aria-hidden="true" className="size-3.5" />
               </span>
-              <h2 id={`browse-${group.id}`} className="text-base font-semibold">
+              <h2 id={`browse-${group.id}`} className="font-heading text-base font-medium">
                 {group.label}
               </h2>
             </div>

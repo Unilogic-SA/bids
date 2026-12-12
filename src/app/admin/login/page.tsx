@@ -1,3 +1,4 @@
+import { AUTH_CONTROLS } from "@/components/account/auth-shell"
 import { IconAlertCircle } from "@tabler/icons-react"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
@@ -41,9 +42,9 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
   const step = access.reason === "needs-code" ? "code" : access.reason === "needs-setup" ? "setup" : "password"
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
+    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted/50 p-6 md:p-10">
       <BrandLogo />
-      <Card className="w-full max-w-sm">
+      <Card className={`w-full max-w-sm ${AUTH_CONTROLS}`}>
         <CardHeader>
           <CardTitle className="text-xl">Admin sign-in</CardTitle>
           <CardDescription>

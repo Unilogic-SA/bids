@@ -3,6 +3,7 @@ import { IconX } from "@tabler/icons-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import type { ActiveListingFilter } from "@/lib/tenders/navigation"
 
 type ListingResultCountProps = {
@@ -26,7 +27,7 @@ export function ListingResultCount({
 
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        <p className="text-sm font-medium text-muted-foreground max-sm:basis-full">
+        <p className={cn("text-sm font-medium text-muted-foreground", activeFilters.length > 0 && "max-sm:basis-full")}>
           {totalCount === 0 ? (
             "No open tenders match"
           ) : (

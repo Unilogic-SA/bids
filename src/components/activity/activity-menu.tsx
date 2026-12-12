@@ -313,7 +313,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
       aria-label={count ? `Notifications, ${count} unread` : "Notifications"}
       variant="ghost"
       size="icon"
-      className="relative rounded-full data-[state=open]:bg-accent"
+      className="relative rounded-full data-[state=open]:bg-muted"
     >
       <IconBell aria-hidden="true" />
       {count > 0 ? (
@@ -520,7 +520,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
 const TONE: Record<ActivityTone, string> = {
   destructive: "bg-destructive/10 text-destructive",
   warning: "bg-warning-subtle text-warning dark:bg-warning/15",
-  muted: "bg-muted text-gray-600 dark:text-neutral-300",
+  muted: "bg-muted text-muted-foreground",
 }
 function KindIcon({ reason, tone }: { reason: ActivityReason; tone: ActivityTone }) {
   const props = { className: "size-4", "aria-hidden": true } as const

@@ -525,7 +525,9 @@ export function WorkspaceClient() {
       <main className={cn(PAGE_CONTAINER, "py-8")}>
         <Empty className="items-start justify-start gap-3 px-0 text-left">
           <EmptyHeader className="max-w-xl items-start gap-2">
-            <EmptyTitle className="text-2xl font-semibold">Your bid workspace</EmptyTitle>
+            <EmptyTitle className="text-2xl font-semibold">
+              <h1>Your bid workspace</h1>
+            </EmptyTitle>
             <EmptyDescription className="text-sm leading-6">
               Sign in to save tenders, prepare responses and track your bids
               across devices.
@@ -632,7 +634,7 @@ export function WorkspaceClient() {
               <ToggleGroupItem
                 key={value}
                 value={value}
-                className="h-8 flex-1 rounded-md! px-3 text-gray-600 hover:bg-transparent dark:text-neutral-300 hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-2xs max-md:h-9 sm:flex-none"
+                className="h-8 flex-1 rounded-md! px-3 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-2xs max-md:h-9 sm:flex-none"
               >
                 {label}
               </ToggleGroupItem>

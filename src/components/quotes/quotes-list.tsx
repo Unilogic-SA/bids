@@ -185,7 +185,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
           </AlertDescription>
         </Alert>
       ) : loading || !data ? (
-        <div className="divide-y border-y bg-card md:rounded-xl md:border md:shadow-2xs" aria-busy="true">
+        <div className="divide-y border-y bg-card md:rounded-xl md:border-0 md:ring-1 md:ring-foreground/10" aria-busy="true">
           <span className="sr-only" role="status">Loading quotes…</span>
           {[1, 2, 3].map((value) => (
             <div key={value} className="space-y-3 px-3 py-4" aria-hidden="true">
@@ -245,7 +245,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
 
 function QuotesTable({ data, onOpen }: { data: ListResponse; onOpen: (id: string) => void }) {
   return (
-    <div className="overflow-hidden border-y bg-card md:rounded-xl md:border md:shadow-2xs">
+    <div className="overflow-hidden border-y bg-card md:rounded-xl md:border-0 md:ring-1 md:ring-foreground/10">
       <Table>
         <TableHeader className="hidden md:table-header-group">
           <TableRow>

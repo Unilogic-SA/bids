@@ -199,7 +199,7 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
             }
             variant="ghost"
           >
-            {selectedSort?.label || "Sort By"}
+            {selectedSort?.label || "Sort by"}
             <IconChevronDown data-icon="inline-end" />
           </Button>
         </DrawerTrigger>
@@ -213,7 +213,7 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
         >
           <DrawerHeader className="shrink-0">
             <DrawerTitle ref={sortTitleRef} tabIndex={-1}>
-              Sort By
+              Sort by
             </DrawerTitle>
             <DrawerDescription className="sr-only">
               Choose how tenders are ordered, then apply your selection.

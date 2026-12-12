@@ -20,7 +20,7 @@ export function AdminSecurity({ factors }: { factors: Factor[] }) {
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3" aria-labelledby="authenticators-heading">
-        <h3 id="authenticators-heading" className="text-base font-semibold">
+        <h3 id="authenticators-heading" className="font-heading text-base font-medium">
           Authenticator apps
         </h3>
         <ul className="divide-y rounded-lg border">
@@ -55,7 +55,7 @@ export function AdminSecurity({ factors }: { factors: Factor[] }) {
       </section>
 
       <section className="flex flex-col gap-3" aria-labelledby="sessions-heading">
-        <h3 id="sessions-heading" className="text-base font-semibold">
+        <h3 id="sessions-heading" className="font-heading text-base font-medium">
           Other devices
         </h3>
         <p className="text-sm text-muted-foreground">Signs this account out everywhere except here, including the customer app.</p>

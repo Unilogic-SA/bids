@@ -31,7 +31,7 @@ export function ConfirmDialog({
     <Dialog open={open} onOpenChange={(next) => !next && !pending && onCancel()}>
       <DialogContent showCloseButton={false} className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle className="text-base font-semibold wrap-anywhere">{title}</DialogTitle>
+          <DialogTitle className="font-heading text-base font-medium wrap-anywhere">{title}</DialogTitle>
           <DialogDescription className="text-sm leading-6 wrap-anywhere">{description}</DialogDescription>
         </DialogHeader>
         {error ? (
