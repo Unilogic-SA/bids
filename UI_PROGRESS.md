@@ -72,8 +72,9 @@ No data was changed: pages were opened, dialogs opened and closed with Esc.
 | /workspace/quotes/settings (settings dialog) | pass | pass | pass (full-screen sheet) |
 | /tenders/[ocid] signed in | pass | pass after #290 (trail no longer under the actions) | pass |
 
-Console: **not clean**. A fresh load of /workspace on the live site logs a
-refused stylesheet (the file returns 404 as text/plain). Under investigation.
+Console: the first /workspace load after a deploy logged a refused stylesheet (404).
+The browser had reused a prefetch from an older build; the next load was clean.
+Other signed-in pages were not re-checked one by one for console errors.
 
 **Not checked:** /admin and its sub-routes (need the admin password and
 authenticator code, which only the owner can enter), a valid invitation link, and
