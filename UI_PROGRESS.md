@@ -2,7 +2,7 @@
 
 Read `UI_OVERHAUL.md` and this file first after any context reset.
 
-Branch: `ui-overhaul`. Local app: `npm run dev` on http://localhost:3000 (see the
+Shipped to `main` in #289–#292 (see below). Local app: `npm run dev` on http://localhost:3000 (see the
 spec for `.env.local`). Screenshots are taken with a headless Chrome script at
 390, 768 and 1440px; `design/before/report.json` and `design/after/report.json`
 hold status, final URL, horizontal overflow and console errors per shot.
@@ -11,11 +11,11 @@ hold status, final URL, horizontal overflow and console errors per shot.
 
 | Step | State |
 | --- | --- |
-| 1. Audit | Public and signed-out routes done. Signed-in and admin routes **blocked**: the browser pane's sign-ins are for openbid.co.za, not localhost, and signing in needs the owner (emailed code, admin password and authenticator). |
+| 1. Audit | Public, signed-out and signed-in routes done (signed-in checked live). Admin routes **blocked**: they need the owner's password and authenticator code. |
 | 2. Foundation | Done. Preset `b1YnRGtWS` applied (radix-nova, zinc, blue, bold menu accent). Restored: phone-sheet dialogs, toast click-through, drawer hand-off, pagination spinners, toaster placement, self-hosted Inter, hydration-safe `useIsMobile`. |
 | 3. System | Done. `DESIGN.md` rewritten. Shared shell (`PageHeader`, `PAGE_CONTAINER`, app shell, auth shell) already existed and is kept. |
-| 4. Screens | Public journeys done: card surfaces unified to the Card ring style, section titles unified, long tender titles clamped, hardcoded greys tokenised. Signed-in screens got the shared fixes (surfaces, titles, tokens) but are not visually checked. |
-| 5. Stress test | Partial: public routes at three widths, deep links, unknown routes, signed-out access to protected routes. Signed-in flows blocked. |
+| 4. Screens | Public journeys done: card surfaces unified to the Card ring style, section titles unified, long tender titles clamped, hardcoded greys tokenised. Signed-in screens checked live at three widths and fixed for tablet and phone (#290–#292). |
+| 5. Stress test | Done for public and signed-in pages (see the tables). Not run: anything that writes production data, and admin. |
 | 6. Independent review | See below. |
 
 ## Routes (public and signed-out)
@@ -45,10 +45,40 @@ All checked at 390, 768, 1440. Shots: `design/before/<name>-<width>.jpg`,
 | /tenders/[missing] | tender-missing | pass visually; returns HTTP 200 (soft 404), logged below |
 | /unknown | not-found | pass, 404 with search and links |
 
-## Signed-in and admin routes (blocked until a localhost sign-in)
+## Shipped and tested live (owner's instruction: "ship and test live")
 
-/workspace, /workspace/quotes, /workspace/quotes/[id], /workspace/quotes/settings,
-account settings dialog, /invitations/[id] (valid), /admin and its 15 sub-routes.
+| PR | What | Deploy |
+| --- | --- | --- |
+| #289 | Preset, surfaces, auth screens, review fixes, buyers A–Z card, 404 card list and footer, input touch areas | success |
+| #290 | Tablet: sidebar starts collapsed below 1024px, trail actions wrap, quote dates stack | success |
+| #291 | Quotes list keeps Total in view on tablets; quote details padding on phones (bug since #256) | success |
+| #292 | Quote dates stack until each has room on phones | success |
+
+Each PR passed the required `Quality` check (lint, types, tests, build on Linux)
+before merging. One automated Codex review thread (input touch area) was fixed
+and resolved.
+
+## Signed-in routes (checked live on openbid.co.za, owner's account, look only)
+
+Shots: `design/after/signed-in/<name>-<width>.jpg`; before shots in
+`design/before/signed-in/`. Phone shots are 375px (the pane's mobile preset).
+No data was changed: pages were opened, dialogs opened and closed with Esc.
+
+| Route | 1440 | 768 | 375 |
+| --- | --- | --- | --- |
+| /workspace (bids) | pass | pass after #290 (table fits, toolbar no longer clipped) | pass |
+| /workspace/quotes | pass | pass after #291 (Total visible) | pass |
+| /workspace/quotes/[id] | pass | pass after #290 (dates no longer overlap the icon) | pass after #291/#292 (padding, dates inside the card, measured) |
+| /workspace/quotes/settings (settings dialog) | pass | pass | pass (full-screen sheet) |
+| /tenders/[ocid] signed in | pass | pass after #290 (trail no longer under the actions) | pass |
+
+Console: no errors on fresh loads of these pages or on the Services, Guides and
+Discover click-through. A tab left open across a deploy logs 404s for old
+script files until it reloads; that is deploy skew, not this work (see open issues).
+
+**Not checked:** /admin and its sub-routes (need the admin password and
+authenticator code, which only the owner can enter), a valid invitation link, and
+anything that writes data (marking a quote sent, PDF download, saving settings).
 
 ## Open issues and logged logic changes (need the owner)
 
@@ -58,6 +88,12 @@ account settings dialog, /invitations/[id] (valid), /admin and its 15 sub-routes
   fails the same 4 here. CI on Linux is unaffected.
 - The dev-only PostHog notice is now a warning, not a console error, when no token
   is set locally.
+- Deploy skew: a tab opened before a deploy requests old `/_next/static` files
+  that no longer exist (404, then "refused to execute" errors) until it reloads.
+  Fixing it is deployment work (keep old assets for a while, or reload on a
+  failed chunk), outside this UI pass.
+- Privacy page says the app is hosted on Vercel; it runs on Cloudflare. Legal
+  copy, left for the owner.
 
 ## Update: second pass
 
@@ -81,15 +117,12 @@ account settings dialog, /invitations/[id] (valid), /admin and its 15 sub-routes
 | Dark mode | n/a | n/a | pass: the app stays light unless the person picks dark in Appearance settings |
 | Document row stays inside its card | pass | n/a | pass |
 | Double submit | pass by code: every auth and service submit button is disabled while pending |  |  |
-| Expired session, failed requests, signed-in flows | **blocked**: no signed-in session on localhost |  |  |
+| Signed-in pages and navigation | pass (live, see above) | pass | pass |
+| Expired session, failed requests, actions that write data | not run: would need a forced sign-out or changes to production data |  |  |
 
 ### Signed-in screens
 
-Captured from the live site (the owner's own account, look only, no data changed),
-as "before": `design/before/signed-in/`. They already use the shadcn sidebar shell
-and inherit this branch's shared fixes, but **after** screenshots need a signed-in
-localhost session: a Google sign-in returns to openbid.co.za, and the emailed-code
-sign-in on localhost was not used.
+Checked live after shipping; see "Signed-in routes" above.
 
 ### Independent review (fresh subagent, 23 findings)
 
@@ -101,20 +134,20 @@ sign-in on localhost was not used.
 | 4 | Two primaries on the service page | fixed: header jump button is outline |
 | 5 | Competing primaries (Clear filters beside Apply; workspace signed-out) | fixed Clear filters; workspace signed-out keeps Sign in as its one page action (header buttons are chrome) |
 | 6 | Document row spills out of the card | fixed and measured |
-| 7 | Listing pages hand-build headers with a bottom border | open: Discover-style band is intentional for listings; folding it into PageHeader is a larger refactor |
+| 7 | Listing pages hand-build headers with a bottom border | kept: the band is the listing pattern; folding it into PageHeader is a refactor with no visible gain |
 | 8 | Phone shows "← Parent" instead of the full trail | kept on purpose; DESIGN.md updated to say so |
 | 9 | Section heading sizes differ in articles | partly fixed (card and section titles unified); article prose headings left |
-| 10 | Buyers A–Z as 26 cards | open |
-| 11 | Error pages use three patterns; signed-out workspace had no h1 | h1 fixed; patterns open |
-| 12 | Footer missing on 404 / workspace / forgot-password | forgot-password is now an auth screen; others open |
+| 10 | Buyers A–Z as 26 cards | fixed: one card with letter rows |
+| 11 | Error pages use three patterns; signed-out workspace had no h1 | h1 fixed; 404s share one panel; the invitation and workspace prompts keep Empty, which fits their purpose |
+| 12 | Footer missing on 404 / workspace / forgot-password; 404 links look like text | fixed: 404 pages have the footer and a card list of destinations; forgot-password is an auth screen; the workspace uses the app shell, which has no footer by design |
 | 13 | Missing tender/buyer/province returns HTTP 200; 404 tab title | 404 title fixed; status code is routing logic, logged for the owner |
-| 14 | Phone tender detail puts Documents last | open: reordering is a product decision |
-| 15 | "Sort By" casing, Apply shows a search icon | casing fixed; icon open |
-| 16 | Phone menu is a dropdown, not a Sheet | open |
-| 17 | Buyer pages lack the collection layout | open |
-| 18 | Province tiles drop their arrow on phones | open |
+| 14 | Phone tender detail puts Documents last | kept: a "Go to Documents" button sits at the top on phones; reordering is a product decision for the owner |
+| 15 | "Sort By" casing, Apply shows a search icon | fixed |
+| 16 | Phone menu is a dropdown, not a Sheet | kept: signed-in phones use the tab bar; the public dropdown works (open, Esc, tap targets tested). A Sheet is a redesign for the owner to choose |
+| 17 | Buyer pages lack the collection layout | kept: buyer pages are a different data shape (one publisher); left for a later pass |
+| 18 | Province tiles drop their arrow on phones | kept on purpose: compact tiles hide the arrow below `sm` to fit two columns; the whole tile is the link |
 | 19 | Primary buttons in several heights | partly: auth forms unified at 40px |
-| 20 | Dark-mode band on tender header | open |
-| 21 | Single-document preview shows a picker | open |
-| 22 | Count and "All times SAST" wrap on phone | open |
+| 20 | Dark-mode band on tender header | fixed: header sits on the page background |
+| 21 | Single-document preview shows a picker | fixed: picker and list hidden for one document |
+| 22 | Count and "All times SAST" wrap on phone | fixed: the count only takes its own row when filter chips follow |
 | 23 | Privacy page says Vercel hosts the app | logged for the owner: legal copy |
