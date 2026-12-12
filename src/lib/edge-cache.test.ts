@@ -11,6 +11,7 @@ import {
   needsRefresh,
   signedOutSessionResponse,
   tenderNotFoundResponse,
+  withBrowserCacheControl,
   withoutStrayRscParam,
 } from "./edge-cache"
 
@@ -164,4 +165,18 @@ test("crawlers that need metadata in <head> get their own copy", () => {
     getEdgeCacheKey(new Request(origin + "/tenders/ocds-9t57fa-178145?from=x", { headers: { "user-agent": googlebot } })),
     origin + "/tenders/ocds-9t57fa-178145?__html=limited"
   )
+})
+
+test("browsers check cached pages and their data before reusing them", () => {
+  const next = "s-maxage=31536000, stale-while-revalidate=2592000"
+  const cacheControl = (type: string, value: string, status = 200) =>
+    withBrowserCacheControl(
+      new Response("x", { status, headers: { "Content-Type": type, "Cache-Control": value } })
+    ).headers.get("cache-control")
+  assert.equal(cacheControl("text/html; charset=utf-8", next), "public, max-age=0, must-revalidate")
+  assert.equal(cacheControl("text/x-component", next), "public, max-age=0, must-revalidate")
+  assert.equal(cacheControl("text/html", next, 404), "public, max-age=0, must-revalidate")
+  // Private pages and other files keep what they asked for.
+  assert.equal(cacheControl("text/html", "private, no-store"), "private, no-store")
+  assert.equal(cacheControl("application/xml", next), next)
 })

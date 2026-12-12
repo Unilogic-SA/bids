@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   // Crawlers that must see metadata in <head>: Next's default list plus plain
   // Googlebot and the AI search agents. See src/lib/html-limited-bots.ts.
   htmlLimitedBots: HTML_LIMITED_BOTS,
+  // Load only the Radix components a page uses, not the whole package.
+  experimental: { optimizePackageImports: ["radix-ui"] },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }]
   },

@@ -75,6 +75,15 @@ navigation payloads (`RSC`), sub-routes such as `/tenders/<ocid>/calendar`,
 `404`s and every private route bypass it. A response carries
 `X-OpenBids-Edge-Cache: HIT`, `STALE` or `MISS`.
 
+Browsers get their own rules (13 December 2026):
+
+- Pages and prefetched page data are sent as `max-age=0, must-revalidate`
+  (`withBrowserCacheControl`). Next.js's own header allowed 30 days of
+  stale-while-revalidate, so a returning visitor could get a page from an
+  earlier deploy whose stylesheet no longer existed.
+- `public/_headers` marks `/_next/static/*` as immutable for a year. The file
+  names contain a content hash. Before, every repeat view re-checked about 50 files.
+
 The Worker also answers `/api/account/session` itself for visitors without a
 Supabase auth cookie (always `{"status":"signed-out"}`), instead of starting
 Next.js for a request every page makes.

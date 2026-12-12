@@ -14,11 +14,37 @@ import { GoogleAnalytics } from "@/components/google-analytics"
 import { Toaster } from "@/components/ui/sonner"
 import { KeyboardInset } from "@/components/keyboard-inset"
 
+// Inter in two files. English and Afrikaans text needs only the first, so it is
+// the only one every visitor downloads. The browser fetches the second when a
+// page has one of its letters, such as the Tshivenda ṱ.
 const inter = localFont({
-  src: "./fonts/inter.woff2",
+  src: "./fonts/inter-latin.woff2",
   weight: "100 900",
   display: "swap",
-  variable: "--font-sans",
+  variable: "--font-inter",
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+160-161, U+178, U+17D-17E, U+2010-2015, U+2018-201E, U+2020-2022, U+2026, U+202F-2030, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212",
+    },
+  ],
+})
+
+const interExtended = localFont({
+  src: "./fonts/inter-extended.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-inter-extended",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+100-130, U+132-148, U+14A-151, U+154-15F, U+162-177, U+179-17C, U+17F-1C3, U+1C5-24F, U+1E00-1E9B, U+1E9D-1EFF, U+2000-200B, U+2016-2017, U+201F, U+2023-2025, U+2027, U+2031, U+2034-2038, U+203B-2043, U+2045-2055, U+2057, U+205F, U+2070-2071, U+2074-208E, U+2090-209C, U+20A0-20AB, U+20AD-20AF, U+20B1-20B5, U+20B8-20BA, U+20BC-20BF, U+20DB-20DE, U+20E8, U+20F0, U+2100-2101, U+2103, U+2105-2106, U+2109, U+2113, U+2116-2117, U+211E-2121, U+2126, U+212A-212B, U+212E, U+2132, U+213B, U+214D, U+FEFF",
+    },
+  ],
 })
 
 const geistMono = localFont({
@@ -26,6 +52,8 @@ const geistMono = localFont({
   weight: "100 900",
   display: "swap",
   variable: "--font-geist-mono",
+  // Only a few reference numbers and codes use it, so it never delays a page.
+  preload: false,
 })
 
 // Phones lay out at device width and stay zoomable for people who need it.
@@ -100,6 +128,7 @@ export default function RootLayout({
         "antialiased",
         "font-sans",
         inter.variable,
+        interExtended.variable,
         geistMono.variable
       )}
     >
