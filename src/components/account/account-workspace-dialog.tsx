@@ -114,6 +114,7 @@ export function AccountWorkspaceDialog({
       <Dialog open onOpenChange={(next) => !next && requestClose()}>
         <DialogContent
           showCloseButton={false}
+          phoneSheet={false}
           onOpenAutoFocus={(event) => {
             // Start on the open group, not on the first sidebar link.
             event.preventDefault()
