@@ -1,4 +1,5 @@
 "use client"
+import { useEffect, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
   Dialog,
@@ -17,16 +18,40 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { useIsMobile } from "@/hooks/use-mobile"
 
+// When the phone placeholder gives way to the loaded bid (or to another
+// placeholder), the next drawer carries on the same slide-in instead of
+// starting again from the bottom, which read as a double jump.
+let loadingSince: number | null = null
+
+/** Milliseconds since the phone loading drawer started sliding in, or 0 when none is showing. */
+export function loadingDrawerElapsed() {
+  return loadingSince === null ? 0 : performance.now() - loadingSince
+}
+
 export function BidPanelLoading() {
   const mobile = useIsMobile()
   const router = useRouter()
   const search = useSearchParams()
-  function change(open: boolean) {
-    if (!open) {
-      const params = new URLSearchParams(search.toString())
-      params.delete("bid")
-      router.replace(`/workspace?${params}`, { scroll: false })
+  const [since] = useState(() => loadingSince ?? performance.now())
+  const [enterElapsed] = useState(() => loadingDrawerElapsed())
+  const [open, setOpen] = useState(true)
+  useEffect(() => {
+    if (!mobile) return
+    loadingSince = since
+    return () => {
+      if (loadingSince === since) loadingSince = null
     }
+  }, [mobile, since])
+  function leave() {
+    const params = new URLSearchParams(search.toString())
+    params.delete("bid")
+    router.replace(`/workspace?${params}`, { scroll: false })
+  }
+  function change(next: boolean) {
+    if (next) return
+    // On phones the drawer slides away first, then the address changes.
+    if (mobile) setOpen(false)
+    else leave()
   }
   // Laid out like the loaded panel (stage, dates, pricing, to-dos), so it
   // doesn't grow in steps when the bid arrives.
@@ -56,8 +81,15 @@ export function BidPanelLoading() {
   )
   if (mobile)
     return (
-      <Drawer open onOpenChange={change}>
+      <Drawer
+        open={open}
+        onOpenChange={change}
+        onAnimationEnd={(shown) => {
+          if (!shown) leave()
+        }}
+      >
         <DrawerContent
+          enterElapsed={open ? enterElapsed : 0}
           className="h-[90dvh] data-[vaul-drawer-direction=bottom]:max-h-[90dvh]"
           onOpenAutoFocus={(event) => event.preventDefault()}
         >
