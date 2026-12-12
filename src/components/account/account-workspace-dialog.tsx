@@ -12,7 +12,7 @@ import type { SettingsTab } from "@/components/app-shell/settings-context"
 import { ClientsSettings, QuoteSettingsPanel } from "@/components/quotes/quote-settings"
 import { useAccount } from "./account-provider"
 import { ConfirmDialog } from "./settings/confirm-dialog"
-import { SettingsDirtyContext } from "./settings/settings-layout"
+import { SettingsDirtyContext, SettingsNavigateContext } from "./settings/settings-layout"
 import { AppearanceSettings } from "./settings/appearance-settings"
 import { NotificationSettings } from "./settings/notification-settings"
 import { ProfileSettings } from "./settings/profile-settings"
@@ -111,6 +111,7 @@ export function AccountWorkspaceDialog({
 
   return (
     <SettingsDirtyContext.Provider value={report}>
+      <SettingsNavigateContext.Provider value={open}>
       <Dialog open onOpenChange={(next) => !next && requestClose()}>
         <DialogContent
           showCloseButton={false}
@@ -216,6 +217,7 @@ export function AccountWorkspaceDialog({
           </div>
         </DialogContent>
       </Dialog>
+      </SettingsNavigateContext.Provider>
       <ConfirmDialog
         open={confirmClose}
         title="Discard unsaved changes?"

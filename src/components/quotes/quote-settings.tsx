@@ -16,6 +16,7 @@ import { ConfirmDialog } from "@/components/account/settings/confirm-dialog"
 import {
   InlineStatus,
   SaveBar,
+  SettingsLink,
   SettingsPanel,
   SettingsSection,
   useReportDirty,
@@ -355,7 +356,12 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                       </Button>
                     ) : null}
                   </div>
-                  {logoError ? <InlineStatus status={{ kind: "error", message: logoError }} /> : <p className="text-xs text-muted-foreground">PNG or JPEG. Square logos print best.</p>}
+                  {logoError ? <InlineStatus status={{ kind: "error", message: logoError }} /> : (
+                    <p className="text-xs text-muted-foreground">
+                      PNG or JPEG. Square logos print best. This is the workspace’s logo on quotes; your own photo is set in{" "}
+                      <SettingsLink to="profile">Profile</SettingsLink>.
+                    </p>
+                  )}
                 </div>
               </div>
             </SettingsSection>
