@@ -10,6 +10,36 @@ import type { SettingsTab } from "@/components/app-shell/settings-context"
 /** Lets each settings group report unsaved edits to the dialog around it. */
 export const SettingsDirtyContext = createContext<(section: SettingsTab, dirty: boolean) => void>(() => {})
 
+/**
+ * Opens another group in the same settings dialog, so related settings can
+ * link to each other (Profile photo to the Quotes logo and back). Null outside
+ * the dialog, where such links are hidden.
+ */
+export const SettingsNavigateContext = createContext<((section: SettingsTab) => void) | null>(null)
+
+export function useSettingsNavigate() {
+  return useContext(SettingsNavigateContext)
+}
+
+/** A quiet inline link to another settings group. */
+export function SettingsLink({ to, children }: { to: SettingsTab; children: ReactNode }) {
+  const navigate = useSettingsNavigate()
+  if (!navigate) return <>{children}</>
+  return (
+    // A link, not a button, so it still works inside a read-only (disabled) fieldset.
+    <a
+      href={`#settings-${to}`}
+      onClick={(event) => {
+        event.preventDefault()
+        navigate(to)
+      }}
+      className="font-medium text-primary underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+    >
+      {children}
+    </a>
+  )
+}
+
 export function useReportDirty(section: SettingsTab, dirty: boolean) {
   const report = useContext(SettingsDirtyContext)
   useEffect(() => {

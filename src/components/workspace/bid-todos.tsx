@@ -4,7 +4,7 @@ import { toast } from "sonner"
 import { IconCalendarEvent, IconCheck, IconPlus, IconTrash, IconUser, IconUserPlus } from "@tabler/icons-react"
 import { useOpenSettings } from "@/components/app-shell/settings-context"
 import { DateInput } from "@/components/date-input"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { UserAvatar } from "@/components/account/user-avatar"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -16,7 +16,6 @@ import {
   dayBeforeClosing,
   dueAfterClosing,
   dueLabel,
-  initials,
   isOverdue,
   sastToday
 } from "@/lib/workspace/todo-dates"
@@ -229,6 +228,8 @@ function keepInView(input: HTMLInputElement) {
   )
 }
 
+const photoOf = (members: TodoMember[] | null, id: string | null) =>
+  (id && members?.find((member) => member.id === id)?.avatarUrl) || null
 const nameOf = (members: TodoMember[] | null, id: string | null) =>
   !id ? null : members ? members.find((member) => member.id === id)?.name ?? "Former member" : "Someone"
 
@@ -277,9 +278,7 @@ function TodoAssignee({
           title={name ?? "Assign"}
         >
           {name ? (
-            <Avatar size="sm">
-              <AvatarFallback>{initials(name)}</AvatarFallback>
-            </Avatar>
+            <UserAvatar size="sm" name={name} src={photoOf(members, item.assignee_id)} />
           ) : (
             <IconUser />
           )}
@@ -305,9 +304,7 @@ function TodoAssignee({
                   onClick={() => pick(member.id)}
                 >
                   {member.id ? (
-                    <Avatar size="sm">
-                      <AvatarFallback>{initials(nameOf(members, member.id) ?? member.name)}</AvatarFallback>
-                    </Avatar>
+                    <UserAvatar size="sm" name={nameOf(members, member.id) ?? member.name} src={photoOf(members, member.id)} />
                   ) : (
                     <IconUser className="size-6 p-0.5 text-muted-foreground" />
                   )}

@@ -3,12 +3,13 @@
 import Form from "next/form"
 import { ListingSubmitButton } from "@/components/listing-submit-button"
 
-import { useRef } from "react"
+import { useRef, useState } from "react"
 import Link from "next/link"
 import { IconAdjustmentsHorizontal, IconChevronDown, IconRotate } from "@tabler/icons-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import {
   Field,
   FieldGroup,
@@ -27,14 +28,14 @@ import {
 } from "@/components/ui/native-select"
 import { Separator } from "@/components/ui/separator"
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer"
 import {
   DEFAULT_LISTING_SORT,
   INDUSTRY_FILTERS,
@@ -54,29 +55,34 @@ type ListingFilterIslandProps = {
 
 export function ListingFilterIsland({ filters, resetHref = "/" }: ListingFilterIslandProps) {
   return (
-    // The filter column sits straight on the page, with no card around it.
-    <Form
-      action="/"
-      className="flex flex-col gap-4"
-      onSubmit={(event) => trackFilterApply("desktop", event.currentTarget)}
-    >
-      <SearchFilterFields filters={filters} idPrefix="desktop" includeSort />
+    // Desktop only: the filter column is grouped in its own card. Phones use
+    // MobileListingControls (bottom sheets) instead.
+    <Card size="sm">
+      <Form
+        action="/"
+        className="flex flex-col gap-(--card-spacing)"
+        onSubmit={(event) => trackFilterApply("desktop", event.currentTarget)}
+      >
+        <CardContent>
+          <SearchFilterFields filters={filters} idPrefix="desktop" includeSort />
+        </CardContent>
 
-      <div className="flex items-center justify-between gap-2 border-t pt-4">
-        <Button asChild size="sm" variant="outline">
-          <Link
-            href={resetHref}
-            onClick={() =>
-              trackUmamiEvent("tender_filter_reset", { surface: "desktop" })
-            }
-          >
-            <IconRotate data-icon="inline-start" />
-            Reset
-          </Link>
-        </Button>
-        <ListingSubmitButton size="sm" />
-      </div>
-    </Form>
+        <CardFooter className="justify-between gap-2 border-t">
+          <Button asChild size="sm" variant="outline">
+            <Link
+              href={resetHref}
+              onClick={() =>
+                trackUmamiEvent("tender_filter_reset", { surface: "desktop" })
+              }
+            >
+              <IconRotate data-icon="inline-start" />
+              Reset
+            </Link>
+          </Button>
+          <ListingSubmitButton size="sm" />
+        </CardFooter>
+      </Form>
+    </Card>
   )
 }
 
@@ -87,6 +93,10 @@ export function ListingFilterIsland({ filters, resetHref = "/" }: ListingFilterI
 export function MobileListingControls({ filters, resetHref = "/", search = false }: ListingFilterIslandProps & { search?: boolean }) {
   const searchTitleRef = useRef<HTMLHeadingElement>(null)
   const sortTitleRef = useRef<HTMLHeadingElement>(null)
+  // Applying slides the drawer away while the new results load.
+  const [open, setOpen] = useState<"search" | "sort" | null>(null)
+  const openChange = (panel: "search" | "sort") => (next: boolean) =>
+    setOpen((current) => (next ? panel : current === panel ? null : current))
   const activeFilterCount = countActiveFilters({
     buyer: filters.buyer,
     industry: filters.industry,
@@ -100,8 +110,8 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
 
   const controls = (
     <div className="grid grid-cols-[1fr_auto_1fr] overflow-hidden rounded-md border bg-card">
-      <Sheet>
-        <SheetTrigger asChild>
+      <Drawer open={open === "search"} onOpenChange={openChange("search")}>
+        <DrawerTrigger asChild>
           <Button
             className="justify-center rounded-none font-normal text-muted-foreground"
             size="sm"
@@ -122,30 +132,30 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
             ) : null}
             <IconChevronDown data-icon="inline-end" />
           </Button>
-        </SheetTrigger>
-        <SheetContent
-          className="max-h-[85dvh] gap-0 overflow-hidden rounded-t-xl p-0"
-          side="bottom"
+        </DrawerTrigger>
+        <DrawerContent
+          className="overflow-hidden data-[vaul-drawer-direction=bottom]:max-h-[85dvh]"
           onOpenAutoFocus={(event) => {
             // Keep mobile keyboards and native pickers closed until requested.
             event.preventDefault()
             searchTitleRef.current?.focus({ preventScroll: true })
           }}
         >
-          <SheetHeader className="shrink-0">
-            <SheetTitle ref={searchTitleRef} tabIndex={-1}>
+          <DrawerHeader className="shrink-0">
+            <DrawerTitle ref={searchTitleRef} tabIndex={-1}>
               Search and filters
-            </SheetTitle>
-            <SheetDescription className="sr-only">
+            </DrawerTitle>
+            <DrawerDescription className="sr-only">
               Choose search terms and filters, then apply them.
-            </SheetDescription>
-          </SheetHeader>
+            </DrawerDescription>
+          </DrawerHeader>
           <Form
             className="flex min-h-0 flex-col"
             action="/"
-                onSubmit={(event) =>
+            onSubmit={(event) => {
               trackFilterApply("mobile_search", event.currentTarget)
-            }
+              setOpen(null)
+            }}
           >
             <HiddenInput
               name="sort"
@@ -157,7 +167,7 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
             <div className="min-h-0 overflow-y-auto overscroll-contain px-4">
               <SearchFilterFields filters={filters} idPrefix="mobile-filter" includeSearch={!search} />
             </div>
-            <SheetFooter className="shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <DrawerFooter className="shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <Button asChild variant="outline">
                 <Link
                   href={resetHref}
@@ -172,15 +182,15 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
                 </Link>
               </Button>
               <ListingSubmitButton />
-            </SheetFooter>
+            </DrawerFooter>
           </Form>
-        </SheetContent>
-      </Sheet>
+        </DrawerContent>
+      </Drawer>
 
       <Separator orientation="vertical" />
 
-      <Sheet>
-        <SheetTrigger asChild>
+      <Drawer open={open === "sort"} onOpenChange={openChange("sort")}>
+        <DrawerTrigger asChild>
           <Button
             className="justify-center rounded-none font-normal text-muted-foreground"
             size="sm"
@@ -192,30 +202,30 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
             {selectedSort?.label || "Sort By"}
             <IconChevronDown data-icon="inline-end" />
           </Button>
-        </SheetTrigger>
-        <SheetContent
-          className="max-h-[85dvh] gap-0 overflow-hidden rounded-t-xl p-0"
-          side="bottom"
+        </DrawerTrigger>
+        <DrawerContent
+          className="overflow-hidden data-[vaul-drawer-direction=bottom]:max-h-[85dvh]"
           onOpenAutoFocus={(event) => {
             // Keep mobile keyboards and native pickers closed until requested.
             event.preventDefault()
             sortTitleRef.current?.focus({ preventScroll: true })
           }}
         >
-          <SheetHeader className="shrink-0">
-            <SheetTitle ref={sortTitleRef} tabIndex={-1}>
+          <DrawerHeader className="shrink-0">
+            <DrawerTitle ref={sortTitleRef} tabIndex={-1}>
               Sort By
-            </SheetTitle>
-            <SheetDescription className="sr-only">
+            </DrawerTitle>
+            <DrawerDescription className="sr-only">
               Choose how tenders are ordered, then apply your selection.
-            </SheetDescription>
-          </SheetHeader>
+            </DrawerDescription>
+          </DrawerHeader>
           <Form
             className="flex min-h-0 flex-col"
             action="/"
-                onSubmit={(event) =>
+            onSubmit={(event) => {
               trackFilterApply("mobile_sort", event.currentTarget)
-            }
+              setOpen(null)
+            }}
           >
             <PreservedFilterInputs filters={filters} />
             <div className="min-h-0 overflow-y-auto overscroll-contain px-4">
@@ -226,7 +236,7 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
                 </FieldGroup>
               </FieldSet>
             </div>
-            <SheetFooter className="shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <DrawerFooter className="shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <Button asChild variant="outline">
                 <Link
                   href={buildListingHref(filters, {
@@ -244,10 +254,10 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
                 </Link>
               </Button>
               <ListingSubmitButton />
-            </SheetFooter>
+            </DrawerFooter>
           </Form>
-        </SheetContent>
-      </Sheet>
+        </DrawerContent>
+      </Drawer>
     </div>
   )
   if (!search) return controls

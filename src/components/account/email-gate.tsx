@@ -30,7 +30,8 @@ export type ServiceDraft = { slug: string; values: Record<"name" | "phone" | "co
 /** A service request to pick up once signed in: send it now (this tab's dialog) or just get the form ready. */
 export type ServiceRequestHandoff = { slug: string; send: boolean }
 type GateContext = {
-  requestAccount: (intent: EmailGateIntent) => void
+  /** Opens the email-code dialog. Pass an address the visitor already typed so they don't type it twice. */
+  requestAccount: (intent: EmailGateIntent, email?: string) => void
   finishing: Finishing | null
   complete: () => void
   calendarRequest: string | null
@@ -84,7 +85,9 @@ export function EmailGateProvider({ children }: { children: ReactNode }) {
   const [serviceDraft, setServiceDraft] = useState<ServiceDraft | null>(null)
   const [serviceRequest, setServiceRequest] = useState<ServiceRequestHandoff | null>(null)
 
-  const requestAccount = useCallback((next: EmailGateIntent) => {
+  const requestAccount = useCallback((next: EmailGateIntent, typed?: string) => {
+    const address = typed?.trim()
+    if (address) setEmail(address)
     setIntent(next)
     setStep("email")
     setFinishing(null)
@@ -129,7 +132,7 @@ export function EmailGateProvider({ children }: { children: ReactNode }) {
     <Context.Provider value={{ requestAccount, finishing, complete, calendarRequest, setCalendarRequest, serviceDraft, setServiceDraft, serviceRequest, setServiceRequest }}>
       {children}
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="top-[calc(env(safe-area-inset-top)+4rem)] translate-y-0 gap-5 sm:top-[50%] sm:max-w-sm sm:translate-y-[-50%]" showCloseButton={step !== "finishing"}>
+        <DialogContent className="gap-5 sm:max-w-sm" showCloseButton={step !== "finishing"}>
           <DialogHeader>
             <DialogTitle>{step === "email" ? text.title : "Check your email"}</DialogTitle>
             <DialogDescription>

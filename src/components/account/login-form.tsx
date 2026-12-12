@@ -51,7 +51,7 @@ export function LoginForm({ next, configured, error = "", reason = "" }: { next:
                   </Field>
                   <Field>
                     <Button type="submit" disabled={busy || !configured}>{pending ? "Signing in…" : "Sign in"}</Button>
-                    <Button type="button" variant="ghost" disabled={busy || !configured} onClick={() => requestAccount({ kind: "sign-in", next })}>Email me a sign-in code</Button>
+                    <Button type="button" variant="ghost" disabled={busy || !configured} onClick={(event) => requestAccount({ kind: "sign-in", next }, event.currentTarget.form?.querySelector<HTMLInputElement>("#login-email")?.value)}>Email me a sign-in code</Button>
                   </Field>
                 </FieldGroup>
               </form>

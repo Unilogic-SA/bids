@@ -99,7 +99,7 @@ export function WorkspaceBulkBar({
     <>
       <section
         aria-label="Edit selected tenders"
-        className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-2xl rounded-lg border bg-popover p-2 shadow-md sm:px-3"
+        className="fixed inset-x-4 bottom-[calc(var(--tab-bar,0px)+max(1rem,env(safe-area-inset-bottom)))] z-40 mx-auto max-w-2xl rounded-lg border bg-popover p-2 shadow-md sm:px-3"
       >
         <div className="flex items-center gap-2 sm:flex-wrap">
           <span className="shrink-0 text-xs font-medium tabular-nums sm:mr-1" role="status">

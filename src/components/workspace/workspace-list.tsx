@@ -27,9 +27,10 @@ import type {
 } from "@/lib/workspace/types"
 import { BidStageMenu } from "./bid-stage-menu"
 import { BidQuoteChip } from "@/components/quotes/bid-quote-chip"
-import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar"
+import { AvatarGroup } from "@/components/ui/avatar"
+import { UserAvatar } from "@/components/account/user-avatar"
 import type { TodoMember } from "@/lib/workspace/todos"
-import { dueLabel, initials, isOverdue } from "@/lib/workspace/todo-dates"
+import { dueLabel, isOverdue } from "@/lib/workspace/todo-dates"
 import { cn } from "@/lib/utils"
 import { IconDots } from "@tabler/icons-react"
 import {
@@ -317,9 +318,11 @@ function TodoSummaryLine({
     </span>
   ) : null
   if (mobile) return due ? <span className="text-xs text-muted-foreground">{due}</span> : null
-  const names = (bid.todo_assignees ?? []).map(
-    (id) => members?.find((member) => member.id === id)?.name ?? "Workspace member"
-  )
+  const people = (bid.todo_assignees ?? []).map((id) => {
+    const member = members?.find((candidate) => candidate.id === id)
+    return { name: member?.name ?? "Workspace member", avatarUrl: member?.avatarUrl ?? null }
+  })
+  const names = people.map((person) => person.name)
   return (
     <span className="flex items-center gap-2 text-xs text-muted-foreground">
       <span className="tabular-nums">
@@ -331,10 +334,8 @@ function TodoSummaryLine({
       {due}
       {names.length && members ? (
         <AvatarGroup role="group" aria-label={`Assigned to ${names.join(", ")}`}>
-          {names.map((name, index) => (
-            <Avatar key={bid.todo_assignees[index]} size="sm" title={name}>
-              <AvatarFallback className="text-[10px]">{initials(name)}</AvatarFallback>
-            </Avatar>
+          {people.map((person, index) => (
+            <UserAvatar key={bid.todo_assignees[index]} size="sm" name={person.name} src={person.avatarUrl} title={person.name} fallbackClassName="text-[10px] font-normal" />
           ))}
         </AvatarGroup>
       ) : null}

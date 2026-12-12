@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
   IconBell,
+  IconCheck,
   IconChevronDown,
   IconFileInvoice,
   IconLogout,
@@ -14,7 +15,8 @@ import {
 } from "@tabler/icons-react";
 
 import { BrandLogo } from "@/components/brand-logo";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
+import { UserAvatar } from "@/components/account/user-avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -42,6 +44,9 @@ import {
 import { useAccount } from "@/components/account/account-provider";
 import { useCustomerSignOut } from "@/components/account/account-menu";
 import { ActivityMenu } from "@/components/activity/activity-menu";
+import { useWorkspaceSwitch } from "@/components/account/workspace-selector";
+import { workspaceLabel } from "@/lib/auth/account-state";
+import { toast } from "sonner";
 import { useOpenSettings } from "./settings-context";
 import { useShellMemory } from "./shell-memory";
 
@@ -57,17 +62,18 @@ export function ShellTopbar() {
   return (
     <header
       aria-label="OpenBids app header"
-      className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-2 md:gap-3 md:px-4"
+      className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card pr-2 pl-4 md:gap-3 md:px-4"
     >
+      {/* Phones navigate with the bottom tab bar, so the sidebar and its button are desktop only. */}
       <Tooltip>
         <TooltipTrigger asChild>
-          <SidebarTrigger className="size-10 md:size-9" />
+          <SidebarTrigger className="hidden md:inline-flex md:size-9" />
         </TooltipTrigger>
         <TooltipContent className="flex items-center gap-2">
           Toggle sidebar <Kbd>⌘ B</Kbd>
         </TooltipContent>
       </Tooltip>
-      <BrandLogo className="md:hidden [&>span]:max-[360px]:sr-only" />
+      <BrandLogo className="md:hidden" />
       <Suspense fallback={<div className="min-w-0 flex-1" />}>
         <TenderSearch />
       </Suspense>
@@ -100,11 +106,7 @@ export function ShellTopbar() {
               aria-label="Account menu"
               className="gap-2 rounded-full px-1 disabled:opacity-100 md:rounded-md md:pr-2 md:pl-1"
             >
-              <Avatar className="size-7">
-                <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
-                  {initials(memory.name)}
-                </AvatarFallback>
-              </Avatar>
+              <UserAvatar name={memory.name} src={memory.avatar} className="size-7" fallbackClassName="bg-primary/10 text-xs text-primary" />
               <span className="hidden max-w-40 truncate text-sm font-medium md:inline">
                 {memory.name}
               </span>
@@ -131,7 +133,16 @@ function TenderSearch() {
   const pathname = usePathname();
   const params = useSearchParams();
   const input = useRef<HTMLInputElement>(null);
+  // Phones show a search button; tapping it opens the field across the header.
+  // Kept per page, so moving to another page closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const expanded = openOn === pathname;
+  const setExpanded = (next: boolean) => setOpenOn(next ? pathname : null);
   const onDiscover = pathname === "/" || pathname === "/tenders";
+
+  useEffect(() => {
+    if (expanded) input.current?.focus();
+  }, [expanded]);
 
   useEffect(() => {
     const focus = (event: KeyboardEvent) => {
@@ -154,11 +165,32 @@ function TenderSearch() {
         orientation="vertical"
         className="hidden data-vertical:h-4 data-vertical:self-center md:block"
       />
+      <div className="min-w-0 flex-1 md:hidden" />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label="Search tenders"
+        aria-expanded={expanded}
+        className="rounded-full md:hidden"
+        onClick={() => setExpanded(true)}
+      >
+        <IconSearch aria-hidden="true" />
+      </Button>
       <Form
         action="/"
         role="search"
         aria-label="Search tenders"
-        className="min-w-0 flex-1 md:max-w-md"
+        onSubmit={() => setExpanded(false)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setExpanded(false);
+        }}
+        className={cn(
+          "min-w-0 flex-1 md:flex md:max-w-md",
+          expanded
+            ? "absolute inset-0 z-10 flex items-center gap-2 bg-card px-2"
+            : "hidden"
+        )}
       >
         <InputGroup className="bg-card dark:bg-input/30">
           <InputGroupAddon>
@@ -180,18 +212,19 @@ function TenderSearch() {
             <Kbd aria-label="Control or Command plus K">⌘ K</Kbd>
           </InputGroupAddon>
         </InputGroup>
+        <Button
+          type="button"
+          variant="ghost"
+          className="shrink-0 md:hidden"
+          onClick={() => setExpanded(false)}
+        >
+          Cancel
+        </Button>
       </Form>
     </>
   );
 }
 
-function initials(name: string) {
-  const words = name
-    .trim()
-    .split(/[\s._@-]+/)
-    .filter(Boolean);
-  return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? "")).toUpperCase() || "?";
-}
 
 function UserMenu({
   open,
@@ -204,6 +237,19 @@ function UserMenu({
   const openSettings = useOpenSettings();
   const trigger = useRef<HTMLButtonElement>(null);
   const { signOut, pending, error, captureNext } = useCustomerSignOut();
+  // Phones have no sidebar, so its workspace switcher moves into this menu there.
+  const workspaceSwitch = useWorkspaceSwitch((id) => {
+    const next =
+      account.status === "signed-in"
+        ? account.workspaces.find((entry) => entry.id === id)
+        : null;
+    if (next) toast.success(`Switched to ${workspaceLabel(next.name)}`);
+  });
+  // The menu closes on select, so a failed switch is reported in a toast.
+  const switchError = workspaceSwitch.error;
+  useEffect(() => {
+    if (switchError) toast.error(switchError);
+  }, [switchError]);
   if (account.status !== "signed-in") return null;
   const name = account.profile.displayName?.trim() || account.user.email;
   const quotes = Boolean(account.workspace.quotesEnabled);
@@ -225,11 +271,7 @@ function UserMenu({
           aria-label="Account menu"
           className="gap-2 rounded-full px-1 data-[state=open]:bg-accent md:rounded-md md:pr-2 md:pl-1"
         >
-          <Avatar className="size-7">
-            <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
-              {initials(name)}
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar name={name} src={account.profile.avatarUrl} className="size-7" fallbackClassName="bg-primary/10 text-xs text-primary" />
           <span className="hidden max-w-40 truncate text-sm font-medium md:inline">
             {name}
           </span>
@@ -245,11 +287,7 @@ function UserMenu({
         className="w-64 max-w-[calc(100vw-2rem)]"
       >
         <DropdownMenuLabel className="flex items-center gap-2.5 px-2.5 py-2 font-normal">
-          <Avatar className="size-8">
-            <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
-              {initials(name)}
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar name={name} src={account.profile.avatarUrl} className="size-8" fallbackClassName="bg-primary/10 text-xs text-primary" />
           <span className="grid min-w-0">
             <span className="truncate text-sm font-medium text-foreground">
               {account.profile.displayName?.trim() || "Your account"}
@@ -260,6 +298,37 @@ function UserMenu({
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {account.workspaces.length > 1 ? (
+          <div className="md:hidden">
+            <DropdownMenuLabel className="px-2.5 text-xs font-normal text-muted-foreground">
+              Workspaces
+            </DropdownMenuLabel>
+            <DropdownMenuGroup>
+              {account.workspaces.map((entry) => {
+                const current = entry.id === account.workspace.id;
+                return (
+                  <DropdownMenuItem
+                    key={entry.id}
+                    className={item}
+                    disabled={workspaceSwitch.pending}
+                    onSelect={() => workspaceSwitch.switchTo(entry.id)}
+                  >
+                    <span className="grid min-w-0 flex-1">
+                      <span className="truncate">{workspaceLabel(entry.name)}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {entry.role === "owner" ? "Owner" : "Member"}
+                      </span>
+                    </span>
+                    {current ? (
+                      <IconCheck aria-label="Current workspace" className="text-foreground" />
+                    ) : null}
+                  </DropdownMenuItem>
+                );
+              })}
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+          </div>
+        ) : null}
         <DropdownMenuGroup>
           <DropdownMenuItem
             className={item}

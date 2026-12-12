@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
 import Script from "next/script"
 import "./globals.css"
@@ -12,6 +12,7 @@ import { AccountProvider } from "@/components/account/account-provider"
 import { EmailGateProvider, EmailGateRunner } from "@/components/account/email-gate"
 import { GoogleAnalytics } from "@/components/google-analytics"
 import { Toaster } from "@/components/ui/sonner"
+import { KeyboardInset } from "@/components/keyboard-inset"
 
 const inter = localFont({
   src: "./fonts/inter.woff2",
@@ -26,6 +27,15 @@ const geistMono = localFont({
   display: "swap",
   variable: "--font-geist-mono",
 })
+
+// Phones lay out at device width and stay zoomable for people who need it.
+// On Android the keyboard resizes the page, so bottom sheets and sticky bars
+// sit above it instead of behind it.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(absoluteUrl()),
@@ -119,6 +129,7 @@ export default function RootLayout({
             </WorkspaceProvider>
           </EmailGateProvider>
         </AccountProvider>
+        <KeyboardInset />
         <Toaster />
       </body>
       <Script

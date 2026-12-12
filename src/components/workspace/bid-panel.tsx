@@ -2,6 +2,8 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
+import { loadingDrawerElapsed } from "./bid-panel-loading"
+import { prefersReducedMotion } from "@/lib/reduced-motion"
 import {
   IconCheck,
   IconExternalLink,
@@ -157,6 +159,9 @@ export function BidPanel(props: Props) {
     }
   }
   const close = () => { void leave(props.onClose) }
+  // Phones: carry on the placeholder's slide-in, and slide away before the bid closes.
+  const [enterElapsed] = useState(() => loadingDrawerElapsed())
+  const [drawerOpen, setDrawerOpen] = useState(true)
   useEffect(() => {
     if (!todoState.dirty) return
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault() }
@@ -190,7 +195,7 @@ export function BidPanel(props: Props) {
       onOutcome={props.onOutcome}
     />
   )
-  const openTender = (variant: "ghost" | "default", className?: string) => (
+  const openTender = (variant: "ghost" | "outline", className?: string) => (
     <Button asChild size="sm" variant={variant} className={className}>
       <Link
         href={tenderHref(props.bid.tender)}
@@ -205,7 +210,8 @@ export function BidPanel(props: Props) {
     </Button>
   )
   // On phones the stage sits in the drawer's fixed header so it stays in reach
-  // while scrolling down to the to-dos, and Open tender is the full-width action at the bottom.
+  // while scrolling down to the to-dos, and Open tender is the full-width (outline) action at the bottom, so the sheet's
+  // own blue actions, like Record submission or Create quote, stand out.
   const stageRow = (
     <div className="flex flex-wrap items-center justify-between gap-2">
       {stageMenu}
@@ -297,12 +303,21 @@ export function BidPanel(props: Props) {
   if (mobile)
     return (
       <Drawer
-        open
+        open={drawerOpen}
         onOpenChange={(open) => {
-          if (!open) close()
+          if (open) return
+          // Vaul reports the close on a fixed 500ms timer, so with reduced
+          // motion (no slide) the bid closes at once instead.
+          void leave(
+            prefersReducedMotion() ? props.onClose : () => setDrawerOpen(false)
+          )
+        }}
+        onAnimationEnd={(shown) => {
+          if (!shown) props.onClose()
         }}
       >
         <DrawerContent
+          enterElapsed={drawerOpen ? enterElapsed : 0}
           className="h-[90dvh] data-[vaul-drawer-direction=bottom]:max-h-[90dvh] [&_button:not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed"
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={restoreFocus}
@@ -313,7 +328,7 @@ export function BidPanel(props: Props) {
           </DrawerHeader>
           {body}
           <div className="shrink-0 border-t px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            {openTender("default", "w-full")}
+            {openTender("outline", "w-full")}
           </div>
         </DrawerContent>
       </Drawer>

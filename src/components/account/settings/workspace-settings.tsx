@@ -15,7 +15,7 @@ import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { useAccount } from "../account-provider"
 import { useWorkspaceSwitch } from "../workspace-selector"
 import { ConfirmDialog } from "./confirm-dialog"
-import { InlineStatus, SaveBar, SettingsPanel, SettingsSection, useReportDirty, type SaveStatus } from "./settings-layout"
+import { InlineStatus, SaveBar, SettingsLink, SettingsPanel, SettingsSection, useReportDirty, type SaveStatus } from "./settings-layout"
 
 const FORM = "settings-workspace-form"
 
@@ -130,6 +130,11 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
             )}
             <p className="text-xs text-muted-foreground">
               {owner ? "Everyone in the workspace sees this name." : "Only the workspace owner can rename it."}
+              {account.workspace.quotesEnabled ? (
+                <>
+                  {" "}The business name and logo on quotes are set in <SettingsLink to="quotes">Quotes settings</SettingsLink>.
+                </>
+              ) : null}
             </p>
           </div>
           <div className="grid gap-1.5">
