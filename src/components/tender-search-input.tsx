@@ -26,6 +26,7 @@ export function TenderSearchInput({ id, defaultValue, label, inputRef, shortcut 
       placeholder="Number, buyer, keyword"
       maxLength={100}
       autoComplete="off"
+      enterKeyHint="search"
     />
     <InputGroupAddon align="inline-end">
       {shortcut ? <Kbd aria-label="Control or Command plus slash">⌘ /</Kbd> : null}

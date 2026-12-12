@@ -16,7 +16,7 @@ export function PasswordControl({ id, name = "password", autoComplete, disabled,
   const [visible, setVisible] = useState(false)
   return (
     <InputGroup className="bg-card">
-      <InputGroupInput id={id} name={name} type={visible ? "text" : "password"} autoComplete={autoComplete} required minLength={minLength} disabled={disabled} aria-invalid={invalid} aria-describedby={describedBy} />
+      <InputGroupInput id={id} name={name} type={visible ? "text" : "password"} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete={autoComplete} required minLength={minLength} disabled={disabled} aria-invalid={invalid} aria-describedby={describedBy} />
       <InputGroupAddon align="inline-end">
         <InputGroupButton aria-label={`${visible ? "Hide" : "Show"} password`} aria-pressed={visible} size="icon-xs" disabled={disabled} onClick={() => setVisible(!visible)}>
           {visible ? <IconEyeOff aria-hidden="true" /> : <IconEye aria-hidden="true" />}

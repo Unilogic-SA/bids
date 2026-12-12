@@ -109,6 +109,10 @@ text stays in "About this tender".
 - `Drawer` (vaul) for phone-first panels such as the bid panel.
 - `Sheet` for side navigation and filters.
 - `DropdownMenu` for overflow actions; `Popover` for small pickers.
+- Phone sheets and drawers sit above the keyboard through `KeyboardInset`; don't
+  add per-field scrolling or turn on vaul's `repositionInputs`. Put the fields in
+  one `min-h-0 overflow-y-auto` div (a `fieldset` does not scroll).
+- To focus a field as a dialog opens, use `ref={focusOnOpen}`, not `autoFocus`.
 
 ## Feedback and states
 

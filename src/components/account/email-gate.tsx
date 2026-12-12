@@ -20,6 +20,7 @@ import { claimEmailGateIntent, clearEmailGateIntent, intentNext, storeEmailGateI
 import { trackUmamiEvent } from "@/lib/analytics"
 import { findService } from "@/lib/services/catalogue"
 import { readTenderBookmarks } from "@/lib/tenders/bookmarks"
+import { focusOnOpen } from "@/lib/focus"
 import { acknowledgeGuestImport, BOOKMARK_CHANGE_EVENT, browserBookmarkStorage } from "@/lib/workspace/import"
 import { SocialSignIn, useSocialSignIn } from "./social-sign-in"
 
@@ -178,7 +179,7 @@ function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: 
         <FieldGroup className="gap-3">
           <Field data-invalid={invalid}>
             <FieldLabel htmlFor="email-gate-email" className="sr-only">Email</FieldLabel>
-            <Input id="email-gate-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@company.co.za" defaultValue={state.email} required autoFocus disabled={busy} aria-invalid={invalid} aria-describedby={invalid ? "email-gate-message" : undefined} />
+            <Input id="email-gate-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@company.co.za" defaultValue={state.email} required ref={focusOnOpen} disabled={busy} aria-invalid={invalid} aria-describedby={invalid ? "email-gate-message" : undefined} />
             {invalid ? <FieldError id="email-gate-message">{state.message}</FieldError> : null}
           </Field>
           <Button type="submit" disabled={busy}>

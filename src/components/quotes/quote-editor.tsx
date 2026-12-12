@@ -80,6 +80,7 @@ import {
   type QuoteProfile,
   type QuoteRevision
 } from "@/lib/quotes/types"
+import { focusOnOpen } from "@/lib/focus"
 import { cn } from "@/lib/utils"
 import { BidLink, ClientPicker, PasteLines, TargetTotal } from "./quote-editor-parts"
 import { QuoteLines, READ_ONLY } from "./quote-lines"
@@ -1038,7 +1039,7 @@ function ApplyMarkup({ open, onOpenChange, onApply }: { open: boolean; onOpenCha
           <div className="grid gap-2">
             <Label htmlFor="apply-markup">Markup on cost</Label>
             <div className="relative">
-              <Input id="apply-markup" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} className="pr-7 text-right tabular-nums" autoFocus />
+              <Input id="apply-markup" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} className="pr-7 text-right tabular-nums" ref={focusOnOpen} />
               <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
             </div>
           </div>

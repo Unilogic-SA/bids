@@ -72,9 +72,11 @@ No data was changed: pages were opened, dialogs opened and closed with Esc.
 | /workspace/quotes/settings (settings dialog) | pass | pass | pass (full-screen sheet) |
 | /tenders/[ocid] signed in | pass | pass after #290 (trail no longer under the actions) | pass |
 
-Console: no errors on fresh loads of these pages or on the Services, Guides and
-Discover click-through. A tab left open across a deploy logs 404s for old
-script files until it reloads; that is deploy skew, not this work (see open issues).
+Console (corrected 13 December 2026): an earlier version of this file said fresh
+loads had no errors. That was wrong. The first /workspace load after a deploy
+logged a refused stylesheet from the previous build, and Discover logged React
+error #418 whenever its cached copy was old enough for a countdown to have
+changed. Both causes are fixed in the follow-up round below.
 
 **Not checked:** /admin and its sub-routes (need the admin password and
 authenticator code, which only the owner can enter), a valid invitation link, and
@@ -151,3 +153,23 @@ Checked live after shipping; see "Signed-in routes" above.
 | 21 | Single-document preview shows a picker | fixed: picker and list hidden for one document |
 | 22 | Count and "All times SAST" wrap on phone | fixed: the count only takes its own row when filter chips follow |
 | 23 | Privacy page says Vercel hosts the app | logged for the owner: legal copy |
+
+## Follow-up round: typing on phones and speed (13 December 2026)
+
+No features changed. What was found and fixed:
+
+- **The whole page was rebuilt shortly after every load.** The account's first
+  answer changed a React key around the app. An open drawer closed, typed text was
+  lost and the keyboard dropped. Now only a change of account starts afresh.
+- **Cached pages were rebuilt when a countdown had moved on** ("Closing in 5
+  hours"). Rows now hydrate with the server's time, then update.
+- **Drawers and the keyboard.** Vaul's input handling is off. `KeyboardInset`
+  places every phone sheet above the keyboard and scrolls the field into view. The
+  fields of a quote line scroll again instead of sliding under the buttons.
+- **First load.** Inter is split so most visitors download 56 KB of fonts, not
+  219 KB. PostHog and Supabase load as their own files. Unused Radix parts are gone.
+- **Return visits.** Hashed build files are cached for a year, and browsers always
+  check a cached page, so none can show a deploy whose styles are gone.
+
+Tested with simulated Android and iOS keyboards, faked account answers and a
+throttled phone profile in Chrome. **Not tested on a physical phone.**
