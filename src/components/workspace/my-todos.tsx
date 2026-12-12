@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+import { onReturn } from "@/lib/on-return"
 import { normalizeTenderTitle } from "@/lib/tenders/presentation"
 import { groupMyTodos, type MyTodo, type MyTodos } from "@/lib/workspace/my-todos"
 import { listMyTodos, setTodoDone } from "@/lib/workspace/todo-actions"
@@ -41,17 +42,7 @@ export function useMyTodos(companyId: string | null, identity: string | null, re
   }, [scope, companyId])
   useEffect(() => {
     void load()
-    const visible = () => {
-      if (document.visibilityState === "visible" && navigator.onLine) void load()
-    }
-    document.addEventListener("visibilitychange", visible)
-    window.addEventListener("online", visible)
-    window.addEventListener("focus", visible)
-    return () => {
-      document.removeEventListener("visibilitychange", visible)
-      window.removeEventListener("online", visible)
-      window.removeEventListener("focus", visible)
-    }
+    return onReturn(() => void load())
   }, [load, reloadKey])
   const current = state && state.key === scope ? state : null
   const drop = useCallback(

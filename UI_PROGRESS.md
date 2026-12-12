@@ -187,3 +187,12 @@ with a 4x slower CPU and 1.6 Mbps, median of 3 loads):
 
 A follow-up fixed one more case: when the first account request failed and a retry
 worked, the page still started over.
+
+Returning to a workspace tab fires two browser events, and each one reloaded the
+to-dos and the team. `onReturn` (`src/lib/on-return.ts`) counts them as one return:
+four server actions instead of six, so a tap right after coming back waits less.
+
+Known and not changed: signed-in background refreshes sometimes get a 503, seen as
+far back as before this round. The likely cause is the Workers Free limit of 10 ms
+CPU per request (`docs/cloudflare-deployment.md`). The last list stays on screen and
+the next refresh tries again.

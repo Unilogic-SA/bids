@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
+import { onReturn } from "@/lib/on-return"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -210,17 +211,10 @@ export function WorkspaceClient() {
         })
     }
     load()
-    const visible = () => {
-      if (document.visibilityState === "visible" && navigator.onLine) load()
-    }
-    document.addEventListener("visibilitychange", visible)
-    window.addEventListener("online", visible)
-    window.addEventListener("focus", visible)
+    const stop = onReturn(load)
     return () => {
       live = false
-      document.removeEventListener("visibilitychange", visible)
-      window.removeEventListener("online", visible)
-      window.removeEventListener("focus", visible)
+      stop()
     }
   }, [identity, workspace.companyId, revision, refresh, teamAttempt])
   const retryMembers = useCallback(() => setTeamAttempt((value) => value + 1), [])

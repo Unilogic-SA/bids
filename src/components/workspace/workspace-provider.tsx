@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
   type ReactNode
 } from "react"
+import { onReturn } from "@/lib/on-return"
 import { posthog } from "@/lib/posthog"
 import { useAccount } from "@/components/account/account-provider"
 import { saveBid, updateBid, deleteBid, importGuestBids } from "@/lib/workspace/actions"
@@ -220,10 +221,7 @@ function ScopedWorkspaceProvider({
     const focus = () => {
       void load(true)
     }
-    const visibleFocus = () => { if (document.visibilityState === "visible" && navigator.onLine) focus() }
-    document.addEventListener("visibilitychange", visibleFocus)
-    window.addEventListener("online", visibleFocus)
-    window.addEventListener("focus", visibleFocus)
+    const stop = onReturn(focus)
     let broadcast: BroadcastChannel | null = null
     if (identity)
       try {
@@ -236,9 +234,7 @@ function ScopedWorkspaceProvider({
       refreshRef.current = () => {}
       channel.current = null
       broadcast?.close()
-      document.removeEventListener("visibilitychange", visibleFocus)
-      window.removeEventListener("online", visibleFocus)
-      window.removeEventListener("focus", visibleFocus)
+      stop()
     }
   }, [identity, companyId, gate, refreshAccount])
   useEffect(() => {
