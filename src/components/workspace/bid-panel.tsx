@@ -190,7 +190,7 @@ export function BidPanel(props: Props) {
       onOutcome={props.onOutcome}
     />
   )
-  const openTender = (variant: "ghost" | "default", className?: string) => (
+  const openTender = (variant: "ghost" | "outline", className?: string) => (
     <Button asChild size="sm" variant={variant} className={className}>
       <Link
         href={tenderHref(props.bid.tender)}
@@ -205,7 +205,8 @@ export function BidPanel(props: Props) {
     </Button>
   )
   // On phones the stage sits in the drawer's fixed header so it stays in reach
-  // while scrolling down to the to-dos, and Open tender is the full-width action at the bottom.
+  // while scrolling down to the to-dos, and Open tender is the full-width (outline) action at the bottom, so the sheet's
+  // own blue actions, like Record submission or Create quote, stand out.
   const stageRow = (
     <div className="flex flex-wrap items-center justify-between gap-2">
       {stageMenu}
@@ -313,7 +314,7 @@ export function BidPanel(props: Props) {
           </DrawerHeader>
           {body}
           <div className="shrink-0 border-t px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            {openTender("default", "w-full")}
+            {openTender("outline", "w-full")}
           </div>
         </DrawerContent>
       </Drawer>
