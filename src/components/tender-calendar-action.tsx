@@ -59,7 +59,7 @@ export function TenderCalendarAction({
 
   const events = now ? getUpcomingTenderEvents(tender, now) : []
   if (!now)
-    return <Skeleton aria-hidden="true" className="h-8 w-24 sm:h-7 sm:w-36" />
+    return <Skeleton aria-hidden="true" className="h-10 w-24 sm:h-9 sm:w-36" />
   if (!events.length) return null
 
   function openEvent(
@@ -94,6 +94,7 @@ export function TenderCalendarAction({
         <Button
           size="sm"
           type="button"
+          variant="outline"
           aria-label="Add to calendar"
         >
           <IconCalendarEvent data-icon="inline-start" />

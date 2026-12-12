@@ -257,7 +257,7 @@ export function BidPanel(props: Props) {
           <Button
             size="sm"
             variant="ghost"
-            className="mt-1 px-0 text-xs"
+            className="mt-1 px-0 text-sm"
             aria-expanded={expanded}
             onClick={() => setExpanded((value) => !value)}
           >
@@ -445,7 +445,7 @@ function Preparation({
                     <Button
                       size="sm"
                       variant="link"
-                      className="px-1 text-xs"
+                      className="px-1 text-sm"
                       disabled={pending || leaving}
                       aria-label="Undo briefing attended"
                       onClick={() =>
@@ -458,7 +458,7 @@ function Preparation({
                 ) : (
                   <Button
                     size="sm"
-                    className="text-xs"
+                    className="text-sm"
                     disabled={pending || leaving}
                     onClick={() =>
                       void onPatch(bid, {

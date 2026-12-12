@@ -128,12 +128,12 @@ export function AccountWorkspaceDialog({
           className={cn(
             "flex flex-col gap-0 overflow-hidden p-0 text-sm",
             mobile
-              ? "inset-0 h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 rounded-none ring-0 data-open:zoom-in-100 data-closed:zoom-out-100"
+              ? "inset-0 h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-background shadow-none ring-0 data-open:zoom-in-100 data-open:slide-in-from-bottom-8 data-closed:zoom-out-100 data-closed:slide-out-to-bottom-8"
               : "h-[min(46rem,calc(100dvh-4rem))] max-w-[calc(100%-4rem)] flex-row sm:max-w-[60rem]"
           )}
         >
           {mobile ? (
-            <header className="flex h-14 shrink-0 items-center gap-1 border-b px-2 pt-[env(safe-area-inset-top)]">
+            <header className="flex h-14 shrink-0 items-center gap-1 border-b bg-card px-2 pt-[env(safe-area-inset-top)]">
               {listScreen ? (
                 <DialogTitle className="flex-1 px-2 text-base font-semibold">Settings</DialogTitle>
               ) : (
@@ -154,7 +154,7 @@ export function AccountWorkspaceDialog({
               </DialogClose>
             </header>
           ) : (
-            <aside className="flex w-60 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground">
+            <aside className="flex w-60 shrink-0 flex-col border-r bg-card">
               <div className="flex items-center gap-2.5 px-4 pt-5 pb-4">
                 <Avatar className="size-8">
                   <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">{initials(name)}</AvatarFallback>
@@ -250,11 +250,11 @@ function NavGroup({
 }) {
   return (
     <div className="space-y-1">
-      <p className="truncate px-2 text-[11px] font-medium text-muted-foreground" title={caption ? `${caption}: ${label}` : label}>
+      <p className="truncate px-2 text-xs font-medium tracking-wide text-muted-foreground uppercase" title={caption ? `${caption}: ${label}` : label}>
         {caption ? <span className="sr-only">{caption}: </span> : null}
         {label}
       </p>
-      <ul className={cn(mobile ? "divide-y rounded-lg border bg-card" : "space-y-0.5")}>
+      <ul className={cn(mobile ? "divide-y overflow-hidden rounded-xl border bg-card shadow-2xs" : "space-y-0.5")}>
         {items.map((item) => {
           const selected = item.id === active
           return (
@@ -266,8 +266,8 @@ function NavGroup({
                 onClick={() => onSelect(item.id)}
                 className={cn(
                   "w-full justify-start gap-2.5 text-left font-normal active:translate-y-0",
-                  mobile ? "h-auto min-h-14 rounded-none px-3 text-sm max-md:h-auto in-[li:first-child]:rounded-t-lg in-[li:last-child]:rounded-b-lg" : "px-2 text-[13px] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                  selected && "bg-sidebar-primary/10 font-medium text-sidebar-primary hover:bg-sidebar-primary/15 hover:text-sidebar-primary dark:bg-sidebar-primary/20 dark:text-sidebar-primary-foreground"
+                  mobile ? "h-auto min-h-14 rounded-none px-3 text-sm max-md:h-auto" : "rounded-lg px-2.5 text-sm hover:bg-muted",
+                  selected && "bg-muted font-medium text-foreground hover:bg-muted"
                 )}
               >
                 <item.icon className={cn("size-4 shrink-0", !selected && "text-muted-foreground")} />

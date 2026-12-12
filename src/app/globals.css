@@ -189,3 +189,16 @@
     text-wrap: balance;
   }
 }
+@layer utilities {
+  /*
+   * Dark mode text. Blue-600 and red-500 stay right for solid buttons, but as
+   * text on neutral-800 cards they read below 4.5:1, so text steps up to the
+   * 400 shades (5.7:1 and 5.2:1).
+   */
+  .dark .text-primary {
+    color: var(--color-blue-400);
+  }
+  .dark .text-destructive {
+    color: var(--color-red-400);
+  }
+}

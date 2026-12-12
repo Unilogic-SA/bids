@@ -89,7 +89,7 @@ export function BidTodos({
       </div>
       {status === "loading" ? (
         <div aria-hidden="true">
-          <Skeleton className="h-7 w-full max-md:h-9" />
+          <Skeleton className="h-9 w-full max-md:h-10" />
         </div>
       ) : status === "error" ? (
         <div className="flex flex-wrap items-center gap-2">
@@ -100,7 +100,7 @@ export function BidTodos({
         </div>
       ) : !items.length ? (
         // Same height as one to-do, so the section doesn't jump when the list arrives.
-        <p className="flex h-7 items-center text-xs text-muted-foreground max-md:h-9">
+        <p className="flex h-9 items-center text-xs text-muted-foreground max-md:h-10">
           No to-dos yet. Add the first one below.
         </p>
       ) : (
@@ -191,7 +191,7 @@ export function BidTodos({
           onClick={add}
         >
           <IconPlus data-icon="inline-start" />
-          Add
+          Add to-do
         </Button>
       </div>
       {/* The live region stays mounted so screen readers hear each change. */}
@@ -290,7 +290,7 @@ function TodoAssignee({
           <div role="status" className="flex flex-col items-start gap-1 px-2 py-1.5 text-xs text-muted-foreground">
             {failed ? "Your team couldn’t be loaded." : "Loading your team…"}
             {failed && onRetry ? (
-              <Button variant="link" size="sm" className="h-auto px-0 text-xs" onClick={onRetry}>
+              <Button variant="link" size="sm" className="h-auto px-0 text-sm" onClick={onRetry}>
                 Try again
               </Button>
             ) : null}

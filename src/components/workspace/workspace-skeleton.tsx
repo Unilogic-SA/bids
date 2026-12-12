@@ -27,7 +27,7 @@ export function WorkspaceSkeleton() {
       <div className="border-b" aria-hidden="true">
         <div className={cn(PAGE_CONTAINER, "flex flex-col gap-3 py-6 sm:flex-row sm:items-start sm:justify-between sm:gap-6 md:py-8")}>
           <Skeleton className="h-8 w-28 md:h-9" />
-          <Skeleton className="h-7 w-32 max-md:h-9" />
+          <Skeleton className="h-9 w-32 max-md:h-10" />
         </div>
       </div>
       <PageBody>
@@ -36,12 +36,12 @@ export function WorkspaceSkeleton() {
           <Skeleton className="h-5 w-16" />
         </div>
         <div className="flex flex-wrap gap-3" aria-hidden="true">
-          <Skeleton className="h-7 min-w-0 flex-1 max-md:h-9 sm:min-w-52 lg:max-w-72" />
-          <Skeleton className="h-7 w-24 max-md:h-9 md:w-48" />
+          <Skeleton className="h-9 min-w-0 flex-1 max-md:h-10 sm:min-w-52 lg:max-w-72" />
+          <Skeleton className="h-9 w-24 max-md:h-10 md:w-48" />
           <Skeleton className="h-7 w-32 max-md:hidden" />
         </div>
         <div className="flex flex-wrap gap-2" aria-hidden="true">
-          {[1, 2, 3, 4, 5, 6].map(value => <Skeleton key={value} className="h-7 w-24 rounded-full max-md:h-9" />)}
+          {[1, 2, 3, 4, 5, 6].map(value => <Skeleton key={value} className="h-9 w-24 rounded-full max-md:h-10" />)}
         </div>
         <WorkspaceRowsSkeleton />
       </PageBody>

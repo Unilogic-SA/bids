@@ -2,13 +2,13 @@
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { IconPlus, IconSearch, IconSettings } from "@tabler/icons-react"
+import { IconFileInvoice, IconPlus, IconSearch, IconSettings } from "@tabler/icons-react"
 import { posthog } from "@/lib/posthog"
 import { toast } from "sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -103,10 +103,13 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
               <IconSettings />
               Quote settings
             </Button>
-            <Button size="sm" onClick={newQuote} disabled={creating}>
-              {creating ? <Spinner /> : <IconPlus />}
-              New quote
-            </Button>
+            {/* With no quotes yet, New quote sits in the empty state instead. */}
+            {data && !data.total && !filtered ? null : (
+              <Button size="sm" onClick={newQuote} disabled={creating}>
+                {creating ? <Spinner /> : <IconPlus />}
+                New quote
+              </Button>
+            )}
           </>
         }
       />
@@ -176,13 +179,13 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
         <Alert>
           <AlertDescription>
             Your quotes could not be loaded.
-            <Button size="sm" className="ml-2" onClick={() => setRetry((value) => value + 1)}>
+            <Button size="sm" variant="outline" className="ml-2" onClick={() => setRetry((value) => value + 1)}>
               Retry
             </Button>
           </AlertDescription>
         </Alert>
       ) : loading || !data ? (
-        <div className="divide-y border-y md:rounded-lg md:border" aria-busy="true">
+        <div className="divide-y border-y bg-card md:rounded-xl md:border md:shadow-2xs" aria-busy="true">
           <span className="sr-only" role="status">Loading quotes…</span>
           {[1, 2, 3].map((value) => (
             <div key={value} className="space-y-3 px-3 py-4" aria-hidden="true">
@@ -192,22 +195,30 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
           ))}
         </div>
       ) : !data.items.length ? (
-        <Empty className="items-start justify-start gap-3 px-0 py-8 text-left">
-          <EmptyHeader className="max-w-md items-start">
+        <Empty className="bg-card">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <IconFileInvoice />
+            </EmptyMedia>
             <EmptyTitle>{filtered ? "No matching quotes" : "No quotes yet"}</EmptyTitle>
             <EmptyDescription>
               {filtered
                 ? "Nothing matches this search or status."
-                : "Press New quote to price your first job, or start one from any bid."}
+                : "Price your first job here, or start a quote from any bid."}
             </EmptyDescription>
           </EmptyHeader>
-          {filtered ? (
-            <EmptyContent className="flex-row items-start">
-              <Button size="sm" onClick={() => { setDraft({ q: "", value: "" }); router.replace("/workspace/quotes", { scroll: false }) }}>
+          <EmptyContent>
+            {filtered ? (
+              <Button size="sm" variant="outline" onClick={() => { setDraft({ q: "", value: "" }); router.replace("/workspace/quotes", { scroll: false }) }}>
                 Clear filters
               </Button>
-            </EmptyContent>
-          ) : null}
+            ) : (
+              <Button size="sm" onClick={newQuote} disabled={creating}>
+                {creating ? <Spinner /> : <IconPlus />}
+                New quote
+              </Button>
+            )}
+          </EmptyContent>
         </Empty>
       ) : (
         <QuotesTable data={data} onOpen={(id) => router.push(`/workspace/quotes/${id}`)} />
@@ -234,7 +245,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
 
 function QuotesTable({ data, onOpen }: { data: ListResponse; onOpen: (id: string) => void }) {
   return (
-    <div className="overflow-hidden border-y md:rounded-lg md:border">
+    <div className="overflow-hidden border-y bg-card md:rounded-xl md:border md:shadow-2xs">
       <Table>
         <TableHeader className="hidden md:table-header-group">
           <TableRow>

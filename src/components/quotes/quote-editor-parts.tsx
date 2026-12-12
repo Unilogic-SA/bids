@@ -150,7 +150,7 @@ export function BidLink({
                   variant="ghost"
                   role="option"
                   aria-selected={item.id === bid?.id}
-                  className={cn("block h-auto w-full cursor-pointer px-2 py-1.5 text-left text-xs font-normal whitespace-normal max-md:h-auto", item.id === bid?.id && "bg-muted")}
+                  className={cn("block h-auto w-full cursor-pointer px-2 py-1.5 text-left text-sm font-normal whitespace-normal max-md:h-auto", item.id === bid?.id && "bg-muted")}
                   onClick={() => {
                     onChange(item)
                     setOpen(false)
@@ -223,7 +223,7 @@ export function PasteLines({ rules, room, open, onOpenChange, onAdd }: { rules: 
           <div className="max-h-56 overflow-auto rounded-md border">
             <table className="w-full text-xs">
               <caption className="sr-only">Lines that will be added</caption>
-              <thead className="sticky top-0 bg-muted text-muted-foreground">
+              <thead className="sticky top-0 bg-muted text-gray-600 dark:text-neutral-300">
                 <tr>
                   <th scope="col" className="px-2 py-1.5 text-left font-normal">Item</th>
                   <th scope="col" className="px-2 py-1.5 text-right font-normal">Qty</th>

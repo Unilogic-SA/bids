@@ -37,7 +37,7 @@ export function TenderResultList({
   return (
     <section
       aria-label={label}
-      className={cn("flex flex-col divide-y overflow-hidden rounded-lg border bg-card", className)}
+      className={cn("flex flex-col divide-y overflow-hidden rounded-xl border bg-card shadow-2xs", className)}
     >
       {children}
     </section>

@@ -101,7 +101,7 @@ export default async function Page({ params }: Props) {
         <aside
           id="request"
           aria-labelledby="request-heading"
-          className="scroll-mt-20 rounded-xl border bg-card p-4 sm:p-6 lg:sticky lg:top-16"
+          className="scroll-mt-20 rounded-xl border bg-card p-4 shadow-2xs md:p-5 lg:sticky lg:top-20"
         >
           <dl className="mb-4 hidden gap-10 lg:flex">
             <ServiceFact label="Cost" value={price} large />

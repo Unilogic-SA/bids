@@ -172,7 +172,7 @@ export function WorkspaceBulkBar({
             <Button
               size="sm"
               variant="ghost"
-              className="text-xs"
+              className="text-sm"
               disabled={busy}
               onClick={onDeselectUnavailable}
             >

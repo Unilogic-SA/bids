@@ -45,7 +45,7 @@ const DIRECTORY = [
   },
 ]
 
-const linkClass = "text-xs text-muted-foreground transition-colors hover:text-foreground"
+const linkClass = "text-sm text-muted-foreground transition-colors hover:text-foreground"
 const SIGNED_IN_LINKS = [
   ["/about", "About"],
   ["/privacy", "Privacy"],
@@ -74,7 +74,7 @@ function DirectoryLinks({ id, links }: { id: string; links: readonly (readonly [
  */
 export function PublicFooter() {
   return (
-    <footer className="mt-auto w-full border-t">
+    <footer className="mt-auto w-full border-t bg-card">
       <div className="mx-auto hidden w-full max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-4 md:px-6 [html[data-shell=app]_&]:flex">
         <nav aria-label="About OpenBids" className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {SIGNED_IN_LINKS.map(([href, label]) => (
@@ -100,7 +100,7 @@ export function PublicFooter() {
         <nav aria-label="Tender directory" className="hidden gap-6 sm:grid sm:grid-cols-3">
           {DIRECTORY.map((group) => (
             <div key={group.id} className="flex flex-col gap-2">
-              <h2 id={`footer-${group.id}`} className="text-xs font-medium text-foreground">
+              <h2 id={`footer-${group.id}`} className="text-sm font-medium text-foreground">
                 {group.label}
               </h2>
               <DirectoryLinks id={`footer-${group.id}`} links={group.links} />
@@ -110,7 +110,7 @@ export function PublicFooter() {
         <nav aria-label="Tender directory" className="-my-2 divide-y sm:hidden">
           {DIRECTORY.map((group) => (
             <details key={group.id} className="group py-2">
-              <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between text-xs font-medium text-foreground [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
                 <span id={`footer-phone-${group.id}`}>{group.label}</span>
                 <span aria-hidden="true" className="text-muted-foreground group-open:rotate-45">+</span>
               </summary>

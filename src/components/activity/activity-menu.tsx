@@ -520,7 +520,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
 const TONE: Record<ActivityTone, string> = {
   destructive: "bg-destructive/10 text-destructive",
   warning: "bg-warning-subtle text-warning dark:bg-warning/15",
-  muted: "bg-muted text-muted-foreground",
+  muted: "bg-muted text-gray-600 dark:text-neutral-300",
 }
 function KindIcon({ reason, tone }: { reason: ActivityReason; tone: ActivityTone }) {
   const props = { className: "size-4", "aria-hidden": true } as const
@@ -573,7 +573,7 @@ function Row({
               {item.unread ? <span className="sr-only">Unread: </span> : null}
               {message.title}
             </span>
-            <time dateTime={item.detectedAt} className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+            <time dateTime={item.detectedAt} className="shrink-0 text-xs text-muted-foreground tabular-nums">
               {ago(item.detectedAt)}
             </time>
           </span>

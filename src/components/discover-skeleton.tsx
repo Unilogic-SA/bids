@@ -35,10 +35,10 @@ export function DiscoverSkeleton() {
           {Array.from({ length: 6 }, (_, index) => (
             <div key={index} className="flex flex-col gap-2">
               <Skeleton className="h-3 w-16" />
-              <Skeleton className="h-7 w-full" />
+              <Skeleton className="h-9 w-full" />
             </div>
           ))}
-          <Skeleton className="h-7 w-full" />
+          <Skeleton className="h-9 w-full" />
         </CardContent>
       </Card>
       <DiscoverResultsSkeleton />
