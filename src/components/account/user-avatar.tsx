@@ -26,8 +26,10 @@ export function UserAvatar({
   label?: string
   title?: string
 }) {
+  // Keyed on the photo so a removed or replaced photo starts fresh: Radix
+  // keeps the old image's "loaded" state otherwise, which hides the initials.
   return (
-    <Avatar size={size} className={className} title={title}>
+    <Avatar key={src ?? "initials"} size={size} className={className} title={title}>
       {src ? <AvatarImage src={src} alt={label ?? ""} referrerPolicy="no-referrer" draggable={false} /> : null}
       <AvatarFallback aria-label={label} className={cn("font-medium", fallbackClassName)}>
         {avatarInitials(name)}
