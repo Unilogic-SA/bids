@@ -6,11 +6,24 @@ import { Drawer as DrawerPrimitive } from "vaul"
 
 import { ignoreToastInteraction } from "@/lib/toast-layer"
 
+/**
+ * Vaul's own keyboard handling stays off (`repositionInputs`). It focuses fields
+ * for the browser on iOS, which sometimes left the keyboard closed, and on
+ * Android it froze the drawer at its keyboard-sized height. `KeyboardInset`
+ * keeps every phone sheet above the keyboard instead.
+ */
 function Drawer({
+  repositionInputs = false,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return <DrawerPrimitive.Root data-slot="drawer" {...props} />
+  return <DrawerPrimitive.Root data-slot="drawer" repositionInputs={repositionInputs} {...props} />
 }
+
+// While a field is being typed in, dragging on it moves the cursor, not the drawer.
+const holdDrawer = (event: React.FocusEvent) => {
+  if (event.target.matches("input, textarea")) event.target.setAttribute("data-vaul-no-drag", "")
+}
+const releaseDrawer = (event: React.FocusEvent) => event.target.removeAttribute("data-vaul-no-drag")
 
 function DrawerTrigger({
   ...props
@@ -79,6 +92,8 @@ function DrawerContent({
           ignoreToastInteraction(event)
           onInteractOutside?.(event)
         }}
+        onFocusCapture={holdDrawer}
+        onBlurCapture={releaseDrawer}
         {...props}
       >
         <div aria-hidden className="mx-auto mt-4 hidden h-1 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />

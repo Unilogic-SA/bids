@@ -279,6 +279,13 @@ html:has(
   translate: 0 calc(100% + 2rem);
 }
 
+/* iOS opens the keyboard over the page, so drawers move up and shrink to fit
+   above it (keyboard-inset.tsx). Unlayered, to win over each drawer's own height. */
+html[data-keyboard] [data-vaul-drawer][data-vaul-drawer-direction="bottom"] {
+  bottom: var(--keyboard-inset, 0px);
+  max-height: calc(100dvh - var(--keyboard-height, 0px) - 1rem);
+}
+
 /* Phone sheets and drawers: reduced motion swaps the slide for an instant change. */
 @media (prefers-reduced-motion: reduce) {
   [data-vaul-drawer],
