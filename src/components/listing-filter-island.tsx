@@ -9,6 +9,7 @@ import { IconAdjustmentsHorizontal, IconChevronDown, IconRotate } from "@tabler/
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import {
   Field,
   FieldGroup,
@@ -54,29 +55,34 @@ type ListingFilterIslandProps = {
 
 export function ListingFilterIsland({ filters, resetHref = "/" }: ListingFilterIslandProps) {
   return (
-    // The filter column sits straight on the page, with no card around it.
-    <Form
-      action="/"
-      className="flex flex-col gap-4"
-      onSubmit={(event) => trackFilterApply("desktop", event.currentTarget)}
-    >
-      <SearchFilterFields filters={filters} idPrefix="desktop" includeSort />
+    // Desktop only: the filter column is grouped in its own card. Phones use
+    // MobileListingControls (bottom sheets) instead.
+    <Card size="sm">
+      <Form
+        action="/"
+        className="flex flex-col gap-(--card-spacing)"
+        onSubmit={(event) => trackFilterApply("desktop", event.currentTarget)}
+      >
+        <CardContent>
+          <SearchFilterFields filters={filters} idPrefix="desktop" includeSort />
+        </CardContent>
 
-      <div className="flex items-center justify-between gap-2 border-t pt-4">
-        <Button asChild size="sm" variant="outline">
-          <Link
-            href={resetHref}
-            onClick={() =>
-              trackUmamiEvent("tender_filter_reset", { surface: "desktop" })
-            }
-          >
-            <IconRotate data-icon="inline-start" />
-            Reset
-          </Link>
-        </Button>
-        <ListingSubmitButton size="sm" />
-      </div>
-    </Form>
+        <CardFooter className="justify-between gap-2 border-t">
+          <Button asChild size="sm" variant="outline">
+            <Link
+              href={resetHref}
+              onClick={() =>
+                trackUmamiEvent("tender_filter_reset", { surface: "desktop" })
+              }
+            >
+              <IconRotate data-icon="inline-start" />
+              Reset
+            </Link>
+          </Button>
+          <ListingSubmitButton size="sm" />
+        </CardFooter>
+      </Form>
+    </Card>
   )
 }
 
