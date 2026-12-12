@@ -5,10 +5,13 @@ import {
 } from "@/lib/supabase/server";
 import { isVerifiedCustomer } from "@/lib/auth/workspace";
 import { invitationIdSchema } from "./invitation-validation";
+import { avatarUrl } from "@/lib/profile/avatar";
 
 export type WorkspaceMember = {
   userId: string;
   displayName: string | null;
+  /** Public URL of their profile photo, or null for initials. */
+  avatarUrl: string | null;
   email: string | null;
   role: "owner" | "member";
 };
@@ -53,5 +56,12 @@ export async function readWorkspaceMembers(
     { p_actor_id: user.id, p_company_id: companyId, p_offset: offset },
   );
   if (error) return null;
-  return data as WorkspaceMembers;
+  const roster = data as Omit<WorkspaceMembers, "members"> & {
+    members: Array<Omit<WorkspaceMember, "avatarUrl"> & { avatarPath?: string | null }>;
+  };
+  return {
+    ...roster,
+    // The URL is built here so callers never see storage paths.
+    members: roster.members.map(({ avatarPath, ...member }) => ({ ...member, avatarUrl: avatarUrl(avatarPath) })),
+  };
 }
