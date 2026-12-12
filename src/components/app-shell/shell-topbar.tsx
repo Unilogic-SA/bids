@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
   IconBell,
+  IconCheck,
   IconChevronDown,
   IconFileInvoice,
   IconLogout,
@@ -43,6 +44,9 @@ import {
 import { useAccount } from "@/components/account/account-provider";
 import { useCustomerSignOut } from "@/components/account/account-menu";
 import { ActivityMenu } from "@/components/activity/activity-menu";
+import { useWorkspaceSwitch } from "@/components/account/workspace-selector";
+import { workspaceLabel } from "@/lib/auth/account-state";
+import { toast } from "sonner";
 import { useOpenSettings } from "./settings-context";
 import { useShellMemory } from "./shell-memory";
 
@@ -58,17 +62,18 @@ export function ShellTopbar() {
   return (
     <header
       aria-label="OpenBids app header"
-      className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-2 md:gap-3 md:px-4"
+      className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card pr-2 pl-4 md:gap-3 md:px-4"
     >
+      {/* Phones navigate with the bottom tab bar, so the sidebar and its button are desktop only. */}
       <Tooltip>
         <TooltipTrigger asChild>
-          <SidebarTrigger className="size-10 md:size-9" />
+          <SidebarTrigger className="hidden md:inline-flex md:size-9" />
         </TooltipTrigger>
         <TooltipContent className="flex items-center gap-2">
           Toggle sidebar <Kbd>⌘ B</Kbd>
         </TooltipContent>
       </Tooltip>
-      <BrandLogo className="md:hidden [&>span]:max-[360px]:sr-only" />
+      <BrandLogo className="md:hidden" />
       <Suspense fallback={<div className="min-w-0 flex-1" />}>
         <TenderSearch />
       </Suspense>
@@ -243,6 +248,19 @@ function UserMenu({
   const openSettings = useOpenSettings();
   const trigger = useRef<HTMLButtonElement>(null);
   const { signOut, pending, error, captureNext } = useCustomerSignOut();
+  // Phones have no sidebar, so its workspace switcher moves into this menu there.
+  const workspaceSwitch = useWorkspaceSwitch((id) => {
+    const next =
+      account.status === "signed-in"
+        ? account.workspaces.find((entry) => entry.id === id)
+        : null;
+    if (next) toast.success(`Switched to ${workspaceLabel(next.name)}`);
+  });
+  // The menu closes on select, so a failed switch is reported in a toast.
+  const switchError = workspaceSwitch.error;
+  useEffect(() => {
+    if (switchError) toast.error(switchError);
+  }, [switchError]);
   if (account.status !== "signed-in") return null;
   const name = account.profile.displayName?.trim() || account.user.email;
   const quotes = Boolean(account.workspace.quotesEnabled);
@@ -299,6 +317,37 @@ function UserMenu({
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {account.workspaces.length > 1 ? (
+          <div className="md:hidden">
+            <DropdownMenuLabel className="px-2.5 text-xs font-normal text-muted-foreground">
+              Workspaces
+            </DropdownMenuLabel>
+            <DropdownMenuGroup>
+              {account.workspaces.map((entry) => {
+                const current = entry.id === account.workspace.id;
+                return (
+                  <DropdownMenuItem
+                    key={entry.id}
+                    className={item}
+                    disabled={workspaceSwitch.pending}
+                    onSelect={() => workspaceSwitch.switchTo(entry.id)}
+                  >
+                    <span className="grid min-w-0 flex-1">
+                      <span className="truncate">{workspaceLabel(entry.name)}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {entry.role === "owner" ? "Owner" : "Member"}
+                      </span>
+                    </span>
+                    {current ? (
+                      <IconCheck aria-label="Current workspace" className="text-foreground" />
+                    ) : null}
+                  </DropdownMenuItem>
+                );
+              })}
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+          </div>
+        ) : null}
         <DropdownMenuGroup>
           <DropdownMenuItem
             className={item}
