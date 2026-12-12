@@ -1,7 +1,8 @@
 import Link from "next/link"
 
+import { IconChevronRight } from "@tabler/icons-react"
+
 import { Badge } from "@/components/ui/badge"
-import { buttonVariants } from "@/components/ui/button"
 import { servicePath, servicePriceLabel, type Service } from "@/lib/services/catalogue"
 import { cn } from "@/lib/utils"
 
@@ -16,17 +17,16 @@ export function ServiceFact({ label, value, large = false }: { label: string; va
 }
 
 /**
- * One compact row in the services store: name, one line, then price and time,
- * with a blue Request on the right. The whole card is the link, so the Request
- * pill is drawn like a button but is not a second control.
+ * One card in the services store: name, one line, then price and time, with a
+ * chevron on the right. The whole card is the link; the one Request button
+ * lives on the service page.
  */
 export function ServiceCard({ service }: { service: Service }) {
   return (
     <Link
       href={servicePath(service.slug)}
       className={cn(
-        "group flex h-full items-center gap-4 rounded-lg border border-l-[3px] border-l-primary bg-card py-3 pr-3 pl-4 text-card-foreground outline-none hover:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/50",
-        service.popular && "border-primary",
+        "group flex h-full items-center gap-4 rounded-xl border bg-card p-4 text-card-foreground shadow-2xs outline-none transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/30 md:p-5",
       )}
     >
       <article className="min-w-0 flex-1">
@@ -40,9 +40,10 @@ export function ServiceCard({ service }: { service: Service }) {
           <span className="text-muted-foreground"> · {service.turnaround}</span>
         </p>
       </article>
-      <span aria-hidden="true" className={cn(buttonVariants({ size: "sm" }), "shrink-0")}>
-        Request
-      </span>
+      <IconChevronRight
+        aria-hidden="true"
+        className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+      />
     </Link>
   )
 }
