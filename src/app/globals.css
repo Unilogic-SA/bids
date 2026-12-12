@@ -202,3 +202,52 @@
     color: var(--color-red-400);
   }
 }
+
+/*
+ * Phones and tablets. These sit outside any layer on purpose, so they win
+ * over utility classes such as text-sm on a field.
+ */
+@media (pointer: coarse) {
+  /*
+   * iOS Safari zooms into any field whose text is under 16px when it gets
+   * focus, and leaves the page zoomed after. Fields stay at 16px on touch
+   * screens; desktops keep the compact 14px.
+   */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+  textarea,
+  select,
+  [contenteditable="true"] {
+    font-size: 16px;
+  }
+}
+
+html {
+  /* Stop phones enlarging text on rotate. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* No grey flash on tap; buttons and rows show their own pressed state. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A double tap on a control acts at once instead of zooming the page. */
+a,
+button,
+input,
+label,
+select,
+summary,
+textarea,
+[role="button"],
+[role="tab"],
+[role="checkbox"],
+[role="switch"],
+[role="radio"],
+[role="menuitem"],
+[role="option"] {
+  touch-action: manipulation;
+}
+
+body {
+  /* Nothing on a page can push it sideways on a phone. */
+  overflow-x: clip;
+}
