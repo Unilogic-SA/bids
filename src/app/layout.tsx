@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
 import Script from "next/script"
 import "./globals.css"
@@ -26,6 +26,15 @@ const geistMono = localFont({
   display: "swap",
   variable: "--font-geist-mono",
 })
+
+// Phones lay out at device width and stay zoomable for people who need it.
+// On Android the keyboard resizes the page, so bottom sheets and sticky bars
+// sit above it instead of behind it.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(absoluteUrl()),
