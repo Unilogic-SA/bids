@@ -17,7 +17,7 @@ export function AdminShell({ children, email }: { children: ReactNode; email: st
       >
         {/* Same flat frame as the app shell: a bordered sidebar beside a gray page. */}
         <AppSidebar email={email} />
-        <SidebarInset className="bg-gray-50 dark:bg-background">{children}</SidebarInset>
+        <SidebarInset className="bg-muted/50">{children}</SidebarInset>
       </SidebarProvider>
     </TooltipProvider>
   )

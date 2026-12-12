@@ -196,7 +196,7 @@ function AppHeader({
                   aria-label={navigationOpen ? "Close navigation" : "Open navigation"}
                   variant="ghost"
                   size="icon"
-                  className="rounded-full data-[state=open]:bg-accent md:hidden"
+                  className="rounded-full data-[state=open]:bg-muted md:hidden"
                 >
                   {navigationOpen ? <IconX /> : <IconMenu2 />}
                 </Button>

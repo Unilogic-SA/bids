@@ -13,7 +13,7 @@ const AUTH_CARD =
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-gray-50 px-4 py-10 max-sm:justify-start max-sm:gap-8 max-sm:bg-card max-sm:px-5 max-sm:pt-12 dark:bg-background">
+    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted/50 px-4 py-10 max-sm:justify-start max-sm:gap-8 max-sm:bg-card max-sm:px-5 max-sm:pt-12">
       <BrandLogo />
       <div className="flex w-full max-w-[400px] flex-col gap-6">
         <div className={AUTH_CARD}>{children}</div>
