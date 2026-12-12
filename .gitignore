@@ -56,3 +56,6 @@ next-env.d.ts
 /.wrangler/
 .dev.vars*
 wrangler.bootstrap.jsonc
+
+# Screenshots of real signed-in accounts: this repository is public
+/design/**/signed-in/

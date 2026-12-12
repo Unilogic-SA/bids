@@ -60,8 +60,8 @@ and resolved.
 
 ## Signed-in routes (checked live on openbid.co.za, owner's account, look only)
 
-Shots: `design/after/signed-in/<name>-<width>.jpg`; before shots in
-`design/before/signed-in/`. Phone shots are 375px (the pane's mobile preset).
+Screenshots are not in the repository: it is public and they showed real account
+data. Phone checks were at 375px (the pane's mobile preset).
 No data was changed: pages were opened, dialogs opened and closed with Esc.
 
 | Route | 1440 | 768 | 375 |
@@ -72,9 +72,8 @@ No data was changed: pages were opened, dialogs opened and closed with Esc.
 | /workspace/quotes/settings (settings dialog) | pass | pass | pass (full-screen sheet) |
 | /tenders/[ocid] signed in | pass | pass after #290 (trail no longer under the actions) | pass |
 
-Console: no errors on fresh loads of these pages or on the Services, Guides and
-Discover click-through. A tab left open across a deploy logs 404s for old
-script files until it reloads; that is deploy skew, not this work (see open issues).
+Console: **not clean**. A fresh load of /workspace on the live site logs a
+refused stylesheet (the file returns 404 as text/plain). Under investigation.
 
 **Not checked:** /admin and its sub-routes (need the admin password and
 authenticator code, which only the owner can enter), a valid invitation link, and

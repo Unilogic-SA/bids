@@ -11,7 +11,7 @@
   - `npm run preview` runs the Cloudflare Worker build at `http://localhost:8787` (not needed for UI work)
 - Test logins (one per user role, never real customers):
   - Visitor (signed out): no login needed
-  - Customer, workspace owner: `unilogicprocurement@gmail.com`, sign-in by emailed code. The owner types the code into the browser; the agent does not read or enter it.
+  - Customer, workspace owner: the owner's own account (address kept out of this public repository), sign-in by emailed code. The owner types the code into the browser; the agent does not read or enter it.
   - Workspace member: `<SECOND TEST ACCOUNT, OR MARK BLOCKED>`
   - Admin (`/admin`): admin password plus authenticator code (TOTP). The owner signs in; the agent does not handle either.
 
