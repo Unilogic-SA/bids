@@ -147,9 +147,14 @@ export async function removeProfilePhoto(expectedUserId: string): Promise<PhotoR
 }
 
 /**
- * Deletes every file in the person's folder except the one in use. Also tidies
+ * Deletes files in the person's folder that are no longer in use. Also tidies
  * files left behind by an interrupted upload. Best effort: a leftover file is
  * harmless and the next change removes it.
+ *
+ * Two photo changes can overlap (two tabs, a double click). So the profile is
+ * read again just before deleting and the photo it points at now is kept, and
+ * files from the last few minutes are left for a later change to tidy, in case
+ * another request is still about to select one of them.
  */
 async function clearOtherPhotos(
   supabase: Awaited<ReturnType<typeof verifiedWorkspaceActor>>["supabase"],
@@ -159,9 +164,22 @@ async function clearOtherPhotos(
   try {
     const bucket = supabase.storage.from(AVATAR_BUCKET);
     const { data } = await bucket.list(userId, { limit: 100 });
-    const stale = (data ?? []).map((file) => `${userId}/${file.name}`).filter((path) => path !== keep && isOwnAvatarPath(userId, path));
+    const current = await supabase.from("profiles").select("avatar_path").eq("user_id", userId).single();
+    if (current.error) return;
+    const inUse = new Set([keep, current.data?.avatar_path ?? null]);
+    const cutoff = Date.now() - RECENT_PHOTO_MS;
+    const stale = (data ?? [])
+      .filter((file) => {
+        const created = Date.parse(file.created_at ?? "");
+        return Number.isFinite(created) && created < cutoff;
+      })
+      .map((file) => `${userId}/${file.name}`)
+      .filter((path) => !inUse.has(path) && isOwnAvatarPath(userId, path));
     if (stale.length) await bucket.remove(stale);
   } catch {
     /* Leftovers are cleared on the next change. */
   }
 }
+
+/** Files newer than this may belong to a photo change that is still running. */
+const RECENT_PHOTO_MS = 5 * 60_000;
