@@ -1,10 +1,237 @@
 [
   {
+    "route": "/",
+    "name": "home",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders",
+    "name": "tenders",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/tenders",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders/ocds-9t57fa-178418",
+    "name": "tender-detail",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/tenders/ocds-9t57fa-178418",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
     "route": "/tenders/buyers",
     "name": "buyers",
     "width": 390,
     "status": 200,
     "finalUrl": "/tenders/buyers",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders/buyer/eskom",
+    "name": "buyer",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/tenders/buyer/eskom",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders/province/gauteng",
+    "name": "province",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/tenders/province/gauteng",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders/industry/construction",
+    "name": "industry",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/tenders/industry/construction",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/services",
+    "name": "services",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/services",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/services/csd-registration",
+    "name": "service",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/services/csd-registration",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/guides",
+    "name": "guides",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/guides",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/guides/csd-registration",
+    "name": "guide",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/guides/csd-registration",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/about",
+    "name": "about",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/about",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/privacy",
+    "name": "privacy",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/privacy",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/terms",
+    "name": "terms",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/terms",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/sign-in",
+    "name": "sign-in",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/sign-in",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/sign-up",
+    "name": "sign-up",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/sign-up",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/forgot-password",
+    "name": "forgot-password",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/forgot-password",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/account/update-password",
+    "name": "update-password",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/sign-in?next=%2F",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/admin/login",
+    "name": "admin-login",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/admin/login",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/workspace",
+    "name": "workspace-signed-out",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/workspace",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/invitations/00000000-0000-0000-0000-000000000000",
+    "name": "invitation-bad",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/invitations/00000000-0000-0000-0000-000000000000",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders/does-not-exist",
+    "name": "tender-missing",
+    "width": 390,
+    "status": 200,
+    "finalUrl": "/tenders/does-not-exist",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/this-page-does-not-exist",
+    "name": "not-found",
+    "width": 390,
+    "status": 404,
+    "finalUrl": "/this-page-does-not-exist",
+    "horizontalOverflow": false,
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  },
+  {
+    "route": "/",
+    "name": "home",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders",
+    "name": "tenders",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/tenders",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders/ocds-9t57fa-178418",
+    "name": "tender-detail",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/tenders/ocds-9t57fa-178418",
     "horizontalOverflow": false,
     "errors": []
   },
@@ -18,6 +245,206 @@
     "errors": []
   },
   {
+    "route": "/tenders/buyer/eskom",
+    "name": "buyer",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/tenders/buyer/eskom",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders/province/gauteng",
+    "name": "province",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/tenders/province/gauteng",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders/industry/construction",
+    "name": "industry",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/tenders/industry/construction",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/services",
+    "name": "services",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/services",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/services/csd-registration",
+    "name": "service",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/services/csd-registration",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/guides",
+    "name": "guides",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/guides",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/guides/csd-registration",
+    "name": "guide",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/guides/csd-registration",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/about",
+    "name": "about",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/about",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/privacy",
+    "name": "privacy",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/privacy",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/terms",
+    "name": "terms",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/terms",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/sign-in",
+    "name": "sign-in",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/sign-in",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/sign-up",
+    "name": "sign-up",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/sign-up",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/forgot-password",
+    "name": "forgot-password",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/forgot-password",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/account/update-password",
+    "name": "update-password",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/sign-in?next=%2F",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/admin/login",
+    "name": "admin-login",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/admin/login",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/workspace",
+    "name": "workspace-signed-out",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/workspace",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/invitations/00000000-0000-0000-0000-000000000000",
+    "name": "invitation-bad",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/invitations/00000000-0000-0000-0000-000000000000",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders/does-not-exist",
+    "name": "tender-missing",
+    "width": 768,
+    "status": 200,
+    "finalUrl": "/tenders/does-not-exist",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/this-page-does-not-exist",
+    "name": "not-found",
+    "width": 768,
+    "status": 404,
+    "finalUrl": "/this-page-does-not-exist",
+    "horizontalOverflow": false,
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  },
+  {
+    "route": "/",
+    "name": "home",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders",
+    "name": "tenders",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/tenders",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders/ocds-9t57fa-178418",
+    "name": "tender-detail",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/tenders/ocds-9t57fa-178418",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
     "route": "/tenders/buyers",
     "name": "buyers",
     "width": 1440,
@@ -25,5 +452,178 @@
     "finalUrl": "/tenders/buyers",
     "horizontalOverflow": false,
     "errors": []
+  },
+  {
+    "route": "/tenders/buyer/eskom",
+    "name": "buyer",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/tenders/buyer/eskom",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders/province/gauteng",
+    "name": "province",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/tenders/province/gauteng",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders/industry/construction",
+    "name": "industry",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/tenders/industry/construction",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/services",
+    "name": "services",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/services",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/services/csd-registration",
+    "name": "service",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/services/csd-registration",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/guides",
+    "name": "guides",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/guides",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/guides/csd-registration",
+    "name": "guide",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/guides/csd-registration",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/about",
+    "name": "about",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/about",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/privacy",
+    "name": "privacy",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/privacy",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/terms",
+    "name": "terms",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/terms",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/sign-in",
+    "name": "sign-in",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/sign-in",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/sign-up",
+    "name": "sign-up",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/sign-up",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/forgot-password",
+    "name": "forgot-password",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/forgot-password",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/account/update-password",
+    "name": "update-password",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/sign-in?next=%2F",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/admin/login",
+    "name": "admin-login",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/admin/login",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/workspace",
+    "name": "workspace-signed-out",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/workspace",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/invitations/00000000-0000-0000-0000-000000000000",
+    "name": "invitation-bad",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/invitations/00000000-0000-0000-0000-000000000000",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/tenders/does-not-exist",
+    "name": "tender-missing",
+    "width": 1440,
+    "status": 200,
+    "finalUrl": "/tenders/does-not-exist",
+    "horizontalOverflow": false,
+    "errors": []
+  },
+  {
+    "route": "/this-page-does-not-exist",
+    "name": "not-found",
+    "width": 1440,
+    "status": 404,
+    "finalUrl": "/this-page-does-not-exist",
+    "horizontalOverflow": false,
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
   }
 ]
