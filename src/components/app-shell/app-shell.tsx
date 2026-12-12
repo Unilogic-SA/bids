@@ -13,6 +13,7 @@ import { useTrackShownPage } from "@/components/navigation/navigation-history"
 import { ShellSidebar } from "./shell-sidebar"
 import { ShellTopbar } from "./shell-topbar"
 import { ShellTabBar } from "./shell-tab-bar"
+import { ShellGreeting } from "./shell-greeting"
 import { SettingsContext, isSettingsTab, type SettingsTab } from "./settings-context"
 import { SHELL_HINT_KEY } from "./shell-hint"
 import { rememberShell } from "./shell-memory"
@@ -126,6 +127,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {children}
             </div>
             {app ? <ShellTabBar /> : null}
+            <ShellGreeting />
           </div>
         </SidebarProvider>
       </TooltipProvider>
