@@ -16,7 +16,7 @@ import {
 
 import { BrandLogo } from "@/components/brand-logo";
 import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/account/user-avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -106,11 +106,7 @@ export function ShellTopbar() {
               aria-label="Account menu"
               className="gap-2 rounded-full px-1 disabled:opacity-100 md:rounded-md md:pr-2 md:pl-1"
             >
-              <Avatar className="size-7">
-                <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
-                  {initials(memory.name)}
-                </AvatarFallback>
-              </Avatar>
+              <UserAvatar name={memory.name} src={memory.avatar} className="size-7" fallbackClassName="bg-primary/10 text-xs text-primary" />
               <span className="hidden max-w-40 truncate text-sm font-medium md:inline">
                 {memory.name}
               </span>
@@ -229,13 +225,6 @@ function TenderSearch() {
   );
 }
 
-function initials(name: string) {
-  const words = name
-    .trim()
-    .split(/[\s._@-]+/)
-    .filter(Boolean);
-  return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? "")).toUpperCase() || "?";
-}
 
 function UserMenu({
   open,
@@ -282,11 +271,7 @@ function UserMenu({
           aria-label="Account menu"
           className="gap-2 rounded-full px-1 data-[state=open]:bg-accent md:rounded-md md:pr-2 md:pl-1"
         >
-          <Avatar className="size-7">
-            <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
-              {initials(name)}
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar name={name} src={account.profile.avatarUrl} className="size-7" fallbackClassName="bg-primary/10 text-xs text-primary" />
           <span className="hidden max-w-40 truncate text-sm font-medium md:inline">
             {name}
           </span>
@@ -302,11 +287,7 @@ function UserMenu({
         className="w-64 max-w-[calc(100vw-2rem)]"
       >
         <DropdownMenuLabel className="flex items-center gap-2.5 px-2.5 py-2 font-normal">
-          <Avatar className="size-8">
-            <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
-              {initials(name)}
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar name={name} src={account.profile.avatarUrl} className="size-8" fallbackClassName="bg-primary/10 text-xs text-primary" />
           <span className="grid min-w-0">
             <span className="truncate text-sm font-medium text-foreground">
               {account.profile.displayName?.trim() || "Your account"}

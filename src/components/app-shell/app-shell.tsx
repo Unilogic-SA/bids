@@ -68,15 +68,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   // What the shell shows, kept in this browser so a full page load draws it at once.
   const memory =
     account.status === "signed-in"
-      ? JSON.stringify([account.workspace.name, account.workspace.role === "owner", Boolean(account.workspace.quotesEnabled), account.profile.displayName?.trim() || account.user.email])
+      ? JSON.stringify([account.workspace.name, account.workspace.role === "owner", Boolean(account.workspace.quotesEnabled), account.profile.displayName?.trim() || account.user.email, account.profile.avatarUrl])
       : account.status === "signed-out"
         ? "out"
         : null
   useEffect(() => {
     if (!memory) return
     if (memory === "out") return rememberShell(null)
-    const [workspace, owner, quotes, name] = JSON.parse(memory) as [string | null, boolean, boolean, string]
-    rememberShell({ workspace: workspace || "", owner, quotes, name })
+    const [workspace, owner, quotes, name, avatar] = JSON.parse(memory) as [string | null, boolean, boolean, string, string | null]
+    rememberShell({ workspace: workspace || "", owner, quotes, name, avatar })
   }, [memory])
 
   const openSettings = useCallback((tab: SettingsTab, opener: HTMLElement | null) => setSettings({ tab, opener }), [])

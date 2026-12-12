@@ -203,7 +203,8 @@ export function WorkspaceClient() {
             company,
             members: value.members.map((member) => ({
               id: member.userId,
-              name: member.displayName?.trim() || member.email || "Workspace member"
+              name: member.displayName?.trim() || member.email || "Workspace member",
+              avatarUrl: member.avatarUrl ?? null
             }))
           })
         })

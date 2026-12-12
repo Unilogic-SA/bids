@@ -54,7 +54,7 @@ export type TodoSnapshot = {
   edited: boolean
 }
 /** Someone in the workspace who can be given a to-do. */
-export type TodoMember = { id: string; name: string }
+export type TodoMember = { id: string; name: string; avatarUrl?: string | null }
 /** What the bid list shows about a bid's to-dos. */
 export type TodoSummary = {
   todo_total: number

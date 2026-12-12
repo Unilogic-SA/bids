@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react"
 import { IconRefresh, IconSend } from "@tabler/icons-react"
 import { posthog } from "@/lib/posthog"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { UserAvatar } from "../user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -24,10 +24,6 @@ import { useAccount } from "../account-provider"
 import { ConfirmDialog } from "./confirm-dialog"
 import { InlineStatus, SettingsPanel, SettingsSection, type SaveStatus } from "./settings-layout"
 
-function initials(value: string) {
-  const words = value.trim().split(/[\s._@-]+/).filter(Boolean)
-  return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? "")).toUpperCase() || "?"
-}
 
 function inviteState(sendStatus: string, expired: boolean) {
   if (expired) return { label: "Expired", tone: "text-muted-foreground" }
@@ -203,9 +199,7 @@ export function TeamSettings() {
                 const you = member.userId === account.user.id
                 return (
                   <li key={member.userId} className="flex items-center gap-3 px-3 py-2.5">
-                    <Avatar className="size-8 shrink-0">
-                      <AvatarFallback className="bg-primary/10 text-[11px] font-medium text-primary">{initials(label)}</AvatarFallback>
-                    </Avatar>
+                    <UserAvatar name={label} src={member.avatarUrl} className="size-8 shrink-0" fallbackClassName="bg-primary/10 text-[11px] text-primary" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">
                         {label}

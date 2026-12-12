@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react"
 import { IconAddressBook, IconBell, IconBuilding, IconChevronLeft, IconChevronRight, IconFileInvoice, IconSunMoon, IconUserCircle, IconUsers, IconX } from "@tabler/icons-react"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { UserAvatar } from "./user-avatar"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -34,10 +34,6 @@ const WORKSPACE_ITEMS: Item[] = [
 ]
 const NAMES: Record<SettingsTab, string> = { profile: "Profile", appearance: "Appearance", workspace: "General", team: "Team", notifications: "Notifications", quotes: "Quotes", clients: "Clients" }
 
-function initials(value: string) {
-  const words = value.trim().split(/[\s._@-]+/).filter(Boolean)
-  return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? "")).toUpperCase() || "?"
-}
 
 /**
  * Every account and workspace setting in one dialog. Desktop shows a contained
@@ -158,9 +154,7 @@ export function AccountWorkspaceDialog({
           ) : (
             <aside className="flex w-60 shrink-0 flex-col border-r bg-card">
               <div className="flex items-center gap-2.5 px-4 pt-5 pb-4">
-                <Avatar className="size-8">
-                  <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">{initials(name)}</AvatarFallback>
-                </Avatar>
+                <UserAvatar name={name} src={account.profile.avatarUrl} className="size-8" fallbackClassName="bg-primary/10 text-xs text-primary" />
                 <div className="grid min-w-0">
                   <DialogTitle className="truncate text-sm font-semibold">Settings</DialogTitle>
                   <span className="truncate text-xs text-muted-foreground">{account.user.email}</span>
@@ -174,9 +168,7 @@ export function AccountWorkspaceDialog({
           {listScreen ? (
             <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
               <div className="mb-5 flex items-center gap-3 px-1">
-                <Avatar className="size-10">
-                  <AvatarFallback className="bg-primary/10 text-sm font-medium text-primary">{initials(name)}</AvatarFallback>
-                </Avatar>
+                <UserAvatar name={name} src={account.profile.avatarUrl} className="size-10" fallbackClassName="bg-primary/10 text-sm text-primary" />
                 <div className="grid min-w-0">
                   <span className="truncate text-sm font-medium">{account.profile.displayName?.trim() || "Your account"}</span>
                   <span className="truncate text-xs text-muted-foreground">{account.user.email}</span>
