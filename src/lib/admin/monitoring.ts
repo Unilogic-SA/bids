@@ -24,7 +24,8 @@ const SYNC_RUN_COLUMNS = [
   "raw_summary",
 ].join(",")
 
-export async function getAdminMonitoringSnapshot(checkedAtDate = new Date()): Promise<AdminMonitoringSnapshot> {
+/** The catalogue's counts read much of the tenders table. A page that only needs the feed's health turns them off. */
+export async function getAdminMonitoringSnapshot(checkedAtDate = new Date(), { catalogueCounts = true } = {}): Promise<AdminMonitoringSnapshot> {
   const checkedAt = checkedAtDate.toISOString()
 
   if (!hasSupabaseServiceRoleConfig()) {
@@ -37,6 +38,8 @@ export async function getAdminMonitoringSnapshot(checkedAtDate = new Date()): Pr
 
   // Sync runs and their messages are admin-only, so read them with the service role.
   const supabase = createServiceRoleClient()
+  const daysFromNow = (days: number) => new Date(checkedAtDate.getTime() + days * 86_400_000).toISOString()
+  const notCounted = Promise.resolve({ count: 0, error: null })
   const freshnessCutoff = new Date(
     checkedAtDate.getTime() - SYNC_FRESHNESS_WINDOW_HOURS * 60 * 60 * 1_000
   ).toISOString()
@@ -59,13 +62,14 @@ export async function getAdminMonitoringSnapshot(checkedAtDate = new Date()): Pr
     completedSyncCountResult,
     failedSyncCountResult,
   ] = await Promise.all([
-    supabase.from("tenders").select("ocid", { count: "exact", head: true }),
-    supabase.from("tenders").select("ocid", { count: "exact", head: true }).lt("closing_at", checkedAt),
-    supabase.from("tenders").select("ocid", { count: "exact", head: true })
-      .gte("created_at", new Date(checkedAtDate.getTime() - 86_400_000).toISOString()),
-    supabase.from("tenders").select("ocid", { count: "exact", head: true })
+    catalogueCounts ? supabase.from("tenders").select("ocid", { count: "exact", head: true }) : notCounted,
+    catalogueCounts ? supabase.from("tenders").select("ocid", { count: "exact", head: true }).lt("closing_at", checkedAt) : notCounted,
+    // created_at has no index. New tenders were published lately, and published_at has one.
+    catalogueCounts ? supabase.from("tenders").select("ocid", { count: "exact", head: true })
+      .gte("created_at", daysFromNow(-1)).gte("published_at", daysFromNow(-14)) : notCounted,
+    catalogueCounts ? supabase.from("tenders").select("ocid", { count: "exact", head: true })
       .in("derived_status", ["open", "closing_today"]).gte("closing_at", checkedAt)
-      .lt("closing_at", new Date(checkedAtDate.getTime() + 86_400_000).toISOString()),
+      .lt("closing_at", daysFromNow(1)) : notCounted,
     supabase
       .from("tender_sync_runs")
       .select(SYNC_RUN_COLUMNS)
@@ -78,20 +82,20 @@ export async function getAdminMonitoringSnapshot(checkedAtDate = new Date()): Pr
       .order("completed_at", { ascending: false, nullsFirst: false })
       .limit(1)
       .maybeSingle(),
-    supabase
+    catalogueCounts ? supabase
       .from("tenders")
       .select("ocid", { count: "exact", head: true })
       .in("derived_status", ["open", "closing_today"])
-      .gte("closing_at", checkedAt),
-    supabase
+      .gte("closing_at", checkedAt) : notCounted,
+    catalogueCounts ? supabase
       .from("tenders")
       .select("ocid", { count: "exact", head: true })
       .in("derived_status", ["open", "closing_today"])
       .gte("closing_at", checkedAt)
-      .gt("documents_count", 0),
-    supabase
+      .gt("documents_count", 0) : notCounted,
+    catalogueCounts ? supabase
       .from("tender_documents")
-      .select("id", { count: "exact", head: true }),
+      .select("id", { count: "exact", head: true }) : notCounted,
     supabase
       .from("tender_sync_runs")
       .select("id", { count: "exact", head: true })
