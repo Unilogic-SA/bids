@@ -22,7 +22,7 @@ export async function loadAdminOverview(service: ServiceClient, now = new Date()
     service.from("content_drafts").select("id", { count: "exact", head: true }).is("publish_id", null).lt("updated_at", dayAgo),
     service.from("content_publishes").select("status, error").order("created_at", { ascending: false }).limit(1).maybeSingle(),
     service.from("service_requests").select("id", { count: "exact", head: true }).gte("created_at", weekAgo),
-    service.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", weekAgo),
+    service.from("profiles").select("user_id", { count: "exact", head: true }).gte("created_at", weekAgo),
     service.from("companies").select("id", { count: "exact", head: true }).gte("created_at", weekAgo),
     service.from("workspace_bids").select("id", { count: "exact", head: true }).gte("created_at", weekAgo),
     service.from("workspace_quotes").select("id", { count: "exact", head: true }).gte("sent_at", weekAgo),

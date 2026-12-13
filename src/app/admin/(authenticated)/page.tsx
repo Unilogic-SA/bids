@@ -29,7 +29,7 @@ export default async function AdminHomePage() {
   const checkedAt = new Date()
   const service = createServiceRoleClient()
   const [snapshot, overview, inbox] = await Promise.all([
-    getAdminMonitoringSnapshot(checkedAt),
+    getAdminMonitoringSnapshot(checkedAt, { catalogueCounts: false }),
     loadAdminOverview(service, checkedAt),
     loadInbox(service, { view: "reply", query: "", page: 1 }),
   ])
@@ -76,9 +76,9 @@ export default async function AdminHomePage() {
                 Tenders, invitations and publishing are all fine.
               </p>
             ) : (
-              <ul className={ADMIN_LIST}>
+              <ul className={cn(ADMIN_LIST, "@container")}>
                 {rows.map((row) => (
-                  <li key={row.id} className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                  <li key={row.id} className="flex flex-col gap-3 px-4 py-3.5 @xl:flex-row @xl:items-center @xl:justify-between @xl:gap-6">
                     <div className="flex min-w-0 gap-3">
                       <IconAlertTriangle aria-hidden="true" className="size-5 shrink-0 text-warning" stroke={1.5} />
                       <div className="min-w-0 text-sm">
@@ -86,7 +86,7 @@ export default async function AdminHomePage() {
                         <p className="text-muted-foreground wrap-break-word">{row.detail}</p>
                       </div>
                     </div>
-                    <Button asChild variant="outline" className="shrink-0 max-sm:self-start">
+                    <Button asChild variant="outline" className="shrink-0 self-start @xl:self-auto">
                       <Link href={row.action.href}>{row.action.label}</Link>
                     </Button>
                   </li>
