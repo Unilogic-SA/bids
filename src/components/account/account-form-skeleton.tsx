@@ -1,12 +1,27 @@
-import { Card, CardContent } from "@/components/ui/card"
+import { AuthShell } from "@/components/account/auth-shell"
 import { Skeleton } from "@/components/ui/skeleton"
-export function AccountFormSkeleton() {
-  return <main className="flex min-h-svh w-full items-center justify-center p-6 md:p-10" aria-busy="true">
+
+// Sits in the same shell as the real forms and follows their rows, so the form
+// appears in place. `short` is password recovery: no Google button or separator.
+export function AccountFormSkeleton({ fields = 2, short = false }: { fields?: number; short?: boolean }) {
+  return <AuthShell>
     <span className="sr-only" role="status">Loading account form…</span>
-    <Card className="w-full max-w-sm" aria-hidden="true"><CardContent className="space-y-5 pt-6">
-      <Skeleton className="mx-auto h-7 w-40" /><Skeleton className="h-4 w-full" /><Skeleton className="h-9 w-full" />
-      {[1, 2].map(value => <div key={value} className="space-y-2"><Skeleton className="h-3 w-20" /><Skeleton className="h-9 w-full" /></div>)}
-      <Skeleton className="h-9 w-full" />
-    </CardContent></Card>
-  </main>
+    <div className="flex flex-col gap-6" aria-hidden="true">
+      <div className="flex flex-col items-center gap-2 py-0.5">
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-4 w-60" />
+      </div>
+      {short ? null : <>
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="mx-auto h-4 w-24" />
+      </>}
+      {Array.from({ length: fields }, (_, index) => <div key={index} className="flex flex-col gap-3">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-10 w-full" />
+      </div>)}
+      <Skeleton className="h-10 w-full" />
+      <Skeleton className="mx-auto h-5 w-52" />
+      <Skeleton className="mx-auto h-6 w-36" />
+    </div>
+  </AuthShell>
 }

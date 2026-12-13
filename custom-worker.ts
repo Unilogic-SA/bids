@@ -56,9 +56,12 @@ async function serve(incoming: Request, env: WorkerEnv, ctx: WorkerContext): Pro
   const cacheKey = new Request(entry.key, { method: "GET" })
   const maxStale = EDGE_MAX_STALE_SECONDS[entry.kind]
 
-  // Render through Next.js and store a shareable result.
+  // Render through Next.js and store a shareable result. Everyone gets this copy,
+  // so it must not stop when the visitor who asked for it leaves: Next.js would
+  // end the page early and the cut-off page, without its tenders, would be stored.
   const render = async () => {
-    const response = await worker.fetch(request, env, ctx)
+    const unhurried = new Request(request, { signal: new AbortController().signal })
+    const response = await worker.fetch(unhurried, env, ctx)
     if (!isShareableResponse(response)) return { response, stored: false }
     const stored = new Response(response.clone().body, response)
     stored.headers.set("Cache-Control", `public, max-age=0, s-maxage=${maxStale}`)

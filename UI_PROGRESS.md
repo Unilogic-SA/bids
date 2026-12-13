@@ -196,3 +196,18 @@ Known and not changed: signed-in background refreshes sometimes get a 503, seen 
 far back as before this round. The likely cause is the Workers Free limit of 10 ms
 CPU per request (`docs/cloudflare-deployment.md`). The last list stays on screen and
 the next refresh tries again.
+
+Last pass of the round:
+
+- **Every page opened with Discover's placeholder**, a list of tenders, because
+  `src/app/loading.tsx` covered the whole app. It now belongs to Discover
+  (`src/app/(discover)`) and the tender list pages. Guides, services and other
+  finished pages arrive whole, and the workspace opens with its own placeholder.
+- **The sign-in placeholders** use the same shell as the forms, so the form appears
+  in place. The admin one is unchanged.
+- **Cut-off pages in the shared cache.** See "Edge cache in front of Next.js" in
+  `docs/cloudflare-deployment.md`. Reproduced and fixed on a local Worker.
+
+Still open: about one load in several hundred of `/sign-in` or `/sign-up` draws the
+form twice, roughly a second after it appears. No cause found; over 700 loads with
+random delays, outside services on and off, and a slowed CPU did not trigger it.
