@@ -2,12 +2,13 @@
 
 // Built from shadcn signup-02; shares AuthShell with sign-in. See docs/authentication.md.
 import Link from "next/link"
-import { useActionState, useState } from "react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { signUpCustomer } from "@/lib/auth/actions"
-import { initialCustomerActionState, PASSWORD_RULE } from "@/lib/auth/account-state"
+import { initialCustomerActionState, unansweredCustomerAction, PASSWORD_RULE } from "@/lib/auth/account-state"
+import { useAccountAction } from "@/lib/auth/use-account-action"
 import { authPageHref } from "@/lib/auth/redirects"
 import { SocialSignIn, useSocialSignIn } from "./social-sign-in"
 import { callbackNotice } from "./auth-callback-notice"
@@ -15,7 +16,7 @@ import { AuthNotice, ConfirmationNotice, ContinueBrowsing, PasswordControl, Work
 
 export function SignupForm({ next, configured, error = "", reason = "" }: { next: string; configured: boolean; error?: string; reason?: string }) {
   const notice = callbackNotice(error, reason)
-  const [state, action, pending] = useActionState(signUpCustomer, initialCustomerActionState)
+  const [state, action, pending] = useAccountAction(signUpCustomer, initialCustomerActionState, unansweredCustomerAction)
   const social = useSocialSignIn()
   const [editing, setEditing] = useState(false)
   const busy = pending || social.pending

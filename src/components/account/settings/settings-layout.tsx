@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useEffect, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { IconAlertCircle, IconCircleCheck } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -49,8 +49,19 @@ export function useReportDirty(section: SettingsTab, dirty: boolean) {
 }
 
 /**
+ * The last saved value. A save counts at once, not when the account has
+ * reloaded, so the form never calls a finished save "Unsaved changes".
+ */
+export function useSavedValue(loaded: string) {
+  const [saved, setSaved] = useState<string | null>(null)
+  if (saved !== null && saved === loaded) setSaved(null)
+  return [saved ?? loaded, setSaved] as const
+}
+
+/**
  * One settings group: a fixed header, a scrolling body and, for groups that
- * save as a whole, a footer that always sits in the same place.
+ * save as a whole, a footer that always sits in the same place. On a phone held
+ * sideways all three scroll together.
  */
 export function SettingsPanel({
   title,
@@ -64,12 +75,12 @@ export function SettingsPanel({
   footer?: ReactNode
 }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col short:block short:overflow-y-auto short:overscroll-contain">
       <header className="hidden shrink-0 border-b px-6 pt-5 pb-4 pr-12 md:block">
         <h2 className="font-heading text-base font-medium tracking-tight">{title}</h2>
         <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background px-4 py-5 md:px-6 md:py-6">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background short:overflow-visible px-4 py-5 md:px-6 md:py-6">
         <p className="mb-5 text-sm text-muted-foreground md:hidden">{description}</p>
         <div className="space-y-4">{children}</div>
       </div>

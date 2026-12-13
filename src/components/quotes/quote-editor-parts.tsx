@@ -137,9 +137,10 @@ export function BidLink({
             {bid ? "Change" : "Link to a bid"}
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-[min(24rem,calc(100vw-2rem))] space-y-2 p-2">
+        {/* Never taller than the space left beside the phone keyboard, or the search box slides off the top. */}
+        <PopoverContent align="start" collisionPadding={8} className="max-h-(--radix-popover-content-available-height) w-[min(24rem,calc(100vw-2rem))] space-y-2 p-2">
           <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your bids" aria-label="Search your bids" ref={focusOnOpen} />
-          <div className="max-h-64 overflow-y-auto" role="listbox" aria-label="Bids">
+          <div className="max-h-64 min-h-0 overflow-y-auto" role="listbox" aria-label="Bids">
             {bids === null ? (
               <p className="flex items-center gap-2 px-2 py-3 text-xs text-muted-foreground"><Spinner /> Loading bids…</p>
             ) : bids === "error" ? (

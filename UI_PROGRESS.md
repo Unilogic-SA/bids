@@ -205,12 +205,8 @@ Last pass of the round:
 - **Cut-off pages in the shared cache.** See "Edge cache in front of Next.js" in
   `docs/cloudflare-deployment.md`. Reproduced and fixed on a local Worker.
 
-Still open: about one load in several hundred of `/sign-in` or `/sign-up` draws the
-form twice, roughly a second after it appears. No cause found; over 700 loads with
-random delays, outside services on and off, and a slowed CPU did not trigger it.
-
-Replaying `/sign-in` with a pause after each piece of React's data (115 pauses) did
-not trigger it either, so no fix was made.
+About one load in several hundred of `/sign-in` or `/sign-up` drew the form twice,
+roughly a second after it appeared: see "The form that was drawn twice" below.
 
 ## Failed reads are tried once more (13 December 2026)
 
@@ -252,4 +248,89 @@ still fail. Compare the share of `exceededCpu` outcomes after a day or so.
 To-dos, bid stage and quote autosave were run in Chrome, phone and desktop, against an
 in-memory stand-in, including failed saves. One fix: when a to-do couldn't be added,
 the message said "Try again" but the typed text was gone. It now comes back.
-Not covered: admin, team and account settings, quote PDF, deleting a bid.
+Team and account settings, quote PDF and deleting were covered in the next round.
+
+## Dropped requests while signing in, and settings (13 December 2026)
+
+Every account form was tried with its request answered by a 503 or cut off.
+
+- **One dropped request replaced the sign-in, sign-up and password pages with
+  "Something went wrong"; the email-code box took the whole app with it.** The form now
+  stays, keeps the email and says what happened. It never sends twice by itself.
+  `src/lib/auth/use-account-action.ts`; also used by invitations, not by admin sign-in.
+  Redirects after sign-in, Google, server messages, and a form sent before its
+  JavaScript arrives work as before.
+- **"New quote" and "Delete quote" spun forever** after a dropped request. They now say
+  so and can be tried again.
+- **Settings said "Unsaved changes" for a moment after a save that worked.**
+- **The invite box lost the cursor** after each invitation, closing the phone keyboard.
+
+Settings, team, clients, deleting a bid or quote, the quote PDF and a session that
+ended pass in Chrome, phone and desktop, against an in-memory stand-in.
+Photo and logo uploads pass too: wrong and broken files, a failed upload, a 12-megapixel
+photo (sent as 22 KB), and removing it. Not covered: admin, real phones.
+
+### Testing the live site
+
+After #299 went live, 34 requests got a 503 between 01:43 and 01:45 UTC. All 34 were
+the test scripts' own, fetching about 90 uncached tender pages in a row. The next six
+hours had none in about 1,570 requests. Space out live checks of uncached pages.
+
+## The form that was drawn twice (13 December 2026)
+
+Cause: the account's first answer sometimes arrived before the page's own script file.
+React cannot apply an urgent update to a part it has not finished loading, so it threw
+the visible form away, with anything typed, and drew it again. Making that one file
+1.8 s late reproduced it on every load of `/sign-in`, `/sign-up` and `/forgot-password`.
+
+The first answer is now a transition, so it waits for the page. Later answers, such as
+signing out or another account, are still applied at once. The account menu appears as
+soon after its answer as before (20 to 50 ms). If a page's script never arrives at all,
+the header's sign-in links now wait too; that page did not work before either.
+
+## Typing in settings on a phone (13 December 2026)
+
+Every text box in settings, the bid panel and a quote line was measured with the
+keyboard open, the iPhone way and the Android way. Settings was the only one wrong,
+because it sets its own phone layout:
+
+- iPhone: Save sat behind the keyboard, and the last two boxes in Quotes settings
+  could not be scrolled into view.
+- Android: the screen took 0.1 s to shrink, so the box was scrolled to a place that the
+  Save bar then covered.
+
+It now fills exactly the space above the keyboard, at once, like the other sheets.
+The keyboards were simulated in Chrome, not tested on a phone.
+
+## Every other text box, with a phone keyboard (13 December 2026)
+
+Listed every text box outside admin and tested the ones not covered above: sign-in pages,
+the email prompt and its code, all the search boxes, service requests, the quote page
+and its pop-ups, and recording a submission. Text is at least 16px in each, so iPhones
+do not zoom in.
+
+One was wrong: in a quote, the "Link to a bid" list was taller than the space the
+keyboard leaves, so its search box slid off the top. It now fits that space.
+
+Not tested: the to-do due date and other date boxes open the phone's own picker, which
+Chrome on a laptop cannot show.
+
+The new password form (as a temporary local page) and the search on the "page not
+found" screen were added later and pass too.
+
+## Typing on a tablet or a phone held sideways (13 December 2026)
+
+The checks above only used an upright phone. At tablet size (768 x 1024) and sideways
+(812 x 375 and 667 x 375) the centred pop-ups were wrong:
+
+- iPhone and iPad: they stayed where they were, partly behind the keyboard.
+- Android: they took 0.1 s to shrink, so the box ended up behind a button bar.
+- Sideways: pinned titles and button bars used up the space above the keyboard.
+
+Pop-ups are now centred in the space the keyboard leaves and shrink at once
+(`dialog.tsx`). On a screen at least 640px wide and at most 480px high, the `short:`
+variant (`globals.css`) lets titles and button bars scroll with the content in settings,
+bids and quote lines, and unpins the quote page's bottom bar.
+
+Pop-up sizes and positions at 1440 x 900, 1280 x 640, 768 x 1024 and 375 x 812 without a
+keyboard match the version before. Keyboards were simulated in Chrome.

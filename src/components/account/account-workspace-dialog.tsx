@@ -126,7 +126,8 @@ export function AccountWorkspaceDialog({
           className={cn(
             "flex flex-col gap-0 overflow-hidden p-0 text-sm",
             mobile
-              ? "inset-0 h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-background shadow-none ring-0 data-open:zoom-in-100 data-open:slide-in-from-bottom-8 data-closed:zoom-out-100 data-closed:slide-out-to-bottom-8"
+              ? // Fills the space above the keyboard, like every phone sheet (keyboard-inset.tsx).
+                "inset-x-0 top-auto bottom-[var(--keyboard-inset,0px)] h-[calc(100dvh-var(--keyboard-height,0px))] max-h-none w-full max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-background shadow-none ring-0 data-open:zoom-in-100 data-open:slide-in-from-bottom-8 data-closed:zoom-out-100 data-closed:slide-out-to-bottom-8"
               : "h-[min(46rem,calc(100dvh-4rem))] max-w-[calc(100%-4rem)] flex-row sm:max-w-[60rem]"
           )}
         >

@@ -4,6 +4,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* A phone on its side, where little is left above the keyboard: parts that are
+   normally pinned scroll along instead. */
+@custom-variant short {
+  @media (min-width: 40rem) and (max-height: 30rem) {
+    @slot;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

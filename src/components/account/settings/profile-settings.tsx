@@ -17,7 +17,7 @@ import { useCustomerSignOut } from "@/components/account/account-menu"
 import { initialCustomerActionState } from "@/lib/auth/account-state"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { useAccount } from "../account-provider"
-import { InlineStatus, SaveBar, SettingsLink, SettingsPanel, SettingsSection, useReportDirty, useSettingsNavigate, type SaveStatus } from "./settings-layout"
+import { InlineStatus, SaveBar, SettingsLink, SettingsPanel, SettingsSection, useReportDirty, useSavedValue, useSettingsNavigate, type SaveStatus } from "./settings-layout"
 
 const FORM = "settings-profile-form"
 
@@ -25,7 +25,7 @@ export function ProfileSettings() {
   const { account, refreshAccount } = useAccount()
   const workspace = useWorkspace()
   const router = useRouter()
-  const savedName = account.status === "signed-in" ? account.profile.displayName || "" : ""
+  const [savedName, setSavedName] = useSavedValue(account.status === "signed-in" ? account.profile.displayName || "" : "")
   const [name, setName] = useState(savedName)
   const [status, setStatus] = useState<SaveStatus>(null)
   const [saving, startSaving] = useTransition()
@@ -45,6 +45,7 @@ export function ProfileSettings() {
         setStatus({ kind: result.ok ? "saved" : "error", message: result.ok ? "Profile saved" : result.message })
         if (result.ok) {
           setName(name.trim())
+          setSavedName(name.trim())
           refreshAccount()
           router.refresh()
         }

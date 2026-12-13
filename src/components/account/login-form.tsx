@@ -2,12 +2,13 @@
 
 // Built from shadcn login-01; shares AuthShell with sign-up. See docs/authentication.md.
 import Link from "next/link"
-import { useActionState, useState } from "react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { signInCustomer } from "@/lib/auth/actions"
-import { initialCustomerActionState } from "@/lib/auth/account-state"
+import { initialCustomerActionState, unansweredCustomerAction } from "@/lib/auth/account-state"
+import { useAccountAction } from "@/lib/auth/use-account-action"
 import { authPageHref } from "@/lib/auth/redirects"
 import { SocialSignIn, useSocialSignIn } from "./social-sign-in"
 import { useEmailGate } from "./email-gate"
@@ -15,7 +16,7 @@ import { callbackNotice } from "./auth-callback-notice"
 import { AuthNotice, ConfirmationNotice, ContinueBrowsing, PasswordControl, SessionControls, WorkspaceRetry } from "./auth-controls"
 
 export function LoginForm({ next, configured, error = "", reason = "" }: { next: string; configured: boolean; error?: string; reason?: string }) {
-  const [state, action, pending] = useActionState(signInCustomer, initialCustomerActionState)
+  const [state, action, pending] = useAccountAction(signInCustomer, initialCustomerActionState, unansweredCustomerAction)
   const social = useSocialSignIn()
   const { requestAccount } = useEmailGate()
   const [editing, setEditing] = useState(false)

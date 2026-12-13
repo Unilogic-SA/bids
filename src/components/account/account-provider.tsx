@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { createContext, startTransition, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { usePathname, useSearchParams, useRouter } from "next/navigation"
 import { posthog } from "@/lib/posthog"
 import type { AccountState, AccountSnapshot } from "@/lib/auth/account-state"
@@ -35,6 +35,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     let disposed = false
     let lastBroadcastIdentity: string | null | undefined
     let identifiedUserId: string | null = null
+    let answered = false
     const transition = new AccountTransition(state => {
       if (confirmed.status === "signed-in" && state.status === "signed-in" && confirmed.workspace.id !== state.workspace.id && window.location.pathname === "/workspace") router.replace("/workspace", { scroll: true })
       confirmed = state
@@ -50,7 +51,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           identifiedUserId = null
         }
       }
-      setSnapshot(state)
+      // The first answer can arrive before a page's own script has. As an urgent
+      // update it made React throw that page away and draw it again, with anything
+      // typed; as a transition it waits. Later answers (sign-out, another account)
+      // stay urgent.
+      if (answered) setSnapshot(state)
+      else if (state.status !== "loading") {
+        answered = true
+        startTransition(() => setSnapshot(state))
+      }
       const identity = state.status === "signed-in" ? state.user.id : state.status === "signed-out" ? null : state.status === "unavailable" ? state.user?.id : undefined
       if (identity !== undefined && identity !== lastBroadcastIdentity) {
         lastBroadcastIdentity = identity

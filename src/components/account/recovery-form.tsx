@@ -1,18 +1,19 @@
 "use client"
 
-import { useActionState, useEffect } from "react"
+import { useEffect } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { requestCustomerRecovery, updateRecoveryPassword } from "@/lib/auth/actions"
-import { initialCustomerActionState, PASSWORD_RULE } from "@/lib/auth/account-state"
+import { initialCustomerActionState, unansweredCustomerAction, PASSWORD_RULE } from "@/lib/auth/account-state"
+import { useAccountAction } from "@/lib/auth/use-account-action"
 import { authPageHref } from "@/lib/auth/redirects"
 import { AuthNotice, ContinueBrowsing, PasswordControl } from "./auth-controls"
 import { useAccount } from "./account-provider"
 
 export function ForgotPasswordForm({ next, configured, expired }: { next: string; configured: boolean; expired: boolean }) {
-  const [state, action, pending] = useActionState(requestCustomerRecovery, initialCustomerActionState)
+  const [state, action, pending] = useAccountAction(requestCustomerRecovery, initialCustomerActionState, unansweredCustomerAction)
   return <div className="flex flex-col gap-5">
     <div className="flex flex-col items-center gap-1 text-center"><h1 className="text-xl font-semibold tracking-tight">Reset your password</h1><p className="text-sm text-balance text-muted-foreground">We’ll email a link so you can choose a new password.</p></div>
     <div>
@@ -33,7 +34,7 @@ export function ForgotPasswordForm({ next, configured, expired }: { next: string
 }
 
 export function UpdatePasswordForm({ next }: { next: string }) {
-  const [state, action, pending] = useActionState(updateRecoveryPassword, initialCustomerActionState)
+  const [state, action, pending] = useAccountAction(updateRecoveryPassword, initialCustomerActionState, unansweredCustomerAction)
   const { refreshAccount } = useAccount()
   useEffect(() => { if (state.status === "success") refreshAccount() }, [state.status, refreshAccount])
   return <div className="flex flex-col gap-5">
