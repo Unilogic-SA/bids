@@ -5,7 +5,7 @@ import { Spinner } from "@/components/ui/spinner"
 import type { Ref } from "react"
 import { IconSearch } from "@tabler/icons-react"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
-import { Kbd } from "@/components/ui/kbd"
+import { Shortcut } from "@/components/shortcut"
 
 export function TenderSearchInput({ id, defaultValue, label, inputRef, shortcut = false }: {
   id: string
@@ -29,7 +29,7 @@ export function TenderSearchInput({ id, defaultValue, label, inputRef, shortcut 
       enterKeyHint="search"
     />
     <InputGroupAddon align="inline-end">
-      {shortcut ? <Kbd aria-label="Control or Command plus slash">⌘ /</Kbd> : null}
+      {shortcut ? <Shortcut letter="/" /> : null}
       <InputGroupButton
         aria-label="Search tenders"
         size="icon-xs"

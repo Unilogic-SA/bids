@@ -6,7 +6,7 @@ import { servicePath, type Service } from "@/lib/services/catalogue"
 import { ServiceIcon } from "./service-icon"
 
 const SURFACE =
-  "group flex h-full rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10 outline-none transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+  "group flex h-full rounded-xl bg-card text-card-foreground ring-1 ring-border outline-none transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50"
 
 /**
  * One of the two services. The whole card is the link; the request form lives on

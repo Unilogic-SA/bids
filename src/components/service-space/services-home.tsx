@@ -154,7 +154,7 @@ function RequestList({ title, requests }: { title: string; requests: MyServiceRe
       <h2 id={id} className="text-sm font-semibold">
         {title}
       </h2>
-      <ul className="divide-y overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+      <ul className="divide-y overflow-hidden rounded-xl bg-card ring-1 ring-border">
         {requests.map((request) => (
           <li key={request.id}>
             <RequestRow request={request} />

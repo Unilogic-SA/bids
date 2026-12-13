@@ -219,6 +219,7 @@ function Conversation({ state, thread, transport, other, onAnswerQuote, tenderHr
           <Composer
             ref={composer}
             transport={{ requestId, upload: transport.upload }}
+            autoFocus={side === "team"}
             placeholder={side === "customer" ? "Write a message" : `Reply to ${other.name}`}
             onSend={(body, files) => {
               state.send(body, files)
@@ -343,7 +344,7 @@ const MessageRun = memo(function MessageRun({
           const quote = message.kind === "quote" ? quotes.find((item) => item.id === message.quoteId) : undefined
           if (quote)
             return (
-              <div key={message.id} id={quoteElementId(quote.id)} className="w-full p-px">
+              <div key={message.id} id={quoteElementId(quote.id)} className={cn("flex w-full p-px", mine && "justify-end")}>
                 <QuoteCard quote={quote} side={side} onAnswer={onAnswerQuote} />
               </div>
             )

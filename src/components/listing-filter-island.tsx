@@ -22,10 +22,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 import { TenderSearchInput } from "@/components/tender-search-input"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select"
+import { OptionSelect } from "@/components/option-select"
 import { Separator } from "@/components/ui/separator"
 import {
   Drawer,
@@ -46,6 +43,10 @@ import {
 import type { ListingSearchParams } from "@/lib/tenders/types"
 import { buildListingHref, getDefaultListingSort } from "@/lib/tenders/navigation"
 import { trackUmamiEvent } from "@/lib/analytics"
+
+const REGION_CHOICES = [{ value: "", label: "All regions" }, ...REGION_OPTIONS]
+const INDUSTRY_CHOICES = [{ value: "", label: "All industries" }, ...INDUSTRY_FILTERS]
+const TYPE_CHOICES = [{ value: "", label: "All types" }, ...TENDER_TYPE_FILTERS]
 
 type ListingFilterIslandProps = {
   filters: ListingSearchParams
@@ -300,19 +301,7 @@ function SearchFilterFields({
 
         <Field>
           <FieldLabel htmlFor={`${idPrefix}-region`}>Region</FieldLabel>
-          <NativeSelect
-            className="w-full"
-            defaultValue={filters.region || ""}
-            id={`${idPrefix}-region`}
-            name="region"
-          >
-            <NativeSelectOption value="">All regions</NativeSelectOption>
-            {REGION_OPTIONS.map((region) => (
-              <NativeSelectOption key={region.value} value={region.value}>
-                {region.label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <OptionSelect id={`${idPrefix}-region`} name="region" defaultValue={filters.region || ""} options={REGION_CHOICES} />
         </Field>
 
         <Field>
@@ -329,39 +318,12 @@ function SearchFilterFields({
 
         <Field>
           <FieldLabel htmlFor={`${idPrefix}-industry`}>Industry</FieldLabel>
-          <NativeSelect
-            className="w-full"
-            defaultValue={filters.industry || ""}
-            id={`${idPrefix}-industry`}
-            name="industry"
-          >
-            <NativeSelectOption value="">All industries</NativeSelectOption>
-            {INDUSTRY_FILTERS.map((industry) => (
-              <NativeSelectOption key={industry.value} value={industry.value}>
-                {industry.label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <OptionSelect id={`${idPrefix}-industry`} name="industry" defaultValue={filters.industry || ""} options={INDUSTRY_CHOICES} />
         </Field>
 
         <Field>
           <FieldLabel htmlFor={`${idPrefix}-type`}>Type</FieldLabel>
-          <NativeSelect
-            className="w-full"
-            defaultValue={filters.tenderType || ""}
-            id={`${idPrefix}-type`}
-            name="type"
-          >
-            <NativeSelectOption value="">All types</NativeSelectOption>
-            {TENDER_TYPE_FILTERS.map((tenderType) => (
-              <NativeSelectOption
-                key={tenderType.value}
-                value={tenderType.value}
-              >
-                {tenderType.label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <OptionSelect id={`${idPrefix}-type`} name="type" defaultValue={filters.tenderType || ""} options={TYPE_CHOICES} />
         </Field>
 
         {includeSort ? (
@@ -386,20 +348,13 @@ function SortField({
   return (
     <Field>
       <FieldLabel htmlFor={id}>Sort</FieldLabel>
-      <NativeSelect
-        className="w-full"
-        defaultValue={selected}
-        id={id}
+      <OptionSelect
         key={selected || "default"}
+        id={id}
         name="sort"
-      >
-        <NativeSelectOption value="">{defaultLabel}</NativeSelectOption>
-        {SORT_OPTIONS.filter((sort) => sort.value !== defaultSort).map((sort) => (
-          <NativeSelectOption key={sort.value} value={sort.value}>
-            {sort.label}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+        defaultValue={selected}
+        options={[{ value: "", label: defaultLabel ?? "" }, ...SORT_OPTIONS.filter((sort) => sort.value !== defaultSort)]}
+      />
     </Field>
   )
 }

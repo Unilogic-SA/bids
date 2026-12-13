@@ -47,7 +47,7 @@ export function NotFoundPanel({
         <nav aria-label="Popular pages" className="flex flex-col gap-2">
           <h2 className="text-sm font-medium">Popular pages</h2>
           {/* Same width as the search above, as rows in one card with a chevron, so they read as destinations. */}
-          <ul className="flex max-w-md flex-col divide-y overflow-hidden rounded-xl bg-card text-sm ring-1 ring-foreground/10">
+          <ul className="flex max-w-md flex-col divide-y overflow-hidden rounded-xl bg-card text-sm ring-1 ring-border">
             {TOP_LINKS.map((link) => (
               <li key={link.href}>
                 <Link

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation"
 import { useTransition } from "react"
 
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { OptionSelect } from "@/components/option-select"
 import { adminActionLabel } from "@/lib/admin/log-links"
 
 /** Shows one kind of entry. The address holds the choice, so Back works. */
@@ -11,25 +11,22 @@ export function LogFilter({ action, actions, target }: { action: string | null; 
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   return (
-    <NativeSelect
+    <OptionSelect
       aria-label="Show"
       value={action ?? ""}
       disabled={pending}
-      className="w-full sm:w-64"
-      onChange={(event) => {
+      className="sm:w-64"
+      onValueChange={(next) => {
         const params = new URLSearchParams()
-        if (event.target.value) params.set("action", event.target.value)
+        if (next) params.set("action", next)
         if (target) params.set("target", target)
         startTransition(() => router.push(`/admin/log${params.size ? `?${params}` : ""}`))
       }}
-    >
-      <NativeSelectOption value="">{target ? "Everything" : "Changes"}</NativeSelectOption>
-      {target ? null : <NativeSelectOption value="all">Changes and pages opened</NativeSelectOption>}
-      {actions.map((value) => (
-        <NativeSelectOption key={value} value={value}>
-          {adminActionLabel(value)}
-        </NativeSelectOption>
-      ))}
-    </NativeSelect>
+      options={[
+        { value: "", label: target ? "Everything" : "Changes" },
+        ...(target ? [] : [{ value: "all", label: "Changes and pages opened" }]),
+        ...actions.map((value) => ({ value, label: adminActionLabel(value) })),
+      ]}
+    />
   )
 }

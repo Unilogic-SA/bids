@@ -11,7 +11,8 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { DateInput } from "@/components/date-input"
+import { OptionSelect } from "@/components/option-select"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { discardGuideDraft, saveGuide, unpublishGuide } from "@/lib/content/guide-actions"
@@ -218,7 +219,7 @@ export function GuideEditor(props: GuideEditorProps) {
         </div>
         <div className="flex flex-col gap-2 sm:max-w-xs">
           <Label htmlFor="guide-checked">Checked against sources on</Label>
-          <Input id="guide-checked" type="date" className={field} value={form.checked} onChange={(event) => update({ checked: event.target.value })} />
+          <DateInput id="guide-checked" required value={form.checked} onValueChange={(checked) => update({ checked })} />
           {help("checked")}
         </div>
       </fieldset>
@@ -249,14 +250,13 @@ export function GuideEditor(props: GuideEditorProps) {
         {help("related", "Shown under the guide as related guides.")}
         <div className="flex flex-col gap-2 sm:max-w-md">
           <Label htmlFor="guide-service">Matching service (optional)</Label>
-          <NativeSelect id="guide-service" className={field} value={form.serviceSlug} onChange={(event) => update({ serviceSlug: event.target.value })}>
-            <NativeSelectOption value="">None</NativeSelectOption>
-            {props.services.map((service) => (
-              <NativeSelectOption key={service.slug} value={service.slug}>
-                {service.title}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <OptionSelect
+            id="guide-service"
+            disabled={locked}
+            value={form.serviceSlug}
+            onValueChange={(serviceSlug) => update({ serviceSlug })}
+            options={[{ value: "", label: "None" }, ...props.services.map((service) => ({ value: service.slug, label: service.title }))]}
+          />
           {help("serviceSlug")}
         </div>
         </div>

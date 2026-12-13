@@ -22,7 +22,8 @@ export function ServiceStages({ status, quoteAccepted, className }: { status: st
             <span
               aria-hidden="true"
               className={cn(
-                "relative flex size-6 items-center justify-center rounded-full border bg-card text-xs font-medium tabular-nums [&_svg]:size-3.5",
+                // Above the line to the next step, which is drawn after it.
+                "relative z-1 flex size-6 items-center justify-center rounded-full border bg-card text-xs font-medium tabular-nums [&_svg]:size-3.5",
                 done && !closed && "border-primary bg-primary text-primary-foreground",
                 here && !closed && "border-primary text-primary ring-3 ring-primary/15",
                 (closed || (!done && !here)) && "text-muted-foreground"

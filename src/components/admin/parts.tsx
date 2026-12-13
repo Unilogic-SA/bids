@@ -32,7 +32,7 @@ export function AdminPage({
 }
 
 /** The white card every list and block sits in. */
-export const ADMIN_CARD = "rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10"
+export const ADMIN_CARD = "rounded-xl bg-card text-card-foreground ring-1 ring-border"
 export const ADMIN_LIST = cn(ADMIN_CARD, "divide-y overflow-hidden")
 /** A whole list row that opens something. */
 export const ADMIN_ROW =

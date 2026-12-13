@@ -67,7 +67,7 @@ export function SpaceLayout({
           value="chat"
           forceMount
           tabIndex={-1}
-          className="flex min-h-0 min-w-0 flex-col border-t bg-card [grid-area:1/1] data-[state=inactive]:max-lg:invisible lg:rounded-xl lg:border-t-0 lg:ring-1 lg:ring-foreground/10 lg:[grid-area:auto]"
+          className="flex min-h-0 min-w-0 flex-col border-t bg-card [grid-area:1/1] data-[state=inactive]:max-lg:invisible lg:rounded-xl lg:border-t-0 lg:ring-1 lg:ring-border lg:[grid-area:auto]"
         >
           {chat}
         </TabsContent>
@@ -97,7 +97,7 @@ export function SpaceSkeleton() {
         <Skeleton className="h-7 w-56" />
       </div>
       <div className="mx-auto grid min-h-0 w-full max-w-7xl flex-1 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-5 lg:px-6 lg:pb-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
-        <div className="flex flex-col justify-end gap-4 border-t bg-card p-4 lg:rounded-xl lg:border-t-0 lg:ring-1 lg:ring-foreground/10">
+        <div className="flex flex-col justify-end gap-4 border-t bg-card p-4 lg:rounded-xl lg:border-t-0 lg:ring-1 lg:ring-border">
           <Skeleton className="h-24 w-3/5 self-end rounded-xl" />
           <Skeleton className="h-14 w-1/2 rounded-xl" />
           <Skeleton className="h-11 w-full rounded-2xl" />

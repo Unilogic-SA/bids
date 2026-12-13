@@ -20,12 +20,18 @@ unless the rule says why.
   menu and select items. For a neutral hover or an open trigger use `bg-muted`.
 - **Radius.** `--radius` 0.625rem. Controls use the component radius; cards,
   tables and dialogs use `rounded-xl`. No `rounded-[..]` one-offs.
-- **Surfaces.** A card is `bg-card` with `ring-1 ring-foreground/10` and no
+- **Surfaces.** A card is `bg-card` with `ring-1 ring-border` and no
   shadow, as the shadcn `Card` draws it. Prefer `<Card>` itself; when a list or
   a section needs the same surface without Card's padding, use exactly
-  `rounded-xl bg-card ring-1 ring-foreground/10`. No border-plus-shadow cards and
+  `rounded-xl bg-card ring-1 ring-border`. No border-plus-shadow cards and
   no cards inside cards: inside a card, separate parts with spacing, `divide-y`
   or a `CardFooter` band.
+- **Lines.** `border` and `input` are one step darker than the preset, so cards and
+  fields stay visible on ordinary office screens. Change the tokens, not single
+  borders.
+- **Choices and dates.** No browser-drawn dropdowns or date pickers. Use
+  `OptionSelect` for a list of choices, `DateInput` or `DateTimeInput` for dates, and
+  `Shortcut` to show a keyboard shortcut. The calendar loads when a date is opened.
 - **Canvas.** Public reading pages sit on `background` (white). The signed-in
   shell and admin sit on a zinc wash (`data-shell="app"` and `bg-muted/50`) so
   white cards read as objects, as in the references.

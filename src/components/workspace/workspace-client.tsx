@@ -12,6 +12,7 @@ import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
 import { onReturn } from "@/lib/on-return"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { DateTimeInput } from "@/components/date-input"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -725,7 +726,8 @@ export function WorkspaceClient() {
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="flex items-center gap-2">
               <span>
-                {pagination.start}–{pagination.end} of {page.total} bid
+                {page.total > 50 ? `${pagination.start}–${pagination.end} of ` : null}
+                {page.total} bid
                 {page.total === 1 ? "" : "s"}
               </span>
               <Button
@@ -855,12 +857,7 @@ export function WorkspaceClient() {
                 <Label htmlFor="submitted-at">
                   Actual submission time (SAST)
                 </Label>
-                <Input
-                  id="submitted-at"
-                  type="datetime-local"
-                  value={submitted}
-                  onChange={(event) => setSubmitted(event.target.value)}
-                />
+                <DateTimeInput id="submitted-at" max={sastInput().slice(0, 10)} value={submitted} onValueChange={setSubmitted} />
                 <Label htmlFor="submission-reference">
                   Reference or link (optional)
                 </Label>

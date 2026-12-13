@@ -54,7 +54,7 @@ import { isElapsedTenderTimestamp } from "@/lib/tenders/calendar"
 // Each block of a tender page matches the shadcn Card: a hairline ring, the
 // title on top and no divider, so spacing rather than borders separates parts.
 const DETAIL_CARD =
-  "flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl bg-card py-4 text-card-foreground ring-1 ring-foreground/10 *:px-4"
+  "flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl bg-card py-4 text-card-foreground ring-1 ring-border *:px-4"
 const DETAIL_CARD_HEADER = "font-heading text-base font-medium leading-snug"
 
 // Cached and refreshed in the background every 15 minutes (ISR), instead of
