@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import { HTML_LIMITED_BOTS } from "./src/lib/html-limited-bots";
+import { RETIRED_SERVICES } from "./src/lib/services/catalogue";
 
 // Baseline security headers for every page and API route. Referrer-Policy is
 // left to the browser default (strict-origin-when-cross-origin) so the stricter
@@ -32,6 +33,8 @@ const nextConfig: NextConfig = {
         destination: "https://www.openbid.co.za/:path*",
         permanent: true,
       },
+      // Registrations and certificates are part of Compliance house now.
+      ...Object.keys(RETIRED_SERVICES).map((slug) => ({ source: `/services/${slug}`, destination: "/services/compliance-house", permanent: true })),
     ]
   },
   images: {

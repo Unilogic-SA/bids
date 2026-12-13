@@ -1,4 +1,4 @@
-import type { ServiceRequestField } from "./request"
+import { emptyRequestValues, type ServiceRequestValues } from "./request"
 
 /**
  * What a signed-out visitor typed before the email gate, kept in this tab's
@@ -7,13 +7,12 @@ import type { ServiceRequestField } from "./request"
  * the tab closes; the draft is also dropped once sent or after an hour.
  * Nothing here goes to localStorage, the server or analytics.
  */
-export type ServiceDraftValues = Record<ServiceRequestField, string>
+export type ServiceDraftValues = ServiceRequestValues
 
 type DraftStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">
 
 const KEY = "openbid:service-request-draft"
 const MAX_AGE_MS = 60 * 60 * 1000
-const FIELDS: ServiceRequestField[] = ["name", "phone", "company", "note"]
 
 export function storeServiceDraft(storage: DraftStorage | null, slug: string, values: ServiceDraftValues, now = Date.now()) {
   try {
@@ -33,12 +32,13 @@ export function readServiceDraft(storage: DraftStorage | null, slug: string, now
       return null
     }
     if (stored.slug !== slug || !stored.values || typeof stored.values !== "object") return null
-    const values = {} as ServiceDraftValues
-    for (const field of FIELDS) {
-      const value = stored.values[field]
-      values[field] = typeof value === "string" ? value.slice(0, 2000) : ""
-    }
-    return values
+    const empty = emptyRequestValues()
+    const values = Object.entries(empty).map(([field, fallback]) => {
+      const value = stored.values![field]
+      if (Array.isArray(fallback)) return [field, Array.isArray(value) ? value.filter((item) => typeof item === "string").slice(0, 10) : fallback]
+      return [field, typeof value === "string" ? value.slice(0, 2000) : fallback]
+    })
+    return Object.fromEntries(values) as ServiceDraftValues
   } catch {
     return null
   }

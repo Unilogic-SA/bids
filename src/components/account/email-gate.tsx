@@ -20,6 +20,7 @@ import { sendEmailSignInCode, verifyEmailSignInCode } from "@/lib/auth/actions"
 import { claimEmailGateIntent, clearEmailGateIntent, intentNext, storeEmailGateIntent, type EmailGateIntent } from "@/lib/auth/email-gate-intent"
 import { trackUmamiEvent } from "@/lib/analytics"
 import { findService } from "@/lib/services/catalogue"
+import type { ServiceDraftValues } from "@/lib/services/request-draft"
 import { readTenderBookmarks } from "@/lib/tenders/bookmarks"
 import { focusOnOpen } from "@/lib/focus"
 import { acknowledgeGuestImport, BOOKMARK_CHANGE_EVENT, browserBookmarkStorage } from "@/lib/workspace/import"
@@ -28,7 +29,7 @@ import { SocialSignIn, useSocialSignIn } from "./social-sign-in"
 type Step = "email" | "code" | "finishing"
 type Finishing = { intent: EmailGateIntent; newAccount: boolean }
 /** What a signed-out visitor typed into a service request. Memory only, never stored. */
-export type ServiceDraft = { slug: string; values: Record<"name" | "phone" | "company" | "note", string> }
+export type ServiceDraft = { slug: string; values: ServiceDraftValues }
 /** A service request to pick up once signed in: send it now (this tab's dialog) or just get the form ready. */
 export type ServiceRequestHandoff = { slug: string; send: boolean }
 type GateContext = {
@@ -69,8 +70,8 @@ function gateCopy(intent: EmailGateIntent | null) {
   if (!intent) return copy.save
   if (intent.kind !== "service") return copy[intent.kind]
   return {
-    title: `Request ${findService(intent.slug)?.name ?? "this service"}`,
-    description: "Enter your email so we can reach you and you can follow your request. No password needed.",
+    title: findService(intent.slug)?.action ?? "Request this service",
+    description: "Enter your email to get a free workspace, where you follow your request and chat with us. No password needed.",
     working: "Sending your request…",
   }
 }

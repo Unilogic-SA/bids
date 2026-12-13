@@ -1,43 +1,29 @@
 import assert from "node:assert/strict"
+import { readFile } from "node:fs/promises"
 import test from "node:test"
 
-import { SERVICE_GROUPS, SERVICES, findService, servicePath, servicePriceLabel } from "./catalogue"
+import { findService, inSentence, RETIRED_SERVICES, serviceName, servicePath, SERVICES, serviceSpacePath } from "./catalogue"
 
-test("service slugs are unique and URL-safe", () => {
-  const slugs = SERVICES.map((service) => service.slug)
-  assert.equal(new Set(slugs).size, slugs.length)
-  for (const slug of slugs) assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/)
-})
-
-test("every service belongs to a group and every group has a service", () => {
-  const groups = new Set<string>(SERVICE_GROUPS.map((group) => group.id))
-  for (const service of SERVICES) assert.ok(groups.has(service.group), service.slug)
-  for (const group of groups) assert.ok(SERVICES.some((service) => service.group === group), group)
-})
-
-test("each service lists 3 to 5 included items and requirements", () => {
+test("there are exactly two services, each fully described", () => {
+  assert.deepEqual(SERVICES.map((service) => service.slug), ["tender-drafting", "compliance-house"])
   for (const service of SERVICES) {
-    assert.ok(service.included.length >= 3 && service.included.length <= 5, service.slug)
-    assert.ok(service.youNeed.length >= 3 && service.youNeed.length <= 5, service.slug)
+    assert.match(service.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    for (const list of [service.included, service.youNeed, service.steps]) assert.ok(list.length >= 3 && list.length <= 5, service.slug)
   }
 })
 
-test("the agreed prices are what the cards show", () => {
-  const labels = Object.fromEntries(SERVICES.map((service) => [service.slug, servicePriceLabel(service.price)]))
-  assert.deepEqual(labels, {
-    "csd-registration": "R550",
-    "tax-compliance-pin": "R550",
-    "bbbee-affidavit": "Free",
-    "coid-registration": "R1 750",
-    "cidb-grade-1": "R1 650",
-    "company-registration": "R950",
-    "liquor-licence": "Quote",
-  })
+test("requests for services we no longer offer keep their name, and their pages redirect", async () => {
+  assert.equal(serviceName("csd-registration"), "CSD registration")
+  assert.equal(serviceName("tender-drafting"), "Tender drafting")
+  assert.equal(serviceName("made-up"), "Service request")
+  const config = await readFile("next.config.ts", "utf8")
+  assert.match(config, /RETIRED_SERVICES/)
+  for (const slug of Object.keys(RETIRED_SERVICES)) assert.equal(findService(slug), undefined)
 })
 
-test("findService and servicePath", () => {
-  assert.equal(findService("csd-registration")?.name, "CSD registration")
-  assert.equal(findService("nope"), undefined)
-  assert.equal(findService(undefined), undefined)
-  assert.equal(servicePath("csd-registration"), "/services/csd-registration")
+test("paths and names in a sentence", () => {
+  assert.equal(servicePath("tender-drafting"), "/services/tender-drafting")
+  assert.equal(serviceSpacePath("abc"), "/workspace/services/abc")
+  assert.equal(inSentence("Tender drafting"), "tender drafting")
+  assert.equal(inSentence("CSD registration"), "CSD registration")
 })

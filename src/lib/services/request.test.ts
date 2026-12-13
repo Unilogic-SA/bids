@@ -1,40 +1,61 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { formatSaPhone, normalizeSaPhone, parseServiceRequest, whatsappNumber } from "./request"
+import { describeAnswers, toggleChoice } from "./questions"
+import { formatSaPhone, parseServiceRequest } from "./request"
 
-test("South African phone numbers are accepted as people type them", () => {
-  for (const value of ["082 123 4567", "0821234567", "+27 82 123 4567", "27821234567", "(021) 123-4567", "+27-21-123-4567"])
-    assert.ok(normalizeSaPhone(value), value)
-  assert.equal(normalizeSaPhone("+27 82 123 4567"), "0821234567")
-  assert.equal(normalizeSaPhone("(021) 123-4567"), "0211234567")
-  for (const value of ["", "123", "082 123 456", "08212345678", "+44 20 7946 0958", "0021234567", "082-abc-4567", "+2782123456"])
-    assert.equal(normalizeSaPhone(value), null, value)
-})
-
-test("phone display and WhatsApp links", () => {
-  assert.equal(formatSaPhone("0821234567"), "082 123 4567")
-  assert.equal(whatsappNumber("0821234567"), "27821234567")
-  assert.equal(whatsappNumber("garbage"), null)
-})
-
-test("a request needs a known service, a name and a phone number", () => {
-  const ok = parseServiceRequest({ slug: "csd-registration", name: "  Thandi  ", phone: "+27 82 123 4567" })
+test("a drafting request needs a name, a tender and what to help with", () => {
+  const ok = parseServiceRequest({ slug: "tender-drafting", name: "  Thandi  ", tender: "RFQ 12, cleaning", closing: "2027-01-15", help: ["forms", "pricing"], checks: ["tax"] })
   assert.ok(ok.ok)
-  if (ok.ok) {
-    assert.equal(ok.data.name, "Thandi")
-    assert.equal(ok.data.phone, "0821234567")
-    assert.equal(ok.data.company, "")
-    assert.equal(ok.priceLabel, "R550")
-  }
-  const bad = parseServiceRequest({ slug: "csd-registration", name: " ", phone: "123" })
+  assert.equal(ok.data.name, "Thandi")
+  assert.equal(ok.data.tenderOcid, null)
+  assert.deepEqual(ok.data.details, { tender: "RFQ 12, cleaning", closing: "2027-01-15", help: ["forms", "pricing"] })
+
+  const bad = parseServiceRequest({ slug: "tender-drafting", name: " ", help: [] })
   assert.ok(!bad.ok)
-  if (!bad.ok) {
-    assert.equal(bad.fields.name, "Enter your name.")
-    assert.match(bad.fields.phone ?? "", /South African phone number/)
-  }
-  const unknown = parseServiceRequest({ slug: "made-up", name: "Thandi", phone: "0821234567" })
-  assert.ok(!unknown.ok)
-  const long = parseServiceRequest({ slug: "liquor-licence", name: "Thandi", phone: "0821234567", note: "x".repeat(2001) })
+  assert.deepEqual(Object.keys(bad.fields).sort(), ["help", "name", "tender"])
+  assert.ok(!parseServiceRequest({ slug: "tender-drafting", name: "T", tender: "x", help: ["all"], closing: "soon" }).ok)
+})
+
+test("a chosen tender stands in for the description, and only for drafting", () => {
+  const chosen = parseServiceRequest({ slug: "tender-drafting", name: "T", tenderOcid: "ocds-9t57fa-1", tender: "left over", closing: "2027-01-15", help: ["all"] })
+  assert.ok(chosen.ok)
+  assert.equal(chosen.data.tenderOcid, "ocds-9t57fa-1")
+  assert.deepEqual(chosen.data.details, { help: ["all"] })
+  assert.ok(!parseServiceRequest({ slug: "tender-drafting", name: "T", tenderOcid: "../x", help: ["all"] }).ok)
+  const other = parseServiceRequest({ slug: "compliance-house", name: "T", tenderOcid: "ocds-9t57fa-1", stage: "registered", checks: ["all"] })
+  assert.ok(other.ok && other.data.tenderOcid === null)
+})
+
+test("a compliance request needs the kind of business and what to check", () => {
+  const bad = parseServiceRequest({ slug: "compliance-house", name: "T", checks: ["nonsense"] })
+  assert.ok(!bad.ok)
+  assert.deepEqual(Object.keys(bad.fields).sort(), ["checks", "stage"])
+})
+
+test("retired and unknown services can't be requested, and long notes are refused", () => {
+  for (const slug of ["csd-registration", "made-up", ""]) assert.ok(!parseServiceRequest({ slug, name: "T" }).ok, slug)
+  const long = parseServiceRequest({ slug: "compliance-house", name: "T", stage: "sole", checks: ["all"], note: "x".repeat(2001) })
   assert.ok(!long.ok && long.fields.note)
+})
+
+test("answers read back with the form's own labels", () => {
+  assert.deepEqual(describeAnswers("tender-drafting", { tender: "RFQ 12", closing: "2027-01-15", help: ["all"] }), [
+    { label: "Tender", values: ["RFQ 12"] },
+    { label: "Closing date", values: ["15 January 2027"] },
+    { label: "Help needed with", values: ["The whole response"] },
+  ])
+  assert.deepEqual(describeAnswers("compliance-house", { stage: "sole", checks: ["tax", "cidb"], deadline: 5 }).map((row) => row.label), ["Business", "To check"])
+  assert.deepEqual(describeAnswers("csd-registration", { anything: "x" }), [])
+})
+
+test("everything and the single choices replace each other", () => {
+  assert.deepEqual(toggleChoice(["tax", "csd"], "all", true), ["all"])
+  assert.deepEqual(toggleChoice(["all"], "tax", true), ["tax"])
+  assert.deepEqual(toggleChoice(["tax", "csd"], "tax", false), ["csd"])
+})
+
+test("older requests show their phone number in groups", () => {
+  assert.equal(formatSaPhone("0821234567"), "082 123 4567")
+  assert.equal(formatSaPhone("+44 20"), "+44 20")
 })
