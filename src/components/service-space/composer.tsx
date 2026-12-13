@@ -11,6 +11,7 @@ import { DraftFileCard, type DraftFile } from "./files"
 import type { OutgoingFile, SpaceTransport } from "./use-service-thread"
 
 const MAX_LENGTH = 4000
+const TOO_LONG = "That was too long for one message, so the end was left out. Send it in parts, or attach it as a file."
 const UPLOAD_FAILED = "Didn't upload. Remove it and try again."
 
 /** What was typed, kept for this tab so leaving the page doesn't lose it. */
@@ -192,6 +193,7 @@ export function Composer({
           className="max-h-40 min-h-11 overflow-y-auto px-1 py-3 leading-5 short:max-h-20"
           onChange={(event) => {
             setBody(event.target.value)
+            if (event.target.value.length < MAX_LENGTH) setNotice(null)
             keepDraft(requestId, event.target.value)
           }}
           onKeyDown={(event) => {
@@ -201,8 +203,14 @@ export function Composer({
             send()
           }}
           onPaste={(event) => {
-            const pasted = Array.from(event.clipboardData.files)
-            if (!pasted.length) return
+            const { clipboardData: copied, currentTarget: field } = event
+            const pasted = Array.from(copied.files)
+            const text = copied.getData("text/plain").replace(/\r\n/g, "\n")
+            // Excel and Word also copy a picture of the text. The text is what was meant.
+            if (!pasted.length || (text && copied.getData("text/html"))) {
+              if (field.value.length - (field.selectionEnd - field.selectionStart) + text.length > MAX_LENGTH) setNotice(TOO_LONG)
+              return
+            }
             event.preventDefault()
             addFiles(pasted)
           }}

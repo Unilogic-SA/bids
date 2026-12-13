@@ -384,3 +384,14 @@ Tested on the local stand-in in Chrome (320, 375, 812 x 375, 820 to 1920px, ligh
 dark) and WebKit on a phone: filters, both request forms, to-do and submission dates,
 quotes, the guide editor, the log, documents, photo zoom and both full service journeys.
 Not tested: real phones and a real Windows touch screen.
+
+## Chat that never loses what you wrote (13 December 2026)
+
+- A message that failed, or was still sending when you left the page, used to vanish. It is
+  now kept for that tab and can be tried again. It keeps its id, so it is never added twice.
+- Pasting more than 4,000 characters says the end was left out.
+- Cells copied from Excel paste as text. They used to attach a picture.
+
+Tested in Chrome and WebKit on both sides of the chat, with the server down, slow sending,
+leaving halfway and 12 quick messages in a row. Four project tests that only failed on
+Windows (line endings and path slashes) pass there now.

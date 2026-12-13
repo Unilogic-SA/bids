@@ -107,7 +107,7 @@ test("an image a guide uses can't be deleted", () => {
 function filesUnder(dir: string): string[] {
   try {
     return readdirSync(dir).flatMap((name) => {
-      const path = join(dir, name)
+      const path = join(dir, name).replaceAll("\\", "/")
       return statSync(path).isDirectory() ? filesUnder(path) : [path]
     })
   } catch {

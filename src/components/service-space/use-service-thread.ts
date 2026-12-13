@@ -33,6 +33,27 @@ export type SpaceTransport = {
 const NUDGE_AFTER_MS = 150_000
 const NO_ANSWER = "Your message could not be sent. Check your connection and try again."
 
+const NOT_CONFIRMED = "This didn't finish sending."
+
+/** What hasn't arrived yet, kept for this tab so leaving the page doesn't lose it. */
+const outboxKey = (side: ServiceSide, requestId: string) => `openbids:service-outbox:${side}:${requestId}`
+function readOutbox(key: string): Outgoing[] {
+  try {
+    const items: unknown = JSON.parse(sessionStorage.getItem(key) ?? "[]")
+    return Array.isArray(items) ? items : []
+  } catch {
+    return []
+  }
+}
+function keepOutbox(key: string, items: Outgoing[]) {
+  try {
+    if (items.length) sessionStorage.setItem(key, JSON.stringify(items))
+    else sessionStorage.removeItem(key)
+  } catch {
+    /* Unsent messages just won't survive leaving the page. */
+  }
+}
+
 /** A connection that went quiet counts as failed, so it can't hold up what comes after it. */
 const GIVE_UP_AFTER_MS = 30_000
 function inTime<T>(work: Promise<T>): Promise<T> {
@@ -53,9 +74,11 @@ type LoadError = { message: string; signedOut: boolean; missing: boolean }
  */
 export function useServiceThread(transport: SpaceTransport, initial: ServiceThread | null, reading = true) {
   const { side, threadUrl } = transport
+  const storageKey = outboxKey(side, transport.requestId)
   const [thread, setThread] = useState(initial)
   const [error, setError] = useState<LoadError | null>(null)
-  const [outbox, setOutbox] = useState<Outgoing[]>([])
+  const [outbox, showOutbox] = useState<Outgoing[]>([])
+  const unsent = useRef<Outgoing[]>([])
   const [loadingEarlier, setLoadingEarlier] = useState(false)
   const [earlierFailed, setEarlierFailed] = useState(false)
   const current = useRef(initial)
@@ -76,6 +99,28 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
     }
   }, [])
 
+  const setOutbox = useCallback(
+    (change: (items: Outgoing[]) => Outgoing[]) => {
+      const items = change(unsent.current)
+      if (items === unsent.current) return
+      unsent.current = items
+      keepOutbox(storageKey, items)
+      showOutbox(items)
+    },
+    [storageKey]
+  )
+
+  // What was still unsent the last time this page was left can be tried again.
+  // It keeps its id, so one that did arrive after all is never added twice.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const known = new Set([...(current.current?.messages ?? []), ...unsent.current].map((message) => message.clientId))
+      const left = readOutbox(storageKey).filter((item) => !known.has(item.clientId))
+      if (left.length) setOutbox((items) => [...left.map((item) => ({ ...item, failed: item.failed ?? NOT_CONFIRMED })), ...items])
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [storageKey, setOutbox])
+
   const accept = useCallback((next: ServiceThread, place: "all" | "new" | "older") => {
     const before = current.current
     const messages = before ? mergeMessages(before.messages, next.messages) : next.messages
@@ -85,7 +130,7 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
     setThread(merged)
     const arrived = new Set(messages.map((message) => message.clientId))
     setOutbox((items) => (items.some((item) => arrived.has(item.clientId)) ? items.filter((item) => !arrived.has(item.clientId)) : items))
-  }, [])
+  }, [setOutbox])
 
   const read = useCallback(
     async (query: string, signal?: AbortSignal) => {
@@ -181,7 +226,10 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
       const result = await inTime(
         transportRef.current.send({ clientId: item.clientId, body: item.body, files: item.files.map(({ path, name }) => ({ path, name })) })
       ).catch((): SendResult => ({ ok: false, message: NO_ANSWER }))
-      if (!alive.current) return
+      if (!alive.current) {
+        if (result.ok) keepOutbox(storageKey, readOutbox(storageKey).filter((entry) => entry.clientId !== item.clientId))
+        return
+      }
       if (!result.ok) {
         setOutbox((items) => items.map((entry) => (entry.clientId === item.clientId ? { ...entry, failed: result.message } : entry)))
         return
@@ -193,7 +241,7 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
       // Picks up a status the message may have changed.
       void refresh()
     },
-    [accept, refresh]
+    [accept, refresh, setOutbox, storageKey]
   )
 
   // One at a time, so messages arrive in the order they were written.
@@ -210,16 +258,16 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
       setOutbox((items) => [...items, item])
       enqueue(item)
     },
-    [enqueue]
+    [enqueue, setOutbox]
   )
   const retry = useCallback(
     (item: Outgoing) => {
       setOutbox((items) => items.map((entry) => (entry.clientId === item.clientId ? { ...entry, failed: null } : entry)))
       enqueue(item)
     },
-    [enqueue]
+    [enqueue, setOutbox]
   )
-  const discard = useCallback((item: Outgoing) => setOutbox((items) => items.filter((entry) => entry.clientId !== item.clientId)), [])
+  const discard = useCallback((item: Outgoing) => setOutbox((items) => items.filter((entry) => entry.clientId !== item.clientId)), [setOutbox])
 
   /** `beforeShown` runs just before the older messages go in above the ones on screen. */
   const loadEarlier = useCallback(async (beforeShown?: () => void) => {
