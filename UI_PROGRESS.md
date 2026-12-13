@@ -226,4 +226,30 @@ before showing an error. Only reads: a change that failed may still have been sa
 Checked with faked answers, phone and desktop: after one 503 the list loads with no
 message; after two, the message appears as before.
 
-The CPU limit itself is unchanged, so crawlers still get some 503s on tender pages.
+## Cheaper tender pages, lighter pages everywhere (13 December 2026)
+
+First renders of 60 tender pages, local production build:
+
+| | Before | After |
+| --- | --- | --- |
+| CPU per page (profiled) | 42 ms | 23 ms |
+| Page size, median | 211 KB | 147 KB |
+| Time to build, median | 758 ms | about 500 ms |
+
+- Sorting the buyer directory took about 11 ms of each page: `localeCompare` looked up
+  its rules again for every pair. One reused `Intl.Collator` gives the same order.
+- Tender pages keep the buyer directory for ten minutes instead of reading all of it
+  each time, and read it alongside the related tenders.
+- The two "not found" screens, each with a full footer, travelled in every page's
+  data. They now load when shown (`src/components/not-found-screens.tsx`). Real 404s
+  still arrive complete, and look and answer as before.
+
+A page still costs more than the 10 ms the Free plan allows, so some first renders can
+still fail. Compare the share of `exceededCpu` outcomes after a day or so.
+
+## Saving, checked with a stand-in server
+
+To-dos, bid stage and quote autosave were run in Chrome, phone and desktop, against an
+in-memory stand-in, including failed saves. One fix: when a to-do couldn't be added,
+the message said "Try again" but the typed text was gone. It now comes back.
+Not covered: admin, team and account settings, quote PDF, deleting a bid.

@@ -209,3 +209,19 @@ test("undo before a failed delete leaves one copy", async () => {
   assert.equal(calls.some((call) => call.kind === "add"), false)
   assert.deepEqual(labels(list), ["Price the steel"])
 })
+
+test("a to-do that couldn't be added hands its name back", async () => {
+  const { api, calls } = server()
+  const list = new TodoList(api, BID, [], ids)
+  const back: string[] = []
+  list.add(" Keep me ", (label) => back.push(label))
+  list.add("Saved", (label) => back.push(label))
+  await tick()
+  calls[0].resolve({ ok: false, code: "unavailable", message: "" })
+  calls[1].resolve({ ok: true, todo: row(calls[1].id, "Saved", 0) })
+  await list.settle()
+  await tick()
+  assert.deepEqual(back, ["Keep me"])
+  assert.deepEqual(labels(list), ["Saved"])
+  assert.match(list.getSnapshot().error!, /“Keep me”/)
+})
