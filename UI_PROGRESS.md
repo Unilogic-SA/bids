@@ -301,3 +301,16 @@ because it sets its own phone layout:
 
 It now fills exactly the space above the keyboard, at once, like the other sheets.
 The keyboards were simulated in Chrome, not tested on a phone.
+
+## Every other text box, with a phone keyboard (13 December 2026)
+
+Listed every text box outside admin and tested the ones not covered above: sign-in pages,
+the email prompt and its code, all the search boxes, service requests, the quote page
+and its pop-ups, and recording a submission. Text is at least 16px in each, so iPhones
+do not zoom in.
+
+One was wrong: in a quote, the "Link to a bid" list was taller than the space the
+keyboard leaves, so its search box slid off the top. It now fits that space.
+
+Not tested: the to-do due date and other date boxes open the phone's own picker, which
+Chrome on a laptop cannot show.
