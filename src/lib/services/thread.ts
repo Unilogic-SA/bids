@@ -107,7 +107,8 @@ export function threadRows(messages: ServiceMessage[]): ThreadRow[] {
     const last = rows.at(-1)
     const previous = last?.type === "group" && last.sender === message.sender ? last.messages.at(-1)! : null
     if (last?.type === "group" && previous && Date.parse(message.at) - Date.parse(previous.at) < GROUP_GAP_MS) last.messages.push(message)
-    else rows.push({ type: "group", key: message.id, sender: message.sender, messages: [message] })
+    // The sender's own id, so a message keeps its place on screen once the server has it.
+    else rows.push({ type: "group", key: message.clientId ?? message.id, sender: message.sender, messages: [message] })
   }
   return rows
 }

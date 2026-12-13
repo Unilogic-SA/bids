@@ -107,7 +107,7 @@ test("the editor's output passes the guide schema and drops empty rows", () => {
       sections: [{ title: "First", image: null, paragraphs: ["Text.", "  "], steps: ["", "Do this."] }],
       sources: [{ title: "", url: "" }],
       related: ["a", "a"],
-      serviceSlug: "csd-registration",
+      serviceSlug: "compliance-house",
     },
     dates,
     known

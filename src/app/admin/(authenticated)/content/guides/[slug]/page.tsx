@@ -1,10 +1,12 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { IconExternalLink } from "@tabler/icons-react"
 
 import { GuideEditor } from "@/components/admin/guide-editor"
-import { SiteHeader } from "@/components/site-header"
+import { AdminPage, AdminProblem } from "@/components/admin/parts"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
 import { requireAdminSession } from "@/lib/admin/auth"
 import { guideForEdit, loadGuideDrafts } from "@/lib/content/guide-drafts"
 import { formFromGuide } from "@/lib/content/guide-form"
@@ -32,46 +34,45 @@ export default async function EditGuidePage({ params }: Props) {
   const removing = state.draft !== null && state.draft.value.guide === null
 
   return (
-    <>
-      <SiteHeader title="Edit guide" />
-      <div className="flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6 lg:px-6">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-2xl font-semibold tracking-tight">{state.guide.title}</h2>
-          <p className="text-sm text-muted-foreground">
-            {state.isLive ? (
-              <Link href={guidePath(slug)} target="_blank" rel="noopener" className="text-primary underline-offset-4 hover:underline">
-                Open the live page
-              </Link>
-            ) : (
-              "Not published yet."
-            )}
-          </p>
-        </div>
-        {failed ? (
-          <Alert variant="destructive">
-            <AlertDescription>Saved drafts couldn&apos;t be loaded. Refresh the page before you edit.</AlertDescription>
-          </Alert>
-        ) : null}
-        {removing ? (
-          <Alert>
-            <AlertDescription>This guide comes off the site with the next publish. Discard that change below to keep it.</AlertDescription>
-          </Alert>
-        ) : null}
-        {failed ? null : (
-          <GuideEditor
-            key={state.draft?.updatedAt ?? "live"}
-            originalSlug={slug}
-            initial={formFromGuide(state.guide)}
-            isLive={state.isLive}
-            hasDraft={state.draft !== null}
-            publishing={state.draft?.publishing ?? false}
-            canPublish={isPublishingConfigured()}
-            guides={guideOptions(drafts)}
-            services={SERVICE_OPTIONS}
+    <AdminPage
+      title={state.guide.title}
+      trail={[
+        { name: "Guides", path: "/admin/content/guides" },
+        { name: state.guide.title, path: `/admin/content/guides/${slug}` },
+      ]}
+      description={state.isLive ? undefined : "Not published yet."}
+      actions={
+        state.isLive ? (
+          <Button asChild variant="outline">
+            <Link href={guidePath(slug)} target="_blank" rel="noopener">
+              Open on the site
+              <IconExternalLink data-icon="inline-end" />
+            </Link>
+          </Button>
+        ) : null
+      }
+      className="flex-1"
+    >
+      {failed ? <AdminProblem>Saved drafts couldn&apos;t be loaded. Refresh the page before you edit.</AdminProblem> : null}
+      {removing ? (
+        <Alert>
+          <AlertDescription>This guide comes off the site with the next publish. Discard the saved change below to keep it.</AlertDescription>
+        </Alert>
+      ) : null}
+      {failed ? null : (
+        <GuideEditor
+          key={state.draft?.updatedAt ?? "live"}
+          originalSlug={slug}
+          initial={formFromGuide(state.guide)}
+          isLive={state.isLive}
+          hasDraft={state.draft !== null}
+          publishing={state.draft?.publishing ?? false}
+          canPublish={isPublishingConfigured()}
+          guides={guideOptions(drafts)}
+          services={SERVICE_OPTIONS}
           imagePreviews={previews}
-          />
-        )}
-      </div>
-    </>
+        />
+      )}
+    </AdminPage>
   )
 }

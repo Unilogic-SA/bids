@@ -4,6 +4,7 @@ import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from "@tabler/icons-r
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -11,6 +12,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { discardGuideDraft, saveGuide, unpublishGuide } from "@/lib/content/guide-actions"
 import type { GuideForm } from "@/lib/content/guide-form"
@@ -18,6 +20,9 @@ import { GUIDE_LIMITS } from "@/lib/content/guide-schema"
 import { uploadGuideImage } from "@/lib/content/image-actions"
 import { shrinkToWebp } from "@/lib/content/image-resize"
 import { publishContent } from "@/lib/content/publish-actions"
+import { cn } from "@/lib/utils"
+import { ADMIN_CARD } from "./parts"
+import { SaveBar, useWarnUnsaved } from "./save-bar"
 
 type Option = { slug: string; title: string }
 
@@ -35,27 +40,31 @@ export type GuideEditorProps = {
 }
 
 const field = "text-base md:text-sm"
+const BLOCK = cn(ADMIN_CARD, "p-4 md:p-6")
+const LEGEND = "mb-3 text-sm font-semibold"
 
 export function GuideEditor(props: GuideEditorProps) {
   const router = useRouter()
   const [form, setForm] = useState<GuideForm>(props.initial)
   const [problems, setProblems] = useState<Record<string, string>>({})
-  const [message, setMessage] = useState("")
-  const [notice, setNotice] = useState("")
   const [pending, startTransition] = useTransition()
   const [previews, setPreviews] = useState<Record<string, string>>(props.imagePreviews)
   const locked = props.publishing || pending
   const dirty = JSON.stringify(form) !== JSON.stringify(props.initial)
+
+  useWarnUnsaved(dirty)
 
   const update = (patch: Partial<GuideForm>) => setForm((current) => ({ ...current, ...patch }))
   const updateSection = (index: number, patch: Partial<GuideForm["sections"][number]>) =>
     update({ sections: form.sections.map((section, at) => (at === index ? { ...section, ...patch } : section)) })
 
   const run = (work: () => Promise<boolean>) => {
-    setMessage("")
-    setNotice("")
     startTransition(async () => {
-      if (await work()) router.refresh()
+      try {
+        if (await work()) router.refresh()
+      } catch {
+        toast.error("That didn't go through. Check your connection and try again.")
+      }
     })
   }
 
@@ -66,7 +75,7 @@ export function GuideEditor(props: GuideEditorProps) {
       if (dirty || !props.originalSlug) {
         const result = await saveGuide({ originalSlug: props.originalSlug, form })
         if (!result.ok) {
-          setMessage(result.message)
+          toast.error(result.message)
           if ("problems" in result && result.problems) setProblems(result.problems)
           return false
         }
@@ -75,12 +84,12 @@ export function GuideEditor(props: GuideEditorProps) {
       if (andPublish) {
         const published = await publishContent({})
         if (!published.ok) {
-          setMessage(published.message)
+          toast.error(published.message)
           return true
         }
-        setNotice("Publishing. It should be live in about 6 to 8 minutes. Follow it on the Publish page.")
+        toast.success("Publishing. It's live in about 6 to 8 minutes.")
       } else {
-        setNotice("Saved. It goes live when you publish.")
+        toast.success("Saved. It goes live when you publish.")
       }
       if (slug && slug !== props.originalSlug) {
         router.replace(`/admin/content/guides/${slug}`)
@@ -97,13 +106,14 @@ export function GuideEditor(props: GuideEditorProps) {
 
   return (
     <form
-      className="flex flex-col gap-8"
+      className="flex flex-1 flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault()
         save(false)
       }}
     >
-      <fieldset disabled={locked} className="flex flex-col gap-5">
+      <div className="flex w-full max-w-3xl flex-col gap-8">
+      <fieldset disabled={locked} className={cn(BLOCK, "flex min-w-0 flex-col gap-5")}>
         <TextField id="guide-title" label="Title" value={form.title} max={GUIDE_LIMITS.title} onChange={(title) => update({ title })} help={help("title")} />
         <div className="flex flex-col gap-2">
           <Label htmlFor="guide-slug">Address</Label>
@@ -117,11 +127,11 @@ export function GuideEditor(props: GuideEditorProps) {
         <TextField id="guide-answer" label="Short answer (optional)" multiline value={form.answer} max={GUIDE_LIMITS.answer} onChange={(answer) => update({ answer })} help={help("answer", "Two or three sentences shown under the title instead of the description.")} />
       </fieldset>
 
-      <fieldset disabled={locked} className="flex flex-col gap-6">
-        <legend className="mb-2 text-lg font-semibold">Sections</legend>
+      <fieldset disabled={locked} className="flex min-w-0 flex-col gap-4">
+        <legend className={LEGEND}>Sections</legend>
         {help("sections")}
         {form.sections.map((section, index) => (
-          <div key={index} className="flex flex-col gap-3 rounded-lg border p-4">
+          <div key={index} className={cn(BLOCK, "flex flex-col gap-4")}>
             <div className="flex items-end gap-2">
               <div className="flex flex-1 flex-col gap-2">
                 <Label htmlFor={`section-${index}-title`}>Section {index + 1} heading</Label>
@@ -165,17 +175,17 @@ export function GuideEditor(props: GuideEditorProps) {
           </div>
         ))}
         <div>
-          <Button type="button" onClick={() => update({ sections: [...form.sections, { title: "", image: null, paragraphs: [""], steps: [] }] })}>
+          <Button type="button" variant="outline" onClick={() => update({ sections: [...form.sections, { title: "", image: null, paragraphs: [""], steps: [] }] })}>
             <IconPlus data-icon="inline-start" />
             Add section
           </Button>
         </div>
       </fieldset>
 
-      <fieldset disabled={locked} className="flex flex-col gap-4">
-        <legend className="mb-2 text-lg font-semibold">Official sources</legend>
+      <fieldset disabled={locked} className="flex min-w-0 flex-col gap-4">
+        <legend className={LEGEND}>Official sources</legend>
         {form.sources.map((source, index) => (
-          <div key={index} className="flex flex-col gap-2 rounded-lg border p-4">
+          <div key={index} className={cn(BLOCK, "flex flex-col gap-2")}>
             <div className="flex items-end gap-2">
               <div className="flex flex-1 flex-col gap-2">
                 <Label htmlFor={`source-${index}-title`}>Source name</Label>
@@ -190,7 +200,7 @@ export function GuideEditor(props: GuideEditorProps) {
           </div>
         ))}
         <div>
-          <Button type="button" onClick={() => update({ sources: [...form.sources, { title: "", url: "" }] })}>
+          <Button type="button" variant="outline" onClick={() => update({ sources: [...form.sources, { title: "", url: "" }] })}>
             <IconPlus data-icon="inline-start" />
             Add source
           </Button>
@@ -202,8 +212,9 @@ export function GuideEditor(props: GuideEditorProps) {
         </div>
       </fieldset>
 
-      <fieldset disabled={locked} className="flex flex-col gap-4">
-        <legend className="mb-2 text-lg font-semibold">Related</legend>
+      <fieldset disabled={locked} className="min-w-0">
+        <legend className={LEGEND}>Related</legend>
+        <div className={cn(BLOCK, "flex flex-col gap-4")}>
         <div className="flex flex-col gap-3">
           {props.guides
             .filter((guide) => guide.slug !== (props.originalSlug ?? form.slug))
@@ -237,38 +248,11 @@ export function GuideEditor(props: GuideEditorProps) {
           </NativeSelect>
           {help("serviceSlug")}
         </div>
+        </div>
       </fieldset>
 
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <Button type="submit" disabled={locked || (!dirty && props.originalSlug !== null)}>
-            Save
-          </Button>
-          <Button type="button" disabled={locked || !props.canPublish} onClick={() => save(true)}>
-            {pending ? "Working…" : "Save and publish"}
-          </Button>
-          {props.originalSlug && (props.hasDraft || !props.isLive) ? (
-            <Button asChild>
-              <Link href={`/admin/content/guides/${props.originalSlug}/preview`}>Preview saved version</Link>
-            </Button>
-          ) : null}
-        </div>
-        {dirty && props.originalSlug ? <p className="text-xs text-muted-foreground">Save first to preview these changes.</p> : null}
-        {props.publishing ? <p className="text-sm text-muted-foreground">This guide is being published. You can change it again once it&apos;s live.</p> : null}
-        {message ? (
-          <p role="alert" className="text-sm text-destructive">
-            {message}
-          </p>
-        ) : null}
-        {notice ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {notice}
-          </p>
-        ) : null}
-      </div>
-
       {props.originalSlug && !props.publishing ? (
-        <div className="flex flex-col gap-3 border-t pt-6">
+        <div className="flex flex-wrap gap-2">
           {props.hasDraft ? (
             <ConfirmButton
               label={props.isLive ? "Discard saved changes" : "Delete this draft"}
@@ -279,7 +263,7 @@ export function GuideEditor(props: GuideEditorProps) {
                 run(async () => {
                   const result = await discardGuideDraft({ slug: props.originalSlug! })
                   if (!result.ok) {
-                    setMessage(result.message)
+                    toast.error(result.message)
                     return false
                   }
                   if (!props.isLive) {
@@ -303,10 +287,10 @@ export function GuideEditor(props: GuideEditorProps) {
                 run(async () => {
                   const result = await unpublishGuide({ slug: props.originalSlug! })
                   if (!result.ok) {
-                    setMessage(result.message)
+                    toast.error(result.message)
                     return false
                   }
-                  setNotice("It comes off the site with the next publish.")
+                  toast.success("It comes off the site with the next publish.")
                   return true
                 })
               }
@@ -314,6 +298,36 @@ export function GuideEditor(props: GuideEditorProps) {
           ) : null}
         </div>
       ) : null}
+      </div>
+
+      <SaveBar
+        status={
+          props.publishing
+            ? "This guide is being published. You can change it again once it's live."
+            : dirty
+              ? props.originalSlug
+                ? "Changes not saved. Save first to preview them."
+                : "Not saved yet"
+              : props.hasDraft
+                ? "Saved, not live yet"
+                : props.isLive
+                  ? "This guide is live"
+                  : "Nothing to save yet"
+        }
+      >
+        {props.originalSlug && (props.hasDraft || !props.isLive) ? (
+          <Button asChild variant="ghost">
+            <Link href={`/admin/content/guides/${props.originalSlug}/preview`}>Preview</Link>
+          </Button>
+        ) : null}
+        <Button type="submit" variant="outline" disabled={locked || !dirty}>
+          Save
+        </Button>
+        <Button type="button" disabled={locked || !props.canPublish || (!dirty && !props.hasDraft)} onClick={() => save(true)}>
+          {pending ? <Spinner data-icon="inline-start" /> : null}
+          {dirty ? "Save and publish" : "Publish"}
+        </Button>
+      </SaveBar>
     </form>
   )
 }

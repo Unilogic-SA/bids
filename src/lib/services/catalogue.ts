@@ -18,6 +18,8 @@ export type Service = {
   icon: ServiceIcon
   /** The button that sends the request. */
   action: string
+  /** The same, said where the service hasn't been introduced, such as under a guide. */
+  invitation: string
   included: string[]
   youNeed: string[]
   steps: string[]
@@ -32,6 +34,7 @@ export const SERVICES: Service[] = [
       "Found a tender but short on time, or not sure how to answer it? Tell us which one. We read the documents, draft your response and fill in the forms, and you check everything before you submit it.",
     icon: "IconFilePencil",
     action: "Request a draft",
+    invitation: "Get your tender drafted",
     included: [
       "A list of everything the tender asks for",
       "Your response drafted against the tender's own criteria",
@@ -59,6 +62,7 @@ export const SERVICES: Service[] = [
       "Tenders are lost on an expired certificate or a missing registration. Send us what you have. We check your business against what government buyers ask for, tell you exactly what's missing, and quote to put it right.",
     icon: "IconShieldCheck",
     action: "Request a check",
+    invitation: "Get your compliance checked",
     included: [
       "A review of your registrations, certificates and expiry dates",
       "A clear list of what's in order, what's missing and what expires soon",

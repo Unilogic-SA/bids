@@ -130,7 +130,7 @@ export const COPY_KEYS = {
   "services.intro": {
     page: "Services",
     label: "Intro",
-    default: "We handle the paperwork with CIPC, SARS, Treasury and the other departments. Request a service and we'll be in touch.",
+    default: "Get help with the parts that take the longest: writing the tender, and getting your compliance in order. Tell us what you need and we'll send you a quote.",
     max: 240,
     multiline: true,
   },

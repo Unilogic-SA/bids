@@ -32,6 +32,15 @@ export default function Page() {
         </p>
       </section>
       <section>
+        <h2>Services we do for you</h2>
+        <p>
+          You can ask us to draft a tender response or check your business’s compliance. Asking is
+          free. We send a quote first and start the work once you accept it. Check everything we
+          prepare before you sign or submit it: you remain responsible for what you submit, and we
+          cannot promise that a bid will be awarded or a registration approved.
+        </p>
+      </section>
+      <section>
         <h2>Accounts and shared work</h2>
         <p>
           Keep your account secure. Share workspace access only with people who should see its

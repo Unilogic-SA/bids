@@ -34,6 +34,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSkeleton,
@@ -45,9 +46,10 @@ import { useAccount } from "@/components/account/account-provider"
 import { useWorkspaceSwitch } from "@/components/account/workspace-selector"
 import { BrandMark } from "@/components/brand-logo"
 import { workspaceLabel } from "@/lib/auth/account-state"
+import { useServiceUpdates } from "@/components/service-space/updates"
 import { useOpenSettings } from "./settings-context"
 
-type NavItem = { href: string; label: string; icon: typeof IconCompass; match: (pathname: string) => boolean }
+type NavItem = { href: string; label: string; icon: typeof IconCompass; match: (pathname: string) => boolean; updates?: boolean }
 
 const FIND: NavItem[] = [
   {
@@ -66,15 +68,16 @@ const WORK: NavItem[] = [
     icon: IconFileInvoice,
     match: (path) => path === "/workspace/quotes" || path.startsWith("/workspace/quotes/"),
   },
+  {
+    href: "/workspace/services",
+    label: "Services",
+    icon: IconBuildingStore,
+    match: (path) => path === "/workspace/services" || /^\/(?:workspace\/)?services(?:\/|$)/.test(path),
+    updates: true,
+  },
 ]
 
 const LEARN: NavItem[] = [
-  {
-    href: "/services",
-    label: "Services",
-    icon: IconBuildingStore,
-    match: (path) => path === "/services" || path.startsWith("/services/"),
-  },
   { href: "/guides", label: "Guides", icon: IconBook2, match: (path) => path === "/guides" || path.startsWith("/guides/") },
 ]
 
@@ -101,7 +104,7 @@ export function ShellSidebar({ loading }: { loading: boolean }) {
           <SidebarGroup>
             <SidebarGroupLabel>Workspace</SidebarGroupLabel>
             <SidebarMenu>
-              {[0, 1].map((index) => (
+              {[0, 1, 2].map((index) => (
                 <SidebarMenuItem key={index}>
                   <SidebarMenuSkeleton showIcon />
                 </SidebarMenuItem>
@@ -135,6 +138,7 @@ function NavGroup({
   pathname: string
   className?: string
 }) {
+  const updates = useServiceUpdates()
   return (
     <SidebarGroup className={className}>
       {label ? <SidebarGroupLabel>{label}</SidebarGroupLabel> : null}
@@ -154,8 +158,18 @@ function NavGroup({
                   <Link href={item.href} aria-current={current ? "page" : undefined}>
                     <item.icon />
                     <span>{item.label}</span>
+                    {item.updates && updates > 0 ? <span className="sr-only">, {updates} new</span> : null}
+                    {/* Collapsed to icons, a dot stands in for the number. */}
+                    {item.updates && updates > 0 ? (
+                      <span aria-hidden="true" className="absolute top-1 right-1 hidden size-2 rounded-full bg-primary ring-2 ring-sidebar group-data-[collapsible=icon]:block" />
+                    ) : null}
                   </Link>
                 </SidebarMenuButton>
+                {item.updates && updates > 0 ? (
+                  <SidebarMenuBadge aria-hidden="true" className="rounded-full bg-primary px-1.5 text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground">
+                    {updates > 9 ? "9+" : updates}
+                  </SidebarMenuBadge>
+                ) : null}
               </SidebarMenuItem>
             )
           })}

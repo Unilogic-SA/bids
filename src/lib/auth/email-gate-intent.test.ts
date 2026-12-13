@@ -33,10 +33,10 @@ test("the emailed link returns to the tender the visitor was on", () => {
 
 test("a service request keeps only the slug and returns to that service", () => {
   const storage = memory()
-  storeEmailGateIntent(storage, { kind: "service", slug: "csd-registration" }, 1000)
-  assert.equal(storage.values.get(EMAIL_GATE_INTENT_KEY), JSON.stringify({ kind: "service", slug: "csd-registration", at: 1000 }))
-  assert.deepEqual(claimEmailGateIntent(storage, 2000), { kind: "service", slug: "csd-registration", at: 1000 })
-  assert.equal(intentNext({ kind: "service", slug: "cidb-grade-1" }), "/services/cidb-grade-1")
+  storeEmailGateIntent(storage, { kind: "service", slug: "tender-drafting" }, 1000)
+  assert.equal(storage.values.get(EMAIL_GATE_INTENT_KEY), JSON.stringify({ kind: "service", slug: "tender-drafting", at: 1000 }))
+  assert.deepEqual(claimEmailGateIntent(storage, 2000), { kind: "service", slug: "tender-drafting", at: 1000 })
+  assert.equal(intentNext({ kind: "service", slug: "compliance-house" }), "/services/compliance-house")
   assert.equal(parseEmailGateIntent({ kind: "service", slug: "not-a-service", at: 5 }, 10), null)
   assert.equal(parseEmailGateIntent({ kind: "service", slug: "../admin", at: 5 }, 10), null)
 })

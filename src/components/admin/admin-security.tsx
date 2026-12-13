@@ -1,86 +1,74 @@
 "use client"
 
-import { useRouter } from "next/navigation"
-import { useState, useTransition } from "react"
+import { IconDeviceMobile } from "@tabler/icons-react"
 
 import { AdminFactorSetupFlow } from "@/components/admin/admin-factor-setup"
 import { Button } from "@/components/ui/button"
 import { removeAdminFactor, signOutOtherAdminSessions } from "@/lib/admin/actions"
+import { cn } from "@/lib/utils"
+import { Confirm } from "./confirm"
+import { ADMIN_CARD, AdminSection } from "./parts"
+import { useAdminAction } from "./use-admin-action"
 
 type Factor = { id: string; createdAt: string }
 
 const dateFormat = new Intl.DateTimeFormat("en-ZA", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Johannesburg" })
 
 export function AdminSecurity({ factors }: { factors: Factor[] }) {
-  const router = useRouter()
-  const [message, setMessage] = useState("")
-  const [notice, setNotice] = useState("")
-  const [pending, startTransition] = useTransition()
+  const { pending, run } = useAdminAction()
+  const only = factors.length < 2
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="flex flex-col gap-3" aria-labelledby="authenticators-heading">
-        <h3 id="authenticators-heading" className="font-heading text-base font-medium">
-          Authenticator apps
-        </h3>
-        <ul className="divide-y rounded-lg border">
-          {factors.map((factor, index) => (
-            <li key={factor.id} className="flex items-center justify-between gap-3 px-4 py-3">
-              <div className="min-w-0">
-                <p className="text-sm font-medium">Device {index + 1}</p>
-                <p className="text-xs text-muted-foreground">Added {dateFormat.format(new Date(factor.createdAt))}</p>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={pending || factors.length < 2}
-                title={factors.length < 2 ? "Add another device before you remove this one" : undefined}
-                onClick={() => {
-                  if (!window.confirm("Remove this authenticator? Its codes will stop working for admin.")) return
-                  setMessage("")
-                  setNotice("")
-                  startTransition(async () => {
-                    const result = await removeAdminFactor({ factorId: factor.id })
-                    if (!result.ok) setMessage(result.message)
-                    else router.refresh()
-                  })
-                }}
-              >
-                Remove
-              </Button>
-            </li>
-          ))}
-        </ul>
-        <AdminFactorSetupFlow startLabel="Add a second device" />
-      </section>
-
-      <section className="flex flex-col gap-3" aria-labelledby="sessions-heading">
-        <h3 id="sessions-heading" className="font-heading text-base font-medium">
-          Other devices
-        </h3>
-        <p className="text-sm text-muted-foreground">Signs this account out everywhere except here, including the customer app.</p>
-        <div>
-          <Button
-            type="button"
-            disabled={pending}
-            onClick={() => {
-              setMessage("")
-              setNotice("")
-              startTransition(async () => {
-                const result = await signOutOtherAdminSessions()
-                if (!result.ok) setMessage(result.message)
-                else setNotice("Every other device is signed out.")
-              })
-            }}
-          >
-            Sign out other devices
-          </Button>
+    <div className="flex max-w-2xl flex-col gap-8">
+      <AdminSection title="Authenticator apps">
+        <div className={cn(ADMIN_CARD, "divide-y")}>
+          <ul className="divide-y">
+            {factors.map((factor, index) => (
+              <li key={factor.id} className="flex items-center gap-3 px-4 py-3">
+                <IconDeviceMobile aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" stroke={1.5} />
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="font-medium">Device {index + 1}</p>
+                  <p className="text-xs text-muted-foreground">Added {dateFormat.format(new Date(factor.createdAt))}</p>
+                </div>
+                {only ? null : (
+                  <Confirm
+                    title={`Remove device ${index + 1}?`}
+                    description="Its codes stop working for admin. Your other device keeps working."
+                    confirm="Remove"
+                    cancel="Keep it"
+                    onConfirm={() => run(() => removeAdminFactor({ factorId: factor.id }), { done: "Device removed" })}
+                  >
+                    <Button type="button" variant="outline" size="sm" disabled={pending}>
+                      Remove
+                    </Button>
+                  </Confirm>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-col gap-3 p-4">
+            {only ? <p className="text-sm text-muted-foreground">You have one device. Add another before you can remove this one.</p> : null}
+            <AdminFactorSetupFlow startLabel={only ? "Add a second device" : "Add another device"} />
+          </div>
         </div>
-      </section>
+      </AdminSection>
 
-      <p role="status" aria-live="polite" className={message ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
-        {message || notice}
-      </p>
+      <AdminSection title="Other devices">
+        <div className={cn(ADMIN_CARD, "flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6")}>
+          <p className="text-sm text-muted-foreground">Signs you out everywhere except here, including the customer app.</p>
+          <Confirm
+            title="Sign out other devices?"
+            description="You'll need your password and a code to sign in on them again."
+            confirm="Sign them out"
+            destructive={false}
+            onConfirm={() => run(() => signOutOtherAdminSessions(), { done: "Every other device is signed out" })}
+          >
+            <Button type="button" variant="outline" disabled={pending} className="shrink-0 max-sm:self-start">
+              Sign out other devices
+            </Button>
+          </Confirm>
+        </div>
+      </AdminSection>
     </div>
   )
 }
