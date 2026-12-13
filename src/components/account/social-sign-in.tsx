@@ -3,11 +3,12 @@
 // Social sign-in from shadcn login-04: one full-width Google button. It stays in
 // the app's outline style; only the logo carries brand colour, and the logo is
 // Google's unaltered multicolour "G".
-import { useActionState, type ComponentProps } from "react"
+import { type ComponentProps } from "react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { signInCustomerWithGoogle } from "@/lib/auth/actions"
-import { initialCustomerActionState } from "@/lib/auth/account-state"
+import { initialCustomerActionState, unansweredCustomerAction } from "@/lib/auth/account-state"
+import { useAccountAction } from "@/lib/auth/use-account-action"
 import { AuthNotice } from "./auth-controls"
 
 export function GoogleLogo(props: ComponentProps<"svg">) {
@@ -22,7 +23,7 @@ export function GoogleLogo(props: ComponentProps<"svg">) {
 }
 
 export function useSocialSignIn() {
-  const [google, googleAction, googlePending] = useActionState(signInCustomerWithGoogle, initialCustomerActionState)
+  const [google, googleAction, googlePending] = useAccountAction(signInCustomerWithGoogle, initialCustomerActionState, unansweredCustomerAction)
   return { google, googleAction, googlePending, pending: googlePending }
 }
 

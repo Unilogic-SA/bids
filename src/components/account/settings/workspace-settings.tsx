@@ -15,7 +15,7 @@ import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { useAccount } from "../account-provider"
 import { useWorkspaceSwitch } from "../workspace-selector"
 import { ConfirmDialog } from "./confirm-dialog"
-import { InlineStatus, SaveBar, SettingsLink, SettingsPanel, SettingsSection, useReportDirty, type SaveStatus } from "./settings-layout"
+import { InlineStatus, SaveBar, SettingsLink, SettingsPanel, SettingsSection, useReportDirty, useSavedValue, type SaveStatus } from "./settings-layout"
 
 const FORM = "settings-workspace-form"
 
@@ -23,7 +23,7 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
   const { account, refreshAccount } = useAccount()
   const workspace = useWorkspace()
   const router = useRouter()
-  const savedName = account.status === "signed-in" ? account.workspace.name || "" : ""
+  const [savedName, setSavedName] = useSavedValue(account.status === "signed-in" ? account.workspace.name || "" : "")
   const [name, setName] = useState(savedName)
   const [status, setStatus] = useState<SaveStatus>(null)
   const [saving, startSaving] = useTransition()
@@ -50,6 +50,7 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
         setStatus({ kind: result.ok ? "saved" : "error", message: result.ok ? "Workspace saved" : result.message })
         if (result.ok) {
           setName(name.trim())
+          setSavedName(name.trim())
           refreshAccount()
         }
       } catch {

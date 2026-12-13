@@ -252,4 +252,29 @@ still fail. Compare the share of `exceededCpu` outcomes after a day or so.
 To-dos, bid stage and quote autosave were run in Chrome, phone and desktop, against an
 in-memory stand-in, including failed saves. One fix: when a to-do couldn't be added,
 the message said "Try again" but the typed text was gone. It now comes back.
-Not covered: admin, team and account settings, quote PDF, deleting a bid.
+Team and account settings, quote PDF and deleting were covered in the next round.
+
+## Dropped requests while signing in, and settings (13 December 2026)
+
+Every account form was tried with its request answered by a 503 or cut off.
+
+- **One dropped request replaced the sign-in, sign-up and password pages with
+  "Something went wrong"; the email-code box took the whole app with it.** The form now
+  stays, keeps the email and says what happened. It never sends twice by itself.
+  `src/lib/auth/use-account-action.ts`; also used by invitations, not by admin sign-in.
+  Redirects after sign-in, Google, server messages, and a form sent before its
+  JavaScript arrives work as before.
+- **"New quote" and "Delete quote" spun forever** after a dropped request. They now say
+  so and can be tried again.
+- **Settings said "Unsaved changes" for a moment after a save that worked.**
+- **The invite box lost the cursor** after each invitation, closing the phone keyboard.
+
+Settings, team, clients, deleting a bid or quote, the quote PDF and a session that
+ended pass in Chrome, phone and desktop, against an in-memory stand-in.
+Not covered: admin, real phones, uploading a photo or logo.
+
+### Testing the live site
+
+After #299 went live, 34 requests got a 503 between 01:43 and 01:45 UTC. All 34 were
+the test scripts' own, fetching about 90 uncached tender pages in a row. The next six
+hours had none in about 1,570 requests. Space out live checks of uncached pages.

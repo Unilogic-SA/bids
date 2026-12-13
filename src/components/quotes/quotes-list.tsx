@@ -84,7 +84,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
   const newQuote = async () => {
     if (creating) return
     setCreating(true)
-    const created = await createQuote(companyId)
+    const created = await createQuote(companyId).catch(() => ({ ok: false as const, message: "The quote could not be created. Try again." }))
     if (created.ok) {
       posthog.capture("quote_created", { source: "blank" })
       router.push(`/workspace/quotes/${created.quote.id}`)

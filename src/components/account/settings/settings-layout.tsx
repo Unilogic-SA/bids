@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useEffect, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { IconAlertCircle, IconCircleCheck } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -46,6 +46,16 @@ export function useReportDirty(section: SettingsTab, dirty: boolean) {
     report(section, dirty)
     return () => report(section, false)
   }, [report, section, dirty])
+}
+
+/**
+ * The last saved value. A save counts at once, not when the account has
+ * reloaded, so the form never calls a finished save "Unsaved changes".
+ */
+export function useSavedValue(loaded: string) {
+  const [saved, setSaved] = useState<string | null>(null)
+  if (saved !== null && saved === loaded) setSaved(null)
+  return [saved ?? loaded, setSaved] as const
 }
 
 /**
