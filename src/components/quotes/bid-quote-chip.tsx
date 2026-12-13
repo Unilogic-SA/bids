@@ -7,6 +7,7 @@ import { formatWholeRands } from "@/lib/quotes/pricing"
 import { isExpired, quoteLabel } from "@/lib/quotes/presentation"
 import { QUOTE_STATUS_LABELS, type BidQuote } from "@/lib/quotes/types"
 import { cn } from "@/lib/utils"
+import { fetchAgain } from "@/lib/read-again"
 
 /** off: quotes aren't on for this workspace (or no provider); error: the list couldn't load. */
 export type BidQuotesState = "off" | "loading" | "ready" | "error"
@@ -24,7 +25,7 @@ export function BidQuotesProvider({ refreshKey, children }: { refreshKey: string
   useEffect(() => {
     if (!companyId) return
     const controller = new AbortController()
-    fetch(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, bidQuotes: "1" })}`, { cache: "no-store", signal: controller.signal })
+    fetchAgain(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, bidQuotes: "1" })}`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("Quotes unavailable")
         setLoaded({ companyId, quotes: ((await response.json()) as { quotes: Record<string, BidQuote> }).quotes })

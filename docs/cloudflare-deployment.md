@@ -88,6 +88,10 @@ The Worker also answers `/api/account/session` itself for visitors without a
 Supabase auth cookie (always `{"status":"signed-out"}`), instead of starting
 Next.js for a request every page makes.
 
+A render that goes into this cache is cut loose from the visitor who asked for it
+(`custom-worker.ts`). Otherwise leaving early ended the render, and the cut-off page,
+without its tenders, was stored for everyone.
+
 The first view of each tender is still a full render. Crawlers visiting many
 different tenders are the main remaining source of CPU-limit failures; see
 [stack-audit-2026-11-29.md](stack-audit-2026-11-29.md). The Cache API does not work on `workers.dev` addresses,
@@ -163,7 +167,7 @@ Security → WAF → Custom rules.
 | Limit (Free) | What happens | Where to watch |
 | --- | --- | --- |
 | 100,000 Worker requests a day | Further requests fail until 00:00 UTC | Cloudflare dashboard → Workers → openbid → Metrics |
-| 10 ms CPU per request | That request fails with error 1102 | Workers → openbid → Observability (CPU time per request) |
+| 10 ms CPU per request | That request fails with error 1102 (503). In the browser, reads are tried once more (`src/lib/read-again.ts`) | Workers → openbid → Observability (CPU time per request) |
 | 3 MiB compressed Worker size | Deploy is rejected | CI step `npm run cf:size` (budget 2,800 KiB) |
 | R2 1M writes and 10M reads a month, 10 GB | Cache operations are billed beyond the free tier | R2 → openbid-next-inc-cache → Metrics |
 

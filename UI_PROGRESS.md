@@ -173,3 +173,83 @@ No features changed. What was found and fixed:
 
 Tested with simulated Android and iOS keyboards, faked account answers and a
 throttled phone profile in Chrome. **Not tested on a physical phone.**
+
+Measured on openbid.co.za before and after #295 (headless Chrome; phone profile
+with a 4x slower CPU and 1.6 Mbps, median of 3 loads):
+
+| Page | Main content shown (LCP) | Downloaded |
+| --- | --- | --- |
+| Discover, phone | 6.1 s to 1.2 s | 1000 KB to 798 KB |
+| Tender, phone | 6.1 s to 1.2 s | 1027 KB to 876 KB |
+| Sign in, phone | 1.3 s to 1.1 s | 1038 KB to 836 KB |
+| Discover, desktop | 0.48 s to 0.36 s | 1038 KB to 877 KB |
+| Tender, desktop | 1.2 s to 0.36 s | 1130 KB to 979 KB |
+
+A follow-up fixed one more case: when the first account request failed and a retry
+worked, the page still started over.
+
+Returning to a workspace tab fires two browser events, and each one reloaded the
+to-dos and the team. `onReturn` (`src/lib/on-return.ts`) counts them as one return:
+four server actions instead of six, so a tap right after coming back waits less.
+
+Signed-in refreshes that sometimes failed with a 503: see "Failed reads" below.
+
+Last pass of the round:
+
+- **Every page opened with Discover's placeholder**, a list of tenders, because
+  `src/app/loading.tsx` covered the whole app. It now belongs to Discover
+  (`src/app/(discover)`) and the tender list pages. Guides, services and other
+  finished pages arrive whole, and the workspace opens with its own placeholder.
+- **The sign-in placeholders** use the same shell as the forms, so the form appears
+  in place. The admin one is unchanged.
+- **Cut-off pages in the shared cache.** See "Edge cache in front of Next.js" in
+  `docs/cloudflare-deployment.md`. Reproduced and fixed on a local Worker.
+
+Still open: about one load in several hundred of `/sign-in` or `/sign-up` draws the
+form twice, roughly a second after it appears. No cause found; over 700 loads with
+random delays, outside services on and off, and a slowed CPU did not trigger it.
+
+Replaying `/sign-in` with a pause after each piece of React's data (115 pauses) did
+not trigger it either, so no fix was made.
+
+## Failed reads are tried once more (13 December 2026)
+
+Cloudflare's own records for the 24 hours before this change: 337 of about 37,000
+requests (0.9%) were ended for using too much CPU, and the sender got a 503. About
+200 were tender pages, mostly asked for by search crawlers. The signed-in ones were
+`/api/account/session`, `/api/activity`, `/workspace` actions, `/api/workspace` and
+`/api/workspace/quotes`.
+
+One such answer to the account request replaced the whole workspace with "temporarily
+unavailable". `src/lib/read-again.ts` now repeats a failed read once, after 0.4 s,
+before showing an error. Only reads: a change that failed may still have been saved.
+Checked with faked answers, phone and desktop: after one 503 the list loads with no
+message; after two, the message appears as before.
+
+## Cheaper tender pages, lighter pages everywhere (13 December 2026)
+
+First renders of 60 tender pages, local production build:
+
+| | Before | After |
+| --- | --- | --- |
+| CPU per page (profiled) | 42 ms | 23 ms |
+| Page size, median | 211 KB | 147 KB |
+| Time to build, median | 758 ms | about 500 ms |
+
+- Sorting the buyer directory took about 11 ms of each page: `localeCompare` looked up
+  its rules again for every pair. One reused `Intl.Collator` gives the same order.
+- Tender pages keep the buyer directory for ten minutes instead of reading all of it
+  each time, and read it alongside the related tenders.
+- The two "not found" screens, each with a full footer, travelled in every page's
+  data. They now load when shown (`src/components/not-found-screens.tsx`). Real 404s
+  still arrive complete, and look and answer as before.
+
+A page still costs more than the 10 ms the Free plan allows, so some first renders can
+still fail. Compare the share of `exceededCpu` outcomes after a day or so.
+
+## Saving, checked with a stand-in server
+
+To-dos, bid stage and quote autosave were run in Chrome, phone and desktop, against an
+in-memory stand-in, including failed saves. One fix: when a to-do couldn't be added,
+the message said "Try again" but the typed text was gone. It now comes back.
+Not covered: admin, team and account settings, quote PDF, deleting a bid.

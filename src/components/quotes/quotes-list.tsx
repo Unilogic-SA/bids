@@ -19,6 +19,7 @@ import { formatPercent, formatRands } from "@/lib/quotes/pricing"
 import { formatQuoteDate, isExpired, quoteLabel } from "@/lib/quotes/presentation"
 import { quoteExpiry } from "@/lib/quotes/expiry"
 import { QUOTE_LIST_FILTERS, type QuoteListPage } from "@/lib/quotes/types"
+import { fetchAgain } from "@/lib/read-again"
 import { isSettingsTab, useOpenSettings } from "@/components/app-shell/settings-context"
 import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
 import { useQuoteSettingsEvent } from "./quote-settings-events"
@@ -54,7 +55,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
   useEffect(() => {
     const controller = new AbortController()
     const params = new URLSearchParams({ company: companyId, q, status, page: String(page) })
-    fetch(`/api/workspace/quotes?${params}`, { signal: controller.signal, cache: "no-store" })
+    fetchAgain(`/api/workspace/quotes?${params}`, { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Quotes unavailable")
         setResult({ key, data: (await response.json()) as ListResponse, error: false })

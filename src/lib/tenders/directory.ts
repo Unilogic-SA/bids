@@ -403,6 +403,11 @@ const IDENTITY_BY_FEED_NAME = new Map(
   BUYER_IDENTITIES.flatMap((identity) => identity.buyers.map((buyer) => [buyer, identity] as const))
 )
 
+// One of each, reused: `localeCompare` looks its rules up again for every pair,
+// which for the 700 or so buyers cost more than the rest of a tender page's data.
+const feedNameOrder = new Intl.Collator()
+const buyerNameOrder = new Intl.Collator("en-ZA", { sensitivity: "base" })
+
 /** Group feed names into buyers, add up their counts and apply the rule. */
 export function buildBuyerDirectory(rows: BuyerActivity[]): BuyerEntry[] {
   const entries = new Map<string, BuyerEntry>()
@@ -412,7 +417,7 @@ export function buildBuyerDirectory(rows: BuyerActivity[]): BuyerEntry[] {
   const reviewedFirst = (row: BuyerActivity) => (IDENTITY_BY_FEED_NAME.has(row.buyer_name?.trim()) ? 0 : 1)
   const sorted = [...rows].sort(
     (a, b) =>
-      reviewedFirst(a) - reviewedFirst(b) || (a.buyer_name ?? "").localeCompare(b.buyer_name ?? "")
+      reviewedFirst(a) - reviewedFirst(b) || feedNameOrder.compare(a.buyer_name ?? "", b.buyer_name ?? "")
   )
   for (const row of sorted) {
     const feedName = row.buyer_name?.trim()
@@ -450,7 +455,7 @@ function sortKey(name: string) {
 }
 
 export function compareBuyerNames(a: { name: string }, b: { name: string }) {
-  return sortKey(a.name).localeCompare(sortKey(b.name), "en-ZA", { sensitivity: "base" })
+  return buyerNameOrder.compare(sortKey(a.name), sortKey(b.name))
 }
 
 /** The A to Z letter a buyer is listed under ("#" for names starting with a digit). */

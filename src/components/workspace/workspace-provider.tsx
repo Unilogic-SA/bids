@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
   type ReactNode
 } from "react"
+import { onReturn } from "@/lib/on-return"
 import { posthog } from "@/lib/posthog"
 import { useAccount } from "@/components/account/account-provider"
 import { saveBid, updateBid, deleteBid, importGuestBids } from "@/lib/workspace/actions"
@@ -18,6 +19,7 @@ import { WorkspaceSwitchGuard } from "@/lib/workspace/switch-guard"
 import { usePathname } from "next/navigation"
 import { WorkspaceGeneration } from "@/lib/workspace/client-state"
 import type { BidPatch, MutationResult, SavedBid, ImportResult } from "@/lib/workspace/types"
+import { fetchAgain } from "@/lib/read-again"
 
 type Snapshot = {
   scope: string | null
@@ -78,7 +80,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // and emptying a field someone had begun to fill in.
   const scope = identity || account.status
   const [first, setFirst] = useState<string | null>(null)
-  if (first === null && account.status !== "loading") setFirst(scope)
+  // A request that failed ("unavailable") says nothing about who this is, so it is
+  // not an answer: the retry that succeeds is.
+  if (first === null && account.status !== "loading" && account.status !== "unavailable") setFirst(scope)
   return (
     <ScopedWorkspaceProvider
       key={first === null || first === scope ? "first" : scope}
@@ -178,7 +182,7 @@ function ScopedWorkspaceProvider({
         for (let i = 0; i < ids.length; i += 50) {
           const controller = new AbortController()
           controllers.add(controller)
-          const response = await fetch(
+          const response = await fetchAgain(
             `/api/workspace/saved?company=${companyId}&ocids=${encodeURIComponent(JSON.stringify(ids.slice(i, i + 50)))}`,
             {
               cache: "no-store",
@@ -218,10 +222,7 @@ function ScopedWorkspaceProvider({
     const focus = () => {
       void load(true)
     }
-    const visibleFocus = () => { if (document.visibilityState === "visible" && navigator.onLine) focus() }
-    document.addEventListener("visibilitychange", visibleFocus)
-    window.addEventListener("online", visibleFocus)
-    window.addEventListener("focus", visibleFocus)
+    const stop = onReturn(focus)
     let broadcast: BroadcastChannel | null = null
     if (identity)
       try {
@@ -234,9 +235,7 @@ function ScopedWorkspaceProvider({
       refreshRef.current = () => {}
       channel.current = null
       broadcast?.close()
-      document.removeEventListener("visibilitychange", visibleFocus)
-      window.removeEventListener("online", visibleFocus)
-      window.removeEventListener("focus", visibleFocus)
+      stop()
     }
   }, [identity, companyId, gate, refreshAccount])
   useEffect(() => {

@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
+import { onReturn } from "@/lib/on-return"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -72,6 +73,7 @@ import {
   workspaceMutationMessage,
   workspaceUndoPatch
 } from "@/lib/workspace/presentation"
+import { fetchAgain, readAgain } from "@/lib/read-again"
 const BidPanel = dynamic(
   () => import("./bid-panel").then((module) => module.BidPanel),
   { loading: () => <BidPanelLoading /> }
@@ -143,7 +145,7 @@ export function WorkspaceClient() {
       try {
         const params = new URLSearchParams(listQuery)
         params.set("company", workspace.companyId!)
-        const response = await fetch(`/api/workspace?${params}`, {
+        const response = await fetchAgain(`/api/workspace?${params}`, {
           cache: "no-store",
           credentials: "same-origin",
           signal: controller.signal
@@ -193,7 +195,7 @@ export function WorkspaceClient() {
     // A failed read keeps the last roster, and the next focus or refresh tries again.
     const load = () => {
       const request = ++latest
-      void loadWorkspaceMembers(company)
+      void readAgain(() => loadWorkspaceMembers(company))
         .catch(() => null)
         .then((value) => {
           if (!live || request !== latest) return
@@ -210,17 +212,10 @@ export function WorkspaceClient() {
         })
     }
     load()
-    const visible = () => {
-      if (document.visibilityState === "visible" && navigator.onLine) load()
-    }
-    document.addEventListener("visibilitychange", visible)
-    window.addEventListener("online", visible)
-    window.addEventListener("focus", visible)
+    const stop = onReturn(load)
     return () => {
       live = false
-      document.removeEventListener("visibilitychange", visible)
-      window.removeEventListener("online", visible)
-      window.removeEventListener("focus", visible)
+      stop()
     }
   }, [identity, workspace.companyId, revision, refresh, teamAttempt])
   const retryMembers = useCallback(() => setTeamAttempt((value) => value + 1), [])
@@ -247,7 +242,7 @@ export function WorkspaceClient() {
     const load = async () => {
       setSelectionError(false)
       try {
-        const response = await fetch(
+        const response = await fetchAgain(
           `/api/workspace?company=${workspace.companyId}&bid=${encodeURIComponent(selectedId)}`,
           {
             cache: "no-store",
