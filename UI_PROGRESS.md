@@ -205,12 +205,8 @@ Last pass of the round:
 - **Cut-off pages in the shared cache.** See "Edge cache in front of Next.js" in
   `docs/cloudflare-deployment.md`. Reproduced and fixed on a local Worker.
 
-Still open: about one load in several hundred of `/sign-in` or `/sign-up` draws the
-form twice, roughly a second after it appears. No cause found; over 700 loads with
-random delays, outside services on and off, and a slowed CPU did not trigger it.
-
-Replaying `/sign-in` with a pause after each piece of React's data (115 pauses) did
-not trigger it either, so no fix was made.
+About one load in several hundred of `/sign-in` or `/sign-up` drew the form twice,
+roughly a second after it appeared: see "The form that was drawn twice" below.
 
 ## Failed reads are tried once more (13 December 2026)
 
@@ -271,10 +267,23 @@ Every account form was tried with its request answered by a 503 or cut off.
 
 Settings, team, clients, deleting a bid or quote, the quote PDF and a session that
 ended pass in Chrome, phone and desktop, against an in-memory stand-in.
-Not covered: admin, real phones, uploading a photo or logo.
+Photo and logo uploads pass too: wrong and broken files, a failed upload, a 12-megapixel
+photo (sent as 22 KB), and removing it. Not covered: admin, real phones.
 
 ### Testing the live site
 
 After #299 went live, 34 requests got a 503 between 01:43 and 01:45 UTC. All 34 were
 the test scripts' own, fetching about 90 uncached tender pages in a row. The next six
 hours had none in about 1,570 requests. Space out live checks of uncached pages.
+
+## The form that was drawn twice (13 December 2026)
+
+Cause: the account's first answer sometimes arrived before the page's own script file.
+React cannot apply an urgent update to a part it has not finished loading, so it threw
+the visible form away, with anything typed, and drew it again. Making that one file
+1.8 s late reproduced it on every load of `/sign-in`, `/sign-up` and `/forgot-password`.
+
+The first answer is now a transition, so it waits for the page. Later answers, such as
+signing out or another account, are still applied at once. The account menu appears as
+soon after its answer as before (20 to 50 ms). If a page's script never arrives at all,
+the header's sign-in links now wait too; that page did not work before either.
