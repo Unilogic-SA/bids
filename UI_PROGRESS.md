@@ -362,3 +362,25 @@ The Worker went from 2790 to 2420 KiB. The PDF writer and the browser's copy of 
 Supabase client were packed into the server although only the browser uses them.
 
 Not tested: real emails, publishing from admin to GitHub, and real phones.
+
+## Small polish round (13 December 2026)
+
+- Sending a message no longer greys out the whole message box for a moment. A group now
+  dims only when its field is disabled, not when a button in it is.
+- Button contents are centred with a mouse. An invisible touch-area item pushed them 3 to
+  4px to the left everywhere.
+- Every browser-drawn dropdown, date picker and slider is a shadcn one. Dates open a
+  calendar (in the middle of the screen on phones), which loads when it is first needed.
+- Borders are one step darker, through the theme tokens.
+- The signed-out header needed 372px, so pages slid sideways on 360px and narrower phones.
+- A sent quote sits on the sender's side of the chat, the reply box in admin is ready to
+  type in, shortcuts read "Ctrl K" on Windows, table headings line up with their columns,
+  and a wrong address under `/admin` stays in admin.
+
+`react-day-picker` was added for the calendar. The home page loads 12 KiB more script
+(369 to 381 KiB) and the Worker went from 2420 to 2451 KiB.
+
+Tested on the local stand-in in Chrome (320, 375, 812 x 375, 820 to 1920px, light and
+dark) and WebKit on a phone: filters, both request forms, to-do and submission dates,
+quotes, the guide editor, the log, documents, photo zoom and both full service journeys.
+Not tested: real phones and a real Windows touch screen.

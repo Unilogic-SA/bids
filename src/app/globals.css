@@ -112,8 +112,8 @@
   --success-subtle: oklch(0.97 0.03 160);
   --info: oklch(0.52 0.09 200);
   --info-subtle: oklch(0.97 0.022 205);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
+  --border: oklch(0.885 0.006 286.32);
+  --input: oklch(0.84 0.008 286.32);
   --ring: oklch(0.705 0.015 286.067);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
@@ -128,7 +128,7 @@
   --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
   --sidebar-accent: oklch(0.967 0.001 286.375);
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
+  --sidebar-border: oklch(0.885 0.006 286.32);
   --sidebar-ring: oklch(0.705 0.015 286.067);
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
@@ -165,8 +165,8 @@
   --success-subtle: oklch(0.29 0.05 160);
   --info: oklch(0.8 0.09 205);
   --info-subtle: oklch(0.3 0.04 210);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 20%);
   --ring: oklch(0.552 0.016 285.938);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
@@ -179,7 +179,7 @@
   --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
   --sidebar-accent: oklch(0.274 0.006 286.033);
   --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-border: oklch(1 0 0 / 14%);
   --sidebar-ring: oklch(0.552 0.016 285.938);
 }
 
@@ -216,6 +216,10 @@
   h2,
   h3 {
     text-wrap: balance;
+  }
+  /* No single word left alone on the last line. */
+  p {
+    text-wrap: pretty;
   }
 }
 @layer utilities {
@@ -342,6 +346,18 @@ html[data-keyboard] [data-chat-space] {
     position: static;
     height: calc(100dvh - var(--chat-top, 3.5rem) - var(--keyboard-height, 0px));
     transform: translateY(calc(var(--keyboard-height, 0px) - var(--keyboard-inset, 0px)));
+  }
+}
+
+/* A calendar needs more room than is left above or below a field on most
+   phones, so there it opens in the middle of the screen instead. */
+@media (pointer: coarse) and (max-height: 56rem) {
+  [data-radix-popper-content-wrapper]:has([data-calendar-popup]) {
+    inset: 50% auto auto 50% !important;
+    transform: translate(-50%, -50%) !important;
+  }
+  [data-calendar-popup] {
+    max-height: calc(100dvh - 1rem);
   }
 }
 

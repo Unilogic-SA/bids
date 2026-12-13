@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
-import { Kbd } from "@/components/ui/kbd"
+import { Shortcut } from "@/components/shortcut"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { signOutAdmin } from "@/lib/admin/actions"
@@ -98,7 +98,7 @@ function AdminSearchBox() {
             className="text-sm"
           />
           <InputGroupAddon align="inline-end" className="hidden md:flex">
-            <Kbd aria-label="Control or Command plus K">⌘ K</Kbd>
+            <Shortcut letter="K" />
           </InputGroupAddon>
         </InputGroup>
         <Button type="button" variant="ghost" className="shrink-0 md:hidden" onClick={() => setOpenOn(null)}>

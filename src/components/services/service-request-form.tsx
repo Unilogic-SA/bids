@@ -6,18 +6,20 @@ import { IconCircleCheck } from "@tabler/icons-react"
 
 import { useAccount } from "@/components/account/account-provider"
 import { useEmailGate } from "@/components/account/email-gate"
+import { DateInput } from "@/components/date-input"
+import { OptionSelect } from "@/components/option-select"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { trackUmamiEvent } from "@/lib/analytics"
 import { authPageHref } from "@/lib/auth/redirects"
 import { getServiceRequestPrefill, submitServiceRequest } from "@/lib/services/actions"
+import { todayInSouthAfrica } from "@/lib/quotes/presentation"
 import { servicePath, serviceSpacePath, type Service } from "@/lib/services/catalogue"
 import { ALL, BUSINESS_STAGES, COMPLIANCE_CHECKS, DRAFT_HELP, toggleChoice } from "@/lib/services/questions"
 import { emptyRequestValues, parseServiceRequest, type ServiceRequestField, type ServiceRequestResult, type ServiceRequestValues } from "@/lib/services/request"
@@ -212,7 +214,8 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
     "aria-invalid": Boolean(errors[field]) || undefined,
     "aria-describedby": errors[field] ? `${fieldId(field)}-error` : undefined,
   })
-  const typed = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => set({ [event.target.name]: event.target.value })
+  const typed = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set({ [event.target.name]: event.target.value })
+  const today = todayInSouthAfrica()
   // A linked tender that isn't in the list yet (or at all) can still be asked about.
   const tenders = values.tenderOcid && !saved.some((tender) => tender.ocid === values.tenderOcid) ? [{ ocid: values.tenderOcid, label: "The tender you opened" }, ...saved] : saved
 
@@ -225,14 +228,11 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
           <>
             {tenders.length ? (
               <TextRow field="tenderOcid" label="Which tender?" error={errors.tenderOcid}>
-                <NativeSelect {...text("tenderOcid")} onChange={typed} className="w-full [&_select]:w-full">
-                  <NativeSelectOption value="">Another tender</NativeSelectOption>
-                  {tenders.map((tender) => (
-                    <NativeSelectOption key={tender.ocid} value={tender.ocid}>
-                      {tender.label}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
+                <OptionSelect
+                  {...text("tenderOcid")}
+                  onValueChange={(tenderOcid) => set({ tenderOcid })}
+                  options={[...tenders.map((tender) => ({ value: tender.ocid, label: tender.label })), { value: "", label: "Another tender" }]}
+                />
                 <FieldDescription className="text-xs">From your saved bids.</FieldDescription>
               </TextRow>
             ) : null}
@@ -242,7 +242,7 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
                   <Textarea {...text("tender")} onChange={typed} rows={2} maxLength={500} placeholder="The tender number, who it's from, or a link" className="min-h-16" />
                 </TextRow>
                 <TextRow field="closing" label="Closing date" optional error={errors.closing}>
-                  <Input {...text("closing")} onChange={typed} type="date" />
+                  <DateInput {...text("closing")} min={today} onValueChange={(closing) => set({ closing })} />
                 </TextRow>
               </>
             )}
@@ -265,7 +265,7 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
             </FieldSet>
             <Choices legend="What should we check?" field="checks" options={COMPLIANCE_CHECKS} chosen={values.checks} error={errors.checks} disabled={pending} onChange={(checks) => set({ checks })} />
             <TextRow field="deadline" label="Do you need it by a date?" optional error={errors.deadline}>
-              <Input {...text("deadline")} onChange={typed} type="date" />
+              <DateInput {...text("deadline")} min={today} onValueChange={(deadline) => set({ deadline })} />
             </TextRow>
           </>
         )}

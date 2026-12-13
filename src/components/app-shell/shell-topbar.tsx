@@ -32,7 +32,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { Kbd } from "@/components/ui/kbd";
+import { Shortcut } from "@/components/shortcut"
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -70,7 +70,7 @@ export function ShellTopbar() {
           <SidebarTrigger className="hidden md:inline-flex md:size-9" />
         </TooltipTrigger>
         <TooltipContent className="flex items-center gap-2">
-          Toggle sidebar <Kbd>⌘ B</Kbd>
+          Toggle sidebar <Shortcut letter="B" />
         </TooltipContent>
       </Tooltip>
       <BrandLogo className="md:hidden" />
@@ -209,7 +209,7 @@ function TenderSearch() {
             className="text-sm"
           />
           <InputGroupAddon align="inline-end" className="hidden md:flex">
-            <Kbd aria-label="Control or Command plus K">⌘ K</Kbd>
+            <Shortcut letter="K" />
           </InputGroupAddon>
         </InputGroup>
         <Button

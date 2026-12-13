@@ -41,9 +41,12 @@ export function Composer({
   transport,
   onSend,
   placeholder,
+  autoFocus = false,
   ref,
 }: {
   transport: Pick<SpaceTransport, "requestId" | "upload">
+  /** Ready to type as soon as the conversation opens, where there's a keyboard. */
+  autoFocus?: boolean
   onSend: (body: string, files: OutgoingFile[]) => void
   placeholder: string
   ref?: Ref<ComposerHandle>
@@ -66,6 +69,11 @@ export function Composer({
       running.clear()
     }
   }, [requestId])
+
+  useEffect(() => {
+    if (!autoFocus || document.activeElement !== document.body || !window.matchMedia("(pointer: fine)").matches) return
+    textarea.current?.focus({ preventScroll: true })
+  }, [autoFocus])
 
   // Browsers without `field-sizing` get the same growing field from script.
   useEffect(() => {
@@ -210,7 +218,7 @@ export function Composer({
             onPointerDown={(event) => event.preventDefault()}
             className={cn("size-9 rounded-xl")}
           >
-            <IconArrowUp />
+            <IconArrowUp className="size-5" />
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>

@@ -43,7 +43,7 @@ export function QuoteInDetails({ quote, side, onAnswer, inChat }: { quote: Servi
     <>
       <QuoteCard quote={quote} side={side} onAnswer={onAnswer} className={cn("max-w-none", short && "lg:hidden")} />
       {short ? (
-        <div className="hidden items-center justify-between gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10 lg:flex">
+        <div className="hidden items-center justify-between gap-3 rounded-xl bg-card p-4 ring-1 ring-border lg:flex">
           <div className="min-w-0">
             <p className="font-semibold tabular-nums">{formatRands(quote.amountCents)}</p>
             <p className={cn("text-xs font-medium", TONE_TEXT[ANSWERS.sent.tone])}>{ANSWERS.sent[side]}</p>

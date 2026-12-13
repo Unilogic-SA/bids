@@ -7,7 +7,7 @@ export function DiscoverResultsSkeleton() {
     <div className="flex min-w-0 flex-col gap-4" aria-busy="true" aria-label="Loading tenders">
       <span className="sr-only" role="status">Loading tender results…</span>
       <Skeleton className="h-5 w-40" />
-      <div className="flex flex-col divide-y overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10" aria-hidden="true">
+      <div className="flex flex-col divide-y overflow-hidden rounded-xl bg-card ring-1 ring-border" aria-hidden="true">
         {Array.from({ length: LISTING_PAGE_SIZE }, (_, index) => (
           <div key={index} className="grid gap-x-6 gap-y-2 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_9.5rem]">
             <div className="flex flex-col gap-2">

@@ -62,9 +62,9 @@ export function WorkspaceList(props: Props) {
     eligible.length > 0 && eligible.every((bid) => selected.has(bid.id))
   return (
     <div className={selectedItems.length ? "pb-32 md:pb-28" : ""}>
-      <div className="overflow-hidden border-y bg-card md:rounded-xl md:border-0 md:ring-1 md:ring-foreground/10">
+      <div className="overflow-hidden border-y bg-card md:rounded-xl md:border-0 md:ring-1 md:ring-border">
         <Table>
-          <TableHeader className="hidden md:table-header-group">
+          <TableHeader className="hidden md:table-header-group [&_th]:px-3">
             <TableRow>
               <TableHead className="w-10">
                 <Checkbox

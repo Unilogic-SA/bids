@@ -676,7 +676,7 @@ function QuoteEditor({
             <QuotePreview data={customer} />
           ) : (
             <>
-              <section className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10" aria-labelledby="quote-details">
+              <section className="overflow-hidden rounded-xl bg-card ring-1 ring-border" aria-labelledby="quote-details">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 md:px-5">
                   <h2 id="quote-details" className="font-heading text-base font-medium">Client and details</h2>
                   <BidLink companyId={companyId} bid={bid} onChange={linkBid} />
@@ -741,7 +741,7 @@ function QuoteEditor({
                 </fieldset>
               </section>
 
-              <section className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10" aria-labelledby="quote-lines">
+              <section className="overflow-hidden rounded-xl bg-card ring-1 ring-border" aria-labelledby="quote-lines">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 md:px-5">
                   <div>
                     <h2 id="quote-lines" className="font-heading text-base font-medium">Lines</h2>
@@ -770,7 +770,7 @@ function QuoteEditor({
         </div>
 
         <aside className="lg:sticky lg:top-20" aria-label="Quote summary">
-          <div className="space-y-4 rounded-xl bg-card p-4 ring-1 ring-foreground/10 md:p-5">
+          <div className="space-y-4 rounded-xl bg-card p-4 ring-1 ring-border md:p-5">
             <h2 className="font-heading text-base font-medium">{preview ? "What the client sees" : "Summary"}</h2>
             {preview ? null : (
               <dl className="space-y-2 text-sm">

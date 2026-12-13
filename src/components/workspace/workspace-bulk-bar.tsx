@@ -3,7 +3,7 @@ import { useRef, useState } from "react"
 import { toast } from "sonner"
 import { IconCheck, IconX } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { DateTimeInput } from "@/components/date-input"
 import { Label } from "@/components/ui/label"
 import {
   Select,
@@ -217,13 +217,7 @@ export function WorkspaceBulkBar({
               <Label htmlFor="bulk-submitted-at">
                 Actual submission time (SAST)
               </Label>
-              <Input
-                id="bulk-submitted-at"
-                type="datetime-local"
-                disabled={busy}
-                value={submitted}
-                onChange={(event) => setSubmitted(event.target.value)}
-              />
+              <DateTimeInput id="bulk-submitted-at" max={sastInput().slice(0, 10)} disabled={busy} value={submitted} onValueChange={setSubmitted} />
             </div>
           ) : null}
           <DialogFooter>
@@ -246,7 +240,7 @@ export function WorkspaceBulkBar({
               }
               onClick={() => void apply()}
             >
-              {busy ? "Updating…" : `Update ${changed.length} bids`}
+              {busy ? "Updating…" : `Update ${changed.length} ${changed.length === 1 ? "bid" : "bids"}`}
             </Button>
           </DialogFooter>
         </DialogContent>

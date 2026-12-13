@@ -82,7 +82,7 @@ export default async function Page({ params }: Props) {
             <ServiceList title="What helps us" items={service.youNeed} />
           </div>
         </article>
-        <section id="request" aria-labelledby="request-heading" className="scroll-mt-20 rounded-xl bg-card p-4 ring-1 ring-foreground/10 md:p-5">
+        <section id="request" aria-labelledby="request-heading" className="scroll-mt-20 rounded-xl bg-card p-4 ring-1 ring-border md:p-5">
           <h2 id="request-heading" className="text-base font-semibold tracking-tight">
             {service.action}
           </h2>
