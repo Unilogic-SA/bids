@@ -1,0 +1,2 @@
+# Admin publishes these with plain line endings, and tests compare them byte for byte.
+content/** text=auto eol=lf

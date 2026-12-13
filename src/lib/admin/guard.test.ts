@@ -20,7 +20,7 @@ test("the list covers every server action module that uses adminAction", async (
   const found: string[] = []
   const walk = async (dir: string): Promise<void> => {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
-      const path = join(dir, entry.name)
+      const path = join(dir, entry.name).replaceAll("\\", "/")
       if (entry.isDirectory()) await walk(path)
       else if (/\.tsx?$/.test(entry.name) && !entry.name.includes(".test.")) {
         const source = await readFile(path, "utf8")
