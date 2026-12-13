@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { ACTIVITY_CHANGED_EVENT, LEAD_HOURS, leadLabel, type ActivityPreferences, type LeadHours } from "@/lib/activity/types"
+import { fetchAgain } from "@/lib/read-again"
 import { SaveBar, SettingsPanel, SettingsSection, useReportDirty, type SaveStatus } from "./settings-layout"
 
 const FORM = "settings-notifications-form"
@@ -35,7 +36,7 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
   const load = useCallback(async () => {
     setFailed(false)
     try {
-      const response = await fetch(`/api/activity?company=${companyId}&view=preferences`, { cache: "no-store", credentials: "same-origin" })
+      const response = await fetchAgain(`/api/activity?company=${companyId}&view=preferences`, { cache: "no-store", credentials: "same-origin" })
       if (!response.ok) throw new Error()
       const value = (await response.json()) as ActivityPreferences
       setSaved(value)

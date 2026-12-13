@@ -11,6 +11,7 @@ import { createQuote } from "@/lib/quotes/actions"
 import { formatRands } from "@/lib/quotes/pricing"
 import { formatQuoteDate, isExpired, quoteLabel } from "@/lib/quotes/presentation"
 import type { BidQuote } from "@/lib/quotes/types"
+import { fetchAgain } from "@/lib/read-again"
 import { QuoteStatusLabel } from "./quote-status"
 
 /**
@@ -36,7 +37,7 @@ export function BidQuotes({
   const [creating, setCreating] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
-    fetch(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, bid: bidId })}`, { cache: "no-store", signal: controller.signal })
+    fetchAgain(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, bid: bidId })}`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("Quotes unavailable")
         setQuotes(((await response.json()) as { quotes: BidQuote[] }).quotes)

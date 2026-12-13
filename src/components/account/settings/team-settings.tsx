@@ -19,6 +19,7 @@ import {
   type InvitationActionResult,
 } from "@/lib/workspace/invitation-actions"
 import type { WorkspaceMembers as Members } from "@/lib/workspace/membership-service"
+import { readAgain } from "@/lib/read-again"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { useAccount } from "../account-provider"
 import { ConfirmDialog } from "./confirm-dialog"
@@ -52,7 +53,7 @@ export function TeamSettings() {
   useEffect(() => {
     let disposed = false
     if (companyId)
-      void loadWorkspaceMembers(companyId, offset)
+      void readAgain(() => loadWorkspaceMembers(companyId, offset))
         .then((value) => {
           if (disposed) return
           setMembers((previous) =>

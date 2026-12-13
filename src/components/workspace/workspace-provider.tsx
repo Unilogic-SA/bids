@@ -19,6 +19,7 @@ import { WorkspaceSwitchGuard } from "@/lib/workspace/switch-guard"
 import { usePathname } from "next/navigation"
 import { WorkspaceGeneration } from "@/lib/workspace/client-state"
 import type { BidPatch, MutationResult, SavedBid, ImportResult } from "@/lib/workspace/types"
+import { fetchAgain } from "@/lib/read-again"
 
 type Snapshot = {
   scope: string | null
@@ -181,7 +182,7 @@ function ScopedWorkspaceProvider({
         for (let i = 0; i < ids.length; i += 50) {
           const controller = new AbortController()
           controllers.add(controller)
-          const response = await fetch(
+          const response = await fetchAgain(
             `/api/workspace/saved?company=${companyId}&ocids=${encodeURIComponent(JSON.stringify(ids.slice(i, i + 50)))}`,
             {
               cache: "no-store",
