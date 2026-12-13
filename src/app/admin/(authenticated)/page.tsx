@@ -11,6 +11,7 @@ import { createAdminDashboard } from "@/lib/admin/dashboard"
 import { getAdminMonitoringSnapshot } from "@/lib/admin/monitoring"
 import { needsYouRows, weekFacts } from "@/lib/admin/needs-you"
 import { loadAdminOverview } from "@/lib/admin/overview"
+import { syncProblem } from "@/lib/admin/tenders-rules"
 import { loadInbox } from "@/lib/services/admin"
 import { inboxHref } from "@/lib/services/admin-inbox"
 import { createServiceRoleClient } from "@/lib/supabase/server"
@@ -35,7 +36,7 @@ export default async function AdminHomePage() {
   ])
   const dashboard = createAdminDashboard(snapshot)
   const feedNeedsLook = dashboard.health.tone === "attention" || dashboard.health.tone === "offline"
-  const latestFailure = snapshot.latestRun?.status === "failed" && snapshot.latestRun.message ? ` Latest failure: ${snapshot.latestRun.message}` : ""
+  const latestFailure = snapshot.latestRun?.status === "failed" && snapshot.latestRun.message ? ` ${syncProblem(snapshot.latestRun.message)}` : ""
   const rows = needsYouRows({
     ...overview.facts,
     feed: { needsLook: feedNeedsLook, title: dashboard.health.title, detail: `${dashboard.health.description}${latestFailure}` },

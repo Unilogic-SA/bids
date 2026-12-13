@@ -13,7 +13,7 @@ import { getAdminMonitoringSnapshot } from "@/lib/admin/monitoring"
 import { syncLogsUrl } from "@/lib/admin/needs-you"
 import { getCatalogQualityChecks } from "@/lib/admin/quality"
 import { loadSyncRuns, lookupTenders } from "@/lib/admin/tenders"
-import { parseLookup, SYNC_RUNS_SHOWN, syncRunDuration } from "@/lib/admin/tenders-rules"
+import { parseLookup, SYNC_RUNS_SHOWN, syncProblem, syncRunDuration } from "@/lib/admin/tenders-rules"
 import { createServiceRoleClient } from "@/lib/supabase/server"
 import { cn } from "@/lib/utils"
 
@@ -104,14 +104,18 @@ export default async function AdminTendersPage({ searchParams }: { searchParams:
                         {state.label}
                       </Badge>
                       <span className="min-w-0 text-xs text-muted-foreground tabular-nums">
+                        {run.status === "failed" && run.message ? (
+                          <span title={run.message} className="mb-0.5 block text-sm wrap-break-word text-foreground">
+                            {syncProblem(run.message)}
+                          </span>
+                        ) : null}
                         {[
-                          `${number(run.upserted_tender_count)} saved of ${number(run.fetched_count)} found`,
+                          run.status === "failed" && !run.fetched_count ? null : `${number(run.upserted_tender_count)} saved of ${number(run.fetched_count)} found`,
                           run.date_from && run.date_to ? `${formatDay(run.date_from)} to ${formatDay(run.date_to)}` : run.mode,
                           took ? `took ${took}` : null,
                         ]
                           .filter(Boolean)
                           .join(" · ")}
-                        {run.status === "failed" && run.message ? <span className="mt-0.5 block wrap-break-word text-destructive">{run.message}</span> : null}
                       </span>
                     </li>
                   )
@@ -134,9 +138,9 @@ export default async function AdminTendersPage({ searchParams }: { searchParams:
                 className="border-t pt-4 sm:grid-cols-4 lg:grid-cols-2"
                 facts={[
                   { label: "Open tenders", value: cards.availableTenders },
+                  { label: "With documents", value: cards.tendersWithDocuments },
                   { label: "Added in 24 hours", value: cards.addedTenders },
                   { label: "Closing in 24 hours", value: cards.closingTenders },
-                  { label: "Documents", value: cards.totalDocuments },
                 ]}
               />
             </div>

@@ -48,6 +48,17 @@ export function refreshMessage(outcome: RefreshOutcome, formatTime: (iso: string
   }
 }
 
+/** Why a refresh failed, in plain words. Anything new shows as it was recorded. */
+export function syncProblem(message: string) {
+  if (/tender sources unavailable/i.test(message)) return "Neither government tender site responded properly."
+  if (/did not record completion/i.test(message)) return "It stopped before it finished."
+  if (/statement timeout/i.test(message)) return "The database took too long."
+  if (/signal has been aborted/i.test(message)) return "The government tender site took too long."
+  if (/^HTTP \d/i.test(message)) return "The government tender site answered with an error."
+  if (/<html|<!doctype/i.test(message)) return "The database answered with an error."
+  return message.length > 200 ? `${message.slice(0, 200)}…` : message
+}
+
 export function syncRunDuration(startedAt: string, completedAt: string | null) {
   if (!completedAt) return null
   const seconds = Math.max(0, Math.round((new Date(completedAt).getTime() - new Date(startedAt).getTime()) / 1000))
