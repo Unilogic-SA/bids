@@ -117,7 +117,13 @@ function imageSize(dataUrl: string) {
 }
 
 export async function renderQuotePdf(data: CustomerQuote, author: string): Promise<Blob> {
-  const [{ jsPDF }, regular, semibold] = await Promise.all([import("jspdf"), loadFont(400), loadFont(600)])
+  // Only the browser makes PDFs; the check keeps the library out of the Worker.
+  if (typeof window !== "undefined") return writeQuotePdf(await import("jspdf"), data, author)
+  throw new Error("PDFs are made in the browser")
+}
+
+async function writeQuotePdf({ jsPDF }: typeof import("jspdf"), data: CustomerQuote, author: string): Promise<Blob> {
+  const [regular, semibold] = await Promise.all([loadFont(400), loadFont(600)])
   const doc = new jsPDF({ unit: "pt", format: "a4", compress: true })
   doc.addFileToVFS("PublicSans-Regular.ttf", regular)
   doc.addFont("PublicSans-Regular.ttf", "PublicSans", "normal")

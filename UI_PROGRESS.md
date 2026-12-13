@@ -334,3 +334,31 @@ bids and quote lines, and unpins the quote page's bottom bar.
 
 Pop-up sizes and positions at 1440 x 900, 1280 x 640, 768 x 1024 and 375 x 812 without a
 keyboard match the version before. Keyboards were simulated in Chrome.
+
+## Two services, the service space and the admin portal (13 December 2026)
+
+Services are now Tender drafting and Compliance house. Each request has its own space with
+status, chat, files and quotes, for the customer (`/workspace/services`) and in admin
+(`/admin/requests`). Admin was rebuilt in the app's own layout. How it works:
+`docs/services.md`.
+
+Tested against a local stand-in: this app's production build and every migration on real
+PostgreSQL rules, with made-up people. Both sides were open at the same time.
+
+- From request to done, in Chrome at 320 x 568, 375 x 812, 812 x 375, 820 x 1180 and
+  1440 x 900, and in WebKit on a phone.
+- Signed out (email code, then the request sends itself), someone else's request, wrong and
+  empty files, a server that is down, slow sending, a reload halfway through a message,
+  240 messages, declined and replaced quotes.
+- Admin search, notes, status, accounts, site copy, tenders, log and security at all sizes.
+- Typing with the keyboard open on phones, upright and sideways (simulated in Chrome).
+- Dark mode, by eye.
+
+Found and fixed on the way: two quick messages could arrive in the wrong order, loading
+older messages lost your place, and a phone held sideways had no room for messages above
+the keyboard.
+
+The Worker went from 2790 to 2420 KiB. The PDF writer and the browser's copy of the
+Supabase client were packed into the server although only the browser uses them.
+
+Not tested: real emails, publishing from admin to GitHub, and real phones.

@@ -12,6 +12,9 @@ import { fetchAgain } from "@/lib/read-again"
 const AccountContext = createContext<{ account: AccountState; refreshAccount: (options?: { foreground?: boolean }) => void; registerWorkspaceGuard: (guard: () => Promise<boolean>) => () => void }>({ account: { status: "loading" }, refreshAccount: () => {}, registerWorkspaceGuard: () => () => {} })
 export function useAccount() { return useContext(AccountContext) }
 
+// Only the browser follows sign-ins; the check keeps this copy of the library out of the Worker.
+const loadAuthClient = () => (typeof window === "undefined" ? null : import("@/lib/supabase/client"))
+
 export function AccountProvider({ children }: { children: ReactNode }) {
   const router = useRouter()
   const [snapshot, setSnapshot] = useState<AccountState>({ status: "loading" })
@@ -77,7 +80,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     let unsubscribe = () => {}
     // Its own file, fetched once the page is interactive: the account itself
     // comes from the session request below, so nothing on screen waits for it.
-    void import("@/lib/supabase/client").then(({ createBrowserAuthClient }) => {
+    void loadAuthClient()?.then(({ createBrowserAuthClient }) => {
       if (disposed) return
       // Queue work outside Supabase's synchronous callback/lock.
       const subscription = createBrowserAuthClient()?.auth.onAuthStateChange((event, session) => {
