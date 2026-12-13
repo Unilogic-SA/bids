@@ -88,6 +88,10 @@ The Worker also answers `/api/account/session` itself for visitors without a
 Supabase auth cookie (always `{"status":"signed-out"}`), instead of starting
 Next.js for a request every page makes.
 
+A render that goes into this cache is cut loose from the visitor who asked for it
+(`custom-worker.ts`). Otherwise leaving early ended the render, and the cut-off page,
+without its tenders, was stored for everyone.
+
 The first view of each tender is still a full render. Crawlers visiting many
 different tenders are the main remaining source of CPU-limit failures; see
 [stack-audit-2026-11-29.md](stack-audit-2026-11-29.md). The Cache API does not work on `workers.dev` addresses,
