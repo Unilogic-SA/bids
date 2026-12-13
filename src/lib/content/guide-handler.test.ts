@@ -94,7 +94,7 @@ test("a guide can't link to one that won't be on the site", () => {
   assert.throws(() => planPublish([draft("c", { guide: guide("c", { related: ["gone"] }), base: null })], [handler], mainWith([guide("a")])), /won't be on the site/)
 })
 
-const known = { guides: new Set(["a", "b"]), services: new Set(["csd-registration"]), images: new Set<string>() }
+const known = { guides: new Set(["a", "b"]), services: new Set(["compliance-house"]), images: new Set<string>() }
 const dates = { published: "2026-10-21", updated: "2026-10-21" }
 
 test("the editor's output passes the guide schema and drops empty rows", () => {
