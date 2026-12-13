@@ -45,6 +45,7 @@ import {
 } from "@/lib/activity/types"
 import { workspaceDate } from "@/lib/workspace/presentation"
 import type { WorkspacePage } from "@/lib/workspace/types"
+import { fetchAgain } from "@/lib/read-again"
 
 /** The bell only asks for a number; the list loads when it is opened. */
 const COUNT_INTERVAL = 5 * 60_000
@@ -115,7 +116,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
 
   const request = useCallback(
     async (query: string, signal: AbortSignal) => {
-      const response = await fetch(`/api/activity?company=${companyId}&${query}`, { cache: "no-store", credentials: "same-origin", signal })
+      const response = await fetchAgain(`/api/activity?company=${companyId}&${query}`, { cache: "no-store", credentials: "same-origin", signal })
       if (response.status === 403) refreshAccount()
       if (!response.ok) throw new Error("Notifications are temporarily unavailable. Please retry.")
       return response.json()

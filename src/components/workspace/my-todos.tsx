@@ -14,6 +14,7 @@ import { listMyTodos, setTodoDone } from "@/lib/workspace/todo-actions"
 import { dueLabel, isOverdue } from "@/lib/workspace/todo-dates"
 import type { TodoMember } from "@/lib/workspace/todos"
 import { cn } from "@/lib/utils"
+import { readAgain } from "@/lib/read-again"
 
 type State = { key: string; data: MyTodos | null; failed: boolean }
 
@@ -29,7 +30,7 @@ export function useMyTodos(companyId: string | null, identity: string | null, re
   const load = useCallback(() => {
     if (!scope || !companyId) return Promise.resolve()
     const request = ++latest.current
-    return listMyTodos(companyId)
+    return readAgain(() => listMyTodos(companyId))
       .catch(() => null)
       .then((data) => {
         if (request !== latest.current) return

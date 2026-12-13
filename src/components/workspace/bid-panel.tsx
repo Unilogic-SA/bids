@@ -57,6 +57,7 @@ import { BidStageMenu } from "./bid-stage-menu"
 import { useWorkspace } from "./workspace-provider"
 import { TodoList, summarizeTodos, type TodoMember, type TodoSnapshot, type TodoSummary } from "@/lib/workspace/todos"
 import { addTodo, assignTodo, listTodos, removeTodo, renameTodo, setTodoDone, setTodoDue } from "@/lib/workspace/todo-actions"
+import { readAgain } from "@/lib/read-again"
 import { BidTodos } from "./bid-todos"
 import { useAccount } from "@/components/account/account-provider"
 import { BidQuotes } from "@/components/quotes/bid-quotes"
@@ -111,7 +112,7 @@ export function BidPanel(props: Props) {
   // The list arrives asynchronously, so state only changes in the promise callback.
   const loadTodos = useCallback(() => {
     const token = todos.readToken()
-    return listTodos(scope.company, scope.bid).catch(() => null).then((rows) => {
+    return readAgain(() => listTodos(scope.company, scope.bid)).catch(() => null).then((rows) => {
       if (rows) todos.load(rows, token)
       setTodoStatus((current) => rows ? "ready" : current === "ready" ? "ready" : "error")
     })

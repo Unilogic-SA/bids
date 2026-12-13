@@ -192,10 +192,7 @@ Returning to a workspace tab fires two browser events, and each one reloaded the
 to-dos and the team. `onReturn` (`src/lib/on-return.ts`) counts them as one return:
 four server actions instead of six, so a tap right after coming back waits less.
 
-Known and not changed: signed-in background refreshes sometimes get a 503, seen as
-far back as before this round. The likely cause is the Workers Free limit of 10 ms
-CPU per request (`docs/cloudflare-deployment.md`). The last list stays on screen and
-the next refresh tries again.
+Signed-in refreshes that sometimes failed with a 503: see "Failed reads" below.
 
 Last pass of the round:
 
@@ -211,3 +208,22 @@ Last pass of the round:
 Still open: about one load in several hundred of `/sign-in` or `/sign-up` draws the
 form twice, roughly a second after it appears. No cause found; over 700 loads with
 random delays, outside services on and off, and a slowed CPU did not trigger it.
+
+Replaying `/sign-in` with a pause after each piece of React's data (115 pauses) did
+not trigger it either, so no fix was made.
+
+## Failed reads are tried once more (13 December 2026)
+
+Cloudflare's own records for the 24 hours before this change: 337 of about 37,000
+requests (0.9%) were ended for using too much CPU, and the sender got a 503. About
+200 were tender pages, mostly asked for by search crawlers. The signed-in ones were
+`/api/account/session`, `/api/activity`, `/workspace` actions, `/api/workspace` and
+`/api/workspace/quotes`.
+
+One such answer to the account request replaced the whole workspace with "temporarily
+unavailable". `src/lib/read-again.ts` now repeats a failed read once, after 0.4 s,
+before showing an error. Only reads: a change that failed may still have been saved.
+Checked with faked answers, phone and desktop: after one 503 the list loads with no
+message; after two, the message appears as before.
+
+The CPU limit itself is unchanged, so crawlers still get some 503s on tender pages.

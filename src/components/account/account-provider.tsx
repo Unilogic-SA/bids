@@ -7,6 +7,7 @@ import type { AccountState, AccountSnapshot } from "@/lib/auth/account-state"
 import { accountNavigationRefresh, accountRouteKey, isSameAccountAuthEvent } from "@/lib/auth/account-state"
 import { AccountTransition } from "@/lib/auth/account-transition"
 import { createAccountSnapshotReader } from "@/lib/auth/snapshot-reader"
+import { fetchAgain } from "@/lib/read-again"
 
 const AccountContext = createContext<{ account: AccountState; refreshAccount: (options?: { foreground?: boolean }) => void; registerWorkspaceGuard: (guard: () => Promise<boolean>) => () => void }>({ account: { status: "loading" }, refreshAccount: () => {}, registerWorkspaceGuard: () => () => {} })
 export function useAccount() { return useContext(AccountContext) }
@@ -57,7 +58,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       }
     }, () => workspaceGuards.current)
     const reader = createAccountSnapshotReader(async signal => {
-      const response = await fetch("/api/account/session", { cache: "no-store", credentials: "same-origin", signal })
+      const response = await fetchAgain("/api/account/session", { cache: "no-store", credentials: "same-origin", signal })
       if (!response.ok) throw new Error("Account request failed")
       return await response.json() as AccountSnapshot
     }, state => { void transition.accept(state) })

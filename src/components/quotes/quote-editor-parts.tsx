@@ -24,6 +24,7 @@ import { dateInSouthAfrica, formatQuoteDate } from "@/lib/quotes/presentation"
 import type { QuoteBidLink, QuoteClient, QuoteLine } from "@/lib/quotes/types"
 import { focusOnOpen } from "@/lib/focus"
 import { cn } from "@/lib/utils"
+import { fetchAgain } from "@/lib/read-again"
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
@@ -104,7 +105,7 @@ export function BidLink({
   useEffect(() => {
     if (!open || bids !== null) return
     const controller = new AbortController()
-    fetch(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, bids: "1" })}`, { cache: "no-store", signal: controller.signal })
+    fetchAgain(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, bids: "1" })}`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("Bids unavailable")
         setBids(((await response.json()) as { bids: QuoteBidLink[] }).bids)

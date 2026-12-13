@@ -82,6 +82,7 @@ import {
 } from "@/lib/quotes/types"
 import { focusOnOpen } from "@/lib/focus"
 import { cn } from "@/lib/utils"
+import { fetchAgain } from "@/lib/read-again"
 import { BidLink, ClientPicker, PasteLines, TargetTotal } from "./quote-editor-parts"
 import { QuoteLines, READ_ONLY } from "./quote-lines"
 import { QuotePreview } from "./quote-preview"
@@ -123,7 +124,7 @@ function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspa
   )
   useEffect(() => {
     const controller = new AbortController()
-    fetch(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, quote: id })}`, { signal: controller.signal, cache: "no-store" })
+    fetchAgain(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, quote: id })}`, { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
         if (response.status === 404) return setState("missing")
         if (!response.ok) throw new Error("Quote unavailable")

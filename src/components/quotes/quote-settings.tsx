@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { deleteQuoteClient, saveQuoteClient, saveQuoteProfile } from "@/lib/quotes/actions"
 import { formatWholeRands, parsePercent, parseRandsToCents } from "@/lib/quotes/pricing"
 import type { QuoteClient, QuoteProfile, QuoteProfileInput } from "@/lib/quotes/types"
+import { fetchAgain } from "@/lib/read-again"
 import { ConfirmDialog } from "@/components/account/settings/confirm-dialog"
 import {
   InlineStatus,
@@ -161,7 +162,7 @@ function useQuoteSettingsData(companyId: string) {
   const [retry, setRetry] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
-    fetch(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, settings: "1" })}`, { signal: controller.signal, cache: "no-store" })
+    fetchAgain(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, settings: "1" })}`, { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Settings unavailable")
         const body = (await response.json()) as { profile: QuoteProfile; clients?: QuoteClient[] }
