@@ -28,12 +28,9 @@ export type AdminSectionCards = {
   freshness: string
   freshnessDescription: string
   availableTenders: string
-  availableTendersDescription: string
-  totalTenders: string
-  expiredTenders: string
+  tendersWithDocuments: string
   addedTenders: string
   closingTenders: string
-  totalDocuments: string
   documentCoverage: number
 }
 
@@ -67,14 +64,9 @@ export function createAdminDashboard(snapshot: AdminMonitoringSnapshot) {
       ? `Last success ${formatDate(snapshot.latestSuccessfulRun.completed_at)}`
       : "No completed sync run is available.",
     availableTenders: formatNumber(snapshot.metrics.availableOpenTenderCount),
-    availableTendersDescription: `${formatNumber(
-      snapshot.metrics.availableOpenTenderWithDocumentCount
-    )} have documents attached.`,
-    totalTenders: formatNumber(snapshot.metrics.totalTenderCount),
-    expiredTenders: formatNumber(snapshot.metrics.expiredTenderCount),
+    tendersWithDocuments: formatNumber(snapshot.metrics.availableOpenTenderWithDocumentCount),
     addedTenders: formatNumber(snapshot.metrics.addedTenderCountLastDay),
     closingTenders: formatNumber(snapshot.metrics.closingTenderCountNextDay),
-    totalDocuments: formatNumber(snapshot.metrics.totalDocumentCount),
     documentCoverage,
   }
 
@@ -85,7 +77,7 @@ export function createAdminDashboard(snapshot: AdminMonitoringSnapshot) {
   ]
 
   if (snapshot.queryErrors.length || snapshot.configMissing) {
-    for (const key of ["availableTenders", "totalTenders", "expiredTenders", "addedTenders", "closingTenders", "totalDocuments"] as const) cards[key] = "—"
+    for (const key of ["availableTenders", "tendersWithDocuments", "addedTenders", "closingTenders"] as const) cards[key] = "—"
   }
   return { cards, health, rows }
 }
@@ -299,7 +291,7 @@ function getHealthState(snapshot: AdminMonitoringSnapshot): AdminHealthState {
       label: "Attention",
       tone: "attention",
       title: "Tenders are out of date",
-      description: `The last refresh that worked was over ${SYNC_FRESHNESS_WINDOW_HOURS} hours ago.`,
+      description: `The last refresh that worked was on ${DATE_FORMAT.format(new Date(snapshot.latestSuccessfulRun.completed_at))}.`,
     }
   }
 
