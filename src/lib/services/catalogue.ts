@@ -1,234 +1,121 @@
 /**
- * The services OpenBids' team handles for customers. There is no admin editor:
- * a new service, or a price change, is a commit to this file.
+ * The two services OpenBids offers. There is no admin editor: a new service,
+ * or a change to one, is a commit to this file and to questions.ts.
  *
  * Kept free of React so server actions, the sitemap and guides can import it.
  * `icon` names a Tabler icon; `src/components/services/service-icon.tsx` maps it.
  */
-import { formatWholeRands } from "../quotes/pricing"
-
-export const SERVICE_GROUPS = [
-  {
-    id: "tender-compliance",
-    name: "Tender compliance",
-    description: "The registrations and certificates most tenders ask for.",
-  },
-  {
-    id: "company",
-    name: "Company",
-    description: "Set up the business you'll be bidding with.",
-  },
-  {
-    id: "licences",
-    name: "Licences",
-    description: "Licences for regulated trades.",
-  },
-] as const
-
-export type ServiceGroupId = (typeof SERVICE_GROUPS)[number]["id"]
-
-export type ServiceIcon =
-  | "IconFileCertificate"
-  | "IconReceiptTax"
-  | "IconScale"
-  | "IconShieldCheck"
-  | "IconBackhoe"
-  | "IconBuilding"
-  | "IconGlassFull"
-
-/** Rand, excluding any government fees; or free; or priced per request. */
-export type ServicePrice = number | "free" | "quote"
+export type ServiceSlug = "tender-drafting" | "compliance-house"
+export type ServiceIcon = "IconFilePencil" | "IconShieldCheck"
 
 export type Service = {
-  slug: string
+  slug: ServiceSlug
   name: string
-  /** One line for the card. */
+  /** One line for cards and lists. */
   summary: string
   /** One paragraph for the service page. */
   description: string
-  price: ServicePrice
-  turnaround: string
-  group: ServiceGroupId
   icon: ServiceIcon
+  /** The button that sends the request. */
+  action: string
+  /** The same, said where the service hasn't been introduced, such as under a guide. */
+  invitation: string
   included: string[]
   youNeed: string[]
-  popular?: boolean
+  steps: string[]
 }
 
 export const SERVICES: Service[] = [
   {
-    slug: "csd-registration",
-    name: "CSD registration",
-    summary: "Register on National Treasury's supplier database",
+    slug: "tender-drafting",
+    name: "Tender drafting",
+    summary: "We draft your tender response with you, ready to sign and submit.",
     description:
-      "Government buyers can only award work to suppliers registered on the Central Supplier Database (CSD). We create or complete your CSD profile, link your tax and bank details, and send you your supplier number once it's active.",
-    price: 550,
-    turnaround: "10 working days",
-    group: "tender-compliance",
-    icon: "IconFileCertificate",
-    popular: true,
+      "Found a tender but short on time, or not sure how to answer it? Tell us which one. We read the documents, draft your response and fill in the forms, and you check everything before you submit it.",
+    icon: "IconFilePencil",
+    action: "Request a draft",
+    invitation: "Get your tender drafted",
     included: [
-      "A check of what you already have before we start",
-      "Your CSD profile created or completed",
-      "Tax and bank details linked for verification",
-      "Your supplier number (MAAA) and registration report",
+      "A list of everything the tender asks for",
+      "Your response drafted against the tender's own criteria",
+      "The bid forms filled in, ready for you to sign",
+      "Changes until you're happy to submit",
     ],
     youNeed: [
-      "Company registration documents from CIPC",
-      "ID copies for every director or member",
-      "A bank confirmation letter for the business account",
-      "Your SARS tax number and eFiling details",
+      "The tender you want to bid on",
+      "Your company details and registration documents",
+      "Examples of similar work you've done",
+      "Your prices, or the costs to work them out from",
+    ],
+    steps: [
+      "Tell us which tender and what you need help with.",
+      "We check the documents and closing date, then send you a quote.",
+      "Accept it and we start drafting. You see the work and ask for changes in the chat.",
+      "You sign and submit the finished response.",
     ],
   },
   {
-    slug: "tax-compliance-pin",
-    name: "Tax compliance PIN",
-    summary: "Get the SARS TCS PIN tenders ask for",
+    slug: "compliance-house",
+    name: "Compliance house",
+    summary: "We check whether your business's compliance is in order, and fix what isn't.",
     description:
-      "Most tenders ask for a tax compliance status (TCS) PIN so the buyer can check you're in good standing with SARS. We request the PIN on eFiling, tell you if anything is outstanding, and send you the PIN and status letter.",
-    price: 550,
-    turnaround: "10 working days",
-    group: "tender-compliance",
-    icon: "IconReceiptTax",
-    included: [
-      "A check of your tax compliance status on eFiling",
-      "A list of anything outstanding, if there is",
-      "Your TCS PIN requested",
-      "The PIN and status letter emailed to you",
-    ],
-    youNeed: [
-      "Your SARS tax number",
-      "Access to your SARS eFiling profile",
-      "Tax returns filed up to date",
-    ],
-  },
-  {
-    slug: "bbbee-affidavit",
-    name: "B-BBEE affidavit",
-    summary: "Sworn affidavit for small businesses under R10m turnover",
-    description:
-      "Businesses with an annual turnover under R10 million can prove their B-BBEE level with a sworn affidavit instead of a verification certificate. We prepare the right affidavit for your business and tell you how to have it commissioned.",
-    price: "free",
-    turnaround: "1 day",
-    group: "tender-compliance",
-    icon: "IconScale",
-    included: [
-      "The correct affidavit for your sector and turnover",
-      "Your details and ownership filled in",
-      "Steps to have it signed before a commissioner of oaths",
-    ],
-    youNeed: [
-      "Your company registration details",
-      "Your latest annual turnover",
-      "Black ownership percentages for the business",
-    ],
-  },
-  {
-    slug: "coid-registration",
-    name: "COID registration and letter of good standing",
-    summary: "Register for COID and get the letter tenders ask for",
-    description:
-      "Employers must register with the Compensation Fund, and construction and service tenders often ask for a COID letter of good standing. We register your business, submit the return of earnings, and get your letter.",
-    price: 1750,
-    turnaround: "21 days",
-    group: "tender-compliance",
+      "Tenders are lost on an expired certificate or a missing registration. Send us what you have. We check your business against what government buyers ask for, tell you exactly what's missing, and quote to put it right.",
     icon: "IconShieldCheck",
+    action: "Request a check",
+    invitation: "Get your compliance checked",
     included: [
-      "Registration with the Compensation Fund",
-      "Your return of earnings submitted",
-      "Your letter of good standing requested",
-      "The letter emailed to you once issued",
+      "A review of your registrations, certificates and expiry dates",
+      "A clear list of what's in order, what's missing and what expires soon",
+      "A quote for anything you want us to sort out",
+      "One person who looks after your business from start to finish",
     ],
     youNeed: [
-      "Company registration documents from CIPC",
-      "ID copies for every director or member",
-      "Number of employees and annual earnings",
-      "A bank confirmation letter for the business account",
+      "Your company registration documents, if you have them",
+      "Any certificates you already hold, even expired ones",
+      "Your CSD number and tax details, if you have them",
+      "A few minutes to tell us about your business",
     ],
-  },
-  {
-    slug: "cidb-grade-1",
-    name: "CIDB Grade 1 registration",
-    summary: "Construction contractor registration",
-    description:
-      "Public construction work needs a CIDB contractor grading. Grade 1 is the entry level and the one most new contractors start with. We register your business on the CIDB register of contractors in the classes of work you do.",
-    price: 1650,
-    turnaround: "10 working days",
-    group: "tender-compliance",
-    icon: "IconBackhoe",
-    included: [
-      "Advice on the classes of work to register for",
-      "Your CIDB application completed and submitted",
-      "Follow-up with CIDB until you're graded",
-      "Your registration certificate emailed to you",
-    ],
-    youNeed: [
-      "Company registration documents from CIPC",
-      "ID copies for every director or member",
-      "Your CSD supplier number",
-      "Your tax compliance PIN",
-    ],
-  },
-  {
-    slug: "company-registration",
-    name: "Company registration",
-    summary: "Register a (Pty) Ltd with CIPC",
-    description:
-      "Register a private company with CIPC so you can open a business account and register as a supplier. We reserve your name, register the company and send you the registration documents.",
-    price: 950,
-    turnaround: "About a week",
-    group: "company",
-    icon: "IconBuilding",
-    included: [
-      "Name reservation, with alternatives if your first choice is taken",
-      "Company registration with CIPC",
-      "Your registration certificate and memorandum of incorporation",
-    ],
-    youNeed: [
-      "Up to four name choices for the company",
-      "ID copies for every director",
-      "Contact details and an address for the business",
-    ],
-  },
-  {
-    slug: "liquor-licence",
-    name: "Liquor licence registration",
-    summary: "Apply to your provincial liquor board",
-    description:
-      "Selling liquor needs a licence from the liquor board in your province. Requirements and fees differ by province and type of licence, so we look at your premises and plans first and send you a quote.",
-    price: "quote",
-    turnaround: "4 to 6 months",
-    group: "licences",
-    icon: "IconGlassFull",
-    included: [
-      "Advice on the right licence for your business",
-      "A quote, with the government fees shown separately",
-      "Your application prepared and lodged with the liquor board",
-    ],
-    youNeed: [
-      "Company registration documents from CIPC",
-      "Proof you can use the premises (lease or title deed)",
-      "Zoning approval for the premises",
-      "ID copies for every director or member",
+    steps: [
+      "Tell us about your business and what you'd like checked.",
+      "Send your documents in the chat. We tell you what's in order and what's missing.",
+      "If there's something to fix, we send you a quote.",
+      "Accept it and we do the work, with every update in one place.",
     ],
   },
 ]
 
+/**
+ * Services we no longer offer. Requests made for them stay visible on both
+ * sides, so their names stay here; their old pages redirect (next.config.ts).
+ */
+export const RETIRED_SERVICES: Record<string, string> = {
+  "csd-registration": "CSD registration",
+  "tax-compliance-pin": "Tax compliance PIN",
+  "bbbee-affidavit": "B-BBEE affidavit",
+  "coid-registration": "COID registration and letter of good standing",
+  "cidb-grade-1": "CIDB Grade 1 registration",
+  "company-registration": "Company registration",
+  "liquor-licence": "Liquor licence registration",
+}
+
 export function servicePath(slug: string) {
   return `/services/${slug}`
+}
+
+/** A customer's own space for one request: status, quotes, files and messages. */
+export const MY_SERVICES_PATH = "/workspace/services"
+export function serviceSpacePath(requestId: string) {
+  return `${MY_SERVICES_PATH}/${requestId}`
 }
 
 export function findService(slug: string | null | undefined) {
   return SERVICES.find((service) => service.slug === slug)
 }
 
-export function servicesInGroup(group: ServiceGroupId) {
-  return SERVICES.filter((service) => service.group === group)
-}
+/** "Tender drafting" → "tender drafting" inside a sentence; CSD and CIDB stay as they are. */
+export const inSentence = (name: string) => (/^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name)
 
-/** What a card shows: "R550", "R1 750", "Free" or "Quote" (whole rands, as on quotes). */
-export function servicePriceLabel(price: ServicePrice) {
-  if (price === "free") return "Free"
-  if (price === "quote") return "Quote"
-  return formatWholeRands(Math.round(price) * 100)
+/** The name to show for any request, including ones for services we no longer offer. */
+export function serviceName(slug: string) {
+  return findService(slug)?.name ?? RETIRED_SERVICES[slug] ?? "Service request"
 }

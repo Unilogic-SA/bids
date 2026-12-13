@@ -1,11 +1,11 @@
 /**
- * Which rows Home's "Needs you" list shows. A row appears only when something
- * needs action, and each has one action. Pure, so the rules are tested.
+ * Which rows Home's "Needs a look" list shows. A row appears only when something
+ * needs action, and each has one action. People waiting for a reply have their
+ * own list. Pure, so the rules are tested.
  */
 
 export type NeedsYouFacts = {
   feed: { needsLook: boolean; title: string; detail: string }
-  newRequests: number
   failedInvitations: number | null
   lastPublish: { status: "committed" | "checking" | "merged" | "live" | "failed"; error: string | null } | null
   /** Saved drafts, not part of a publish, last saved more than a day ago. */
@@ -13,7 +13,7 @@ export type NeedsYouFacts = {
 }
 
 export type NeedsYouRow = {
-  id: "feed" | "requests" | "invitations" | "publish-failed" | "drafts"
+  id: "feed" | "invitations" | "publish-failed" | "drafts"
   title: string
   detail: string
   action: { label: string; href: string; external?: boolean }
@@ -31,21 +31,12 @@ export function needsYouRows(facts: NeedsYouFacts): NeedsYouRow[] {
     })
   }
 
-  if (facts.newRequests > 0) {
-    rows.push({
-      id: "requests",
-      title: facts.newRequests === 1 ? "1 service request is new" : `${facts.newRequests} service requests are new`,
-      detail: "Nobody has picked these up yet.",
-      action: { label: "Open requests", href: "/admin/requests" },
-    })
-  }
-
   if (facts.failedInvitations && facts.failedInvitations > 0) {
     rows.push({
       id: "invitations",
       title: facts.failedInvitations === 1 ? "1 invitation email didn't send" : `${facts.failedInvitations} invitation emails didn't send`,
       detail: "The people invited haven't received them.",
-      action: { label: "See failed emails", href: "/admin/requests#emails" },
+      action: { label: "See workspaces", href: "/admin/workspaces" },
     })
   }
 
@@ -70,17 +61,17 @@ export function needsYouRows(facts: NeedsYouFacts): NeedsYouRow[] {
   return rows
 }
 
-export type WeekCounts = { signUps: number; workspaces: number; bidsSaved: number; quotesSent: number }
+export type WeekCounts = { requests: number; signUps: number; workspaces: number; bidsSaved: number; quotesSent: number }
 
-/** One plain sentence for the last 7 days. */
-export function weekSentence(counts: WeekCounts | null): string {
-  if (!counts) return "This week's numbers couldn't be loaded."
-  const part = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
-  return `In the last 7 days: ${part(counts.signUps, "sign-up", "sign-ups")}, ${part(counts.workspaces, "new workspace", "new workspaces")}, ${part(
-    counts.bidsSaved,
-    "bid saved",
-    "bids saved"
-  )} and ${part(counts.quotesSent, "quote sent", "quotes sent")}.`
+/** The last 7 days, in the order they matter. */
+export function weekFacts(counts: WeekCounts) {
+  return [
+    { label: "Service requests", value: counts.requests },
+    { label: "Sign-ups", value: counts.signUps },
+    { label: "New workspaces", value: counts.workspaces },
+    { label: "Bids saved", value: counts.bidsSaved },
+    { label: "Quotes customers sent", value: counts.quotesSent },
+  ]
 }
 
 /** Supabase's log page for the sync function, from the project URL. */

@@ -34,7 +34,7 @@ export function GuideArticle({
   // Every guide ends with one blue next step: its matching service, or tenders.
   const service = findService(guide.serviceSlug);
   const next = service
-    ? { href: servicePath(service.slug), label: `Request ${service.name}` }
+    ? { href: servicePath(service.slug), label: service.invitation }
     : { href: "/tenders", label: "Browse tenders" };
   return (
     <>

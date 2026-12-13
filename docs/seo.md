@@ -131,8 +131,8 @@ sources and move the date when you change a fact, and have the owner read the
 change before it goes live. Fees and processing times come from the official
 page only; don't carry them over from older documents.
 
-A guide may record a `serviceSlug` from the services catalogue. The guide page
-doesn't render it yet. Guides carry Article structured data only.
+A guide may record a `serviceSlug` from the services catalogue, which makes that
+service the guide's one closing button. Guides carry Article structured data only.
 
 ## Route policy
 

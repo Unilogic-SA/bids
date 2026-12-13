@@ -15,6 +15,7 @@ import {
   IconChevronRight,
   IconClock,
   IconListCheck,
+  IconMessage,
   IconSettings,
   IconUserPlus,
   IconX,
@@ -46,6 +47,8 @@ import {
 import { workspaceDate } from "@/lib/workspace/presentation"
 import type { WorkspacePage } from "@/lib/workspace/types"
 import { fetchAgain } from "@/lib/read-again"
+import { MY_SERVICES_PATH } from "@/lib/services/catalogue"
+import { setServiceUpdates, useServiceUpdates } from "@/components/service-space/updates"
 
 /** The bell only asks for a number; the list loads when it is opened. */
 const COUNT_INTERVAL = 5 * 60_000
@@ -130,8 +133,10 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
       if (!force && Date.now() - lastCount.current < FOCUS_THROTTLE) return
       lastCount.current = Date.now()
       try {
-        const value = (await request("view=count", new AbortController().signal)) as { unread: number }
-        if (alive.current) setCount(value.unread)
+        const value = (await request("view=count", new AbortController().signal)) as { unread: number; services?: number }
+        if (!alive.current) return
+        setCount(value.unread)
+        setServiceUpdates(value.services ?? 0)
       } catch {
         // The bell keeps its last number; the list shows errors when opened.
       }
@@ -307,17 +312,19 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
   const listed = new Set(data?.items.map((item) => item.bidId))
   const passed = lapsed.filter((bid) => !listed.has(bid.id))
   const off = data && !data.preferences.changes && !data.preferences.cancellations && !data.preferences.reminders && !data.preferences.briefings
-  const badge = count > 9 ? "9+" : String(count)
+  const services = useServiceUpdates()
+  const total = count + services
+  const badge = total > 9 ? "9+" : String(total)
   const button = (
     <Button
       ref={trigger}
-      aria-label={count ? `Notifications, ${count} unread` : "Notifications"}
+      aria-label={total ? `Notifications, ${total} unread` : "Notifications"}
       variant="ghost"
       size="icon"
       className="relative rounded-full data-[state=open]:bg-muted"
     >
       <IconBell aria-hidden="true" />
-      {count > 0 ? (
+      {total > 0 ? (
         <span
           aria-hidden="true"
           className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-semibold text-primary-foreground tabular-nums ring-2 ring-sidebar md:-top-0.5 md:-right-1"
@@ -382,6 +389,28 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
           ))}
         </div>
       ) : null}
+      {services > 0 && page === 1 && (data || error) ? (
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={Boolean(busy) || workspace.switching}
+          onClick={() => void openBid(MY_SERVICES_PATH)}
+          className="h-auto w-full items-start justify-start gap-3 rounded-none border-b px-4 py-3.5 text-left font-normal whitespace-normal hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-inset max-md:h-auto"
+        >
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+            <IconMessage aria-hidden="true" className="size-4" />
+          </span>
+          <span className="grid min-w-0 flex-1 gap-0.5">
+            <span className="text-[13px] leading-snug font-semibold">
+              {services === 1 ? "There's something new in a service you requested" : `${services} of your services have something new`}
+            </span>
+            <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary dark:text-chart-1">
+              Open your services
+              <IconArrowRight className="size-3" aria-hidden="true" />
+            </span>
+          </span>
+        </Button>
+      ) : null}
       {data && page === 1 && passed.length ? (
         <section aria-labelledby="lapsed-bids" className="border-b">
           <h3 id="lapsed-bids" className="px-4 pt-3 pb-1 text-xs font-medium text-muted-foreground">
@@ -429,7 +458,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
             />
           ))}
         </ul>
-      ) : data && !error && !(page === 1 && passed.length) ? (
+      ) : data && !error && !(page === 1 && (passed.length || services > 0)) ? (
         <Empty className="gap-3 border-0 px-6 py-10">
           <EmptyHeader>
             <EmptyMedia variant="icon">{off ? <IconBellOff /> : <IconChecks />}</EmptyMedia>

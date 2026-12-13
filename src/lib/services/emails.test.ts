@@ -1,20 +1,18 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { customerRequestEmail, servicesInbox, teamRequestEmail } from "./emails"
+import { customerMessageEmail, customerQuoteEmail, customerRequestEmail, requestCompleteEmail, servicesInbox, teamMessageEmail, teamRequestEmail } from "./emails"
 
 const request = {
-  id: "00000000-0000-4000-8000-000000000001",
-  serviceName: "CSD registration",
-  priceLabel: "R550",
+  serviceName: "Tender drafting",
   contactName: "Thandi <b>Mokoena</b>",
-  phone: "0821234567",
   companyName: "",
-  note: "Need it by Friday & quickly",
   customerEmail: "thandi@example.test",
+  answers: [["Tender", "RFQ 12 & more"], ["Help needed with", "The whole response"]] as [string, string][],
+  note: "Need it by Friday & quickly",
   createdAt: new Date("2026-12-11T10:00:00Z"),
-  adminUrl: "https://www.openbid.co.za/admin/requests?request=00000000-0000-4000-8000-000000000001",
-  serviceUrl: "https://www.openbid.co.za/services/csd-registration",
+  adminUrl: "https://www.openbid.co.za/admin/requests/00000000-0000-4000-8000-000000000001",
+  spaceUrl: "https://www.openbid.co.za/workspace/services/00000000-0000-4000-8000-000000000001",
 }
 
 test("SERVICES_INBOX takes one or more addresses and drops junk", () => {
@@ -24,40 +22,28 @@ test("SERVICES_INBOX takes one or more addresses and drops junk", () => {
   assert.deepEqual(servicesInbox(undefined), [])
 })
 
-test("team email names the service, escapes what the customer typed and links to admin", () => {
+test("the team's email carries the answers, escapes what was typed and opens the request", () => {
   const email = teamRequestEmail(request)
-  assert.equal(email.subject, "New request: CSD registration")
+  assert.equal(email.subject, "New request: Tender drafting")
   assert.ok(email.html.includes("Thandi &lt;b&gt;Mokoena&lt;/b&gt;"))
   assert.ok(!email.html.includes("<b>Mokoena</b>"))
-  assert.ok(email.html.includes("082 123 4567"))
-  assert.ok(email.html.includes("Not given"))
-  assert.ok(email.html.includes("Friday &amp; quickly"))
-  assert.ok(email.html.includes(request.adminUrl.replace(/&/g, "&amp;")) || email.html.includes(request.adminUrl))
+  for (const part of ["RFQ 12 &amp; more", "The whole response", "Not given", "Friday &amp; quickly", request.adminUrl]) assert.ok(email.html.includes(part), part)
   assert.ok(email.text.includes("thandi@example.test"))
 })
 
-test("customer email confirms the request and that nothing was paid", () => {
+test("the customer's confirmation opens their space and says nothing was paid", () => {
   const email = customerRequestEmail(request)
-  assert.equal(email.subject, "We've got your CSD registration request")
-  assert.ok(email.text.includes("No payment has been taken."))
-  assert.ok(email.text.includes("one working day"))
+  assert.equal(email.subject, "We've got your tender drafting request")
+  for (const part of ["No payment has been taken.", "one working day", request.spaceUrl]) assert.ok(email.text.includes(part), part)
 })
 
-test("completion email names the service and invites a reply", async () => {
-  const { requestCompleteEmail } = await import("./emails")
-  const email = requestCompleteEmail({ serviceName: "CIDB Grade 1 registration", contactName: "Sipho", serviceUrl: "https://www.openbid.co.za/services/cidb-grade-1" })
-  assert.equal(email.subject, "Your CIDB Grade 1 registration request is complete")
-  assert.ok(email.html.includes("reply to this email"))
-})
-
-test("admin statuses match the database check", async () => {
-  const { readFile } = await import("node:fs/promises")
-  const migration = await readFile("supabase/migrations/20261211180000_service_requests.sql", "utf8")
-  const admin = await readFile("src/lib/services/admin.ts", "utf8")
-  const table = await readFile("src/components/admin/service-requests-table.tsx", "utf8")
-  for (const status of ["new", "contacted", "in_progress", "waiting_on_customer", "done", "closed"]) {
-    assert.ok(migration.includes(`'${status}'`), status)
-    assert.ok(admin.includes(`value: "${status}"`), status)
-    assert.ok(table.includes(`["${status}",`), status)
+test("later emails say what is new, never what was written, and point back to the app", () => {
+  const about = { serviceName: "Compliance house", contactName: "Sipho <i>", url: "https://www.openbid.co.za/workspace/services/x" }
+  for (const email of [customerMessageEmail(about), customerQuoteEmail(about), requestCompleteEmail(about)]) {
+    assert.match(email.subject, /compliance house/)
+    assert.ok(email.html.includes(about.url) && email.text.includes(about.url))
+    assert.ok(email.html.includes("Sipho &lt;i&gt;") && !email.html.includes("Sipho <i>"))
+    assert.match(email.text, /answer in OpenBids/)
   }
+  assert.ok(teamMessageEmail({ ...about, companyName: "Acme" }).text.includes("Sipho <i> (Acme) wrote about their compliance house request."))
 })

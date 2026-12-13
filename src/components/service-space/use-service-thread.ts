@@ -1,0 +1,245 @@
+"use client"
+
+import { useCallback, useEffect, useRef, useState } from "react"
+
+import { ACTIVITY_CHANGED_EVENT } from "@/lib/activity/types"
+import { onReturn } from "@/lib/on-return"
+import { fetchAgain } from "@/lib/read-again"
+import type { ServiceSide } from "@/lib/services/status"
+import { latestAt, mergeMessages, pollDelay, type ServiceMessage, type ServiceThread } from "@/lib/services/thread"
+
+import type { FileHref } from "./files"
+
+export type OutgoingFile = { path: string; name: string; mime: string; size: number }
+export type Outgoing = { clientId: string; body: string; files: OutgoingFile[]; at: string; failed: string | null }
+export type UploadTicket = { ok: true; path: string; url: string; type: string } | { ok: false; message: string }
+export type SendResult = { ok: true; message: ServiceMessage } | { ok: false; message: string }
+
+/** How one side reaches its own server: the customer's API, or the admin's guarded actions. */
+export type SpaceTransport = {
+  side: ServiceSide
+  requestId: string
+  /** Answers a ServiceThread; takes `after` and `before`. */
+  threadUrl: string
+  fileHref: FileHref
+  send: (message: { clientId: string; body: string; files: { path: string; name: string }[] }) => Promise<SendResult>
+  upload: (file: { name: string; size: number }) => Promise<UploadTicket>
+  markRead: () => Promise<unknown>
+  /** Emails the other side if they still haven't seen what was sent. */
+  nudge: () => Promise<unknown>
+}
+
+/** Long enough that someone in the conversation would have seen it. */
+const NUDGE_AFTER_MS = 150_000
+const NO_ANSWER = "Your message could not be sent. Check your connection and try again."
+
+/** A connection that went quiet counts as failed, so it can't hold up what comes after it. */
+const GIVE_UP_AFTER_MS = 30_000
+function inTime<T>(work: Promise<T>): Promise<T> {
+  let timer: number | undefined
+  const late = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => reject(new Error("timeout")), GIVE_UP_AFTER_MS)
+  })
+  return Promise.race([work, late]).finally(() => window.clearTimeout(timer))
+}
+
+type LoadError = { message: string; signedOut: boolean; missing: boolean }
+
+/**
+ * A conversation, kept current while it is on screen: it looks for new
+ * messages often while people are talking and rarely when it is quiet. What you
+ * send shows at once and can be tried again if it doesn't arrive; sending twice
+ * never adds it twice, because the message carries its own id.
+ */
+export function useServiceThread(transport: SpaceTransport, initial: ServiceThread | null, reading = true) {
+  const { side, threadUrl } = transport
+  const [thread, setThread] = useState(initial)
+  const [error, setError] = useState<LoadError | null>(null)
+  const [outbox, setOutbox] = useState<Outgoing[]>([])
+  const [loadingEarlier, setLoadingEarlier] = useState(false)
+  const [earlierFailed, setEarlierFailed] = useState(false)
+  const current = useRef(initial)
+  const transportRef = useRef(transport)
+  const activity = useRef(0)
+  const nudge = useRef<number | undefined>(undefined)
+  const alive = useRef(true)
+  const queue = useRef<Promise<void>>(Promise.resolve())
+
+  useEffect(() => {
+    transportRef.current = transport
+  }, [transport])
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+      window.clearTimeout(nudge.current)
+    }
+  }, [])
+
+  const accept = useCallback((next: ServiceThread, place: "all" | "new" | "older") => {
+    const before = current.current
+    const messages = before ? mergeMessages(before.messages, next.messages) : next.messages
+    if (before && messages.at(-1) !== before.messages.at(-1)) activity.current = Date.now()
+    const merged = { ...next, messages, earlier: place === "new" && before ? before.earlier : next.earlier }
+    current.current = merged
+    setThread(merged)
+    const arrived = new Set(messages.map((message) => message.clientId))
+    setOutbox((items) => (items.some((item) => arrived.has(item.clientId)) ? items.filter((item) => !arrived.has(item.clientId)) : items))
+  }, [])
+
+  const read = useCallback(
+    async (query: string, signal?: AbortSignal) => {
+      const response = await inTime(fetchAgain(`${threadUrl}${query}`, { cache: "no-store", credentials: "same-origin", signal }))
+      if (response.ok) return (await response.json()) as ServiceThread
+      const body = (await response.json().catch(() => null)) as { message?: string } | null
+      throw Object.assign(new Error(body?.message || "This conversation could not be loaded. Please retry."), { status: response.status })
+    },
+    [threadUrl]
+  )
+
+  const refresh = useCallback(
+    async (signal?: AbortSignal) => {
+      const since = current.current ? latestAt(current.current.messages) : null
+      try {
+        const next = await read(since ? `?after=${encodeURIComponent(since)}` : "", signal)
+        if (!alive.current || signal?.aborted) return
+        accept(next, since ? "new" : "all")
+        setError(null)
+      } catch (cause) {
+        if (!alive.current || signal?.aborted) return
+        const status = (cause as { status?: number }).status
+        // A missed check while the conversation is open is not worth a message; the next one catches up.
+        if (current.current && status !== 401 && status !== 404) return
+        setError({
+          message: cause instanceof Error && status ? cause.message : "You seem to be offline. Check your connection and retry.",
+          signedOut: status === 401,
+          missing: status === 404,
+        })
+      }
+    },
+    [accept, read]
+  )
+
+  // Looks for new messages while the page is in view, and straight away on coming back.
+  useEffect(() => {
+    const controller = new AbortController()
+    let timer: number | undefined
+    activity.current = Date.now()
+    const schedule = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(async () => {
+        if (document.visibilityState === "visible") await refresh(controller.signal)
+        if (!controller.signal.aborted) schedule()
+      }, pollDelay(Date.now() - activity.current))
+    }
+    const first = current.current ? undefined : window.setTimeout(() => void refresh(controller.signal), 0)
+    schedule()
+    const stop = onReturn(() => {
+      activity.current = Date.now()
+      void refresh(controller.signal)
+      schedule()
+    })
+    return () => {
+      controller.abort()
+      window.clearTimeout(first)
+      window.clearTimeout(timer)
+      stop()
+    }
+  }, [refresh])
+
+  // Read, once the other side's latest message is on screen.
+  const lastOther = side === "customer" ? (thread?.request.lastTeamAt ?? null) : (thread?.request.lastCustomerAt ?? null)
+  const marked = useRef(side === "customer" ? (initial?.request.customerReadAt ?? null) : null)
+  useEffect(() => {
+    if (!thread || !lastOther || !reading) return
+    const seen = marked.current ?? (side === "customer" ? thread.request.customerReadAt : null)
+    if (seen && Date.parse(seen) >= Date.parse(lastOther)) return
+    const mark = () => {
+      if (document.visibilityState !== "visible") return
+      document.removeEventListener("visibilitychange", mark)
+      marked.current = lastOther
+      transportRef.current
+        .markRead()
+        // The badges on the bell and in the menu catch up.
+        .then(() => window.dispatchEvent(new Event(ACTIVITY_CHANGED_EVENT)))
+        .catch(() => {
+          // Tried again with the next message, or the next visit.
+          marked.current = seen
+        })
+    }
+    document.addEventListener("visibilitychange", mark)
+    mark()
+    return () => document.removeEventListener("visibilitychange", mark)
+  }, [thread, lastOther, reading, side])
+
+  // They answered, so there's nothing to remind them about.
+  useEffect(() => window.clearTimeout(nudge.current), [lastOther])
+
+  const deliver = useCallback(
+    async (item: Outgoing) => {
+      activity.current = Date.now()
+      const result = await inTime(
+        transportRef.current.send({ clientId: item.clientId, body: item.body, files: item.files.map(({ path, name }) => ({ path, name })) })
+      ).catch((): SendResult => ({ ok: false, message: NO_ANSWER }))
+      if (!alive.current) return
+      if (!result.ok) {
+        setOutbox((items) => items.map((entry) => (entry.clientId === item.clientId ? { ...entry, failed: result.message } : entry)))
+        return
+      }
+      const now = current.current
+      if (now) accept({ ...now, messages: [result.message] }, "new")
+      window.clearTimeout(nudge.current)
+      nudge.current = window.setTimeout(() => void transportRef.current.nudge().catch(() => undefined), NUDGE_AFTER_MS)
+      // Picks up a status the message may have changed.
+      void refresh()
+    },
+    [accept, refresh]
+  )
+
+  // One at a time, so messages arrive in the order they were written.
+  const enqueue = useCallback(
+    (item: Outgoing) => {
+      queue.current = queue.current.then(() => deliver(item)).catch(() => undefined)
+    },
+    [deliver]
+  )
+
+  const send = useCallback(
+    (body: string, files: OutgoingFile[]) => {
+      const item: Outgoing = { clientId: crypto.randomUUID(), body: body.trim(), files, at: new Date().toISOString(), failed: null }
+      setOutbox((items) => [...items, item])
+      enqueue(item)
+    },
+    [enqueue]
+  )
+  const retry = useCallback(
+    (item: Outgoing) => {
+      setOutbox((items) => items.map((entry) => (entry.clientId === item.clientId ? { ...entry, failed: null } : entry)))
+      enqueue(item)
+    },
+    [enqueue]
+  )
+  const discard = useCallback((item: Outgoing) => setOutbox((items) => items.filter((entry) => entry.clientId !== item.clientId)), [])
+
+  /** `beforeShown` runs just before the older messages go in above the ones on screen. */
+  const loadEarlier = useCallback(async (beforeShown?: () => void) => {
+    const first = current.current?.messages[0]
+    if (!first) return
+    setLoadingEarlier(true)
+    setEarlierFailed(false)
+    try {
+      const next = await read(`?before=${encodeURIComponent(first.at)}`)
+      if (!alive.current) return
+      beforeShown?.()
+      accept(next, "older")
+    } catch {
+      if (alive.current) setEarlierFailed(true)
+    } finally {
+      if (alive.current) setLoadingEarlier(false)
+    }
+  }, [accept, read])
+
+  return { thread, error, outbox, send, retry, discard, refresh, loadEarlier, loadingEarlier, earlierFailed }
+}
+
+export type ServiceThreadState = ReturnType<typeof useServiceThread>

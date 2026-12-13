@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 
-import { AdminFormMessage, TotpInput } from "@/components/admin/admin-code-form"
+import { AdminFormMessage, codeOffline, TotpInput } from "@/components/admin/admin-code-form"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Spinner } from "@/components/ui/spinner"
 import { type AdminFactorSetup, confirmAdminFactorSetup, startAdminFactorSetup } from "@/lib/admin/actions"
 
 type Started = Extract<AdminFactorSetup, { ok: true }>
@@ -24,7 +25,7 @@ export function AdminFactorSetupFlow({ next, startLabel = "Set up authenticator"
 
   if (!started) {
     return (
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col items-start gap-3">
         <AdminFormMessage message={message} />
         <Button
           type="button"
@@ -33,13 +34,14 @@ export function AdminFactorSetupFlow({ next, startLabel = "Set up authenticator"
           onClick={() => {
             setMessage("")
             startTransition(async () => {
-              const result = await startAdminFactorSetup()
+              const result = await startAdminFactorSetup().catch(codeOffline)
               if (result.ok) setStarted(result)
               else setMessage(result.message)
             })
           }}
         >
-          {pending ? "Preparing" : startLabel}
+          {pending ? <Spinner data-icon="inline-start" /> : null}
+          {startLabel}
         </Button>
       </div>
     )
@@ -53,7 +55,7 @@ export function AdminFactorSetupFlow({ next, startLabel = "Set up authenticator"
         const code = String(new FormData(event.currentTarget).get("code") || "")
         setCodeMessage("")
         startTransition(async () => {
-          const result = await confirmAdminFactorSetup({ factorId: started.factorId, code, next })
+          const result = await confirmAdminFactorSetup({ factorId: started.factorId, code, next }).catch(codeOffline)
           if (result && !result.ok) {
             setCodeMessage(result.message)
             return
@@ -84,7 +86,8 @@ export function AdminFactorSetupFlow({ next, startLabel = "Set up authenticator"
           {codeMessage ? <FieldError>{codeMessage}</FieldError> : null}
         </Field>
         <Button type="submit" className="w-full sm:w-auto" disabled={pending}>
-          {pending ? "Checking" : "Confirm code"}
+          {pending ? <Spinner data-icon="inline-start" /> : null}
+          Confirm code
         </Button>
       </FieldGroup>
     </form>

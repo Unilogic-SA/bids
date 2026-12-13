@@ -22,6 +22,16 @@ export default function Page() {
         </p>
       </section>
       <section>
+        <h2>Services you request</h2>
+        <p>
+          When you ask us to draft a tender or check your compliance, we keep your answers, the
+          messages between us, the documents you send and any quotes with that request. Only you and
+          the OpenBids team can open them; other members of your workspace cannot. We use them to do
+          the work you asked for. We email you when there is something new, without including what
+          was written.
+        </p>
+      </section>
+      <section>
         <h2>Service providers</h2>
         <p>
           OpenBids uses Vercel for hosting, Supabase for data and authentication, and Resend for

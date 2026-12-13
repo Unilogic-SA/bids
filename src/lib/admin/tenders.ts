@@ -12,20 +12,21 @@ export async function loadSyncRuns(service: ServiceClient): Promise<{ runs: Admi
   return { runs: (data ?? []) as unknown as AdminSyncRun[], failed: false }
 }
 
-export type TenderHit = { ocid: string; tender_no: string; title: string | null; buyer_name: string | null; closing_at: string | null; derived_status: string }
-const HIT_COLUMNS = "ocid,tender_no,title,buyer_name,closing_at,derived_status"
+export type TenderHit = { ocid: string; tender_no: string; title: string | null; title_snippet: string | null; bid_description: string | null; buyer_name: string | null; closing_at: string | null; derived_status: string }
+const HIT_COLUMNS = "ocid,tender_no,title,title_snippet,bid_description,buyer_name,closing_at,derived_status"
 
-/** Find notices by exact OCID, part of a tender number, or words in the title. */
+/** Find notices by exact OCID, part of a tender number, or words in its title or description. */
 export async function lookupTenders(service: ServiceClient, query: string): Promise<{ hits: TenderHit[]; failed: boolean }> {
   const pattern = containsPattern(query)
-  const [byOcid, byNumber, byTitle] = await Promise.all([
+  const [byOcid, byNumber, byTitle, byDescription] = await Promise.all([
     service.from("tenders").select(HIT_COLUMNS).eq("ocid", query).limit(1),
     service.from("tenders").select(HIT_COLUMNS).ilike("tender_no", pattern).order("closing_at", { ascending: false, nullsFirst: false }).limit(LOOKUP_LIMIT),
     service.from("tenders").select(HIT_COLUMNS).ilike("title", pattern).order("closing_at", { ascending: false, nullsFirst: false }).limit(LOOKUP_LIMIT),
+    service.from("tenders").select(HIT_COLUMNS).ilike("bid_description", pattern).order("closing_at", { ascending: false, nullsFirst: false }).limit(LOOKUP_LIMIT),
   ])
-  if (byOcid.error && byNumber.error && byTitle.error) return { hits: [], failed: true }
+  if (byOcid.error && byNumber.error && byTitle.error && byDescription.error) return { hits: [], failed: true }
   const hits = new Map<string, TenderHit>()
-  for (const result of [byOcid, byNumber, byTitle]) for (const row of (result.data ?? []) as unknown as TenderHit[]) if (!hits.has(row.ocid)) hits.set(row.ocid, row)
+  for (const result of [byOcid, byNumber, byTitle, byDescription]) for (const row of (result.data ?? []) as unknown as TenderHit[]) if (!hits.has(row.ocid)) hits.set(row.ocid, row)
   return { hits: [...hits.values()].slice(0, LOOKUP_LIMIT), failed: false }
 }
 

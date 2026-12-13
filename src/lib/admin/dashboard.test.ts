@@ -13,7 +13,7 @@ function snapshot(): AdminMonitoringSnapshot {
 test("successful portal recovery remains visibly degraded and counts have distinct meanings", () => {
   const result = createAdminDashboard(snapshot())
   assert.equal(result.health.label, "Degraded")
-  assert.equal(result.health.title, "Active portal recovery")
+  assert.equal(result.health.title, "Using the backup source")
   assert.equal(result.cards.documentCoverage, 75)
   assert.notEqual(result.cards.totalTenders, result.cards.availableTenders)
   assert.match(result.health.description, /404/)

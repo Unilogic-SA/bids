@@ -1,16 +1,23 @@
 "use client"
 
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useMemo, useState, useTransition } from "react"
+import { useMemo, useState, useTransition, type ChangeEvent } from "react"
+import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Spinner } from "@/components/ui/spinner"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { saveCopy } from "@/lib/content/copy-actions"
 import { COPY_KEYS, COPY_PAGES, copyTextProblem, normalizeCopyText, type CopyKey } from "@/lib/content/copy-keys"
 import { publishContent } from "@/lib/content/publish-actions"
+import { cn } from "@/lib/utils"
+import { ADMIN_CARD } from "./parts"
+import { SaveBar, useWarnUnsaved } from "./save-bar"
 
 export type CopyFieldState = {
   key: CopyKey
@@ -20,125 +27,153 @@ export type CopyFieldState = {
   draft: string | null
   publishing: boolean
 }
+type Problems = Partial<Record<CopyKey, string>>
 
+const OFFLINE = "That didn't go through. Check your connection and try again."
+
+/** Every editable line on the public site, by page, with one Save for all of them. */
 export function CopyEditor({ fields, canPublish }: { fields: CopyFieldState[]; canPublish: boolean }) {
-  return (
-    <div className="flex flex-col gap-10">
-      {COPY_PAGES.map((page) => {
-        const own = fields.filter((field) => COPY_KEYS[field.key].page === page)
-        return own.length > 0 ? <CopyGroup key={page} page={page} fields={own} canPublish={canPublish} /> : null
-      })}
-    </div>
-  )
-}
-
-function CopyGroup({ page, fields, canPublish }: { page: string; fields: CopyFieldState[]; canPublish: boolean }) {
   const router = useRouter()
   const initial = useMemo(() => Object.fromEntries(fields.map((field) => [field.key, field.draft ?? field.live])) as Record<CopyKey, string>, [fields])
   const [values, setValues] = useState(initial)
-  const [problems, setProblems] = useState<Partial<Record<CopyKey, string>>>({})
-  const [message, setMessage] = useState("")
-  const [notice, setNotice] = useState("")
+  const [refused, setRefused] = useState<Problems>({})
   const [pending, startTransition] = useTransition()
+  const pages = COPY_PAGES.filter((page) => fields.some((field) => COPY_KEYS[field.key].page === page))
 
   const edited = fields.filter((field) => normalizeCopyText(values[field.key]) !== normalizeCopyText(initial[field.key]))
-  const localProblems = Object.fromEntries(
-    fields.map((field) => [field.key, copyTextProblem(field.key, normalizeCopyText(values[field.key]))]).filter(([, problem]) => problem)
-  ) as Partial<Record<CopyKey, string>>
-  const hasProblem = Object.keys(localProblems).length > 0
+  const problems: Problems = { ...refused }
+  for (const field of fields) {
+    const problem = copyTextProblem(field.key, normalizeCopyText(values[field.key]))
+    if (problem) problems[field.key] = problem
+  }
+  const hasProblem = fields.some((field) => copyTextProblem(field.key, normalizeCopyText(values[field.key])))
+  const drafts = fields.filter((field) => field.draft !== null && !field.publishing).length
+  useWarnUnsaved(edited.length > 0)
 
-  const save = (andPublish: boolean) => {
-    setMessage("")
-    setNotice("")
-    setProblems({})
-    startTransition(async () => {
-      const changed = Object.fromEntries(edited.map((field) => [field.key, values[field.key]]))
-      if (Object.keys(changed).length > 0) {
-        const result = await saveCopy({ values: changed })
-        if (!result.ok) {
-          setMessage(result.message)
-          if ("problems" in result && result.problems) setProblems(result.problems)
-          return
-        }
-      }
-      if (andPublish) {
-        const published = await publishContent({})
-        if (!published.ok) {
-          setMessage(published.message)
-          router.refresh()
-          return
-        }
-        setNotice("Publishing. It should be live in about 6 to 8 minutes. Follow it on the Publish page.")
-      } else {
-        setNotice("Saved. It goes live when you publish.")
-      }
-      router.refresh()
-    })
+  const change = (key: CopyKey, text: string) => {
+    setValues((current) => ({ ...current, [key]: text }))
+    setRefused((current) => (current[key] ? { ...current, [key]: undefined } : current))
   }
 
-  return (
-    <section className="flex flex-col gap-5" aria-labelledby={`copy-${page}`}>
-      <h3 id={`copy-${page}`} className="text-lg font-semibold">
-        {page}
-      </h3>
-      {fields.map((field) => {
-        const definition = COPY_KEYS[field.key]
-        const value = values[field.key]
-        const length = normalizeCopyText(value).length
-        const problem = problems[field.key] ?? localProblems[field.key] ?? null
-        const id = `copy-${field.key}`
-        const control = {
-          id,
-          value,
-          disabled: field.publishing || pending,
-          "aria-invalid": problem ? true : undefined,
-          "aria-describedby": `${id}-help`,
-          className: "text-base md:text-sm",
-          onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setValues((current) => ({ ...current, [field.key]: event.target.value })),
+  const save = (andPublish: boolean) =>
+    startTransition(async () => {
+      try {
+        if (edited.length > 0) {
+          const result = await saveCopy({ values: Object.fromEntries(edited.map((field) => [field.key, values[field.key]])) })
+          if (!result.ok) {
+            toast.error(result.message)
+            if ("problems" in result && result.problems) setRefused(result.problems)
+            return
+          }
         }
-        return (
-          <div key={field.key} className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Label htmlFor={id}>{definition.label}</Label>
-              {field.publishing ? <Badge variant="outline">Publishing</Badge> : field.draft !== null ? <Badge variant="outline">Saved, not live</Badge> : null}
-              {field.live !== definition.default ? <Badge variant="secondary">Changed</Badge> : null}
-            </div>
-            {definition.multiline ? <Textarea rows={3} {...control} /> : <Input {...control} />}
-            <div id={`${id}-help`} className="flex flex-wrap items-start justify-between gap-2 text-xs text-muted-foreground">
-              <span className={problem ? "text-destructive" : undefined}>{problem ?? `${length} of ${definition.max} characters`}</span>
-              {normalizeCopyText(value) !== definition.default ? (
-                <button
-                  type="button"
-                  className="text-primary underline-offset-4 hover:underline disabled:opacity-50"
-                  disabled={field.publishing || pending}
-                  onClick={() => setValues((current) => ({ ...current, [field.key]: definition.default }))}
-                >
-                  Reset to default
-                </button>
-              ) : null}
-            </div>
-            {normalizeCopyText(value) !== definition.default ? <p className="text-xs text-muted-foreground">Default: {definition.default}</p> : null}
-          </div>
-        )
-      })}
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button type="button" disabled={pending || edited.length === 0 || hasProblem} onClick={() => save(false)}>
+        if (andPublish) {
+          const published = await publishContent({})
+          if (published.ok) toast.success("Publishing. It's live in about 6 to 8 minutes.")
+          else toast.error(published.message)
+        } else toast.success("Saved. It goes live when you publish.")
+        router.refresh()
+      } catch {
+        toast.error(OFFLINE)
+      }
+    })
+
+  return (
+    <>
+      <Tabs defaultValue={pages[0]} className="gap-4">
+        <div className="no-scrollbar -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+          <TabsList className="pointer-coarse:h-10!">
+            {pages.map((page) => {
+              const own = fields.filter((field) => COPY_KEYS[field.key].page === page)
+              const wrong = own.some((field) => problems[field.key])
+              const touched = own.some((field) => edited.includes(field))
+              return (
+                <TabsTrigger key={page} value={page} className="gap-1.5 px-3">
+                  {page}
+                  {wrong || touched ? (
+                    <span className={cn("size-1.5 rounded-full", wrong ? "bg-destructive" : "bg-primary")}>
+                      <span className="sr-only">{wrong ? "Has a problem" : "Has changes"}</span>
+                    </span>
+                  ) : null}
+                </TabsTrigger>
+              )
+            })}
+          </TabsList>
+        </div>
+        {pages.map((page) => (
+          <TabsContent key={page} value={page}>
+            <FieldGroup className={cn(ADMIN_CARD, "max-w-3xl gap-6 p-4 md:p-6")}>
+              {fields
+                .filter((field) => COPY_KEYS[field.key].page === page)
+                .map((field) => (
+                  <CopyField key={field.key} field={field} value={values[field.key]} problem={problems[field.key]} disabled={field.publishing || pending} onChange={(text) => change(field.key, text)} />
+                ))}
+            </FieldGroup>
+          </TabsContent>
+        ))}
+      </Tabs>
+      <SaveBar
+        status={
+          edited.length ? (
+            `${edited.length === 1 ? "1 change" : `${edited.length} changes`} not saved`
+          ) : drafts ? (
+            <>
+              {drafts === 1 ? "1 saved change" : `${drafts} saved changes`} not live yet.{" "}
+              <Link href="/admin/content/publish" className="underline underline-offset-4">
+                See what&apos;s waiting
+              </Link>
+            </>
+          ) : (
+            "Everything here is live"
+          )
+        }
+      >
+        <Button type="button" variant="outline" disabled={pending || edited.length === 0 || hasProblem} onClick={() => save(false)}>
           Save
         </Button>
-        <Button type="button" disabled={pending || hasProblem || !canPublish} onClick={() => save(true)}>
-          {pending ? "Working…" : "Save and publish"}
+        <Button type="button" disabled={pending || hasProblem || !canPublish || (edited.length === 0 && drafts === 0)} onClick={() => save(true)}>
+          {pending ? <Spinner data-icon="inline-start" /> : null}
+          {edited.length ? "Save and publish" : "Publish"}
         </Button>
+      </SaveBar>
+    </>
+  )
+}
+
+function CopyField({ field, value, problem, disabled, onChange }: { field: CopyFieldState; value: string; problem?: string; disabled: boolean; onChange: (text: string) => void }) {
+  const definition = COPY_KEYS[field.key]
+  const id = `copy-${field.key}`
+  const text = normalizeCopyText(value)
+  const original = text === definition.default
+  const control = {
+    id,
+    value,
+    disabled,
+    "aria-invalid": problem ? true : undefined,
+    "aria-describedby": `${id}-help`,
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(event.target.value),
+  }
+  return (
+    <Field data-invalid={problem ? true : undefined}>
+      <div className="flex flex-wrap items-center gap-2">
+        <FieldLabel htmlFor={id}>{definition.label}</FieldLabel>
+        {field.publishing ? <Badge variant="outline">Publishing</Badge> : field.draft !== null ? <Badge variant="outline">Saved, not live</Badge> : null}
       </div>
-      {message ? (
-        <p role="alert" className="text-sm text-destructive">
-          {message}
-        </p>
-      ) : null}
-      {notice ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          {notice}
-        </p>
-      ) : null}
-    </section>
+      {definition.multiline ? <Textarea rows={3} {...control} /> : <Input {...control} />}
+      <div id={`${id}-help`} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+        {problem ? (
+          <FieldError className="text-xs">{problem}</FieldError>
+        ) : (
+          <FieldDescription className="text-xs tabular-nums">
+            {text.length} of {definition.max} characters
+          </FieldDescription>
+        )}
+        {original ? null : (
+          <Button type="button" variant="link" size="xs" className="h-auto p-0" disabled={disabled} onClick={() => onChange(definition.default)}>
+            Use the original words
+          </Button>
+        )}
+      </div>
+      {original ? null : <FieldDescription className="text-xs">Original: {definition.default}</FieldDescription>}
+    </Field>
   )
 }

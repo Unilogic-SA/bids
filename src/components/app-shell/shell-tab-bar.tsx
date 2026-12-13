@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { IconBook2, IconBookmark, IconBuildingStore, IconCompass, IconFileInvoice } from "@tabler/icons-react"
 
 import { useAccount } from "@/components/account/account-provider"
+import { useServiceUpdates } from "@/components/service-space/updates"
 import { cn } from "@/lib/utils"
 import { useShellMemory } from "./shell-memory"
 import { requestTabTransition } from "./tab-transition"
@@ -13,7 +14,7 @@ const TABS = [
   { href: "/", label: "Discover", icon: IconCompass, match: (path: string) => path === "/" || path === "/tenders" || path.startsWith("/tenders/") },
   { href: "/workspace", label: "Bids", icon: IconBookmark, match: (path: string) => path === "/workspace" },
   { href: "/workspace/quotes", label: "Quotes", icon: IconFileInvoice, match: (path: string) => path === "/workspace/quotes" || path.startsWith("/workspace/quotes/") },
-  { href: "/services", label: "Services", icon: IconBuildingStore, match: (path: string) => path === "/services" || path.startsWith("/services/") },
+  { href: "/workspace/services", label: "Services", icon: IconBuildingStore, match: (path: string) => /^\/(?:workspace\/)?services(?:\/|$)/.test(path), updates: true },
   { href: "/guides", label: "Guides", icon: IconBook2, match: (path: string) => path === "/guides" || path.startsWith("/guides/") },
 ]
 
@@ -31,6 +32,7 @@ export function ShellTabBar() {
   const memory = useShellMemory()
   const quotes = account.status === "signed-in" ? Boolean(account.workspace.quotesEnabled) : Boolean(memory?.quotes)
   const tabs = quotes ? TABS : TABS.filter((tab) => tab.href !== "/workspace/quotes")
+  const updates = useServiceUpdates()
   const active = tabs.findIndex((tab) => tab.match(pathname))
 
   return (
@@ -68,6 +70,17 @@ export function ShellTabBar() {
               >
                 <tab.icon className="size-6" stroke={current ? 2 : 1.5} aria-hidden="true" />
                 {tab.label}
+                {"updates" in tab && updates > 0 ? (
+                  <>
+                    <span className="sr-only">, {updates} new</span>
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1.5 left-1/2 ml-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground tabular-nums ring-2 ring-card"
+                    >
+                      {updates > 9 ? "9+" : updates}
+                    </span>
+                  </>
+                ) : null}
               </Link>
             </li>
           )

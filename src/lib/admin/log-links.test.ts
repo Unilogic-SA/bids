@@ -1,13 +1,20 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { adminActionLabel, adminLogHrefForTarget, adminTargetHref, parseActionFilter, parseTargetFilter } from "./log-links"
+import { adminActionLabel, adminLogHrefForTarget, adminTargetHref, adminTargetLabel, parseActionFilter, parseTargetFilter } from "./log-links"
 
 test("log targets link to their admin page", () => {
-  assert.equal(adminTargetHref("service_request", "abc"), "/admin/requests?request=abc")
+  assert.equal(adminTargetHref("service_request", "abc"), "/admin/requests/abc")
   assert.equal(adminTargetHref("admin_factor", "f1"), "/admin/security")
   assert.equal(adminTargetHref("tender", null), null)
   assert.equal(adminTargetHref("unknown_thing", "x"), null)
+})
+
+test("targets read as words, with a short id where it helps", () => {
+  assert.equal(adminTargetLabel("person", "3f2a0c1e-0000-4000-8000-000000000000"), "Person 3f2a0c1e")
+  assert.equal(adminTargetLabel("content_guide", "csd-registration"), "Guide csd-registration")
+  assert.equal(adminTargetLabel("service_request_list", "all"), "Requests")
+  assert.equal(adminTargetLabel("new_kind", null), "new kind")
 })
 
 test("only action-shaped filters are accepted", () => {

@@ -2,6 +2,15 @@
 
 const ACTION_LABELS: Record<string, string> = {
   "service_request.update": "Request updated",
+  "service_request.message": "Message sent to a customer",
+  "service_request.quote": "Quote sent to a customer",
+  "service_request.upload": "File upload failed",
+  "service_request.status": "Request moved on",
+  "service_request.note": "Private note saved",
+  "service_request.no_reply": "Marked as needing no reply",
+  "service_request.read": "Marking a request read failed",
+  "service_request.nudge": "Reminder email failed",
+  "service_request.file_open": "Customer file opened",
   "admin.factor_add": "Authenticator added",
   "admin.factor_remove": "Authenticator removed",
   "admin.sign_out_others": "Other devices signed out",
@@ -29,13 +38,36 @@ export function adminActionLabel(action: string) {
   return ACTION_LABELS[action] ?? action
 }
 
+const TARGET_LABELS: Record<string, string> = {
+  service_request: "Request",
+  service_request_list: "Requests",
+  person: "Person",
+  workspace: "Workspace",
+  tender: "Tender",
+  tenders: "Tenders",
+  content: "Site content",
+  content_publish: "Publish",
+  content_copy: "Site copy",
+  content_guide: "Guide",
+  content_image: "Image",
+  admin_factor: "Authenticator",
+  admin_user: "Admin account",
+}
+
+/** What an entry is about, with the start of its id when there are many of them. */
+export function adminTargetLabel(targetType: string, targetId: string | null) {
+  const name = TARGET_LABELS[targetType] ?? targetType.replaceAll("_", " ")
+  if (!targetId || ["service_request_list", "tenders", "content", "content_copy"].includes(targetType)) return name
+  return `${name} ${/^[0-9a-f-]{36}$/i.test(targetId) ? targetId.slice(0, 8) : targetId}`
+}
+
 /** Where a target lives in admin, once its page exists. */
 export function adminTargetHref(targetType: string, targetId: string | null): string | null {
   if (!targetId) return null
   const id = encodeURIComponent(targetId)
   switch (targetType) {
     case "service_request":
-      return `/admin/requests?request=${id}`
+      return `/admin/requests/${id}`
     case "service_request_list":
       return "/admin/requests"
     case "content_copy":

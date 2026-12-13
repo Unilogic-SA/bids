@@ -1,5 +1,5 @@
 import { emailParagraph, escapeHtml, transactionalEmail } from "@/lib/email/transactional-layout"
-import { formatSaPhone } from "./request"
+import { inSentence } from "./catalogue"
 
 const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/
 
@@ -13,18 +13,22 @@ export function servicesFrom() {
   return process.env.SERVICES_FROM || process.env.WORKSPACE_INVITE_FROM || ""
 }
 
+/** The conversation lives in the app, so every email points there and none asks for a reply. */
+const IN_APP = "Please answer in OpenBids, so everything about this request stays in one place. Replies to this email aren't read."
+
+type About = { serviceName: string; contactName: string; url: string }
+
 export type ServiceRequestEmailInput = {
-  id: string
   serviceName: string
-  priceLabel: string
   contactName: string
-  phone: string
   companyName: string
-  note: string
   customerEmail: string
+  /** What they asked for, as label and value. */
+  answers: [string, string][]
+  note: string
   createdAt: Date
   adminUrl: string
-  serviceUrl: string
+  spaceUrl: string
 }
 
 const time = (date: Date) =>
@@ -45,60 +49,101 @@ function detailRows(rows: [string, string][]) {
 
 export function teamRequestEmail(input: ServiceRequestEmailInput) {
   const rows: [string, string][] = [
-    ["Service", `${input.serviceName} (${input.priceLabel})`],
+    ["Service", input.serviceName],
     ["Name", input.contactName],
-    ["Phone", formatSaPhone(input.phone)],
-    ["Company", input.companyName || "Not given"],
+    ["Business", input.companyName || "Not given"],
     ["Email", input.customerEmail],
+    ...input.answers,
     ["Note", input.note || "None"],
     ["Received", time(input.createdAt)],
   ]
   return {
     subject: `New request: ${input.serviceName}`,
-    text: `New request: ${input.serviceName}\n\n${rows.map(([label, value]) => `${label}: ${value}`).join("\n")}\n\nOpen in admin: ${input.adminUrl}`,
+    text: `New request: ${input.serviceName}\n\n${rows.map(([label, value]) => `${label}: ${value}`).join("\n")}\n\nOpen and reply: ${input.adminUrl}`,
     html: transactionalEmail({
       title: `New request: ${escapeHtml(input.serviceName)}`,
       body: `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;border-collapse:collapse;">${detailRows(rows)}</table>`,
-      action: "Open in admin",
+      action: "Open and reply",
       href: escapeHtml(input.adminUrl),
-      reassurance: "Reply to this email to write to the customer. We promised a reply within one working day.",
+      reassurance: "We promised a reply within one working day. Reply from the request in admin; replies to this email don't reach the customer.",
     }),
   }
 }
 
-export function customerRequestEmail(input: ServiceRequestEmailInput) {
+export function customerRequestEmail(input: Pick<ServiceRequestEmailInput, "serviceName" | "contactName" | "spaceUrl">) {
   const steps = [
-    "We'll contact you within one working day to check what you need.",
-    "We'll tell you which documents to send and anything you need first.",
-    "We submit the application and email you the result.",
+    "We read your request and reply in OpenBids within one working day.",
+    "If we need documents or more detail, we ask you there.",
+    "You get a quote before any work starts.",
   ]
+  const name = inSentence(input.serviceName)
   return {
-    subject: `We've got your ${input.serviceName} request`,
-    text: `Hi ${input.contactName},\n\nThanks for your ${input.serviceName} request.\n\n${steps.map((step, index) => `${index + 1}. ${step}`).join("\n")}\n\nNo payment has been taken.\n\n${input.serviceUrl}`,
+    subject: `We've got your ${name} request`,
+    text: `Hi ${input.contactName},\n\nThanks for your ${name} request.\n\n${steps.map((step, index) => `${index + 1}. ${step}`).join("\n")}\n\nNo payment has been taken.\n\nOpen your request: ${input.spaceUrl}\n\n${IN_APP}`,
     html: transactionalEmail({
-      title: `We've got your ${escapeHtml(input.serviceName)} request`,
+      title: `We've got your ${escapeHtml(name)} request`,
       body:
         emailParagraph(`Hi ${escapeHtml(input.contactName)}, thanks for your request. Here's what happens next:`) +
         `<ol style="margin:0 0 20px;padding-left:22px;color:#404040;font-size:16px;line-height:1.6;">${steps.map((step) => `<li style="margin:0 0 8px;">${escapeHtml(step)}</li>`).join("")}</ol>`,
-      action: "View the service",
-      href: escapeHtml(input.serviceUrl),
-      reassurance: "No payment has been taken. We confirm what you need before anything is charged.",
+      action: "Open your request",
+      href: escapeHtml(input.spaceUrl),
+      reassurance: `No payment has been taken. ${IN_APP}`,
     }),
   }
 }
 
-export function requestCompleteEmail(input: Pick<ServiceRequestEmailInput, "serviceName" | "contactName" | "serviceUrl">) {
+const strong = (value: string) => `<strong style="font-weight:600;color:#171717;">${escapeHtml(value)}</strong>`
+
+/** The shape every short "something new" email shares. */
+function nudge(input: About, words: { subject: string; title: string; line: (service: string) => string; action: string }) {
   return {
-    subject: `Your ${input.serviceName} request is complete`,
-    text: `Hi ${input.contactName},\n\nYour ${input.serviceName} request is complete. Thanks for using OpenBids.\n\n${input.serviceUrl}`,
+    subject: words.subject,
+    text: `Hi ${input.contactName},\n\n${words.line(inSentence(input.serviceName))}\n\n${words.action}: ${input.url}\n\n${IN_APP}`,
     html: transactionalEmail({
-      title: "Your request is complete",
-      body: emailParagraph(
-        `Hi ${escapeHtml(input.contactName)}, your <strong style="font-weight:600;color:#171717;">${escapeHtml(input.serviceName)}</strong> request is complete.`
-      ),
-      action: "View services",
-      href: escapeHtml(input.serviceUrl),
-      reassurance: "Thanks for using OpenBids. If anything looks wrong, reply to this email and we'll sort it out.",
+      title: escapeHtml(words.title),
+      body: emailParagraph(`Hi ${escapeHtml(input.contactName)}, ${words.line(strong(inSentence(input.serviceName))).replace(/^./, (first) => first.toLowerCase())}`),
+      action: words.action,
+      href: escapeHtml(input.url),
+      reassurance: IN_APP,
+    }),
+  }
+}
+
+export const customerMessageEmail = (input: About) =>
+  nudge(input, {
+    subject: `New message about your ${inSentence(input.serviceName)} request`,
+    title: "You have a new message",
+    line: (service) => `There's a new message about your ${service} request.`,
+    action: "Read and reply",
+  })
+
+export const customerQuoteEmail = (input: About) =>
+  nudge(input, {
+    subject: `Your ${inSentence(input.serviceName)} quote is ready`,
+    title: "Your quote is ready",
+    line: (service) => `Your quote for ${service} is ready. Work starts as soon as you accept it.`,
+    action: "See the quote",
+  })
+
+export const requestCompleteEmail = (input: About) =>
+  nudge(input, {
+    subject: `Your ${inSentence(input.serviceName)} request is done`,
+    title: "Your request is done",
+    line: (service) => `Your ${service} request is done. Everything we worked on is still in OpenBids.`,
+    action: "Open your request",
+  })
+
+export function teamMessageEmail(input: About & { companyName: string }) {
+  const who = input.companyName ? `${input.contactName} (${input.companyName})` : input.contactName
+  return {
+    subject: `New message from ${input.contactName}`,
+    text: `${who} wrote about their ${inSentence(input.serviceName)} request.\n\nOpen and reply: ${input.url}`,
+    html: transactionalEmail({
+      title: "New message",
+      body: emailParagraph(`${strong(who)} wrote about their ${strong(inSentence(input.serviceName))} request.`),
+      action: "Open and reply",
+      href: escapeHtml(input.url),
+      reassurance: "You get one email until you've read the conversation.",
     }),
   }
 }

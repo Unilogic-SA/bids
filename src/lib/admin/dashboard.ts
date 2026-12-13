@@ -134,7 +134,7 @@ function getSystemCheckRows(
         ? "Source coverage could not be established from a completed sync. Refresh monitoring and inspect sync history."
         : snapshot.latestSuccessfulRun.raw_summary?.sourceMode === "portal_active_fallback"
         ? `The latest portal refresh reported ${formatNumber(snapshot.latestSuccessfulRun.raw_summary.portalTenderCount || 0)} active listings. Historical OCDS reconciliation is unavailable; older catalog records remain preserved for source re-verification.`
-        : "Latest completed coverage is an OCDS publication window; this does not prove whole-source completeness.",
+        : "The last refresh covered notices by the date they were published. Older notices may have changed since.",
       volume: snapshot.latestSuccessfulRun?.raw_summary?.portalTenderCount != null
         ? `${formatNumber(snapshot.latestSuccessfulRun.raw_summary.portalTenderCount)} portal listings` : "Not reported",
     },
@@ -171,9 +171,7 @@ function getSystemCheckRows(
       name: "Stuck running rows",
       status:
         snapshot.metrics.stuckRunningSyncCount > 0 ? "Attention" : "OK",
-      detail: `${formatNumber(
-        snapshot.metrics.stuckRunningSyncCount
-      )} running sync rows are older than ${STUCK_SYNC_AFTER_MINUTES} minutes.`,
+      detail: `${snapshot.metrics.stuckRunningSyncCount === 1 ? "One has" : `${formatNumber(snapshot.metrics.stuckRunningSyncCount)} have`} been running for over ${STUCK_SYNC_AFTER_MINUTES} minutes.`,
       volume: formatNumber(snapshot.metrics.stuckRunningSyncCount),
     },
     {
@@ -258,9 +256,9 @@ function getHealthState(snapshot: AdminMonitoringSnapshot): AdminHealthState {
     return {
       label: "Offline",
       tone: "offline",
-      title: "Supabase configuration is missing",
+      title: "The database isn't connected",
       description:
-        "Monitoring cannot run without the public Supabase environment variables.",
+        "This server has no Supabase settings, so nothing can be checked.",
     }
   }
 
@@ -268,8 +266,8 @@ function getHealthState(snapshot: AdminMonitoringSnapshot): AdminHealthState {
     return {
       label: "Attention",
       tone: "attention",
-      title: "Monitoring queries failed",
-      description: "Some dashboard checks could not read from Supabase.",
+      title: "The tender feed couldn't be checked",
+      description: "Some checks didn't get an answer from the database. Refresh the page.",
     }
   }
 
@@ -277,10 +275,8 @@ function getHealthState(snapshot: AdminMonitoringSnapshot): AdminHealthState {
     return {
       label: "Attention",
       tone: "attention",
-      title: "Sync runs appear stuck",
-      description: `${formatNumber(
-        snapshot.metrics.stuckRunningSyncCount
-      )} running sync rows are older than ${STUCK_SYNC_AFTER_MINUTES} minutes.`,
+      title: "A tender refresh is stuck",
+      description: `${snapshot.metrics.stuckRunningSyncCount === 1 ? "One has" : `${formatNumber(snapshot.metrics.stuckRunningSyncCount)} have`} been running for over ${STUCK_SYNC_AFTER_MINUTES} minutes.`,
     }
   }
 
@@ -288,8 +284,8 @@ function getHealthState(snapshot: AdminMonitoringSnapshot): AdminHealthState {
     return {
       label: "Attention",
       tone: "attention",
-      title: "No successful sync yet",
-      description: "Tender data has not completed its first refresh.",
+      title: "Tenders haven't been refreshed yet",
+      description: "The first refresh hasn't finished.",
     }
   }
 
@@ -302,8 +298,8 @@ function getHealthState(snapshot: AdminMonitoringSnapshot): AdminHealthState {
     return {
       label: "Attention",
       tone: "attention",
-      title: "Tender data is stale",
-      description: `The latest successful refresh is older than ${SYNC_FRESHNESS_WINDOW_HOURS} hours.`,
+      title: "Tenders are out of date",
+      description: `The last refresh that worked was over ${SYNC_FRESHNESS_WINDOW_HOURS} hours ago.`,
     }
   }
 
@@ -312,7 +308,7 @@ function getHealthState(snapshot: AdminMonitoringSnapshot): AdminHealthState {
     return {
       label: "Degraded", tone: "attention",
       title: snapshot.latestSuccessfulRun?.raw_summary?.sourceMode === "portal_active_fallback"
-        ? "Active portal recovery" : "Source warnings",
+        ? "Using the backup source" : "The source sent a warning",
       description: sourceWarnings.join(" "),
     }
   }
@@ -321,10 +317,8 @@ function getHealthState(snapshot: AdminMonitoringSnapshot): AdminHealthState {
     return {
       label: "Attention",
       tone: "attention",
-      title: "Recent sync failures found",
-      description: `${formatNumber(
-        snapshot.metrics.failedSyncCountLastWindow
-      )} syncs failed in the last ${SYNC_FRESHNESS_WINDOW_HOURS} hours.`,
+      title: "A tender refresh failed recently",
+      description: `${formatNumber(snapshot.metrics.failedSyncCountLastWindow)} failed in the last ${SYNC_FRESHNESS_WINDOW_HOURS} hours. Tenders are still up to date from the ones that worked.`,
     }
   }
 
@@ -332,16 +326,16 @@ function getHealthState(snapshot: AdminMonitoringSnapshot): AdminHealthState {
     return {
       label: "Syncing",
       tone: "syncing",
-      title: "A sync is running",
-      description: "The catalog is fresh and sync work is currently in progress.",
+      title: "Refreshing tenders now",
+      description: "Tenders are up to date and a new refresh is running.",
     }
   }
 
   return {
     label: "Operational",
     tone: "operational",
-    title: "All systems operational",
-    description: "Sync freshness and catalog checks are within expected ranges.",
+    title: "Tenders are up to date",
+    description: "Refreshes are running on time.",
   }
 }
 
