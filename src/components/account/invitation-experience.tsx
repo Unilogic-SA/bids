@@ -1,13 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { IconArrowRight, IconCheck, IconMail, IconUsersGroup } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { authPageHref } from "@/lib/auth/redirects";
 import { acceptWorkspaceInvitation } from "@/lib/workspace/invitation-actions";
-import { InvitationChangeAccount } from "./invitation-accept-form";
+import { useAccountAction } from "@/lib/auth/use-account-action";
+import { InvitationChangeAccount, unansweredInvitation } from "./invitation-accept-form";
 import styles from "./invitation-experience.module.css";
 
 type Invitation = { workspaceName: string; inviterName: string; maskedEmail: string };
@@ -54,7 +55,7 @@ export function InvitationJoined({ workspaceName }: { workspaceName: string }) {
 export function InvitationExperience({ id, invitation, userEmail, wrongEmail }: {
   id: string; invitation: Invitation | null; userEmail?: string; wrongEmail: boolean;
 }) {
-  const [state, action, pending] = useActionState(acceptWorkspaceInvitation, { ok: false, message: "" });
+  const [state, action, pending] = useAccountAction(acceptWorkspaceInvitation, { ok: false, message: "" }, unansweredInvitation);
   // Cookie changes re-render this route after acceptance. Keep only display copy,
   // never the token or invited email, for the confirmed completion state.
   const [workspaceName] = useState(invitation?.workspaceName || "your workspace");

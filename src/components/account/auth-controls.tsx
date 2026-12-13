@@ -2,12 +2,13 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useActionState, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { IconEye, IconEyeOff } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError } from "@/components/ui/field"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
-import { initialCustomerActionState, type CustomerActionState } from "@/lib/auth/account-state"
+import { initialCustomerActionState, unansweredCustomerAction, type CustomerActionState } from "@/lib/auth/account-state"
+import { useAccountAction } from "@/lib/auth/use-account-action"
 import { resendCustomerConfirmation, retryCustomerWorkspace, signOutCustomer } from "@/lib/auth/actions"
 import { authPageHref } from "@/lib/auth/redirects"
 import { useAccount } from "./account-provider"
@@ -36,7 +37,7 @@ export function AuthNotice({ state, id = "auth-message" }: { state: CustomerActi
 export function ConfirmationNotice({ state, next, onEdit }: { state: CustomerActionState; next: string; onEdit?: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [])
-  const [resend, action, pending] = useActionState(resendCustomerConfirmation, initialCustomerActionState)
+  const [resend, action, pending] = useAccountAction(resendCustomerConfirmation, initialCustomerActionState, unansweredCustomerAction)
   const [now, setNow] = useState(() => Date.now())
   const deadline = Math.max(state.resendAfter || 0, resend.resendAfter || 0)
   useEffect(() => {
@@ -67,7 +68,7 @@ export function ConfirmationNotice({ state, next, onEdit }: { state: CustomerAct
 }
 
 export function WorkspaceRetry({ next }: { next: string }) {
-  const [state, action, pending] = useActionState(retryCustomerWorkspace, initialCustomerActionState)
+  const [state, action, pending] = useAccountAction(retryCustomerWorkspace, initialCustomerActionState, unansweredCustomerAction)
   return <form action={action} className="flex flex-col gap-2"><input type="hidden" name="next" value={next} /><AuthNotice state={state} id="workspace-message" /><Button variant="outline" disabled={pending}>{pending ? "Preparing workspace…" : "Retry account setup"}</Button></form>
 }
 
@@ -81,7 +82,7 @@ export function ContinueBrowsing({ next }: { next: string }) {
 export function SessionControls({ next }: { next: string }) {
   const { account, refreshAccount } = useAccount()
   const router = useRouter()
-  const [state, action, pending] = useActionState(signOutCustomer, initialCustomerActionState)
+  const [state, action, pending] = useAccountAction(signOutCustomer, initialCustomerActionState, unansweredCustomerAction)
   useEffect(() => {
     if (state.status === "success") { refreshAccount(); router.replace(next); router.refresh() }
   }, [state.status, refreshAccount, router, next])

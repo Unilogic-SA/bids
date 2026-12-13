@@ -16,6 +16,9 @@ export type CustomerActionState = {
 }
 export const initialCustomerActionState: CustomerActionState = { status: "idle", message: "", email: "" }
 
+/** A request that got no answer. "error", not "unavailable": the account itself is fine. */
+export const unansweredCustomerAction = (message: string, form: FormData): CustomerActionState => ({ status: "error", message, email: String(form.get("email") ?? "") })
+
 export function workspaceLabel(name?: string | null) { return name?.trim() || "Your workspace" }
 
 /** Same-user SDK notifications revalidate without pretending the user signed out. */

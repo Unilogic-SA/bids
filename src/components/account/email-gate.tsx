@@ -5,7 +5,7 @@
 // completes in place. See docs/authentication.md "Email-only sign-up".
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { createContext, useActionState, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
-import { initialCustomerActionState, workspaceLabel, type CustomerActionState } from "@/lib/auth/account-state"
+import { initialCustomerActionState, unansweredCustomerAction, workspaceLabel, type CustomerActionState } from "@/lib/auth/account-state"
+import { useAccountAction } from "@/lib/auth/use-account-action"
 import { sendEmailSignInCode, verifyEmailSignInCode } from "@/lib/auth/actions"
 import { claimEmailGateIntent, clearEmailGateIntent, intentNext, storeEmailGateIntent, type EmailGateIntent } from "@/lib/auth/email-gate-intent"
 import { trackUmamiEvent } from "@/lib/analytics"
@@ -160,7 +161,7 @@ export function EmailGateProvider({ children }: { children: ReactNode }) {
 }
 
 function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: string; onSent: (email: string, resendAfter: number) => void }) {
-  const [state, action, pending] = useActionState(sendEmailSignInCode, { ...initialCustomerActionState, email })
+  const [state, action, pending] = useAccountAction(sendEmailSignInCode, { ...initialCustomerActionState, email }, unansweredCustomerAction)
   const social = useSocialSignIn()
   const handled = useRef<CustomerActionState | null>(null)
   useEffect(() => {
@@ -202,8 +203,8 @@ function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: 
 }
 
 function CodeStep({ intent, email, resendAfter, onVerified, onChangeEmail }: { intent: EmailGateIntent; email: string; resendAfter: number; onVerified: (newAccount: boolean) => void; onChangeEmail: () => void }) {
-  const [state, action, pending] = useActionState(verifyEmailSignInCode, initialCustomerActionState)
-  const [resend, resendAction, resending] = useActionState(sendEmailSignInCode, { ...initialCustomerActionState, resendAfter })
+  const [state, action, pending] = useAccountAction(verifyEmailSignInCode, initialCustomerActionState, unansweredCustomerAction)
+  const [resend, resendAction, resending] = useAccountAction(sendEmailSignInCode, { ...initialCustomerActionState, resendAfter }, unansweredCustomerAction)
   const [now, setNow] = useState(() => Date.now())
   const handled = useRef<CustomerActionState | null>(null)
   useEffect(() => {

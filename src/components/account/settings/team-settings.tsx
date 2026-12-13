@@ -136,7 +136,9 @@ export function TeamSettings() {
                 autoComplete="off"
                 maxLength={254}
                 placeholder="colleague@company.co.za"
-                disabled={pending || !account.invitationsEnabled}
+                // Read-only, not disabled, while sending: the cursor stays for the next address.
+                readOnly={pending}
+                disabled={!account.invitationsEnabled}
                 value={email}
                 onChange={(event) => {
                   setEmail(event.target.value)

@@ -405,7 +405,7 @@ function QuoteEditor({
   const remove = async () => {
     if (busy) return
     setBusy("delete")
-    const result = await deleteQuote(companyId, saved.id, saved.version)
+    const result = await deleteQuote(companyId, saved.id, saved.version).catch(() => ({ ok: false as const, message: "The quote could not be deleted. Try again." }))
     setBusy(null)
     if (!result.ok) {
       toast.error(result.message)
