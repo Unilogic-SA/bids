@@ -159,9 +159,8 @@ export default async function TenderPage({ params }: TenderPageProps) {
     "National Treasury eTenders"
   const jsonLd = buildTenderJsonLd(tender, documents)
   const provinceCollection = PROVINCE_COLLECTIONS.find((item) => item.province === tender.province)
-  const related = await getRelatedTenders(tender)
   const closed = formatTenderStatus(tender) === "closed"
-  const buyerEntry = await buyerForTender(tender.buyer_name)
+  const [related, buyerEntry] = await Promise.all([getRelatedTenders(tender), buyerForTender(tender.buyer_name)])
   // Link only to buyer pages that meet the page rule (the rest are noindex).
   const buyerCollection = buyerEntry?.indexable
     ? { name: buyerEntry.name, path: buyerPath(buyerEntry.slug) }

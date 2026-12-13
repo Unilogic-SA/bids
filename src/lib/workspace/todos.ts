@@ -93,7 +93,7 @@ const failure = (op: Op, result: Extract<TodoResult, { ok: false }>) => {
       ? "This bid is no longer available."
       : "Someone else removed this to-do."
   return op.kind === "add"
-    ? "Couldn’t add the to-do. Try again."
+    ? `Couldn’t add “${op.label}”. Try again.`
     : op.kind === "remove"
       ? "Couldn’t remove the to-do. It’s back in the list."
       : "Couldn’t save that change. The to-do is back as it was."
@@ -112,6 +112,8 @@ export class TodoList {
   private queues = new Map<string, Promise<void>>()
   private listeners = new Set<() => void>()
   private failures = 0
+  /** Added to-dos the server didn't take. */
+  private refused = new Set<string>()
   private error: string | null = null
   private edited = false
   private disposed = false
@@ -144,10 +146,15 @@ export class TodoList {
     this.emit()
     return true
   }
-  add(label: string) {
+  /** `onFailed` gets the name back when it couldn't be saved, so nothing typed is lost. */
+  add(label: string, onFailed?: (label: string) => void) {
     const parsed = todoLabelSchema.safeParse(label)
     if (!parsed.success || this.snapshot.items.length >= TODO_LIMIT) return false
-    this.run({ kind: "add", id: this.makeId(), label: parsed.data })
+    const id = this.makeId()
+    this.run({ kind: "add", id, label: parsed.data })
+    void this.queues.get(id)?.then(() => {
+      if (!this.disposed && this.refused.delete(id)) onFailed?.(parsed.data)
+    })
     return true
   }
   /** Shows a name being typed; nothing saves until commit. */
@@ -268,6 +275,7 @@ export class TodoList {
       this.pending = this.pending.filter((entry) => entry !== op)
     } else {
       this.failures++
+      if (op.kind === "add") this.refused.add(op.id)
       this.error = failure(op, result)
       // Later changes to the same to-do depended on this one.
       this.pending = this.pending.filter((entry) => entry.id !== op.id)

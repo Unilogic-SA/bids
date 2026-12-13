@@ -1,5 +1,5 @@
-import { TenderNotFound } from "@/components/tender-not-found"
+import { TenderNotFoundScreen } from "@/components/not-found-screens"
 
 export default function TenderNotFoundPage() {
-  return <TenderNotFound />
+  return <TenderNotFoundScreen />
 }

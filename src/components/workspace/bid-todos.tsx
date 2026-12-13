@@ -59,7 +59,8 @@ export function BidTodos({
   const add = () => {
     // Keep the typed text if it can't be added yet.
     if (disabled || !ready) return
-    if (list.add(draft)) setDraft("")
+    // If it can't be saved it comes back, unless the next one is being typed.
+    if (list.add(draft, (label) => setDraft((current) => current || label))) setDraft("")
   }
   // Deleting is immediate; Undo puts the to-do back with its date, person and tick.
   const remove = (item: Todo) => {
@@ -197,7 +198,7 @@ export function BidTodos({
         {statusText}
       </p>
       {state.error ? (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="break-words text-xs text-destructive">
           {state.error}
         </p>
       ) : null}

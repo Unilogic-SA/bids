@@ -15,11 +15,25 @@ export async function findBuyer(slug: string) {
   return (await getBuyerDirectory()).find((entry) => entry.slug === slug)
 }
 
+// Tender pages only need one buyer's name and link, yet the directory is every
+// buyer, read and grouped again for each page. Public and slow to change, so a
+// server keeps the last one it read. Only the finished list is kept, never a
+// request in progress: Workers can't wait on another visitor's request.
+const RECENT_MS = 10 * 60_000
+let recent: { at: number; directory: BuyerEntry[] } | null = null
+
+async function getRecentBuyerDirectory() {
+  if (recent && Date.now() - recent.at < RECENT_MS) return recent.directory
+  const directory = await getBuyerDirectory()
+  recent = { at: Date.now(), directory }
+  return directory
+}
+
 /** The buyer a tender belongs to, or nothing if the directory can't be read. */
 export async function buyerForTender(buyerName?: string | null) {
   if (!buyerName) return undefined
   try {
-    return (await getBuyerDirectory()).find((entry) => entry.buyers.includes(buyerName))
+    return (await getRecentBuyerDirectory()).find((entry) => entry.buyers.includes(buyerName))
   } catch (error) {
     console.error("seo_buyer_directory_read_failed", { message: (error as Error).message })
     return undefined
