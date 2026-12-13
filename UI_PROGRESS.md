@@ -287,3 +287,17 @@ The first answer is now a transition, so it waits for the page. Later answers, s
 signing out or another account, are still applied at once. The account menu appears as
 soon after its answer as before (20 to 50 ms). If a page's script never arrives at all,
 the header's sign-in links now wait too; that page did not work before either.
+
+## Typing in settings on a phone (13 December 2026)
+
+Every text box in settings, the bid panel and a quote line was measured with the
+keyboard open, the iPhone way and the Android way. Settings was the only one wrong,
+because it sets its own phone layout:
+
+- iPhone: Save sat behind the keyboard, and the last two boxes in Quotes settings
+  could not be scrolled into view.
+- Android: the screen took 0.1 s to shrink, so the box was scrolled to a place that the
+  Save bar then covered.
+
+It now fills exactly the space above the keyboard, at once, like the other sheets.
+The keyboards were simulated in Chrome, not tested on a phone.
