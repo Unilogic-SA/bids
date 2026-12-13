@@ -209,5 +209,5 @@ Last pass of the round:
   `docs/cloudflare-deployment.md`. Reproduced and fixed on a local Worker.
 
 Still open: about one load in several hundred of `/sign-in` or `/sign-up` draws the
-form twice, roughly a second after it appears. No cause found; 800 loads with
+form twice, roughly a second after it appears. No cause found; over 700 loads with
 random delays, outside services on and off, and a slowed CPU did not trigger it.
