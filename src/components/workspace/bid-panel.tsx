@@ -284,7 +284,7 @@ export function BidPanel(props: Props) {
     </>
   )
   const body = (
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 short:flex-none short:overflow-visible sm:px-6">
       <Preparation
         key={props.bid.id}
         {...props}
@@ -319,11 +319,11 @@ export function BidPanel(props: Props) {
       >
         <DrawerContent
           enterElapsed={drawerOpen ? enterElapsed : 0}
-          className="h-[90dvh] data-[vaul-drawer-direction=bottom]:max-h-[90dvh] [&_button:not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed"
+          className="h-[90dvh] data-[vaul-drawer-direction=bottom]:max-h-[90dvh] short:overflow-y-auto [&_button:not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed"
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={restoreFocus}
         >
-          <DrawerHeader className="max-h-[40dvh] shrink-0 overflow-y-auto gap-1.5 border-b px-4 pb-3 text-left">
+          <DrawerHeader className="max-h-[40dvh] shrink-0 overflow-y-auto gap-1.5 border-b px-4 pb-3 text-left short:max-h-none">
             {header}
             <div className="pt-1">{stageMenu}</div>
           </DrawerHeader>
@@ -342,10 +342,10 @@ export function BidPanel(props: Props) {
       }}
     >
       <DialogContent
-        className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl [&_button:not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed"
+        className="flex max-h-[calc(90dvh-var(--keyboard-height,0px))] flex-col gap-0 overflow-hidden p-0 short:block short:overflow-y-auto sm:max-w-2xl [&_button:not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed"
         onCloseAutoFocus={restoreFocus}
       >
-        <DialogHeader className="max-h-[30dvh] shrink-0 overflow-y-auto gap-1.5 border-b px-6 py-4">
+        <DialogHeader className="max-h-[30dvh] shrink-0 overflow-y-auto gap-1.5 border-b px-6 py-4 short:max-h-none">
           {header}
         </DialogHeader>
         {body}

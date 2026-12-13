@@ -224,7 +224,7 @@ export function QuoteLines({
           if (!open) setOpenId(null)
         }}
       >
-        <DrawerContent className="data-[vaul-drawer-direction=bottom]:max-h-[90dvh] [&_button:not(:disabled)]:cursor-pointer">
+        <DrawerContent className="data-[vaul-drawer-direction=bottom]:max-h-[90dvh] short:overflow-y-auto [&_button:not(:disabled)]:cursor-pointer">
           {drawerLine ? (
             <LineDrawerBody
               line={drawerLine}
@@ -287,7 +287,7 @@ export function LineDrawerBody({
         <DrawerDescription>{readOnly ? "This quote is locked, so its lines can't change." : "Changes save automatically."}</DrawerDescription>
       </DrawerHeader>
       {/* A fieldset doesn't scroll itself, so this does. The actions scroll along, which leaves the fields more room above the keyboard. */}
-      <div className="min-h-0 overflow-y-auto overscroll-contain">
+      <div className="min-h-0 overflow-y-auto overscroll-contain short:shrink-0 short:overflow-visible">
         <fieldset disabled={readOnly} className={cn(READ_ONLY, "flex flex-col gap-3 px-4 pb-3")}>
           <LineFields layout="stack" line={line} label={label} rules={rules} lowMarginPercent={lowMarginPercent} readOnly={readOnly} update={update} />
         </fieldset>

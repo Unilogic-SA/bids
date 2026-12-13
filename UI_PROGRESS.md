@@ -314,3 +314,23 @@ keyboard leaves, so its search box slid off the top. It now fits that space.
 
 Not tested: the to-do due date and other date boxes open the phone's own picker, which
 Chrome on a laptop cannot show.
+
+The new password form (as a temporary local page) and the search on the "page not
+found" screen were added later and pass too.
+
+## Typing on a tablet or a phone held sideways (13 December 2026)
+
+The checks above only used an upright phone. At tablet size (768 x 1024) and sideways
+(812 x 375 and 667 x 375) the centred pop-ups were wrong:
+
+- iPhone and iPad: they stayed where they were, partly behind the keyboard.
+- Android: they took 0.1 s to shrink, so the box ended up behind a button bar.
+- Sideways: pinned titles and button bars used up the space above the keyboard.
+
+Pop-ups are now centred in the space the keyboard leaves and shrink at once
+(`dialog.tsx`). On a screen at least 640px wide and at most 480px high, the `short:`
+variant (`globals.css`) lets titles and button bars scroll with the content in settings,
+bids and quote lines, and unpins the quote page's bottom bar.
+
+Pop-up sizes and positions at 1440 x 900, 1280 x 640, 768 x 1024 and 375 x 812 without a
+keyboard match the version before. Keyboards were simulated in Chrome.
