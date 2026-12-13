@@ -23,7 +23,8 @@ export function LogFilter({ action, actions, target }: { action: string | null; 
         startTransition(() => router.push(`/admin/log${params.size ? `?${params}` : ""}`))
       }}
     >
-      <NativeSelectOption value="">Everything</NativeSelectOption>
+      <NativeSelectOption value="">{target ? "Everything" : "Changes"}</NativeSelectOption>
+      {target ? null : <NativeSelectOption value="all">Changes and pages opened</NativeSelectOption>}
       {actions.map((value) => (
         <NativeSelectOption key={value} value={value}>
           {adminActionLabel(value)}

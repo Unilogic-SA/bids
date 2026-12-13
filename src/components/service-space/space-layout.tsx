@@ -46,7 +46,7 @@ export function SpaceLayout({
 }) {
   return (
     <Tabs value={tab} onValueChange={(value) => onTabChange(value as SpaceTab)} data-chat-space data-bottom-bar className="min-h-0 w-full min-w-0 gap-0 bg-background">
-      <header className={cn(PAGE_CONTAINER, "flex shrink-0 flex-col gap-2 pt-3 pb-3 md:pt-4 short:flex-row short:items-center short:gap-4 short:py-1.5 keyboard:pt-2 keyboard:pb-2")}>
+      <header className={cn(PAGE_CONTAINER, "flex shrink-0 flex-col gap-2 pt-3 pb-3 md:pt-4 short:flex-row short:items-center short:gap-4 short:py-1.5 keyboard:pt-2 keyboard:pb-2 short:keyboard:hidden")}>
         <div className="min-w-0 short:flex-1 keyboard:hidden">{trail}</div>
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2.5 short:flex-nowrap">
           <h1 className="min-w-0 truncate text-lg font-semibold tracking-tight md:text-xl short:sr-only keyboard:text-base">{title}</h1>

@@ -19,9 +19,10 @@ export const metadata: Metadata = { title: "Log", robots: NOINDEX }
 export default async function AdminLogPage({ searchParams }: { searchParams: Promise<{ action?: string | string[]; target?: string | string[] }> }) {
   await requireAdminSession("/admin/log")
   const params = await searchParams
-  const action = parseActionFilter(params.action)
+  const views = params.action === "all"
+  const action = views ? null : parseActionFilter(params.action)
   const target = parseTargetFilter(params.target)
-  const { events, actions, failed } = await listAdminEvents({ action, targetType: target?.targetType, targetId: target?.targetId })
+  const { events, actions, failed } = await listAdminEvents({ action, views: views || Boolean(target), targetType: target?.targetType, targetId: target?.targetId })
 
   const days: { day: string; events: AdminLogEvent[] }[] = []
   for (const event of events) {
@@ -31,12 +32,12 @@ export default async function AdminLogPage({ searchParams }: { searchParams: Pro
   }
 
   return (
-    <AdminPage title="Log" description={`${target ? `What happened to ${adminTargetLabel(target.targetType, target.targetId)}` : "Everything done in admin"}, newest first. Shows the last 200.`}>
+    <AdminPage title="Log" description={`${target ? `What happened to ${adminTargetLabel(target.targetType, target.targetId)}` : "What was changed in admin"}, newest first. Shows the last 200.`}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <LogFilter action={action} actions={action && !actions.includes(action) ? [action, ...actions] : actions} target={target ? `${target.targetType}:${target.targetId}` : null} />
+        <LogFilter action={views ? "all" : action} actions={action && !actions.includes(action) ? [action, ...actions] : actions} target={target ? `${target.targetType}:${target.targetId}` : null} />
         {action || target ? (
           <Button asChild variant="ghost" className="max-sm:self-start">
-            <Link href="/admin/log">Show everything</Link>
+            <Link href="/admin/log">Clear</Link>
           </Button>
         ) : null}
       </div>
@@ -44,7 +45,7 @@ export default async function AdminLogPage({ searchParams }: { searchParams: Pro
         <AdminProblem>The log couldn&apos;t be loaded. Refresh the page.</AdminProblem>
       ) : events.length === 0 ? (
         <AdminEmpty icon={IconHistory} title={action || target ? "Nothing matches" : "Nothing yet"}>
-          {action || target ? "Choose something else, or show everything." : "Changes you make in admin are listed here."}
+          {action || target ? "Choose something else above." : "Changes you make in admin are listed here."}
         </AdminEmpty>
       ) : (
         <div className="flex flex-col gap-6">

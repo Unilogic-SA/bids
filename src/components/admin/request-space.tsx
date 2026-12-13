@@ -13,7 +13,7 @@ import type { ComposerHandle } from "@/components/service-space/composer"
 import { FileCard } from "@/components/service-space/files"
 import { dateOf, whenOf } from "@/components/service-space/format"
 import { Panel } from "@/components/service-space/panel"
-import { QuoteCard } from "@/components/service-space/quote-card"
+import { QuoteInDetails } from "@/components/service-space/quote-card"
 import { SpaceLayout, useSpaceTab, useWide } from "@/components/service-space/space-layout"
 import { ServiceStages } from "@/components/service-space/stages"
 import { ServiceStatusBadge } from "@/components/service-space/status-badge"
@@ -93,7 +93,7 @@ export function RequestSpace({ requestId, initial, context }: { requestId: strin
     >
       <Button type="button" variant="outline" size="sm">
         <IconReceipt data-icon="inline-start" />
-        {quotes.length ? "New quote" : "Send a quote"}
+        {quotes.length ? "New quote" : "Send quote"}
       </Button>
     </SendQuote>
   )
@@ -102,7 +102,7 @@ export function RequestSpace({ requestId, initial, context }: { requestId: strin
     <SpaceLayout
       tab={tab}
       onTabChange={setTab}
-      trail={<PageTrail items={[{ name: "Requests", path: "/admin/requests" }, { name, path: `/admin/requests/${requestId}` }]} />}
+      trail={<PageTrail items={[{ name: "Requests", path: "/admin/requests" }, { name: person.name, path: `/admin/requests/${requestId}` }]} />}
       title={person.name}
       badge={
         <>
@@ -158,7 +158,7 @@ export function RequestSpace({ requestId, initial, context }: { requestId: strin
           </Panel>
           {shownQuote ? (
             <div className="flex flex-col gap-2">
-              <QuoteCard quote={shownQuote} side="team" className="max-w-none" />
+              <QuoteInDetails quote={shownQuote} side="team" inChat={messages.some((message) => message.quoteId === shownQuote.id)} />
               {quotes.length > 1 ? <p className="px-1 text-xs text-muted-foreground">{quotes.length} quotes sent. Earlier ones are in the messages.</p> : null}
             </div>
           ) : null}
@@ -217,7 +217,7 @@ function NoReplyNeeded({ requestId, onDone }: { requestId: string; onDone: () =>
     else toast.error(result.message)
   }
   return (
-    <Button type="button" variant="ghost" size="sm" disabled={saving} onClick={() => void save()} className="text-muted-foreground">
+    <Button type="button" variant="ghost" size="sm" disabled={saving} onClick={() => void save()} className="px-1.5 text-muted-foreground">
       {saving ? <Spinner data-icon="inline-start" /> : <IconCheck data-icon="inline-start" />}
       No reply needed
     </Button>

@@ -33,6 +33,16 @@ export type SpaceTransport = {
 const NUDGE_AFTER_MS = 150_000
 const NO_ANSWER = "Your message could not be sent. Check your connection and try again."
 
+/** A connection that went quiet counts as failed, so it can't hold up what comes after it. */
+const GIVE_UP_AFTER_MS = 30_000
+function inTime<T>(work: Promise<T>): Promise<T> {
+  let timer: number | undefined
+  const late = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => reject(new Error("timeout")), GIVE_UP_AFTER_MS)
+  })
+  return Promise.race([work, late]).finally(() => window.clearTimeout(timer))
+}
+
 type LoadError = { message: string; signedOut: boolean; missing: boolean }
 
 /**
@@ -53,6 +63,7 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
   const activity = useRef(0)
   const nudge = useRef<number | undefined>(undefined)
   const alive = useRef(true)
+  const queue = useRef<Promise<void>>(Promise.resolve())
 
   useEffect(() => {
     transportRef.current = transport
@@ -78,7 +89,7 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
 
   const read = useCallback(
     async (query: string, signal?: AbortSignal) => {
-      const response = await fetchAgain(`${threadUrl}${query}`, { cache: "no-store", credentials: "same-origin", signal })
+      const response = await inTime(fetchAgain(`${threadUrl}${query}`, { cache: "no-store", credentials: "same-origin", signal }))
       if (response.ok) return (await response.json()) as ServiceThread
       const body = (await response.json().catch(() => null)) as { message?: string } | null
       throw Object.assign(new Error(body?.message || "This conversation could not be loaded. Please retry."), { status: response.status })
@@ -167,9 +178,9 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
   const deliver = useCallback(
     async (item: Outgoing) => {
       activity.current = Date.now()
-      const result = await transportRef.current
-        .send({ clientId: item.clientId, body: item.body, files: item.files.map(({ path, name }) => ({ path, name })) })
-        .catch((): SendResult => ({ ok: false, message: NO_ANSWER }))
+      const result = await inTime(
+        transportRef.current.send({ clientId: item.clientId, body: item.body, files: item.files.map(({ path, name }) => ({ path, name })) })
+      ).catch((): SendResult => ({ ok: false, message: NO_ANSWER }))
       if (!alive.current) return
       if (!result.ok) {
         setOutbox((items) => items.map((entry) => (entry.clientId === item.clientId ? { ...entry, failed: result.message } : entry)))
@@ -185,31 +196,42 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
     [accept, refresh]
   )
 
+  // One at a time, so messages arrive in the order they were written.
+  const enqueue = useCallback(
+    (item: Outgoing) => {
+      queue.current = queue.current.then(() => deliver(item)).catch(() => undefined)
+    },
+    [deliver]
+  )
+
   const send = useCallback(
     (body: string, files: OutgoingFile[]) => {
       const item: Outgoing = { clientId: crypto.randomUUID(), body: body.trim(), files, at: new Date().toISOString(), failed: null }
       setOutbox((items) => [...items, item])
-      void deliver(item)
+      enqueue(item)
     },
-    [deliver]
+    [enqueue]
   )
   const retry = useCallback(
     (item: Outgoing) => {
       setOutbox((items) => items.map((entry) => (entry.clientId === item.clientId ? { ...entry, failed: null } : entry)))
-      void deliver(item)
+      enqueue(item)
     },
-    [deliver]
+    [enqueue]
   )
   const discard = useCallback((item: Outgoing) => setOutbox((items) => items.filter((entry) => entry.clientId !== item.clientId)), [])
 
-  const loadEarlier = useCallback(async () => {
+  /** `beforeShown` runs just before the older messages go in above the ones on screen. */
+  const loadEarlier = useCallback(async (beforeShown?: () => void) => {
     const first = current.current?.messages[0]
     if (!first) return
     setLoadingEarlier(true)
     setEarlierFailed(false)
     try {
       const next = await read(`?before=${encodeURIComponent(first.at)}`)
-      if (alive.current) accept(next, "older")
+      if (!alive.current) return
+      beforeShown?.()
+      accept(next, "older")
     } catch {
       if (alive.current) setEarlierFailed(true)
     } finally {

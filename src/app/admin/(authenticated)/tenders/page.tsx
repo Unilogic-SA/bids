@@ -44,8 +44,8 @@ export default async function AdminTendersPage({ searchParams }: { searchParams:
   if (query) {
     const lookup = await lookupTenders(service, query)
     return (
-      <AdminPage title="Tenders" description="Find a tender by its number, OCID or words from the title.">
-        <AdminSearch action="/admin/tenders" query={query} label="Number, OCID or title" />
+      <AdminPage title="Tenders" description="Find a tender by its number, OCID or words from its title or description.">
+        <AdminSearch action="/admin/tenders" query={query} label="Number, OCID or words" />
         {lookup.failed ? (
           <AdminProblem>The search didn&apos;t work. Try again.</AdminProblem>
         ) : lookup.hits.length === 0 ? (
@@ -67,8 +67,8 @@ export default async function AdminTendersPage({ searchParams }: { searchParams:
   const healthy = health.tone === "operational" || health.tone === "syncing"
 
   return (
-    <AdminPage title="Tenders" description="Find a tender by its number, OCID or words from the title." actions={<RefreshTenders />}>
-      <AdminSearch action="/admin/tenders" query={query} label="Number, OCID or title" />
+    <AdminPage title="Tenders" description="Find a tender by its number, OCID or words from its title or description." actions={<RefreshTenders />}>
+      <AdminSearch action="/admin/tenders" query={query} label="Number, OCID or words" />
       <div className="grid items-start gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="order-2 flex min-w-0 flex-col gap-8 lg:order-1">
           <AdminSection

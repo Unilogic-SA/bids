@@ -55,7 +55,7 @@ export default async function Page({ params }: Props) {
         description={service.description}
       >
         {/* Jumps to the form below, whose submit is the page's one primary action. */}
-        <Button asChild variant="outline" className="mt-2 w-full sm:w-auto sm:self-start lg:hidden">
+        <Button asChild className="mt-2 w-full sm:w-auto sm:self-start lg:hidden">
           <a href="#request">{service.action}</a>
         </Button>
       </PageHeader>

@@ -26,6 +26,17 @@ import { SaveBar, useWarnUnsaved } from "./save-bar"
 
 type Option = { slug: string; title: string }
 
+/** A new guide's address follows its title until someone types their own. */
+const addressOf = (title: string) =>
+  title
+    .normalize("NFD")
+    .toLowerCase()
+    .replace(/[\u0300-\u036f'’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/, "")
+
 export type GuideEditorProps = {
   originalSlug: string | null
   initial: GuideForm
@@ -114,7 +125,7 @@ export function GuideEditor(props: GuideEditorProps) {
     >
       <div className="flex w-full max-w-3xl flex-col gap-8">
       <fieldset disabled={locked} className={cn(BLOCK, "flex min-w-0 flex-col gap-5")}>
-        <TextField id="guide-title" label="Title" value={form.title} max={GUIDE_LIMITS.title} onChange={(title) => update({ title })} help={help("title")} />
+        <TextField id="guide-title" label="Title" value={form.title} max={GUIDE_LIMITS.title} onChange={(title) => update(!props.originalSlug && form.slug === addressOf(form.title) ? { title, slug: addressOf(title) } : { title })} help={help("title")} />
         <div className="flex flex-col gap-2">
           <Label htmlFor="guide-slug">Address</Label>
           <div className="flex items-center gap-1 text-sm text-muted-foreground">

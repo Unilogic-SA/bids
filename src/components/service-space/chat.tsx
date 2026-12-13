@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useMemo, useRef, useState, type ReactNode, type RefObject } from "react"
+import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react"
 import { IconAlertCircle, IconArrowDown, IconCircleCheck, IconRefresh, IconX } from "@tabler/icons-react"
 
 import { UserAvatar } from "@/components/account/user-avatar"
@@ -20,6 +20,7 @@ import {
   useMessageScroller,
 } from "@/components/ui/message-scroller"
 import { Spinner } from "@/components/ui/spinner"
+import { serviceName } from "@/lib/services/catalogue"
 import { statusEvent, type ServiceSide } from "@/lib/services/status"
 import { otherSide, threadRows, type ServiceMessage, type ServiceQuote, type ServiceThread } from "@/lib/services/thread"
 import { cn } from "@/lib/utils"
@@ -28,7 +29,7 @@ import { Composer, type ComposerHandle } from "./composer"
 import { FileCard, type FileHref } from "./files"
 import { dayOf, timeOf } from "./format"
 import { MessageText } from "./message-text"
-import { QuoteCard, type AnswerQuote } from "./quote-card"
+import { QuoteCard, quoteElementId, type AnswerQuote } from "./quote-card"
 import type { Outgoing, ServiceThreadState, SpaceTransport } from "./use-service-thread"
 
 export type ChatPerson = { name: string; avatarUrl: string | null }
@@ -77,6 +78,8 @@ function Conversation({ state, thread, transport, other, onAnswerQuote, tenderHr
   const ownComposer = useRef<ComposerHandle>(null)
   const composer = composerRef ?? ownComposer
   const [dropping, setDropping] = useState(false)
+  const viewport = useRef<HTMLDivElement>(null)
+  const fromEnd = useRef<number | null>(null)
   const { request, messages, quotes } = thread
 
   const rows = useMemo(() => {
@@ -95,6 +98,29 @@ function Conversation({ state, thread, transport, other, onAnswerQuote, tenderHr
     return newest && Date.parse(newest.at) <= read ? newest.id : null
   }, [messages, request.customerReadAt, side])
 
+  // Older messages go in above: stay on the ones being read, however far that is from the end.
+  function showEarlier() {
+    void state.loadEarlier(() => {
+      const view = viewport.current
+      fromEnd.current = view ? view.scrollHeight - view.scrollTop : null
+    })
+  }
+  useLayoutEffect(() => {
+    const view = viewport.current
+    const keep = fromEnd.current
+    fromEnd.current = null
+    if (keep === null || !view) return
+    // Rows settle to their real height over the next few frames.
+    let frames = 6
+    let frame = 0
+    const stay = () => {
+      view.scrollTop = view.scrollHeight - keep
+      if (frames-- > 0) frame = requestAnimationFrame(stay)
+    }
+    stay()
+    return () => cancelAnimationFrame(frame)
+  }, [messages])
+
   return (
     <section
       aria-label="Messages"
@@ -110,11 +136,11 @@ function Conversation({ state, thread, transport, other, onAnswerQuote, tenderHr
       }}
     >
       <MessageScroller className="h-auto flex-1">
-        <MessageScrollerViewport aria-label="Conversation" className="[scrollbar-gutter:auto]">
+        <MessageScrollerViewport ref={viewport} aria-label="Conversation" className="[scrollbar-gutter:auto]">
           <MessageScrollerContent className="mx-auto w-full max-w-3xl gap-4 px-4 py-5 short:py-3">
             {thread.earlier ? (
               <MessageScrollerItem className="flex flex-col items-center gap-1">
-                <Button type="button" variant="outline" size="sm" disabled={state.loadingEarlier} onClick={() => void state.loadEarlier()}>
+                <Button type="button" variant="outline" size="sm" disabled={state.loadingEarlier} onClick={showEarlier}>
                   {state.loadingEarlier ? <Spinner data-icon="inline-start" /> : null}
                   Show earlier messages
                 </Button>
@@ -228,22 +254,53 @@ function Face({ side, person }: { side: ServiceSide; person: ChatPerson }) {
   )
 }
 
-/** What was asked for opens the conversation, as the customer's first message. */
+/**
+ * What was asked for opens the conversation, as the customer's first message.
+ * Where the details sit beside it, they hold the answers and only the note is said here.
+ */
 const RequestMessage = memo(function RequestMessage({ thread, side, other, tenderHref }: { thread: ServiceThread; side: ServiceSide; other: ChatPerson; tenderHref?: (ocid: string) => string }) {
   const mine = side === "customer"
-  return (
-    <Message align={mine ? "end" : "start"}>
+  const { request, messages } = thread
+  const says = (className: string, children: ReactNode) => (
+    <Message align={mine ? "end" : "start"} className={className}>
       {mine ? null : <Face side={otherSide(side)} person={other} />}
       <MessageContent className="gap-1.5">
         {mine ? null : <MessageHeader>{other.name}</MessageHeader>}
-        <Bubble variant={mine ? "tinted" : "muted"} align={mine ? "end" : "start"} className="max-w-[90%] sm:max-w-[80%]">
-          <BubbleContent className="px-4 py-3">
-            <RequestAnswers request={thread.request} tenderHref={tenderHref} />
-          </BubbleContent>
-        </Bubble>
-        <MessageFooter className="font-normal">{timeOf(thread.request.createdAt)}</MessageFooter>
+        {children}
+        <MessageFooter className="font-normal">{timeOf(request.createdAt)}</MessageFooter>
       </MessageContent>
     </Message>
+  )
+  return (
+    <>
+      <Marker className="hidden justify-center text-xs lg:flex">
+        <MarkerContent className="text-center">
+          {mine ? "You sent this request" : `${other.name} asked for ${serviceName(request.slug)}`} · {timeOf(request.createdAt)}
+        </MarkerContent>
+      </Marker>
+      {request.note
+        ? says(
+            "max-lg:hidden",
+            <Bubble variant={mine ? "default" : "muted"} align={mine ? "end" : "start"} className="max-w-[80%]">
+              <BubbleContent>
+                <MessageText text={request.note} />
+              </BubbleContent>
+            </Bubble>
+          )
+        : null}
+      {says(
+        "lg:hidden",
+        <Bubble variant={mine ? "tinted" : "muted"} align={mine ? "end" : "start"} className="max-w-[90%] sm:max-w-[80%]">
+          <BubbleContent className="px-4 py-3">
+            {mine ? null : <p className="mb-3 font-medium">{serviceName(request.slug)}</p>}
+            <RequestAnswers request={request} tenderHref={tenderHref} />
+          </BubbleContent>
+        </Bubble>
+      )}
+      {mine && messages.length === 0 && request.chatOpen ? (
+        <p className="mx-auto max-w-sm text-center text-sm leading-6 text-balance text-muted-foreground">We&apos;ll reply here within one working day. Add anything that could help in the meantime, such as documents.</p>
+      ) : null}
+    </>
   )
 })
 
@@ -284,7 +341,12 @@ const MessageRun = memo(function MessageRun({
         {mine ? null : <MessageHeader>{other.name}</MessageHeader>}
         {messages.map((message) => {
           const quote = message.kind === "quote" ? quotes.find((item) => item.id === message.quoteId) : undefined
-          if (quote) return <QuoteCard key={message.id} quote={quote} side={side} onAnswer={onAnswerQuote} />
+          if (quote)
+            return (
+              <div key={message.id} id={quoteElementId(quote.id)} className="w-full p-px">
+                <QuoteCard quote={quote} side={side} onAnswer={onAnswerQuote} />
+              </div>
+            )
           return (
             <div key={message.clientId ?? message.id} data-slot="bubble-group" className={cn("flex w-full min-w-0 flex-col gap-1.5", mine ? "items-end" : "items-start")}>
               {message.body ? (

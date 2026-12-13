@@ -51,10 +51,12 @@ export function RequestStatus({ requestId, status, customer, onChanged }: { requ
           >
             {SERVICE_STATUSES.map((value) => (
               <DropdownMenuRadioItem key={value} value={value} className="min-h-8 pointer-coarse:min-h-11">
-                {statusLabel(value, "team")}
-                {statusLabel(value, "team") !== statusLabel(value, "customer") ? (
-                  <span className="text-xs text-muted-foreground">They see &ldquo;{statusLabel(value, "customer")}&rdquo;</span>
-                ) : null}
+                <span className="flex flex-col">
+                  {statusLabel(value, "team")}
+                  {statusLabel(value, "team") !== statusLabel(value, "customer") ? (
+                    <span className="text-xs text-muted-foreground">They see &ldquo;{statusLabel(value, "customer")}&rdquo;</span>
+                  ) : null}
+                </span>
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>

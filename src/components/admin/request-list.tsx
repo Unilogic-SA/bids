@@ -19,22 +19,22 @@ export function RequestList({ items, now }: { items: InboxItem[]; now: number })
         const name = item.contactName || item.email || "Customer"
         return (
           <li key={item.id}>
-            <Link href={`/admin/requests/${item.id}`} className={cn(ADMIN_ROW, "flex gap-3 px-4 py-3.5 md:items-center md:gap-4")}>
+            <Link href={`/admin/requests/${item.id}`} className={cn(ADMIN_ROW, "flex gap-3 px-4 py-3.5 lg:items-center lg:gap-4")}>
               <UserAvatar name={name} src={item.avatarUrl} className="size-9" fallbackClassName="text-xs" />
-              <span className="grid min-w-0 flex-1 gap-0.5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_8.5rem_7rem] md:items-center md:gap-4">
-                <span className="flex min-w-0 items-baseline justify-between gap-2 md:grid md:justify-normal md:gap-0">
+              <span className="grid min-w-0 flex-1 gap-0.5 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_8.5rem_7rem] lg:items-center lg:gap-4">
+                <span className="flex min-w-0 items-baseline justify-between gap-2 lg:grid lg:justify-normal lg:gap-0">
                   <span className="truncate text-sm font-semibold">{name}</span>
-                  <span className="hidden truncate text-xs text-muted-foreground md:block">{item.companyName || item.email}</span>
-                  <Waiting className="md:hidden" late={late} text={item.needsReply ? (wait === "just now" ? "Just now" : `Waiting ${wait}`) : whenOf(item.activeAt, now)} strong={item.needsReply} />
+                  <span className="hidden truncate text-xs text-muted-foreground lg:block">{item.companyName || item.email}</span>
+                  <Waiting className="lg:hidden" late={late} text={item.needsReply ? (wait === "just now" ? "Just now" : `Waiting ${wait}`) : whenOf(item.activeAt, now)} strong={item.needsReply} />
                 </span>
                 <span className="grid min-w-0">
                   <span className="truncate text-sm">{item.service}</span>
                   <span className={cn("truncate text-xs", item.unread ? "font-semibold text-foreground" : "text-muted-foreground")}>{item.last ? lastLine(item.last, item.status, "team") : "New request"}</span>
                 </span>
-                <span className="mt-1.5 flex md:mt-0">
+                <span className="mt-1.5 flex lg:mt-0">
                   <ServiceStatusBadge status={item.status} side="team" />
                 </span>
-                <Waiting className="hidden text-right md:block" late={late} text={item.needsReply ? (wait === "just now" ? "Just now" : `Waiting ${wait}`) : whenOf(item.activeAt, now)} strong={item.needsReply} />
+                <Waiting className="hidden text-right lg:block" late={late} text={item.needsReply ? (wait === "just now" ? "Just now" : `Waiting ${wait}`) : whenOf(item.activeAt, now)} strong={item.needsReply} />
               </span>
             </Link>
           </li>

@@ -25,6 +25,11 @@ export function parseOcid(value: string) {
   return /^[A-Za-z0-9_.:-]{1,250}$/.test(decoded) ? decoded : null
 }
 
+/** What the notice is about, as the site shows it. Its own title is often only the number. */
+export function tenderName(tender: { tender_no?: unknown; title?: unknown; title_snippet?: unknown; bid_description?: unknown }) {
+  return [tender.bid_description, tender.title_snippet, tender.title, tender.tender_no].map((value) => (typeof value === "string" ? value.trim() : "")).find(Boolean) || "Tender"
+}
+
 export type RefreshOutcome = { started: true } | { started: false; reason: string; retry_after?: string }
 
 /** What admin sees after pressing Refresh now. */

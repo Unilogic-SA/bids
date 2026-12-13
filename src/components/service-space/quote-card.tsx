@@ -30,6 +30,33 @@ const ANSWERS: Record<ServiceQuote["status"], { customer: string; team: string; 
 }
 const TONE_TEXT: Record<StatusTone, string> = { warning: "text-warning", success: "text-success", info: "text-info", muted: "text-muted-foreground" }
 
+/** Where a quote sits in the conversation. */
+export const quoteElementId = (id: string) => `quote-${id}`
+
+/**
+ * The quote that counts, for the details. While it waits for an answer and the
+ * conversation beside it shows it in full, a line that leads there is enough.
+ */
+export function QuoteInDetails({ quote, side, onAnswer, inChat }: { quote: ServiceQuote; side: ServiceSide; onAnswer?: AnswerQuote; inChat: boolean }) {
+  const short = inChat && quote.status === "sent"
+  return (
+    <>
+      <QuoteCard quote={quote} side={side} onAnswer={onAnswer} className={cn("max-w-none", short && "lg:hidden")} />
+      {short ? (
+        <div className="hidden items-center justify-between gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10 lg:flex">
+          <div className="min-w-0">
+            <p className="font-semibold tabular-nums">{formatRands(quote.amountCents)}</p>
+            <p className={cn("text-xs font-medium", TONE_TEXT[ANSWERS.sent.tone])}>{ANSWERS.sent[side]}</p>
+          </div>
+          <Button type="button" variant="outline" size="sm" onClick={() => document.getElementById(quoteElementId(quote.id))?.scrollIntoView({ block: "center", behavior: "smooth" })}>
+            See quote
+          </Button>
+        </div>
+      ) : null}
+    </>
+  )
+}
+
 export function QuoteCard({
   quote,
   side,
@@ -68,7 +95,7 @@ export function QuoteCard({
     <Card size="sm" className={cn("w-full max-w-sm text-left", quote.status === "replaced" && "opacity-60", className)}>
       <CardHeader>
         <CardDescription>Quote · {dateOf(quote.at)}</CardDescription>
-        <CardTitle className="text-xl font-semibold tracking-tight tabular-nums">{formatRands(quote.amountCents)}</CardTitle>
+        <CardTitle className="text-xl! font-semibold tracking-tight tabular-nums">{formatRands(quote.amountCents)}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         <p className="text-sm leading-relaxed wrap-break-word whitespace-pre-wrap">{quote.summary}</p>

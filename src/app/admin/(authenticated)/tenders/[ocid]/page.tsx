@@ -8,9 +8,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/components/ui/button"
 import { requireAdminSession } from "@/lib/admin/auth"
 import { loadTender } from "@/lib/admin/tenders"
-import { parseOcid } from "@/lib/admin/tenders-rules"
+import { parseOcid, tenderName } from "@/lib/admin/tenders-rules"
 import { createServiceRoleClient } from "@/lib/supabase/server"
-import { buildTenderPath } from "@/lib/tenders/format"
+import { buildTenderPath, statusLabel } from "@/lib/tenders/format"
 import { cn } from "@/lib/utils"
 
 import { NOINDEX } from "../../content/guides/shared"
@@ -58,7 +58,7 @@ export default async function AdminTenderPage({ params }: { params: Promise<{ oc
 
   return (
     <AdminPage
-      title={tender.title || tender.tender_no}
+      title={<span className="line-clamp-4">{tenderName(tender)}</span>}
       trail={trail(tender.tender_no || "Tender")}
       actions={
         <Button asChild variant="outline">
@@ -78,7 +78,7 @@ export default async function AdminTenderPage({ params }: { params: Promise<{ oc
                   { label: "Number", value: text(tender.tender_no) },
                   { label: "Buyer", value: text(tender.buyer_name) },
                   { label: "Province", value: text(tender.province) },
-                  { label: "Status", value: text(tender.derived_status).replaceAll("_", " ") },
+                  { label: "Status", value: typeof tender.derived_status === "string" ? statusLabel(tender.derived_status) : "Not given" },
                   { label: "Closes", value: formatTime(tender.closing_at) },
                   { label: "Added", value: formatTime(tender.created_at) },
                 ]}

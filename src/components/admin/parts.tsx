@@ -42,7 +42,7 @@ export function AdminSection({ title, action, children, className }: { title: st
   const id = `section-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
   return (
     <section aria-labelledby={id} className={cn("flex min-w-0 flex-col gap-3", className)}>
-      <div className="flex min-h-6 flex-wrap items-center justify-between gap-2">
+      <div className="flex min-h-7 flex-wrap items-center justify-between gap-2">
         <h2 id={id} className="text-sm font-semibold">
           {title}
         </h2>

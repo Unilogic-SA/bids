@@ -20,7 +20,7 @@ import { ServiceChat } from "./chat"
 import { FileCard } from "./files"
 import { dateOf } from "./format"
 import { Panel } from "./panel"
-import { QuoteCard, type AnswerQuote } from "./quote-card"
+import { QuoteInDetails, type AnswerQuote } from "./quote-card"
 import { SpaceLayout, SpaceSkeleton, useSpaceTab, useWide } from "./space-layout"
 import { ServiceStages } from "./stages"
 import { ServiceStatusBadge } from "./status-badge"
@@ -112,7 +112,7 @@ function Space({ requestId, userId }: { requestId: string; userId: string | null
             <ServiceStages status={request.status} quoteAccepted={quotes.some((item) => item.status === "accepted")} className="-mx-1" />
             <p className="text-sm leading-6 text-muted-foreground">{statusNext(request.status)}</p>
           </Panel>
-          {quote ? <QuoteCard quote={quote} side="customer" onAnswer={answerQuote} className="max-w-none" /> : null}
+          {quote ? <QuoteInDetails quote={quote} side="customer" onAnswer={answerQuote} inChat={messages.some((message) => message.quoteId === quote.id)} /> : null}
           <Panel title="Your request">
             <RequestAnswers request={request} />
             <p className="text-xs text-muted-foreground">Sent {dateOf(request.createdAt)}</p>

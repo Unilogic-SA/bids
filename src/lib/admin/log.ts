@@ -12,9 +12,11 @@ export type AdminLogEvent = {
 }
 
 const LIMIT = 200
+/** Recorded when a customer's content is opened. Nothing changed. */
+const VIEW_ACTIONS = ["content.view", "service_request.file_open"]
 
-/** The newest admin events. Call only behind requireAdminSession. */
-export async function listAdminEvents(filter: { action?: string | null; targetType?: string; targetId?: string } = {}): Promise<{ events: AdminLogEvent[]; actions: string[]; failed: boolean }> {
+/** The newest admin events. Without an `action`, `views` adds the ones that only opened something. Call only behind requireAdminSession. */
+export async function listAdminEvents(filter: { action?: string | null; targetType?: string; targetId?: string; views?: boolean } = {}): Promise<{ events: AdminLogEvent[]; actions: string[]; failed: boolean }> {
   if (!hasSupabaseServiceRoleConfig()) return { events: [], actions: [], failed: true }
   const service = createServiceRoleClient()
   let query = service
@@ -23,6 +25,7 @@ export async function listAdminEvents(filter: { action?: string | null; targetTy
     .order("created_at", { ascending: false })
     .limit(LIMIT)
   if (filter.action) query = query.eq("action", filter.action)
+  else if (!filter.views) query = query.not("action", "in", `(${VIEW_ACTIONS.join(",")})`)
   if (filter.targetType) query = query.eq("target_type", filter.targetType)
   if (filter.targetId) query = query.eq("target_id", filter.targetId)
 

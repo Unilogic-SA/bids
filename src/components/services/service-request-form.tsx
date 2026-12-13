@@ -163,7 +163,8 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
       trackUmamiEvent("service_request_sent", { slug })
       if (afterSignIn) trackUmamiEvent("tender_signup_action_done", { surface: "service" })
       setSent(true)
-      if (response.id) router.push(serviceSpacePath(response.id))
+      // The sent form gives way to the request, so Back doesn't return to it.
+      if (response.id) router.replace(serviceSpacePath(response.id))
     })
   }
 
@@ -250,7 +251,7 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
         ) : (
           <>
             <FieldSet data-invalid={Boolean(errors.stage)} className="gap-2.5">
-              <FieldLegend variant="label" className="mb-0">
+              <FieldLegend variant="label" className="mb-2.5">
                 What describes your business?
               </FieldLegend>
               <RadioGroup name="stage" value={values.stage} disabled={pending} aria-invalid={Boolean(errors.stage)} onValueChange={(stage) => set({ stage })} className="gap-2">
@@ -353,7 +354,7 @@ function Choices({
 }) {
   return (
     <FieldSet data-invalid={Boolean(error)} className="gap-2.5">
-      <FieldLegend variant="label" className="mb-0">
+      <FieldLegend variant="label" className="mb-2.5">
         {legend}
       </FieldLegend>
       <div data-slot="checkbox-group" className="grid gap-2">
