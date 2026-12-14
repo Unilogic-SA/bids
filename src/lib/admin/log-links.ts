@@ -33,6 +33,7 @@ const ACTION_LABELS: Record<string, string> = {
   "workspace.member_remove": "Member removed",
   "tenders.refresh": "Tender refresh requested",
   "feedback.done": "Feedback marked done or new",
+  "notice.save": "Notice saved",
 }
 
 export function adminActionLabel(action: string) {
@@ -43,6 +44,7 @@ const TARGET_LABELS: Record<string, string> = {
   service_request: "Request",
   service_request_list: "Requests",
   feedback: "Feedback",
+  site_notice: "Notice",
   person: "Person",
   workspace: "Workspace",
   tender: "Tender",
@@ -59,7 +61,7 @@ const TARGET_LABELS: Record<string, string> = {
 /** What an entry is about, with the start of its id when there are many of them. */
 export function adminTargetLabel(targetType: string, targetId: string | null) {
   const name = TARGET_LABELS[targetType] ?? targetType.replaceAll("_", " ")
-  if (!targetId || ["service_request_list", "tenders", "content", "content_copy"].includes(targetType)) return name
+  if (!targetId || ["service_request_list", "tenders", "content", "content_copy", "site_notice"].includes(targetType)) return name
   return `${name} ${/^[0-9a-f-]{36}$/i.test(targetId) ? targetId.slice(0, 8) : targetId}`
 }
 
@@ -74,6 +76,8 @@ export function adminTargetHref(targetType: string, targetId: string | null): st
       return "/admin/requests"
     case "feedback":
       return "/admin/feedback"
+    case "site_notice":
+      return "/admin/notice"
     case "content_copy":
       return "/admin/content/copy"
     case "tenders":

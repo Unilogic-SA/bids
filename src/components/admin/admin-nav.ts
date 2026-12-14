@@ -10,6 +10,7 @@ import {
   IconMessages,
   IconPhoto,
   IconShieldLock,
+  IconSpeakerphone,
   IconTypography,
   IconUsers,
   type Icon,
@@ -27,6 +28,7 @@ const TENDERS: AdminNavItem = { href: "/admin/tenders", label: "Tenders", icon: 
 const WORKSPACES: AdminNavItem = { href: "/admin/workspaces", label: "Workspaces", icon: IconBuilding }
 
 const SITE: AdminNavItem[] = [
+  { href: "/admin/notice", label: "Notice", icon: IconSpeakerphone },
   { href: "/admin/content/copy", label: "Site copy", icon: IconTypography },
   { href: "/admin/content/guides", label: "Guides", icon: IconBook },
   { href: "/admin/content/images", label: "Images", icon: IconPhoto },
