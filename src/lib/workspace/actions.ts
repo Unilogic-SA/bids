@@ -76,6 +76,8 @@ export async function updateBid(
         bid: current as WorkspaceBid | undefined
       }
     }
+    if (error?.code === "22023" && patch.status)
+      return { ok: false, code: "invalid", message: "That status was removed. Choose another one." }
     if (error) return unavailable()
     return { ok: true, bid: data as WorkspaceBid }
   } catch {

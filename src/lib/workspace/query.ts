@@ -4,6 +4,7 @@ import {
 } from "@/lib/supabase/server"
 import { withWorkspaceTitles, type WorkspaceTitleSource } from "./titles"
 import { isVerifiedCustomer } from "@/lib/auth/workspace"
+import { readStatuses } from "./statuses"
 import type {
   WorkspaceEntry,
   WorkspaceFilters,
@@ -41,19 +42,22 @@ export async function readWorkspace(
       p_state: filters.state,
       p_stage: stage,
       p_week: filters.week,
-      p_page: page
+      p_page: page,
+      p_assignee: filters.assignee
     })
   // The function counts stages after its stage filter, so a selected stage
   // would zero the other chips. A second read with every stage, on a page past
   // the end, returns the counts for all chips without returning rows.
-  const [result, all] = await Promise.all([
+  const [result, all, statuses] = await Promise.all([
     list(filters.stage, filters.page),
-    filters.stage === "all" ? null : list("all", 2000)
+    filters.stage === "all" ? null : list("all", 2000),
+    client.supabase.from("workspace_statuses").select("kind,statuses,version").eq("company_id", client.companyId)
   ])
-  if (result.error || all?.error) throw new Error("Workspace could not be loaded")
+  if (result.error || all?.error || statuses.error) throw new Error("Workspace could not be loaded")
   const page = result.data as WorkspacePage
   return {
     ...page,
+    statuses: readStatuses(statuses.data ?? []),
     counts: all ? (all.data as WorkspacePage).counts : page.counts,
     items: await enrichWorkspaceTitles(client.supabase, page.items)
   }

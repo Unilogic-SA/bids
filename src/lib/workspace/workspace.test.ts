@@ -33,7 +33,7 @@ test("validation rejects forged fields, invalid OCIDs, duplicate imports and ove
     parseWorkspaceFilters(
       new URLSearchParams("view=board&stage=submitted&page=-1&offset_saved=31")
     ),
-    { q: "", state: "active", stage: "submitted", week: false, page: 1 }
+    { q: "", state: "active", stage: "submitted", week: false, assignee: null, page: 1 }
   )
   assert.equal(
     parseWorkspaceFilters(new URLSearchParams("state=completed")).state,

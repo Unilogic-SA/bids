@@ -48,15 +48,17 @@ import {
 import type {
   BidOutcome,
   BidPatch,
-  BidStage,
   MutationResult,
   WorkspaceEntry
 } from "@/lib/workspace/types"
 import { cn } from "@/lib/utils"
+import type { BidStatus } from "@/lib/workspace/statuses"
 import { BidStageMenu } from "./bid-stage-menu"
+import { BidAssignees } from "./people-picker"
+import { useBoard } from "./workspace-board"
 import { useWorkspace } from "./workspace-provider"
-import { TodoList, summarizeTodos, type TodoMember, type TodoSnapshot, type TodoSummary } from "@/lib/workspace/todos"
-import { addTodo, assignTodo, listTodos, removeTodo, renameTodo, setTodoDone, setTodoDue } from "@/lib/workspace/todo-actions"
+import { TodoList, summarizeTodos, type TodoSnapshot, type TodoSummary } from "@/lib/workspace/todos"
+import { addTodo, assignTodo, listTodos, removeTodo, renameTodo, setTodoDone, setTodoDue, setTodoStatus as saveTodoStatus } from "@/lib/workspace/todo-actions"
 import { readAgain } from "@/lib/read-again"
 import { BidTodos } from "./bid-todos"
 import { useAccount } from "@/components/account/account-provider"
@@ -73,17 +75,13 @@ type Props = {
     patch: BidPatch,
     version?: number
   ) => Promise<MutationResult>
-  onStage: (bid: WorkspaceEntry, stage: BidStage) => void
+  onStage: (bid: WorkspaceEntry, status: BidStatus) => void
   onOutcome: (bid: WorkspaceEntry, outcome: BidOutcome | null) => void
+  onRecordSubmission: (bid: WorkspaceEntry) => void
+  onAssign: (bids: WorkspaceEntry[], add: string[], remove: string[]) => void
   onDelete: (bid: WorkspaceEntry) => void
   /** Keeps the list row's to-do summary in step with the panel. */
   onTodoCounts?: (bid: WorkspaceEntry, counts: TodoSummary) => void
-  /** People in the workspace, or null while they load. */
-  members?: TodoMember[] | null
-  /** The roster couldn't be read. */
-  membersFailed?: boolean
-  /** Reads the roster again. */
-  onRetryMembers?: () => void
 }
 type TodoStatus = "loading" | "ready" | "error"
 export function BidPanel(props: Props) {
@@ -98,6 +96,7 @@ export function BidPanel(props: Props) {
     add: (id, label) => trackOperation(addTodo(scope.company, scope.bid, id, label)),
     rename: (id, label) => trackOperation(renameTodo(scope.company, id, label)),
     setDone: (id, done) => trackOperation(setTodoDone(scope.company, id, done)),
+    setStatus: (id, status) => trackOperation(saveTodoStatus(scope.company, id, status)),
     assign: (id, assigneeId) => trackOperation(assignTodo(scope.company, id, assigneeId)),
     setDue: (id, dueOn) => trackOperation(setTodoDue(scope.company, id, dueOn)),
     remove: (id) => trackOperation(removeTodo(scope.company, id))
@@ -117,13 +116,15 @@ export function BidPanel(props: Props) {
       setTodoStatus((current) => rows ? "ready" : current === "ready" ? "ready" : "error")
     })
   }, [scope, todos])
+  // Deleting a status moves its to-dos to another one, so they are read again.
+  const statusVersion = useBoard().statuses.todo.version
   useEffect(() => {
     void loadTodos()
     // Pick up other members' changes when the person comes back to the tab.
     const refresh = () => { if (document.visibilityState === "visible") void loadTodos() }
     document.addEventListener("visibilitychange", refresh)
     return () => document.removeEventListener("visibilitychange", refresh)
-  }, [loadTodos])
+  }, [loadTodos, statusVersion])
   const onTodoCounts = useRef(props.onTodoCounts)
   const latestBid = useRef(props.bid)
   useEffect(() => {
@@ -189,12 +190,20 @@ export function BidPanel(props: Props) {
     void leave(() => router.push(tenderHref(props.bid.tender)))
   }
   const stageMenu = (
-    <BidStageMenu
-      bid={props.bid}
-      disabled={props.pending}
-      onStage={props.onStage}
-      onOutcome={props.onOutcome}
-    />
+    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+      <BidStageMenu
+        bid={props.bid}
+        disabled={props.pending}
+        onStage={props.onStage}
+        onOutcome={props.onOutcome}
+      />
+      <BidAssignees
+        ids={props.bid.assignees ?? []}
+        title={title}
+        align="start"
+        onChange={(add, remove) => props.onAssign([props.bid], add, remove)}
+      />
+    </div>
   )
   const openTender = (variant: "ghost" | "outline", className?: string) => (
     <Button asChild size="sm" variant={variant} className={className}>
@@ -358,7 +367,7 @@ function Preparation({
   pending,
   now,
   onPatch,
-  onStage,
+  onRecordSubmission,
   onDelete,
   todos,
   todoState,
@@ -366,9 +375,6 @@ function Preparation({
   onRetryTodos,
   leaving,
   onOpen,
-  members,
-  membersFailed,
-  onRetryMembers,
   stageRow
 }: Props & {
   stageRow: ReactNode
@@ -404,7 +410,7 @@ function Preparation({
                   <div className="mt-2">
                     <DeadlinePassedActions
                       disabled={pending}
-                      onRecordSubmission={() => onStage(bid, "submitted")}
+                      onRecordSubmission={() => onRecordSubmission(bid)}
                     />
                   </div>
                 ) : null}
@@ -512,9 +518,6 @@ function Preparation({
         status={todoStatus}
         disabled={leaving}
         onRetry={onRetryTodos}
-        members={members ?? null}
-        membersFailed={membersFailed}
-        onRetryMembers={onRetryMembers}
         closingAt={bid.tender.closing_at}
         now={now}
       />

@@ -1,7 +1,6 @@
 import { differenceInSastCalendarDays } from "@/lib/sast-date"
 import {
   OUTCOME_LABELS,
-  STAGE_LABELS,
   type BidPatch,
   type WorkspaceEntry,
   type WorkspaceTender
@@ -180,10 +179,10 @@ export function closingUrgency(bid: WorkspaceEntry, now: number) {
  */
 export function workspaceUndoPatch(
   before: Pick<WorkspaceEntry, "stage" | "archived_at"> &
-    Partial<Pick<WorkspaceEntry, "briefing_attended_at">>,
+    Partial<Pick<WorkspaceEntry, "briefing_attended_at" | "status">>,
   changes: BidPatch
 ): BidPatch | null {
-  const keys = Object.keys(changes)
+  const keys = Object.keys(changes).filter((key) => key !== "status")
   if (keys.length !== 1) return null
   if (changes.briefing_attended_at !== undefined)
     return Boolean(before.briefing_attended_at) ===
@@ -194,16 +193,15 @@ export function workspaceUndoPatch(
     return Boolean(before.archived_at) === changes.archive
       ? null
       : { archive: !changes.archive }
-  if (
-    changes.stage &&
-    changes.stage !== "submitted" &&
-    before.stage !== "submitted" &&
-    before.stage !== changes.stage
-  )
-    return { stage: before.stage }
+  // Moving into or out of submitted has its own confirm step.
+  if (changes.stage && (changes.stage === "submitted") === (before.stage === "submitted")) {
+    const status = before.status ?? before.stage
+    if (status !== (changes.status ?? changes.stage)) return { stage: before.stage, status }
+  }
   return null
 }
-export function workspaceMutationMessage(changes: BidPatch) {
+/** `status` is the name of the status the bid moved to. */
+export function workspaceMutationMessage(changes: BidPatch, status?: string) {
   if (changes.briefing_attended_at !== undefined)
     return changes.briefing_attended_at
       ? "Briefing marked attended"
@@ -212,9 +210,11 @@ export function workspaceMutationMessage(changes: BidPatch) {
     return changes.archive ? "Bid archived" : "Restored to workspace"
   if (changes.acknowledge_deadline) return "Deadline change acknowledged"
   if (changes.stage)
-    return changes.stage === "submitted"
+    return changes.submitted_at !== undefined
       ? "Submission recorded"
-      : `Moved to ${STAGE_LABELS[changes.stage].toLowerCase()}`
+      : status
+        ? `Moved to ${status}`
+        : "Bid moved"
   if ("outcome" in changes)
     return changes.outcome
       ? `Recorded as ${OUTCOME_LABELS[changes.outcome].toLowerCase()}`

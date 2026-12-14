@@ -1,4 +1,4 @@
-export type ActivityKind = "deadline" | "cancelled" | "closing" | "briefing" | "todo_assigned" | "todo_due"
+export type ActivityKind = "deadline" | "cancelled" | "closing" | "briefing" | "todo_assigned" | "todo_due" | "bid_assigned"
 export type ActivityReason = {
   key: string
   kind: ActivityKind
@@ -32,7 +32,7 @@ export type ActivityPreferences = {
   reminders: boolean
   /** Compulsory briefing reminders. */
   briefings: boolean
-  /** To-dos assigned to me by someone else, and my to-dos that are due. */
+  /** Bids and to-dos given to me by someone else, and my to-dos that are due. */
   todos: boolean
   /** How far ahead closing and briefing reminders appear. */
   leadHours: LeadHours
@@ -97,6 +97,12 @@ export function activityMessage(reason: ActivityReason, now = Date.now()): Activ
   if (reason.kind === "todo_assigned") return {
     title: `${p.by?.trim() || "Someone"} assigned you: ${label}`,
     detail: p.dueOn ? `Due ${day(p.dueOn)}.` : "No due date yet.",
+    action: "Open bid",
+    tone: "muted",
+  }
+  if (reason.kind === "bid_assigned") return {
+    title: `${p.by?.trim() || "Someone"} put you on this bid`,
+    detail: "Its closing date and to-dos are in your workspace.",
     action: "Open bid",
     tone: "muted",
   }

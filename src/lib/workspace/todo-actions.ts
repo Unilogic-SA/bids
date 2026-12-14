@@ -2,7 +2,8 @@
 import { z } from "zod"
 import { workspaceClient } from "./query"
 import { TODO_COLUMNS, todoLabelSchema, type Todo, type TodoResult } from "./todos"
-import { parseMyTodos, type MyTodos } from "./my-todos"
+import { parseMyTodos, type MyTodos, type TodoScope, type TodoState } from "./my-todos"
+import { statusIdPattern } from "./statuses"
 
 const idSchema = z.uuid()
 const dueDateSchema = z.iso.date()
@@ -63,12 +64,13 @@ export async function listTodos(companyId: string, bidId: string): Promise<Todo[
     return null
   }
 }
-/** The caller's open to-dos on active bids in this workspace, or null when they can't be read. */
-export async function listMyTodos(companyId: string): Promise<MyTodos | null> {
+/** To-dos on active bids in this workspace, or null when they can't be read. `mine` covers the caller's. */
+export async function listMyTodos(companyId: string, scope: TodoScope, state: TodoState): Promise<MyTodos | null> {
+  if (!["mine", "all"].includes(scope) || !["open", "done"].includes(state)) return null
   try {
     const client = await workspaceClient(companyId)
     if (!client) return null
-    const { data, error } = await client.supabase.rpc("list_my_workspace_todos", { p_company_id: client.companyId })
+    const { data, error } = await client.supabase.rpc("list_workspace_todos", { p_company_id: client.companyId, p_scope: scope, p_state: state })
     return error ? null : parseMyTodos(data)
   } catch {
     return null
@@ -106,6 +108,36 @@ export async function setTodoDue(companyId: string, id: string, dueOn: string | 
   if (!idSchema.safeParse(id).success || (dueOn !== null && !dueDateSchema.safeParse(dueOn).success))
     return invalid("Choose a valid date.")
   return call(companyId, "set_workspace_todo_due", { p_id: id, p_due_on: dueOn }, "Choose a valid date.")
+}
+const bulkIds = z.array(idSchema).min(1).max(200)
+const todoPatchSchema = z
+  .object({ status: z.string().regex(statusIdPattern).optional(), due_on: dueDateSchema.nullable().optional(), assignee_id: idSchema.nullable().optional() })
+  .strict()
+  .refine((patch) => Object.keys(patch).length > 0)
+export type TodoPatch = z.infer<typeof todoPatchSchema>
+export type TodosResult = { ok: true; todos: Todo[] } | Extract<TodoResult, { ok: false }>
+/** Changes the status, date or person of one or more to-dos together: all of them, or none. */
+export async function updateTodos(companyId: string, ids: string[], patch: TodoPatch): Promise<TodosResult> {
+  const parsed = z.object({ ids: bulkIds, patch: todoPatchSchema }).safeParse({ ids, patch })
+  if (!parsed.success) return invalid("Choose that again.") as Extract<TodoResult, { ok: false }>
+  const changed = await call(
+    companyId,
+    "update_workspace_todos",
+    { p_ids: parsed.data.ids, p_patch: parsed.data.patch },
+    patch.status !== undefined ? "That status was removed. Choose another one." : patch.assignee_id ? "Choose someone in this workspace." : "Choose that again."
+  )
+  return changed.ok ? { ok: true, todos: (changed.todo as unknown as Todo[] | null) ?? [] } : changed
+}
+export async function setTodoStatus(companyId: string, id: string, status: string): Promise<TodoResult> {
+  const changed = await updateTodos(companyId, [id], { status })
+  return changed.ok ? { ok: true, todo: changed.todos[0] ?? null } : changed
+}
+/** Deletes one or more to-dos. Ones already gone count as deleted. */
+export async function removeTodos(companyId: string, ids: string[]): Promise<TodoResult> {
+  const parsed = bulkIds.safeParse(ids)
+  if (!parsed.success) return invalid("Invalid to-do.")
+  const removed = await call(companyId, "delete_workspace_todos", { p_ids: parsed.data })
+  return removed.ok ? { ok: true, todo: null } : removed
 }
 export async function removeTodo(companyId: string, id: string) {
   if (!idSchema.safeParse(id).success) return invalid("Invalid to-do.")

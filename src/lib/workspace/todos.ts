@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { storedTodoStatus, type TodoStatus } from "./statuses"
 
 /** One to-do on a bid, as stored in public.workspace_bid_todos. */
 export type Todo = {
@@ -6,6 +7,8 @@ export type Todo = {
   bid_id: string
   label: string
   completed_at: string | null
+  /** A status id, or null for To do, and for Done once it is completed. */
+  status: string | null
   position: number
   assignee_id: string | null
   due_on: string | null
@@ -13,7 +16,7 @@ export type Todo = {
   updated_at: string
 }
 export const TODO_COLUMNS =
-  "id,bid_id,label,completed_at,position,assignee_id,due_on,created_at,updated_at"
+  "id,bid_id,label,completed_at,status,position,assignee_id,due_on,created_at,updated_at"
 export const TODO_LIMIT = 50
 export const todoLabelSchema = z
   .string()
@@ -32,6 +35,7 @@ export type TodoApi = {
   add: (id: string, label: string) => Promise<TodoResult>
   rename: (id: string, label: string) => Promise<TodoResult>
   setDone: (id: string, done: boolean) => Promise<TodoResult>
+  setStatus: (id: string, status: string) => Promise<TodoResult>
   assign: (id: string, assigneeId: string | null) => Promise<TodoResult>
   setDue: (id: string, dueOn: string | null) => Promise<TodoResult>
   remove: (id: string) => Promise<TodoResult>
@@ -40,6 +44,7 @@ type Op =
   | { kind: "add"; id: string; label: string }
   | { kind: "rename"; id: string; label: string }
   | { kind: "done"; id: string; done: boolean }
+  | { kind: "status"; id: string; status: TodoStatus }
   | { kind: "assign"; id: string; assigneeId: string | null }
   | { kind: "due"; id: string; dueOn: string | null }
   | { kind: "remove"; id: string }
@@ -82,6 +87,10 @@ export function summarizeTodos(items: Todo[]): TodoSummary {
       .slice(0, 3)
       .map(([id]) => id)
   }
+}
+/** The to-do as it will be once it has this status. */
+export function withTodoStatus<T extends Pick<Todo, "status" | "completed_at">>(todo: T, status: TodoStatus): T {
+  return { ...todo, status: storedTodoStatus(status), completed_at: status.group === "done" ? todo.completed_at ?? new Date().toISOString() : null }
 }
 const order = (items: Todo[]) =>
   [...items].sort((a, b) => a.position - b.position || a.id.localeCompare(b.id))
@@ -179,6 +188,10 @@ export class TodoList {
     if (this.drafts.has(id)) this.commit(id)
     this.run({ kind: "done", id, done })
   }
+  setStatus(id: string, status: TodoStatus) {
+    if (this.drafts.has(id)) this.commit(id)
+    this.run({ kind: "status", id, status })
+  }
   /** One person from the workspace, or null for no one. */
   assign(id: string, assigneeId: string | null) {
     this.run({ kind: "assign", id, assigneeId })
@@ -194,9 +207,9 @@ export class TodoList {
   }
   /**
    * Puts a removed to-do back (Undo), as a new row at the end with the same
-   * name, due date, person and tick. False when it can't be added.
+   * name, due date, person and status. False when it can't be added.
    */
-  restore(todo: Todo) {
+  restore(todo: Todo, status?: TodoStatus) {
     const parsed = todoLabelSchema.safeParse(todo.label)
     if (!parsed.success || this.snapshot.items.length >= TODO_LIMIT) return false
     const id = this.makeId()
@@ -217,7 +230,8 @@ export class TodoList {
     this.run({ kind: "add", id, label: parsed.data })
     if (todo.due_on) this.run({ kind: "due", id, dueOn: todo.due_on })
     if (todo.assignee_id) this.run({ kind: "assign", id, assigneeId: todo.assignee_id })
-    if (todo.completed_at) this.run({ kind: "done", id, done: true })
+    if (status && storedTodoStatus(status)) this.run({ kind: "status", id, status })
+    else if (todo.completed_at) this.run({ kind: "done", id, done: true })
     return true
   }
   /** Saves typed names and waits for every save. False when one failed. */
@@ -259,6 +273,8 @@ export class TodoList {
             ? await this.api.rename(op.id, op.label)
             : op.kind === "done"
               ? await this.api.setDone(op.id, op.done)
+              : op.kind === "status"
+              ? await this.api.setStatus(op.id, op.status.id)
               : op.kind === "assign"
                 ? await this.api.assign(op.id, op.assigneeId)
                 : op.kind === "due"
@@ -291,7 +307,7 @@ export class TodoList {
           const now = new Date().toISOString()
           const position = items.reduce((max, todo) => Math.max(max, todo.position + 1), 0)
           items = [...items, {
-            id: op.id, bid_id: this.bidId, label: op.label, completed_at: null, position,
+            id: op.id, bid_id: this.bidId, label: op.label, completed_at: null, status: null, position,
             assignee_id: null, due_on: null, created_at: now, updated_at: now
           }]
         }
@@ -306,7 +322,9 @@ export class TodoList {
                 ? { ...todo, assignee_id: op.assigneeId }
                 : op.kind === "due"
                   ? { ...todo, due_on: op.dueOn }
-                  : { ...todo, completed_at: op.done ? todo.completed_at ?? new Date().toISOString() : null }
+                  : op.kind === "status"
+                    ? withTodoStatus(todo, op.status)
+                    : { ...todo, status: null, completed_at: op.done ? todo.completed_at ?? new Date().toISOString() : null }
         )
     }
     return items

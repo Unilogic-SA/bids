@@ -107,6 +107,12 @@ text stays in "About this tender".
   table on phones.
 - Data tables (admin, quote lines) use shadcn `Table`; below `md` they either
   become stacked rows or scroll inside their own card, never the page.
+- Tables people work in (bids, to-dos) share one set of parts, so both behave the
+  same: `StatusMenu`, `PeoplePicker`, `useRowSelection` and the `SelectionBar`,
+  `BarButton` and `ViewMenu` from `table-view.tsx`. Every cell is edited in place.
+  A new column goes in the View menu, so people can hide it.
+- A status has a colour from `STATUS_COLORS`, never a raw one, and always its name.
+- A change to many rows says how many, and offers Undo when it can be put back.
 
 ## Overlays
 
@@ -114,7 +120,8 @@ text stays in "About this tender".
   640px (`phoneSheet`, on by default).
 - `Drawer` (vaul) for phone-first panels such as the bid panel.
 - `Sheet` for side navigation and filters.
-- `DropdownMenu` for overflow actions; `Popover` for small pickers.
+- `DropdownMenu` for overflow actions; `Popover` for small pickers. A popover with
+  a scrolling list needs `modal`, or the list can't be scrolled inside a dialog.
 - Phone sheets and drawers sit above the keyboard through `KeyboardInset`; don't
   add per-field scrolling or turn on vaul's `repositionInputs`. Put the fields in
   one `min-h-0 overflow-y-auto` div (a `fieldset` does not scroll).
