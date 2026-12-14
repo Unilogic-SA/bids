@@ -129,6 +129,9 @@ text stays in "About this tender".
 
 ## Feedback and states
 
+- **Site notice.** One line above the header for everyone (`NoticeBar`), set in
+  admin under Notice. Outage uses the `warning` fill, Update `info`, Special a
+  `primary` tint. It scrolls away with the page and can be closed.
 - Loading: `Skeleton` shaped like the content, never a blank screen. Route
   segments have `loading.tsx`.
 - Empty: shadcn `Empty` with an icon, one sentence and the next step as a

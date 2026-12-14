@@ -2,11 +2,12 @@
 
 import dynamic from "next/dynamic"
 import { usePathname } from "next/navigation"
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react"
 
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useAccount } from "@/components/account/account-provider"
+import { SiteNotice } from "@/components/notice/site-notice"
 import { PublicAppHeader, hidesHeader } from "@/components/public-app-header"
 import { cn } from "@/lib/utils"
 import { useTrackShownPage } from "@/components/navigation/navigation-history"
@@ -24,6 +25,9 @@ const AccountWorkspaceDialog = dynamic(
   { ssr: false, loading: () => <span role="status" className="sr-only">Opening settings…</span> }
 )
 const FeedbackDialog = dynamic(() => import("@/components/feedback/feedback-dialog").then((module) => module.FeedbackDialog), { ssr: false })
+
+// A full-height conversation starts below the top bar, and below the notice when there is one.
+const CHAT_TOP = { "--chat-top": "calc(3.5rem + var(--notice-height, 0px))" } as CSSProperties
 
 const noSubscription = () => () => {}
 // Set before first paint by the inline script in the root layout, from the
@@ -121,7 +125,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="hidden w-(--sidebar-width) shrink-0 border-r bg-sidebar md:[html[data-shell=app]_&]:block [html[data-sidebar=collapsed]_&]:w-(--sidebar-width-icon)"
             />
           )}
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-w-0 flex-1 flex-col" style={CHAT_TOP}>
+            <SiteNotice />
             {app ? <ShellTopbar onFeedback={openFeedback} /> : <PublicAppHeader />}
             <div
               ref={content}
