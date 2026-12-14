@@ -3,7 +3,7 @@ import { useRef, useState } from "react"
 import { toast } from "sonner"
 import { IconCalendarEvent, IconCheck, IconPlus, IconTrash, IconUser, IconUserPlus } from "@tabler/icons-react"
 import { useOpenSettings } from "@/components/app-shell/settings-context"
-import { DateInput } from "@/components/date-input"
+import { DateCalendar, preloadCalendar } from "@/components/date-input"
 import { UserAvatar } from "@/components/account/user-avatar"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -327,11 +327,10 @@ function TodoDue({
   onChange: (dueOn: string | null) => void
 }) {
   const [open, setOpen] = useState(false)
-  const [typed, setTyped] = useState(item.due_on ?? "")
   const today = sastToday(now)
-  // Once that day has passed the shortcut means nothing, so it goes.
+  // Left out once it has passed, or when Today or Tomorrow already says it.
   const closingDay = dayBeforeClosing(closingAt)
-  const beforeClosing = closingDay && closingDay >= today ? closingDay : null
+  const beforeClosing = closingDay && closingDay > addDays(today, 1) ? closingDay : null
   const due = item.due_on
   const late = dueAfterClosing(due, closingAt)
   const overdue = !item.completed_at && isOverdue(due, now)
@@ -341,18 +340,13 @@ function TodoDue({
   }
   const label = due ? dueLabel(due, now) : null
   return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        if (next) setTyped(due ?? "")
-        setOpen(next)
-      }}
-    >
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           size="sm"
           variant="ghost"
           disabled={disabled}
+          {...preloadCalendar}
           className={cn(
             "shrink-0 gap-1 px-2 text-xs font-normal text-muted-foreground",
             !due && "w-9 px-0 md:w-7",
@@ -369,33 +363,22 @@ function TodoDue({
           {label ? <span className="tabular-nums">{label}</span> : null}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-64 space-y-2 p-2">
-        <div className="grid gap-1">
-          <Button variant="ghost" className="justify-start font-normal" onClick={() => pick(today)}>
+      <PopoverContent data-calendar-popup="" align="end" className="max-h-(--radix-popover-content-available-height) w-64 overflow-y-auto overscroll-contain pointer-coarse:w-72">
+        <div className="grid grid-cols-2 gap-1.5">
+          <Button size="sm" variant="outline" className="font-normal" onClick={() => pick(today)}>
             Today
           </Button>
-          <Button variant="ghost" className="justify-start font-normal" onClick={() => pick(addDays(today, 1))}>
+          <Button size="sm" variant="outline" className="font-normal" onClick={() => pick(addDays(today, 1))}>
             Tomorrow
           </Button>
           {beforeClosing ? (
-            <Button variant="ghost" className="justify-start font-normal" onClick={() => pick(beforeClosing)}>
+            <Button size="sm" variant="outline" className="col-span-2 justify-start font-normal" onClick={() => pick(beforeClosing)}>
               Day before closing
               <span className="ml-auto text-xs text-muted-foreground">{dueLabel(beforeClosing, now)}</span>
             </Button>
           ) : null}
         </div>
-        <DateInput
-          aria-label="Due date"
-          min="2000-01-01"
-          max="2100-12-31"
-          value={typed}
-          placeholder="Pick a date"
-          onValueChange={(value) => {
-            setTyped(value)
-            // Typing a year passes through years like 0020; wait for a real one.
-            if (/^\d{4}-\d{2}-\d{2}$/.test(value) && value >= "2000-01-01" && value <= "2100-12-31") pick(value)
-          }}
-        />
+        <DateCalendar value={due ?? ""} onPick={pick} />
         {late ? (
           <p className="text-xs text-warning">This is after the tender closes.</p>
         ) : null}

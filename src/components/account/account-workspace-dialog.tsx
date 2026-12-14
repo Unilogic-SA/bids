@@ -250,7 +250,7 @@ function NavGroup({
         {caption ? <span className="sr-only">{caption}: </span> : null}
         {label}
       </p>
-      <ul className={cn(mobile ? "divide-y overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10" : "space-y-0.5")}>
+      <ul className={cn(mobile ? "divide-y overflow-hidden rounded-xl bg-card ring-1 ring-border" : "space-y-0.5")}>
         {items.map((item) => {
           const selected = item.id === active
           return (

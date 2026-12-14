@@ -29,7 +29,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Field, FieldLabel } from "@/components/ui/field"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { OptionSelect } from "@/components/option-select"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
@@ -341,21 +341,15 @@ function MobileDocumentSelector({
     <div className="border-b px-4 py-3 lg:hidden">
       <Field className="gap-2">
         <FieldLabel htmlFor="mobile-document-select">Document</FieldLabel>
-        <NativeSelect
-          className="w-full"
+        <OptionSelect
           id="mobile-document-select"
-          onChange={(event) => {
-            setSelectedDocumentId(event.target.value)
+          value={selectedDocumentId}
+          onValueChange={(documentId) => {
+            setSelectedDocumentId(documentId)
             setImageZoom(100)
           }}
-          value={selectedDocumentId}
-        >
-          {documents.map((document, index) => (
-            <NativeSelectOption key={document.id} value={document.id}>
-              {`${index + 1}. ${getDocumentTitle(document)}`}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+          options={documents.map((document, index) => ({ value: document.id, label: `${index + 1}. ${getDocumentTitle(document)}` }))}
+        />
       </Field>
     </div>
   )

@@ -24,7 +24,8 @@ const SYNC_RUN_COLUMNS = [
   "raw_summary",
 ].join(",")
 
-export async function getAdminMonitoringSnapshot(checkedAtDate = new Date()): Promise<AdminMonitoringSnapshot> {
+/** The catalogue's counts read much of the tenders table. A page that only needs the feed's health turns them off. */
+export async function getAdminMonitoringSnapshot(checkedAtDate = new Date(), { catalogueCounts = true } = {}): Promise<AdminMonitoringSnapshot> {
   const checkedAt = checkedAtDate.toISOString()
 
   if (!hasSupabaseServiceRoleConfig()) {
@@ -37,6 +38,8 @@ export async function getAdminMonitoringSnapshot(checkedAtDate = new Date()): Pr
 
   // Sync runs and their messages are admin-only, so read them with the service role.
   const supabase = createServiceRoleClient()
+  const daysFromNow = (days: number) => new Date(checkedAtDate.getTime() + days * 86_400_000).toISOString()
+  const notCounted = Promise.resolve({ count: 0, error: null })
   const freshnessCutoff = new Date(
     checkedAtDate.getTime() - SYNC_FRESHNESS_WINDOW_HOURS * 60 * 60 * 1_000
   ).toISOString()
@@ -45,27 +48,23 @@ export async function getAdminMonitoringSnapshot(checkedAtDate = new Date()): Pr
   ).toISOString()
 
   const [
-    totalTenderResult,
-    expiredTenderResult,
     addedTenderResult,
     closingTenderResult,
     latestRunsResult,
     latestSuccessfulRunResult,
     openTenderCountResult,
     openTenderWithDocumentCountResult,
-    documentCountResult,
     runningSyncCountResult,
     stuckRunningSyncCountResult,
     completedSyncCountResult,
     failedSyncCountResult,
   ] = await Promise.all([
-    supabase.from("tenders").select("ocid", { count: "exact", head: true }),
-    supabase.from("tenders").select("ocid", { count: "exact", head: true }).lt("closing_at", checkedAt),
-    supabase.from("tenders").select("ocid", { count: "exact", head: true })
-      .gte("created_at", new Date(checkedAtDate.getTime() - 86_400_000).toISOString()),
-    supabase.from("tenders").select("ocid", { count: "exact", head: true })
+    // created_at has no index. New tenders were published lately, and published_at has one.
+    catalogueCounts ? supabase.from("tenders").select("ocid", { count: "exact", head: true })
+      .gte("created_at", daysFromNow(-1)).gte("published_at", daysFromNow(-14)) : notCounted,
+    catalogueCounts ? supabase.from("tenders").select("ocid", { count: "exact", head: true })
       .in("derived_status", ["open", "closing_today"]).gte("closing_at", checkedAt)
-      .lt("closing_at", new Date(checkedAtDate.getTime() + 86_400_000).toISOString()),
+      .lt("closing_at", daysFromNow(1)) : notCounted,
     supabase
       .from("tender_sync_runs")
       .select(SYNC_RUN_COLUMNS)
@@ -78,20 +77,17 @@ export async function getAdminMonitoringSnapshot(checkedAtDate = new Date()): Pr
       .order("completed_at", { ascending: false, nullsFirst: false })
       .limit(1)
       .maybeSingle(),
-    supabase
+    catalogueCounts ? supabase
       .from("tenders")
       .select("ocid", { count: "exact", head: true })
       .in("derived_status", ["open", "closing_today"])
-      .gte("closing_at", checkedAt),
-    supabase
+      .gte("closing_at", checkedAt) : notCounted,
+    catalogueCounts ? supabase
       .from("tenders")
       .select("ocid", { count: "exact", head: true })
       .in("derived_status", ["open", "closing_today"])
       .gte("closing_at", checkedAt)
-      .gt("documents_count", 0),
-    supabase
-      .from("tender_documents")
-      .select("id", { count: "exact", head: true }),
+      .gt("documents_count", 0) : notCounted,
     supabase
       .from("tender_sync_runs")
       .select("id", { count: "exact", head: true })
@@ -114,12 +110,11 @@ export async function getAdminMonitoringSnapshot(checkedAtDate = new Date()): Pr
   ])
 
   const queryErrors = [
-    totalTenderResult.error, expiredTenderResult.error, addedTenderResult.error, closingTenderResult.error,
+    addedTenderResult.error, closingTenderResult.error,
     latestRunsResult.error,
     latestSuccessfulRunResult.error,
     openTenderCountResult.error,
     openTenderWithDocumentCountResult.error,
-    documentCountResult.error,
     runningSyncCountResult.error,
     stuckRunningSyncCountResult.error,
     completedSyncCountResult.error,
@@ -137,14 +132,11 @@ export async function getAdminMonitoringSnapshot(checkedAtDate = new Date()): Pr
       (latestSuccessfulRunResult.data as unknown as AdminSyncRun | null) || null,
     latestRun: latestRuns[0] || null,
     metrics: {
-      totalTenderCount: totalTenderResult.count || 0,
-      expiredTenderCount: expiredTenderResult.count || 0,
       addedTenderCountLastDay: addedTenderResult.count || 0,
       closingTenderCountNextDay: closingTenderResult.count || 0,
       availableOpenTenderCount: openTenderCountResult.count || 0,
       availableOpenTenderWithDocumentCount:
         openTenderWithDocumentCountResult.count || 0,
-      totalDocumentCount: documentCountResult.count || 0,
       runningSyncCount: runningSyncCountResult.count || 0,
       stuckRunningSyncCount: stuckRunningSyncCountResult.count || 0,
       completedSyncCountLastWindow: completedSyncCountResult.count || 0,
@@ -170,13 +162,10 @@ function emptySnapshot({
     latestSuccessfulRun: null,
     latestRun: null,
     metrics: {
-      totalTenderCount: 0,
-      expiredTenderCount: 0,
       addedTenderCountLastDay: 0,
       closingTenderCountNextDay: 0,
       availableOpenTenderCount: 0,
       availableOpenTenderWithDocumentCount: 0,
-      totalDocumentCount: 0,
       runningSyncCount: 0,
       stuckRunningSyncCount: 0,
       completedSyncCountLastWindow: 0,

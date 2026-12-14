@@ -119,7 +119,7 @@ function AppHeader({
         aria-label="OpenBids app header"
         className="sticky top-0 z-40 w-full shrink-0 border-b bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75"
       >
-        <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-6 px-4 md:px-6">
+        <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-4 md:gap-6 md:px-6">
           <BrandLogo onClick={() => setOpenMenu(null)} />
 
           <nav aria-label="App navigation" className="relative hidden items-center gap-0.5 md:flex">
@@ -162,10 +162,10 @@ function AppHeader({
               <div className="flex items-center gap-1.5">
                 {(
                   [
-                    { path: "/sign-in", label: "Sign in", variant: "ghost" },
-                    { path: "/sign-up", label: "Create account", variant: "default" },
+                    { path: "/sign-in", label: "Sign in", short: "Sign in", variant: "ghost" },
+                    { path: "/sign-up", label: "Create account", short: "Sign up", variant: "default" },
                   ] as const
-                ).map(({ path, label, variant }) => (
+                ).map(({ path, label, short, variant }) => (
                   <Button key={path} asChild variant={variant}>
                     <a
                       href={authPageHref(path, pathname)}
@@ -180,7 +180,9 @@ function AppHeader({
                         )
                       }}
                     >
-                      {label}
+                      {/* The longer label doesn't fit beside the logo on the narrowest phones. */}
+                      <span className="max-[374px]:hidden">{label}</span>
+                      <span className="min-[375px]:hidden">{short}</span>
                     </a>
                   </Button>
                 ))}
@@ -196,7 +198,7 @@ function AppHeader({
                   aria-label={navigationOpen ? "Close navigation" : "Open navigation"}
                   variant="ghost"
                   size="icon"
-                  className="rounded-full data-[state=open]:bg-muted md:hidden"
+                  className="-mr-1.5 rounded-full data-[state=open]:bg-muted md:hidden"
                 >
                   {navigationOpen ? <IconX /> : <IconMenu2 />}
                 </Button>

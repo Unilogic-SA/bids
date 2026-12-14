@@ -1,175 +1,145 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useState, useTransition } from "react"
+import { useState } from "react"
 
+import { UserAvatar } from "@/components/account/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { cancelInvitationAsAdmin, removeMemberAsAdmin, renameWorkspaceAsAdmin, resendInvitationAsAdmin, setWorkspaceQuotes } from "@/lib/admin/workspace-actions"
 import { invitationState, sendStatusLabel, type AdminWorkspace } from "@/lib/admin/workspaces-rules"
+import { cn } from "@/lib/utils"
+import { Confirm } from "./confirm"
+import { ADMIN_CARD, ADMIN_LIST, AdminSection } from "./parts"
+import { useAdminAction } from "./use-admin-action"
 
 const STATE_LABELS = { accepted: "Accepted", cancelled: "Cancelled", expired: "Expired", pending: "Pending" } as const
 const dateFormat = new Intl.DateTimeFormat("en-ZA", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Johannesburg" })
 
-export function WorkspaceAdminPanel({ workspace }: { workspace: AdminWorkspace }) {
-  const router = useRouter()
-  const [name, setName] = useState(workspace.name ?? "")
-  const [message, setMessage] = useState<string | null>(null)
-  const [removing, setRemoving] = useState<string | null>(null)
-  const [pending, startTransition] = useTransition()
+export function WorkspaceDetails({ workspace }: { workspace: AdminWorkspace }) {
   const companyId = workspace.id
-
-  const run = (work: () => Promise<{ ok: boolean; message: string }>) =>
-    startTransition(async () => {
-      const result = await work()
-      setMessage(result.message)
-      setRemoving(null)
-      if (result.ok) router.refresh()
-    })
-
-  const removingMember = workspace.members.find((member) => member.user_id === removing)
-
+  const [name, setName] = useState(workspace.name ?? "")
+  const { pending, run } = useAdminAction()
   return (
-    <>
-      <section className="flex flex-col gap-4">
+    <AdminSection title="Manage">
+      <div className={cn(ADMIN_CARD, "flex flex-col gap-5 p-4")}>
         <form
-          className="flex max-w-xl flex-col gap-2"
           onSubmit={(event) => {
             event.preventDefault()
             run(() => renameWorkspaceAsAdmin({ companyId, name }))
           }}
         >
-          <Label htmlFor="workspace-name">Workspace name</Label>
-          <div className="flex flex-wrap gap-2">
-            <Input id="workspace-name" value={name} maxLength={100} required onChange={(event) => setName(event.target.value)} className="min-w-0 flex-1" />
-            <Button type="submit" disabled={pending || name.trim() === "" || name.trim() === (workspace.name ?? "")}>
-              Save name
-            </Button>
-          </div>
+          <Field>
+            <FieldLabel htmlFor="workspace-name">Workspace name</FieldLabel>
+            <div className="flex gap-2">
+              <Input id="workspace-name" value={name} maxLength={100} required autoComplete="off" onChange={(event) => setName(event.target.value)} className="min-w-0 flex-1" />
+              <Button type="submit" variant="outline" disabled={pending || name.trim() === "" || name.trim() === (workspace.name ?? "")}>
+                Save
+              </Button>
+            </div>
+          </Field>
         </form>
-        <div className="flex items-center gap-3">
+        <Field orientation="horizontal">
+          <FieldContent>
+            <FieldLabel htmlFor="workspace-quotes">Quotes</FieldLabel>
+            <FieldDescription>{workspace.quotes_enabled ? "They can build and send quotes." : "Hidden for this workspace."}</FieldDescription>
+          </FieldContent>
           <Switch id="workspace-quotes" checked={workspace.quotes_enabled} disabled={pending} onCheckedChange={(enabled) => run(() => setWorkspaceQuotes({ companyId, enabled }))} />
-          <Label htmlFor="workspace-quotes">Quotes {workspace.quotes_enabled ? "on" : "off"}</Label>
-        </div>
-        {message ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {message}
-          </p>
-        ) : null}
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <h3 className="text-lg font-semibold">People</h3>
-        <ul className="divide-y rounded-lg border text-sm">
-          {workspace.members.map((member) => (
-            <li key={member.user_id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-              <Link href={`/admin/people/${member.user_id}`} className="flex flex-col underline-offset-4 hover:underline">
-                <span className="font-medium">{member.display_name ?? member.email ?? "No email"}</span>
-                {member.display_name ? <span className="text-xs text-muted-foreground">{member.email}</span> : null}
-              </Link>
-              <div className="flex items-center gap-2">
-                <span className="text-muted-foreground">{member.role === "owner" ? "Owner" : "Member"}</span>
-                {member.role === "member" ? (
-                  <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => setRemoving(member.user_id)}>
-                    Remove
-                  </Button>
-                ) : null}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <Dialog open={removing !== null} onOpenChange={(open) => (open ? null : setRemoving(null))}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Remove {removingMember?.display_name ?? removingMember?.email ?? "this member"}?</DialogTitle>
-            <DialogDescription>They lose access to this workspace. Their to-dos here stay, with no one assigned. Their other workspaces are unchanged.</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setRemoving(null)}>
-              Keep them
-            </Button>
-            <Button type="button" variant="destructive" disabled={pending || !removing} onClick={() => removing && run(() => removeMemberAsAdmin({ companyId, userId: removing }))}>
-              Remove
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <section className="flex flex-col gap-2">
-        <h3 className="text-lg font-semibold">Invitations</h3>
-        {workspace.invitations.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No invitations.</p>
-        ) : (
-          <ul className="divide-y rounded-lg border text-sm">
-            {workspace.invitations.map((invitation) => {
-              const state = invitationState(invitation)
-              const open = state === "pending" || state === "expired"
-              return (
-                <li key={invitation.id} className="flex flex-col gap-2 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex flex-col gap-1">
-                    <span className="font-medium break-all">{invitation.email}</span>
-                    <span className="text-xs text-muted-foreground">
-                      Sent {dateFormat.format(new Date(invitation.last_send_attempt_at))} · {sendStatusLabel(invitation)}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={invitation.send_status === "failed" && open ? "destructive" : "secondary"}>{STATE_LABELS[state]}</Badge>
-                    {open ? (
-                      <Button type="button" size="sm" disabled={pending} onClick={() => run(() => resendInvitationAsAdmin({ companyId, invitationId: invitation.id }))}>
-                        Resend
-                      </Button>
-                    ) : null}
-                    {state === "pending" ? (
-                      <ConfirmCancel disabled={pending} onConfirm={() => run(() => cancelInvitationAsAdmin({ companyId, invitationId: invitation.id }))} />
-                    ) : null}
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </section>
-    </>
+        </Field>
+      </div>
+    </AdminSection>
   )
 }
 
-function ConfirmCancel({ disabled, onConfirm }: { disabled: boolean; onConfirm: () => void }) {
-  const [open, setOpen] = useState(false)
+export function WorkspacePeople({ workspace }: { workspace: AdminWorkspace }) {
+  const { pending, run } = useAdminAction()
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm" disabled={disabled}>
-          Cancel invitation
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Cancel this invitation?</DialogTitle>
-          <DialogDescription>The link in their email stops working. The owner can invite them again later.</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-            Keep it
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={() => {
-              setOpen(false)
-              onConfirm()
-            }}
-          >
-            Cancel invitation
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <AdminSection title="People">
+      <ul className={ADMIN_LIST}>
+        {workspace.members.map((member) => {
+          const name = member.display_name ?? member.email ?? "No email"
+          return (
+            <li key={member.user_id} className="flex items-center gap-3 px-4 py-3 text-sm">
+              <UserAvatar name={name} className="size-9" fallbackClassName="text-xs" />
+              <Link href={`/admin/people/${member.user_id}`} className="grid min-w-0 flex-1 underline-offset-4 hover:underline">
+                <span className="truncate font-medium">{name}</span>
+                {member.display_name ? <span className="truncate text-xs text-muted-foreground">{member.email}</span> : null}
+              </Link>
+              {member.role === "owner" ? (
+                <Badge variant="secondary">Owner</Badge>
+              ) : (
+                <Confirm
+                  title={`Remove ${name}?`}
+                  description="They lose access to this workspace. Their to-dos here stay, with no one assigned. Their other workspaces are unchanged."
+                  confirm="Remove"
+                  cancel="Keep them"
+                  onConfirm={() => run(() => removeMemberAsAdmin({ companyId: workspace.id, userId: member.user_id }))}
+                >
+                  <Button type="button" variant="outline" size="sm" disabled={pending}>
+                    Remove
+                  </Button>
+                </Confirm>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </AdminSection>
+  )
+}
+
+export function WorkspaceInvitations({ workspace }: { workspace: AdminWorkspace }) {
+  const { pending, run } = useAdminAction()
+  const companyId = workspace.id
+  return (
+    <AdminSection title="Invitations">
+      {workspace.invitations.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nobody has been invited.</p>
+      ) : (
+        <ul className={ADMIN_LIST}>
+          {workspace.invitations.map((invitation) => {
+            const state = invitationState(invitation)
+            const open = state === "pending" || state === "expired"
+            const failed = invitation.send_status === "failed" && open
+            return (
+              <li key={invitation.id} className="flex flex-col gap-3 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
+                    <span className="wrap-anywhere">{invitation.email}</span>
+                    <Badge variant={failed ? "destructive" : "secondary"}>{STATE_LABELS[state]}</Badge>
+                  </p>
+                  <p className={cn("text-xs", failed ? "text-destructive" : "text-muted-foreground")}>
+                    {dateFormat.format(new Date(invitation.last_send_attempt_at))} · {sendStatusLabel(invitation)}
+                  </p>
+                </div>
+                {open ? (
+                  <div className="flex shrink-0 gap-2">
+                    <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => run(() => resendInvitationAsAdmin({ companyId, invitationId: invitation.id }))}>
+                      Send again
+                    </Button>
+                    {state === "pending" ? (
+                      <Confirm
+                        title="Cancel this invitation?"
+                        description="The link in their email stops working. The owner can invite them again later."
+                        confirm="Cancel invitation"
+                        cancel="Keep it"
+                        onConfirm={() => run(() => cancelInvitationAsAdmin({ companyId, invitationId: invitation.id }))}
+                      >
+                        <Button type="button" variant="ghost" size="sm" disabled={pending}>
+                          Cancel
+                        </Button>
+                      </Confirm>
+                    ) : null}
+                  </div>
+                ) : null}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </AdminSection>
   )
 }

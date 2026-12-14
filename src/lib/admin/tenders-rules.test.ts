@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { containsPattern, parseLookup, parseOcid, refreshMessage, syncRunDuration } from "./tenders-rules"
+import { containsPattern, parseLookup, parseOcid, refreshMessage, syncProblem, syncRunDuration } from "./tenders-rules"
 
 const at = () => "14:30"
 
@@ -36,4 +36,13 @@ test("run duration shows seconds or minutes, nothing while running", () => {
   assert.equal(syncRunDuration("2026-12-11T10:00:00Z", null), null)
   assert.equal(syncRunDuration("2026-12-11T10:00:00Z", "2026-12-11T10:00:42Z"), "42s")
   assert.equal(syncRunDuration("2026-12-11T10:00:00Z", "2026-12-11T10:03:05Z"), "3m 5s")
+})
+
+test("a failed refresh says why in plain words", () => {
+  assert.equal(syncProblem("fetch_sources: Both tender sources unavailable: OCDS The signal has been aborted; portal The signal has been aborted"), "Neither government tender site responded properly.")
+  assert.equal(syncProblem("Worker did not record completion within 10 minutes; partial writes may have occurred."), "It stopped before it finished.")
+  assert.equal(syncProblem("mark_expired: canceling statement due to statement timeout"), "The database took too long.")
+  assert.equal(syncProblem("HTTP 503: "), "The government tender site answered with an error.")
+  assert.equal(syncProblem("upsert_catalog: <html><title>502 Bad Gateway</title></html>"), "The database answered with an error.")
+  assert.equal(syncProblem("something new"), "something new")
 })

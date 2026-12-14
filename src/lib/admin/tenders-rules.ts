@@ -25,6 +25,11 @@ export function parseOcid(value: string) {
   return /^[A-Za-z0-9_.:-]{1,250}$/.test(decoded) ? decoded : null
 }
 
+/** What the notice is about, as the site shows it. Its own title is often only the number. */
+export function tenderName(tender: { tender_no?: unknown; title?: unknown; title_snippet?: unknown; bid_description?: unknown }) {
+  return [tender.bid_description, tender.title_snippet, tender.title, tender.tender_no].map((value) => (typeof value === "string" ? value.trim() : "")).find(Boolean) || "Tender"
+}
+
 export type RefreshOutcome = { started: true } | { started: false; reason: string; retry_after?: string }
 
 /** What admin sees after pressing Refresh now. */
@@ -41,6 +46,17 @@ export function refreshMessage(outcome: RefreshOutcome, formatTime: (iso: string
     default:
       return "The refresh couldn't start. Try again."
   }
+}
+
+/** Why a refresh failed, in plain words. Anything new shows as it was recorded. */
+export function syncProblem(message: string) {
+  if (/tender sources unavailable/i.test(message)) return "Neither government tender site responded properly."
+  if (/did not record completion/i.test(message)) return "It stopped before it finished."
+  if (/statement timeout/i.test(message)) return "The database took too long."
+  if (/signal has been aborted/i.test(message)) return "The government tender site took too long."
+  if (/^HTTP \d/i.test(message)) return "The government tender site answered with an error."
+  if (/<html|<!doctype/i.test(message)) return "The database answered with an error."
+  return message.length > 200 ? `${message.slice(0, 200)}…` : message
 }
 
 export function syncRunDuration(startedAt: string, completedAt: string | null) {

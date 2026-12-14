@@ -1,76 +1,130 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { after } from "next/server"
 import { z } from "zod"
 
 import { adminAction } from "@/lib/admin/guard"
 import { sendResendEmail } from "@/lib/email/resend"
 import { absoluteUrl } from "@/lib/seo"
-import { customerEmail, isServiceRequestStatus } from "./admin"
-import { findService, servicePath } from "./catalogue"
-import { requestCompleteEmail, servicesFrom, servicesInbox } from "./emails"
+import { serviceName, serviceSpacePath } from "./catalogue"
+import { requestCompleteEmail, servicesFrom } from "./emails"
+import { createUpload, customerEmail, emailOtherSide, messageFiles, messageInput, uploadInput, type UploadTicket } from "./space"
+import { SERVICE_STATUSES } from "./status"
+import type { ServiceMessage } from "./thread"
 
-export type UpdateServiceRequestResult = { ok: true; emailed: boolean; emailFailed: boolean } | { ok: false; message: string }
+type Failed = { ok: false; message: string }
+type Saved = { ok: true } | Failed
+type SentMessage = { ok: true; message: ServiceMessage } | Failed
 
-const input = z.object({
-  id: z.uuid(),
-  status: z.string().refine(isServiceRequestStatus),
-  adminNote: z.string().max(4000, "Keep the note under 4,000 characters."),
+const request = z.object({ requestId: z.uuid() })
+const teamMessage = messageInput.extend({ requestId: z.uuid() })
+const teamUpload = uploadInput.extend({ requestId: z.uuid() })
+const quoteInput = z.object({
+  requestId: z.uuid(),
+  clientId: z.uuid(),
+  amountCents: z.number().int().min(100, "Enter an amount of at least R1.").max(1_000_000_000, "That amount is too large."),
+  summary: z.string().trim().min(1, "Say what the price covers.").max(2000, "Keep this under 2,000 characters."),
 })
+const statusInput = z.object({ requestId: z.uuid(), status: z.enum(SERVICE_STATUSES) })
+const noteInput = z.object({ requestId: z.uuid(), note: z.string().max(4000, "Keep the note under 4,000 characters.") })
 
+const target = (id: string) => ({ targetType: "service_request", targetId: id })
+const SEND_FAILED = "Your message could not be sent. Please try again."
 const SAVE_FAILED = "The change could not be saved. Please try again."
 
-/** Team only: change a request's status or note. Moving it to Done emails the customer once. */
-export const updateServiceRequest = adminAction<typeof input, UpdateServiceRequestResult>("service_request.update", input, async ({ id, status, adminNote }, { service }) => {
-  const { data: before, error: readError } = await service
-    .from("service_requests")
-    .select("status,user_id,service_slug,contact_name,admin_note")
-    .eq("id", id)
-    .maybeSingle()
-  if (readError || !before) return { result: { ok: false as const, message: "That request could not be found." }, audit: null }
-
-  const { error } = await service.from("service_requests").update({ status, admin_note: adminNote }).eq("id", id)
-  const changes = {
-    status: { before: before.status, after: status },
-    noteChanged: (before.admin_note ?? "") !== adminNote,
-  }
-  if (error) {
-    console.error("service_request_update_failed", { code: error.code })
-    return {
-      result: { ok: false as const, message: SAVE_FAILED },
-      audit: { targetType: "service_request", targetId: id, outcome: "failed" as const, summary: changes },
-    }
-  }
-  revalidatePath("/admin/requests")
-
-  // The only status email: Done, and only on the change into Done.
-  if (status !== "done" || before.status === "done") {
-    return {
-      result: { ok: true as const, emailed: false, emailFailed: false },
-      audit: { targetType: "service_request", targetId: id, summary: { ...changes, doneEmail: "not_needed" } },
-    }
-  }
-
-  const to = await customerEmail(service, before.user_id as string).catch(() => "")
-  const catalogue = findService(before.service_slug as string)
-  const email = requestCompleteEmail({
-    serviceName: catalogue?.name ?? "service",
-    contactName: before.contact_name as string,
-    serviceUrl: absoluteUrl(catalogue ? servicePath(catalogue.slug) : "/services"),
-  })
-  const outcome = to
-    ? await sendResendEmail({
-        from: servicesFrom(),
-        to: [to],
-        replyTo: servicesInbox()[0],
-        idempotencyKey: `service-request/${id}/complete`,
-        ...email,
-      })
-    : { status: "failed" as const, code: "configuration" as const }
-  const sent = outcome.status === "sent"
-  if (!sent) console.warn("service_request_complete_email_failed", { status: outcome.status, code: outcome.code })
+function failed(requestId: string, error: { code: string; message: string }, message: string) {
+  const closed = error.message.includes("service_request_unavailable")
+  if (!closed) console.error("service_team_write_failed", { code: error.code })
   return {
-    result: { ok: true as const, emailed: sent, emailFailed: !sent },
-    audit: { targetType: "service_request", targetId: id, summary: { ...changes, doneEmail: sent ? "sent" : "failed" } },
+    result: { ok: false as const, message: closed ? "Messages are closed for this request." : message },
+    audit: { ...target(requestId), outcome: "failed" as const },
   }
+}
+
+/** A message to the customer, who gets an email if they aren't reading. */
+export const sendTeamMessage = adminAction<typeof teamMessage, SentMessage>("service_request.message", teamMessage, async (input, { service, session }) => {
+  const { data, error } = await service.rpc("admin_send_service_message", {
+    p_actor_id: session.user.id,
+    p_request_id: input.requestId,
+    p_client_id: input.clientId,
+    p_body: input.body,
+    p_files: messageFiles(input.files),
+  })
+  if (error) return failed(input.requestId, error, SEND_FAILED)
+  const message = data as ServiceMessage
+  emailOtherSide("customer", input.requestId, message)
+  // What was written stays in the conversation, not in the log.
+  return { result: { ok: true as const, message }, audit: { ...target(input.requestId), summary: { messageId: message.id, files: message.files.length } } }
+})
+
+/** A price the customer can accept or decline. It replaces one still waiting for an answer. */
+export const sendServiceQuote = adminAction<typeof quoteInput, SentMessage>("service_request.quote", quoteInput, async (input, { service, session }) => {
+  const { data, error } = await service.rpc("admin_send_service_quote", {
+    p_actor_id: session.user.id,
+    p_request_id: input.requestId,
+    p_client_id: input.clientId,
+    p_amount_cents: input.amountCents,
+    p_summary: input.summary,
+  })
+  if (error) return failed(input.requestId, error, "The quote could not be sent. Please try again.")
+  const message = data as ServiceMessage
+  emailOtherSide("customer", input.requestId, message)
+  return { result: { ok: true as const, message }, audit: { ...target(input.requestId), summary: { quoteId: message.quoteId, amountCents: input.amountCents } } }
+})
+
+export const createTeamUpload = adminAction<typeof teamUpload, UploadTicket>("service_request.upload", teamUpload, async (input, { service }) => {
+  const { data } = await service.from("service_requests").select("id").eq("id", input.requestId).maybeSingle()
+  if (!data) return { result: { ok: false as const, message: "That request could not be found." }, audit: null }
+  // The message that carries the file is what gets logged.
+  return { result: await createUpload(service, input.requestId, input), audit: null }
+})
+
+export const setServiceStatus = adminAction<typeof statusInput, Saved>("service_request.status", statusInput, async ({ requestId, status }, { service }) => {
+  const { data: before } = await service.from("service_requests").select("status,user_id,service_slug,contact_name").eq("id", requestId).maybeSingle()
+  if (!before) return { result: { ok: false as const, message: "That request could not be found." }, audit: null }
+  if (before.status === status) return { result: { ok: true as const }, audit: null }
+  const { error } = await service.from("service_requests").update({ status }).eq("id", requestId)
+  if (error) return failed(requestId, error, SAVE_FAILED)
+  // The one status that emails on its own; the others come with a message or a quote.
+  if (status === "done") after(() => emailDone(requestId, before as Parameters<typeof emailDone>[1]))
+
+  async function emailDone(id: string, row: { user_id: string; service_slug: string; contact_name: string }) {
+    const to = await customerEmail(service, row.user_id).catch(() => "")
+    const outcome = await sendResendEmail({
+      from: servicesFrom(),
+      to: to ? [to] : [],
+      idempotencyKey: `service-request/${id}/complete`,
+      ...requestCompleteEmail({ serviceName: serviceName(row.service_slug), contactName: row.contact_name, url: absoluteUrl(serviceSpacePath(id)) }),
+    })
+    if (outcome.status !== "sent") console.warn("service_request_complete_email_failed", { status: outcome.status, code: outcome.code })
+  }
+  return { result: { ok: true as const }, audit: { ...target(requestId), summary: { status: { before: before.status, after: status } } } }
+})
+
+/** The team's private note. Never shown to the customer. */
+export const saveServiceNote = adminAction<typeof noteInput, Saved>("service_request.note", noteInput, async ({ requestId, note }, { service }) => {
+  const { data, error } = await service.from("service_requests").update({ admin_note: note }).eq("id", requestId).select("id")
+  if (error) return failed(requestId, error, SAVE_FAILED)
+  if (!data.length) return { result: { ok: false as const, message: "That request could not be found." }, audit: null }
+  return { result: { ok: true as const }, audit: target(requestId) }
+})
+
+/** Takes a request off "Needs reply" without writing, such as after a thank-you. */
+export const markNoReplyNeeded = adminAction<typeof request, Saved>("service_request.no_reply", request, async ({ requestId }, { service }) => {
+  const now = new Date().toISOString()
+  const { error } = await service.from("service_requests").update({ team_handled_at: now, team_read_at: now }).eq("id", requestId)
+  if (error) return failed(requestId, error, SAVE_FAILED)
+  return { result: { ok: true as const }, audit: target(requestId) }
+})
+
+/** The team has seen everything so far. Opening the request is already in the log. */
+export const markTeamRead = adminAction<typeof request, Saved>("service_request.read", request, async ({ requestId }, { service }) => {
+  const { error } = await service.from("service_requests").update({ team_read_at: new Date().toISOString() }).eq("id", requestId)
+  return { result: error ? { ok: false as const, message: SAVE_FAILED } : { ok: true as const }, audit: null }
+})
+
+/** A message hasn't been seen for a while: email the customer, if they haven't had one for it. */
+export const nudgeCustomer = adminAction<typeof request, Saved>("service_request.nudge", request, async ({ requestId }) => {
+  emailOtherSide("customer", requestId)
+  return { result: { ok: true as const }, audit: null }
 })

@@ -16,6 +16,7 @@
     "cf:size": "node scripts/check-worker-size.mjs"
   },
   "dependencies": {
+    "@shadcn/react": "^0.3.1",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.105.4",
     "@tabler/icons-react": "^3.44.0",
@@ -27,6 +28,7 @@
     "posthog-js": "^1.458.8",
     "radix-ui": "^1.4.3",
     "react": "19.2.4",
+    "react-day-picker": "^10.0.3",
     "react-dom": "19.2.4",
     "shadcn": "^4.24.1",
     "sonner": "^2.0.8",

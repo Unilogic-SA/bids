@@ -32,12 +32,16 @@ export async function GET(request: NextRequest) {
     const client = await workspaceClient(companyId)
     if (!client) return reply({ message: "Workspace unavailable." }, 403)
     if (view.data === "count") {
-      const { data, error } = await client.supabase.rpc("count_workspace_activity", { p_company_id: companyId })
+      // The menu's Services badge comes along, so it needs no request of its own.
+      const [{ data, error }, services] = await Promise.all([
+        client.supabase.rpc("count_workspace_activity", { p_company_id: companyId }),
+        client.supabase.rpc("count_my_service_updates"),
+      ])
       if (error) {
         console.warn("Activity count could not be loaded", { code: error.code })
         return reply({ message: "Activity is temporarily unavailable. Please retry." }, 503)
       }
-      return reply({ unread: Number(data) || 0 })
+      return reply({ unread: Number(data) || 0, services: Number(services.data) || 0 })
     }
     if (view.data === "preferences") {
       const { data, error } = await client.supabase.from("workspace_activity_preferences")

@@ -334,3 +334,64 @@ bids and quote lines, and unpins the quote page's bottom bar.
 
 Pop-up sizes and positions at 1440 x 900, 1280 x 640, 768 x 1024 and 375 x 812 without a
 keyboard match the version before. Keyboards were simulated in Chrome.
+
+## Two services, the service space and the admin portal (13 December 2026)
+
+Services are now Tender drafting and Compliance house. Each request has its own space with
+status, chat, files and quotes, for the customer (`/workspace/services`) and in admin
+(`/admin/requests`). Admin was rebuilt in the app's own layout. How it works:
+`docs/services.md`.
+
+Tested against a local stand-in: this app's production build and every migration on real
+PostgreSQL rules, with made-up people. Both sides were open at the same time.
+
+- From request to done, in Chrome at 320 x 568, 375 x 812, 812 x 375, 820 x 1180 and
+  1440 x 900, and in WebKit on a phone.
+- Signed out (email code, then the request sends itself), someone else's request, wrong and
+  empty files, a server that is down, slow sending, a reload halfway through a message,
+  240 messages, declined and replaced quotes.
+- Admin search, notes, status, accounts, site copy, tenders, log and security at all sizes.
+- Typing with the keyboard open on phones, upright and sideways (simulated in Chrome).
+- Dark mode, by eye.
+
+Found and fixed on the way: two quick messages could arrive in the wrong order, loading
+older messages lost your place, and a phone held sideways had no room for messages above
+the keyboard.
+
+The Worker went from 2790 to 2420 KiB. The PDF writer and the browser's copy of the
+Supabase client were packed into the server although only the browser uses them.
+
+Not tested: real emails, publishing from admin to GitHub, and real phones.
+
+## Small polish round (13 December 2026)
+
+- Sending a message no longer greys out the whole message box for a moment. A group now
+  dims only when its field is disabled, not when a button in it is.
+- Button contents are centred with a mouse. An invisible touch-area item pushed them 3 to
+  4px to the left everywhere.
+- Every browser-drawn dropdown, date picker and slider is a shadcn one. Dates open a
+  calendar (in the middle of the screen on phones), which loads when it is first needed.
+- Borders are one step darker, through the theme tokens.
+- The signed-out header needed 372px, so pages slid sideways on 360px and narrower phones.
+- A sent quote sits on the sender's side of the chat, the reply box in admin is ready to
+  type in, shortcuts read "Ctrl K" on Windows, table headings line up with their columns,
+  and a wrong address under `/admin` stays in admin.
+
+`react-day-picker` was added for the calendar. The home page loads 12 KiB more script
+(369 to 381 KiB) and the Worker went from 2420 to 2451 KiB.
+
+Tested on the local stand-in in Chrome (320, 375, 812 x 375, 820 to 1920px, light and
+dark) and WebKit on a phone: filters, both request forms, to-do and submission dates,
+quotes, the guide editor, the log, documents, photo zoom and both full service journeys.
+Not tested: real phones and a real Windows touch screen.
+
+## Chat that never loses what you wrote (13 December 2026)
+
+- A message that failed, or was still sending when you left the page, used to vanish. It is
+  now kept for that tab and can be tried again. It keeps its id, so it is never added twice.
+- Pasting more than 4,000 characters says the end was left out.
+- Cells copied from Excel paste as text. They used to attach a picture.
+
+Tested in Chrome and WebKit on both sides of the chat, with the server down, slow sending,
+leaving halfway and 12 quick messages in a row. Four project tests that only failed on
+Windows (line endings and path slashes) pass there now.

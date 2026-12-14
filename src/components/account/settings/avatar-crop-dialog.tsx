@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import { IconMinus, IconPlus } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Slider } from "@/components/ui/slider"
 import { Spinner } from "@/components/ui/spinner"
 import { AVATAR_MAX_BYTES, AVATAR_SIZE } from "@/lib/profile/avatar"
 import { InlineStatus } from "./settings-layout"
@@ -163,16 +164,15 @@ export function AvatarCropDialog({
             <Button type="button" variant="ghost" size="icon" aria-label="Zoom out" disabled={!loaded || saving || zoom <= 1} onClick={() => zoomTo(zoom - 0.25)}>
               <IconMinus />
             </Button>
-            <input
-              type="range"
+            <Slider
               min={1}
               max={MAX_ZOOM}
               step={0.01}
-              value={zoom}
+              value={[zoom]}
               disabled={!loaded || saving}
               aria-label="Zoom"
-              onChange={(event) => zoomTo(Number(event.target.value))}
-              className="h-11 min-w-0 flex-1 accent-primary"
+              onValueChange={([next]) => zoomTo(next)}
+              className="h-11 min-w-0 flex-1"
             />
             <Button type="button" variant="ghost" size="icon" aria-label="Zoom in" disabled={!loaded || saving || zoom >= MAX_ZOOM} onClick={() => zoomTo(zoom + 0.25)}>
               <IconPlus />

@@ -100,7 +100,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
         title="Quotes"
         actions={
           <>
-            <Button size="sm" variant="ghost" onClick={(event) => openSettings("quotes", event.currentTarget)}>
+            <Button size="sm" variant="outline" onClick={(event) => openSettings("quotes", event.currentTarget)}>
               <IconSettings />
               Quote settings
             </Button>
@@ -186,7 +186,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
           </AlertDescription>
         </Alert>
       ) : loading || !data ? (
-        <div className="divide-y border-y bg-card md:rounded-xl md:border-0 md:ring-1 md:ring-foreground/10" aria-busy="true">
+        <div className="divide-y border-y bg-card md:rounded-xl md:border-0 md:ring-1 md:ring-border" aria-busy="true">
           <span className="sr-only" role="status">Loading quotes…</span>
           {[1, 2, 3].map((value) => (
             <div key={value} className="space-y-3 px-3 py-4" aria-hidden="true">
@@ -196,7 +196,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
           ))}
         </div>
       ) : !data.items.length ? (
-        <Empty className="bg-card">
+        <Empty className="rounded-xl bg-card ring-1 ring-border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <IconFileInvoice />
@@ -246,9 +246,9 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
 
 function QuotesTable({ data, onOpen }: { data: ListResponse; onOpen: (id: string) => void }) {
   return (
-    <div className="overflow-hidden border-y bg-card md:rounded-xl md:border-0 md:ring-1 md:ring-foreground/10">
+    <div className="overflow-hidden border-y bg-card md:rounded-xl md:border-0 md:ring-1 md:ring-border">
       <Table>
-        <TableHeader className="hidden md:table-header-group">
+        <TableHeader className="hidden md:table-header-group [&_th]:px-3">
           <TableRow>
             <TableHead className="w-24">Quote</TableHead>
             <TableHead className="min-w-40 lg:min-w-56">Client and subject</TableHead>

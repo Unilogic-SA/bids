@@ -28,13 +28,10 @@ export type AdminMonitoringSnapshot = {
   latestSuccessfulRun: AdminSyncRun | null
   latestRun: AdminSyncRun | null
   metrics: {
-    totalTenderCount: number
-    expiredTenderCount: number
     addedTenderCountLastDay: number
     closingTenderCountNextDay: number
     availableOpenTenderCount: number
     availableOpenTenderWithDocumentCount: number
-    totalDocumentCount: number
     runningSyncCount: number
     stuckRunningSyncCount: number
     completedSyncCountLastWindow: number

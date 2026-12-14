@@ -1,6 +1,6 @@
 "use client"
 
-import { IconLogin } from "@tabler/icons-react"
+import { IconAlertCircle } from "@tabler/icons-react"
 import { useActionState } from "react"
 
 import {
@@ -16,6 +16,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
 import {
   type AdminLoginState,
   signInAdmin,
@@ -47,7 +48,7 @@ export function AdminLoginForm({ defaultEmail, next }: AdminLoginFormProps) {
       <FieldGroup>
         {state.message && !isFieldError ? (
           <Alert variant="destructive">
-            <IconLogin />
+            <IconAlertCircle />
             <AlertTitle>Sign-in failed</AlertTitle>
             <AlertDescription>{state.message}</AlertDescription>
           </Alert>
@@ -81,8 +82,8 @@ export function AdminLoginForm({ defaultEmail, next }: AdminLoginFormProps) {
         </Field>
 
         <Button type="submit" className="w-full" disabled={isPending}>
-          <IconLogin data-icon="inline-start" />
-          {isPending ? "Signing in" : "Continue"}
+          {isPending ? <Spinner data-icon="inline-start" /> : null}
+          Continue
         </Button>
       </FieldGroup>
     </form>

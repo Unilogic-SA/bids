@@ -61,7 +61,7 @@ export default async function BuyersIndex() {
       <main className="mx-auto w-full max-w-7xl px-4 py-6 md:px-6 md:py-8">
         {/* One card for the whole directory; letters are rows divided by hairlines,
             not 26 separate cards. */}
-        <div className="divide-y overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+        <div className="divide-y overflow-hidden rounded-xl bg-card ring-1 ring-border">
         {letters.map((letter) => (
           <section
             key={letter}

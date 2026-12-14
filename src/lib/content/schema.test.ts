@@ -8,7 +8,7 @@ import { schemaForContentPath } from "./schema"
 
 async function listFiles(dir: string): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true }).catch(() => [])
-  const files = await Promise.all(entries.map(async (entry) => (entry.isDirectory() ? listFiles(join(dir, entry.name)) : [join(dir, entry.name)])))
+  const files = await Promise.all(entries.map(async (entry) => (entry.isDirectory() ? listFiles(join(dir, entry.name)) : [join(dir, entry.name).replaceAll("\\", "/")])))
   return files.flat()
 }
 
