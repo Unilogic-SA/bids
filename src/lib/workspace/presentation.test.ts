@@ -113,8 +113,8 @@ test("specific feedback confirms briefing, stage, archive and deadline actions",
     "Briefing no longer marked attended"
   )
   assert.equal(
-    workspaceMutationMessage({ stage: "preparing" }),
-    "Moved to preparing"
+    workspaceMutationMessage({ stage: "preparing", status: "preparing" }, "Preparing"),
+    "Moved to Preparing"
   )
   assert.equal(
     workspaceMutationMessage({ archive: false }),
@@ -154,7 +154,10 @@ test("filter clearing preserves record state and open bid, and drops old board l
 })
 test("undo is offered only for one-step stage moves and archiving", () => {
   const preparing = { stage: "preparing", archived_at: null } as const
-  assert.deepEqual(workspaceUndoPatch(preparing, { stage: "reviewing" }), { stage: "preparing" })
+  assert.deepEqual(workspaceUndoPatch(preparing, { stage: "reviewing" }), { stage: "preparing", status: "preparing" })
+  assert.deepEqual(workspaceUndoPatch({ ...preparing, status: "s-pricing" }, { stage: "preparing", status: "preparing" }), { stage: "preparing", status: "s-pricing" })
+  assert.equal(workspaceUndoPatch({ ...preparing, status: "s-pricing" }, { stage: "preparing", status: "s-pricing" }), null)
+  assert.deepEqual(workspaceUndoPatch({ stage: "submitted", archived_at: null }, { stage: "submitted", status: "s-award" }), { stage: "submitted", status: "submitted" })
   assert.deepEqual(workspaceUndoPatch(preparing, { archive: true }), { archive: false })
   assert.deepEqual(
     workspaceUndoPatch({ stage: "preparing", archived_at: "2026-10-01T00:00:00Z" }, { archive: false }),

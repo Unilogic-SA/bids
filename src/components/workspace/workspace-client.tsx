@@ -4,6 +4,7 @@ import dynamic from "next/dynamic"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
+  IconPlus,
   IconSearch,
   IconRefresh
 } from "@tabler/icons-react"
@@ -46,13 +47,15 @@ import { BidPanelLoading } from "./bid-panel-loading"
 import { WorkspaceSkeleton, WorkspaceRowsSkeleton } from "./workspace-skeleton"
 import { WorkspaceFilterMenu } from "./workspace-filter-menu"
 import { MyTodosView, useMyTodos } from "./my-todos"
+import { useTableView, ViewMenu } from "./table-view"
+import { WorkspaceBoard } from "./workspace-board"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { MY_TODOS_LIMIT } from "@/lib/workspace/my-todos"
+import { assignBids } from "@/lib/workspace/status-actions"
+import { DEFAULT_STATUSES, type BidStatus, type StatusKind, type StatusList } from "@/lib/workspace/statuses"
 
 import {
   OUTCOME_LABELS,
-  type BidStage,
   type BidOutcome,
   type BidPatch,
   type MutationResult,
@@ -79,16 +82,30 @@ const BidPanel = dynamic(
   () => import("./bid-panel").then((module) => module.BidPanel),
   { loading: () => <BidPanelLoading /> }
 )
+const NewTodoDialog = dynamic(() => import("./new-todo-dialog").then((module) => module.NewTodoDialog), { ssr: false })
 type Confirmation = {
   bid: WorkspaceEntry
   kind: "submit" | "backward" | "outcome" | "delete"
-  stage?: BidStage
+  /** Where the bid goes, for submit and backward. */
+  status?: BidStatus
   outcome?: BidOutcome | null
+}
+/** People being put on bids, or taken off, shown before it is saved. */
+type AssignOp = { bids: string[]; add: string[]; remove: string[] }
+const withPeople = (bid: WorkspaceEntry, ops: AssignOp[]) => {
+  const mine = ops.filter((op) => op.bids.includes(bid.id))
+  if (!mine.length) return bid
+  const assignees = mine.reduce(
+    (people, op) => [...people.filter((id) => !op.remove.includes(id)), ...op.add.filter((id) => !people.includes(id))],
+    bid.assignees ?? []
+  )
+  return { ...bid, assignees }
 }
 const emptyPage: WorkspacePage = {
   items: [],
   total: 0,
-  counts: { saved: 0, reviewing: 0, preparing: 0, ready: 0, submitted: 0 }
+  counts: {},
+  statuses: DEFAULT_STATUSES
 }
 export function WorkspaceClient() {
   const { account, refreshAccount } = useAccount()
@@ -111,7 +128,11 @@ export function WorkspaceClient() {
   const [dismissedId, setDismissedId] = useState<string | null>(null)
   const [selectionError, setSelectionError] = useState(false)
   const [pending, setPending] = useState(new Set<string>())
-  const [optimistic, setOptimistic] = useState<Record<string, BidStage>>({})
+  const [optimistic, setOptimistic] = useState<Record<string, Pick<WorkspaceEntry, "stage" | "status">>>({})
+  const [assigning, setAssigning] = useState<AssignOp[]>([])
+  const assignQueue = useRef<Promise<unknown>>(Promise.resolve())
+  const [view, setView] = useTableView<{ assignee: boolean }>("bids", { assignee: true })
+  const [addingTodo, setAddingTodo] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   // Recording an outcome can move the bid's sent quote along (#162).
   const [quoteOffer, setQuoteOffer] = useState<ReturnType<typeof outcomeQuoteOffer>>(null)
@@ -182,7 +203,7 @@ export function WorkspaceClient() {
     void load()
     return () => controller.abort()
   }, [listQuery, identity, revision, refresh, accountGuard, router, filters, workspace.companyId, refreshAccount])
-  // People who can be given a to-do, for the panel and the list's avatars.
+  // People who can be given a bid or a to-do.
   const [team, setTeam] = useState<{ company: string; members: TodoMember[] } | null>(null)
   // The workspace whose roster couldn't be read, so pickers can say so instead of waiting.
   const [teamFailed, setTeamFailed] = useState<string | null>(null)
@@ -222,6 +243,8 @@ export function WorkspaceClient() {
   const retryMembers = useCallback(() => setTeamAttempt((value) => value + 1), [])
   const members = team && team.company === workspace.companyId ? team.members : null
   const membersFailed = !members && teamFailed !== null && teamFailed === workspace.companyId
+  const me = account.status === "signed-in" ? account.user.id : null
+  const roster = useMemo(() => ({ members, failed: membersFailed, retry: retryMembers, me }), [members, membersFailed, retryMembers, me])
   const selectedId = search.get("bid")
   const tab = search.get("tab") === "todos" ? "todos" : "bids"
   // Ticking in My to-dos changes the bid list's counts; refresh it on the way back.
@@ -230,10 +253,12 @@ export function WorkspaceClient() {
   const myTodos = useMyTodos(
     workspace.companyId,
     identity,
-    `${revision}:${refresh}:${panelOpen ? "open" : "closed"}`
+    `${revision}:${refresh}:${tab}:${panelOpen ? "open" : "closed"}`,
+    () => {
+      listStale.current = true
+    }
   )
-  const myCount = myTodos.data?.items.length ?? null
-  const solo = myTodos.data?.solo ?? members?.length === 1
+  const solo = myTodos.solo ?? members?.length === 1
   if (dismissedId && selectedId !== dismissedId) setDismissedId(null)
   useEffect(() => {
     if (!identity || !selectedId || dismissedId === selectedId) return
@@ -333,8 +358,9 @@ export function WorkspaceClient() {
     patchLocks.current.add(bid.id)
     const current = accountGuard()
     setPending((previous) => new Set(previous).add(bid.id))
-    if (changes.stage && changes.stage !== "submitted")
-      setOptimistic((previous) => ({ ...previous, [bid.id]: changes.stage! }))
+    const { stage: nextStage, status: nextStatus = null } = changes
+    if (nextStage && (nextStage !== "submitted" || bid.stage === "submitted"))
+      setOptimistic((previous) => ({ ...previous, [bid.id]: { stage: nextStage, status: nextStatus } }))
     let result: MutationResult
     try {
       result = await workspace.update(bid.id, version, changes)
@@ -377,7 +403,8 @@ export function WorkspaceClient() {
         setRefresh((previous) => previous + 1)
       } else {
         const undo = undoable && entry ? workspaceUndoPatch(bid, changes) : null
-        toast.success(workspaceMutationMessage(changes), {
+        const moved = page.statuses.bid.statuses.find((status) => status.id === changes.status)
+        toast.success(workspaceMutationMessage(changes, moved?.label), {
           action: undo && entry
             ? { label: "Undo", onClick: () => void patch(entry, undo, entry.version, false) }
             : undefined
@@ -407,18 +434,44 @@ export function WorkspaceClient() {
       }
     }
   }
-  function stage(bid: WorkspaceEntry, next: BidStage) {
-    if (next === "submitted") {
+  function stage(bid: WorkspaceEntry, status: BidStatus) {
+    const submitting = status.group === "submitted"
+    // Moving between statuses on the same side of a submission asks nothing.
+    if (submitting === (bid.stage === "submitted")) return void patch(bid, { stage: status.group, status: status.id })
+    if (submitting) {
       setSubmitted(sastInput())
       setReference("")
-      setConfirmation({ bid, kind: "submit" })
-      return
     }
-    if (bid.stage === "submitted") {
-      setConfirmation({ bid, kind: "backward", stage: next })
-      return
-    }
-    void patch(bid, { stage: next })
+    setConfirmation({ bid, kind: submitting ? "submit" : "backward", status })
+  }
+  const recordSubmission = (bid: WorkspaceEntry) => stage(bid, page.statuses.bid.statuses.find((status) => status.id === "submitted")!)
+  /** Shows at once; changes save one after another, so the last tick wins. */
+  function assign(bids: WorkspaceEntry[], add: string[], remove: string[]) {
+    const companyId = workspace.companyId
+    if (!companyId) return
+    const op: AssignOp = { bids: bids.map((bid) => bid.id), add, remove }
+    const current = accountGuard()
+    setAssigning((previous) => [...previous, op])
+    assignQueue.current = assignQueue.current.then(async () => {
+      if (!current()) return
+      const result = await workspace.trackOperation(assignBids(companyId, op.bids, add, remove)).catch(() => null)
+      if (!current()) return
+      if (result?.ok) {
+        setPage((previous) => ({ ...previous, items: previous.items.map((item) => withPeople(item, [op])) }))
+        if (selectedRef.current) {
+          selectedRef.current = withPeople(selectedRef.current, [op])
+          setSelected(selectedRef.current)
+        }
+      } else toast.error(result?.message ?? "That couldn’t be saved. Try again.")
+      setAssigning((previous) => previous.filter((entry) => entry !== op))
+      setRefresh((previous) => previous + 1)
+    })
+  }
+  function statusesSaved(kind: StatusKind, list: StatusList) {
+    setPage((previous) => ({ ...previous, statuses: { ...previous.statuses, [kind]: list } }))
+    if (kind === "bid" && filters.stage !== "all" && !list.statuses.some((status) => status.id === filters.stage)) changeFilter("stage", "")
+    // Bids and to-dos on a deleted status have moved.
+    setRefresh((previous) => previous + 1)
   }
   function outcome(bid: WorkspaceEntry, value: BidOutcome | null) {
     setFollowQuote(true)
@@ -452,11 +505,12 @@ export function WorkspaceClient() {
         kind === "submit"
           ? {
               stage: "submitted",
+              status: confirmation.status?.id ?? "submitted",
               submitted_at: fromSastInput(submitted),
               submission_reference: reference || null
             }
           : kind === "backward"
-            ? { stage: confirmation.stage }
+            ? { stage: confirmation.status!.group, status: confirmation.status!.id }
             : { outcome: confirmation.outcome ?? null }
       // The offer the dialog showed, taken before the dialog closes.
       const offer = kind === "outcome" && followQuote ? quoteOffer : null
@@ -495,9 +549,9 @@ export function WorkspaceClient() {
   const confirmationPending = Boolean(
     confirmation && pending.has(confirmation.bid.id)
   )
-  const items = page.items.map((bid) =>
-    optimistic[bid.id] ? { ...bid, stage: optimistic[bid.id] } : bid
-  )
+  const shown = (bid: WorkspaceEntry) => withPeople({ ...bid, ...optimistic[bid.id] }, assigning)
+  const items = page.items.map(shown)
+  const filtered = Boolean(filters.q || filters.stage !== "all" || filters.week || filters.assignee)
   if (account.status === "loading") return <WorkspaceSkeleton />
   if (account.status === "unavailable")
     return (
@@ -542,12 +596,18 @@ export function WorkspaceClient() {
     )
   return (
     <TooltipProvider delayDuration={250}>
+      <WorkspaceBoard statuses={page.statuses} roster={roster} onStatuses={statusesSaved}>
       <BidQuotesProvider refreshKey={`${identity}:${revision}:${refresh}:${quoteRefresh}`}>
       <main inert={workspace.switching} className="w-full min-w-0 [&_button:not([data-workspace-control]):not([data-workspace-open]):not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed">
         <PageHeader
           title={tab === "todos" ? (solo ? "To-dos" : "My to-dos") : "Bids"}
           actions={
-            tab === "todos" ? null : (
+            tab === "todos" ? (
+              <Button size="sm" onClick={() => setAddingTodo(true)}>
+                <IconPlus data-icon="inline-start" />
+                New to-do
+              </Button>
+            ) : (
               <Button asChild size="sm">
                 <Link href="/">Browse tenders</Link>
               </Button>
@@ -564,9 +624,9 @@ export function WorkspaceClient() {
             </TabsTrigger>
             <TabsTrigger value="todos" className="flex-none gap-1.5">
               {solo ? "To-dos" : "My to-dos"}
-              {myCount ? (
+              {myTodos.mine ? (
                 <Badge variant="secondary" className="h-5 min-w-5 px-1.5 tabular-nums">
-                  {myCount >= MY_TODOS_LIMIT ? `${MY_TODOS_LIMIT}+` : myCount}
+                  {myTodos.mine}
                 </Badge>
               ) : null}
             </TabsTrigger>
@@ -574,15 +634,12 @@ export function WorkspaceClient() {
         </Tabs>
         {tab === "todos" && workspace.companyId ? (
           <MyTodosView
-            companyId={workspace.companyId}
+            key={identity}
             todos={myTodos}
-            members={members}
+            ready={loadedQuery !== null || error}
             now={now}
             onOpenBid={openBidById}
-            onShowBids={() => changeTab("bids")}
-            onChanged={() => {
-              listStale.current = true
-            }}
+            onNew={() => setAddingTodo(true)}
           />
         ) : (
         <>
@@ -637,16 +694,20 @@ export function WorkspaceClient() {
             ))}
           </ToggleGroup>
           <WorkspaceFilterMenu
-            stage={filters.stage}
+            statuses={page.statuses.bid.statuses}
+            status={filters.stage}
             counts={page.counts}
             loading={loadedQuery !== listQuery && !error}
             week={filters.week}
             onSelect={(value) =>
               changeFilter("stage", value === "all" ? "" : value)
             }
+            mine={solo ? null : Boolean(filters.assignee)}
             onWeekChange={(week) => changeFilter("week", week ? "1" : "")}
+            onMineChange={(mine) => changeFilter("assignee", mine && me ? me : "")}
           />
-          {filters.q || filters.stage !== "all" || filters.week ? (
+          <ViewMenu columns={[{ id: "assignee", label: "Assignee", shown: view.assignee }]} onColumn={(_, on) => setView({ assignee: on })} />
+          {filtered ? (
             <Button
               type="button"
               variant="ghost"
@@ -678,7 +739,7 @@ export function WorkspaceClient() {
           <Empty className="items-start justify-start gap-3 px-0 py-8 text-left">
             <EmptyHeader className="max-w-md items-start">
               <EmptyTitle>
-                {filters.q || filters.stage !== "all" || filters.week
+                {filtered
                   ? "No matching bids"
                   : filters.state === "active"
                     ? "Save a tender to get started"
@@ -686,18 +747,15 @@ export function WorkspaceClient() {
                       ? "No done bids yet"
                       : "No archived bids"}
               </EmptyTitle>
-              {filters.q ||
-              filters.stage !== "all" ||
-              filters.week ||
-              filters.state === "active" ? (
+              {filtered || filters.state === "active" ? (
                 <EmptyDescription>
-                  {filters.q || filters.stage !== "all" || filters.week
+                  {filtered
                     ? "Adjust your search or clear the filters."
                     : "Save a tender to prepare your response here."}
                 </EmptyDescription>
               ) : null}
             </EmptyHeader>
-            {filters.q || filters.stage !== "all" || filters.week ? (
+            {filtered ? (
               <Button size="sm" variant="outline" onClick={clearFilters}>
                 Clear filters
               </Button>
@@ -711,15 +769,17 @@ export function WorkspaceClient() {
           <WorkspaceList
             key={`${identity}:${listQuery}`}
             selectionDisabled={loading || error}
-            onBulkComplete={() => setRefresh((value) => value + 1)}
+            onChanged={() => setRefresh((value) => value + 1)}
             items={items}
             pending={pending}
             now={now}
             onOpen={openBid}
             onStage={stage}
             onOutcome={outcome}
+            onRecordSubmission={recordSubmission}
             onArchive={(bid) => void patch(bid, { archive: true })}
-            members={members}
+            onAssign={assign}
+            assignees={view.assignee}
           />
         )}
         {loadedQuery === listQuery && !error ? (
@@ -781,7 +841,7 @@ export function WorkspaceClient() {
         selected?.id === selectedId ? (
           <BidPanel
             key={selected.id}
-            bid={selected}
+            bid={shown(selected)}
             opener={opener}
             pending={pending.has(selected.id)}
             now={now}
@@ -789,11 +849,10 @@ export function WorkspaceClient() {
             onPatch={patch}
             onStage={stage}
             onOutcome={outcome}
+            onRecordSubmission={recordSubmission}
+            onAssign={assign}
             onDelete={(bid) => setConfirmation({ bid, kind: "delete" })}
             onTodoCounts={todoCounts}
-            members={members}
-            membersFailed={membersFailed}
-            onRetryMembers={retryMembers}
           />
         ) : selectedId && dismissedId !== selectedId && selectionError ? (
           <Alert>
@@ -813,6 +872,16 @@ export function WorkspaceClient() {
           </Alert>
         ) : selectedId && dismissedId !== selectedId ? (
           <BidPanelLoading />
+        ) : null}
+        {addingTodo ? (
+          <NewTodoDialog
+            onClose={() => setAddingTodo(false)}
+            onDone={() => {
+              toast.success("To-do added")
+              listStale.current = true
+              void myTodos.reload()
+            }}
+          />
         ) : null}
         <Dialog
           open={Boolean(confirmation)}
@@ -915,6 +984,7 @@ export function WorkspaceClient() {
         </PageBody>
       </main>
       </BidQuotesProvider>
+      </WorkspaceBoard>
     </TooltipProvider>
   )
 }

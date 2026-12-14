@@ -6,6 +6,7 @@ import {
   IconFileText,
   IconHistory,
   IconHome,
+  IconMessageHeart,
   IconMessages,
   IconPhoto,
   IconShieldLock,
@@ -14,10 +15,13 @@ import {
   type Icon,
 } from "@tabler/icons-react"
 
-export type AdminNavItem = { href: string; label: string; icon: Icon; waiting?: boolean; newTab?: boolean }
+import type { Waiting } from "./updates"
+
+export type AdminNavItem = { href: string; label: string; icon: Icon; waiting?: keyof Waiting; newTab?: boolean }
 
 const HOME: AdminNavItem = { href: "/admin", label: "Home", icon: IconHome }
-const REQUESTS: AdminNavItem = { href: "/admin/requests", label: "Requests", icon: IconMessages, waiting: true }
+const REQUESTS: AdminNavItem = { href: "/admin/requests", label: "Requests", icon: IconMessages, waiting: "requests" }
+const FEEDBACK: AdminNavItem = { href: "/admin/feedback", label: "Feedback", icon: IconMessageHeart, waiting: "feedback" }
 const PEOPLE: AdminNavItem = { href: "/admin/people", label: "People", icon: IconUsers }
 const TENDERS: AdminNavItem = { href: "/admin/tenders", label: "Tenders", icon: IconFileText }
 const WORKSPACES: AdminNavItem = { href: "/admin/workspaces", label: "Workspaces", icon: IconBuilding }
@@ -36,7 +40,7 @@ const SYSTEM: AdminNavItem[] = [
 
 /** The sidebar: what needs doing, who it's for, the public site, then the admin itself. */
 export const ADMIN_NAV: { label?: string; items: AdminNavItem[] }[] = [
-  { items: [HOME, REQUESTS] },
+  { items: [HOME, REQUESTS, FEEDBACK] },
   { label: "Customers", items: [PEOPLE, WORKSPACES] },
   { label: "Site", items: [TENDERS, ...SITE] },
 ]
@@ -45,7 +49,7 @@ export const ADMIN_SYSTEM_NAV = SYSTEM
 /** Phones: the four used most sit in the bottom bar, the rest behind "More". */
 export const ADMIN_TABS = [HOME, REQUESTS, PEOPLE, TENDERS]
 export const ADMIN_MORE: { label: string; items: AdminNavItem[] }[] = [
-  { label: "Customers", items: [WORKSPACES] },
+  { label: "Customers", items: [FEEDBACK, WORKSPACES] },
   { label: "Site", items: SITE },
   { label: "Admin", items: SYSTEM },
 ]

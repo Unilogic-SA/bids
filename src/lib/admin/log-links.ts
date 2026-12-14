@@ -32,6 +32,7 @@ const ACTION_LABELS: Record<string, string> = {
   "workspace.invitation_resend": "Invitation sent again",
   "workspace.member_remove": "Member removed",
   "tenders.refresh": "Tender refresh requested",
+  "feedback.done": "Feedback marked done or new",
 }
 
 export function adminActionLabel(action: string) {
@@ -41,6 +42,7 @@ export function adminActionLabel(action: string) {
 const TARGET_LABELS: Record<string, string> = {
   service_request: "Request",
   service_request_list: "Requests",
+  feedback: "Feedback",
   person: "Person",
   workspace: "Workspace",
   tender: "Tender",
@@ -70,6 +72,8 @@ export function adminTargetHref(targetType: string, targetId: string | null): st
       return `/admin/requests/${id}`
     case "service_request_list":
       return "/admin/requests"
+    case "feedback":
+      return "/admin/feedback"
     case "content_copy":
       return "/admin/content/copy"
     case "tenders":

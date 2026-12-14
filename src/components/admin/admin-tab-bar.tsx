@@ -8,7 +8,7 @@ import { IconMenu2 } from "@tabler/icons-react"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer"
 import { cn } from "@/lib/utils"
 import { ADMIN_MORE, ADMIN_TABS, isCurrent } from "./admin-nav"
-import { useWaitingRequests } from "./updates"
+import { useWaiting, waitingWords } from "./updates"
 
 const TAB =
   "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] leading-none font-medium text-muted-foreground transition-colors duration-200 outline-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&>svg]:transition-transform [&>svg]:duration-150 active:[&>svg]:scale-90"
@@ -16,7 +16,8 @@ const TAB =
 /** Admin on a phone: the same floating bar as the app (shell-tab-bar.tsx), with the rest behind "More". */
 export function AdminTabBar() {
   const pathname = usePathname()
-  const waiting = useWaitingRequests()
+  const waiting = useWaiting()
+  const behindMore = ADMIN_MORE.some((group) => group.items.some((item) => item.waiting && waiting[item.waiting] > 0))
   // Kept per page, so choosing a page closes the sheet.
   const [openOn, setOpenOn] = useState<string | null>(null)
   const found = ADMIN_TABS.findIndex((tab) => isCurrent(pathname, tab.href))
@@ -44,14 +45,14 @@ export function AdminTabBar() {
               <Link href={tab.href} aria-current={current ? "page" : undefined} className={cn(TAB, current && "text-primary")}>
                 <tab.icon className="size-6" stroke={current ? 2 : 1.5} aria-hidden="true" />
                 {tab.label}
-                {tab.waiting && waiting > 0 ? (
+                {tab.waiting && waiting[tab.waiting] > 0 ? (
                   <>
-                    <span className="sr-only">, {waiting} waiting for a reply</span>
+                    <span className="sr-only">, {waitingWords(tab.waiting, waiting[tab.waiting])}</span>
                     <span
                       aria-hidden="true"
                       className="absolute top-1.5 left-1/2 ml-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground tabular-nums ring-2 ring-card"
                     >
-                      {waiting > 9 ? "9+" : waiting}
+                      {waiting[tab.waiting] > 9 ? "9+" : waiting[tab.waiting]}
                     </span>
                   </>
                 ) : null}
@@ -64,6 +65,12 @@ export function AdminTabBar() {
             <DrawerTrigger className={cn(TAB, active === ADMIN_TABS.length && "text-primary")}>
               <IconMenu2 className="size-6" stroke={active === ADMIN_TABS.length ? 2 : 1.5} aria-hidden="true" />
               More
+              {behindMore ? (
+                <>
+                  <span className="sr-only">, something new</span>
+                  <span aria-hidden="true" className="absolute top-2 left-1/2 ml-2 size-2 rounded-full bg-primary ring-2 ring-card" />
+                </>
+              ) : null}
             </DrawerTrigger>
             <DrawerContent>
               <div className="px-4 pt-2 pb-1">
@@ -88,6 +95,12 @@ export function AdminTabBar() {
                             >
                               <item.icon className="size-5 text-muted-foreground" stroke={1.5} aria-hidden="true" />
                               {item.label}
+                              {item.waiting && waiting[item.waiting] > 0 ? (
+                                <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-medium text-primary-foreground tabular-nums">
+                                  <span aria-hidden="true">{waiting[item.waiting] > 99 ? "99+" : waiting[item.waiting]}</span>
+                                  <span className="sr-only">, {waitingWords(item.waiting, waiting[item.waiting])}</span>
+                                </span>
+                              ) : null}
                             </Link>
                           </li>
                         )

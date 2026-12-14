@@ -60,7 +60,6 @@ import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { createQuote, deleteQuote, reviseQuote, updateQuote } from "@/lib/quotes/actions"
 import { updateBid } from "@/lib/workspace/actions"
-import { STAGE_LABELS } from "@/lib/workspace/types"
 import { canonicalLine, sameValue } from "@/lib/quotes/lines"
 import { customerQuote } from "@/lib/quotes/pdf"
 import { formatPercent, formatRands, isLowMargin, parsePercent, priceLine, quoteTotals, type PricingRules } from "@/lib/quotes/pricing"
@@ -648,7 +647,7 @@ function QuoteEditor({
             {bidStep && bid?.stage ? (
               <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 border-t pt-2">
                 <span className="text-muted-foreground">
-                  The bid is still at {STAGE_LABELS[bid.stage]}.
+                  {bidStep === "won" ? "The bid has no result yet." : "The bid isn’t marked as submitted yet."}
                 </span>
                 <Button size="sm" onClick={syncBid} disabled={busy !== null}>
                   {busy === "bid" ? <Spinner /> : <IconArrowRight />}

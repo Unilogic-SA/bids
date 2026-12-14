@@ -4,7 +4,7 @@ import { TodoList, type Todo, type TodoApi, type TodoResult } from "./todos"
 
 const BID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
 const row = (id: string, label: string, position: number, done = false): Todo => ({
-  id, bid_id: BID, label, position, completed_at: done ? "2026-12-11T10:00:00Z" : null,
+  id, bid_id: BID, label, position, completed_at: done ? "2026-12-11T10:00:00Z" : null, status: null,
   assignee_id: null, due_on: null, created_at: "2026-12-11T09:00:00Z", updated_at: "2026-12-11T09:00:00Z"
 })
 type Call = { kind: string; id: string; value?: string | boolean; resolve: (result: TodoResult) => void }
@@ -17,6 +17,7 @@ function server() {
     add: (id, label) => wait("add", id, label),
     rename: (id, label) => wait("rename", id, label),
     setDone: (id, done) => wait("done", id, done),
+    setStatus: (id, status) => wait("status", id, status),
     assign: (id, assignee) => wait("assign", id, assignee ?? "none"),
     setDue: (id, due) => wait("due", id, due ?? "none"),
     remove: (id) => wait("remove", id)
@@ -62,6 +63,24 @@ test("a failed save puts the to-do back and keeps other changes", async () => {
   // The next change clears the message.
   list.setDone("a", false)
   assert.equal(list.getSnapshot().error, null)
+})
+
+test("a status shows at once, and ticking off clears it", async () => {
+  const { api, calls } = server()
+  const list = new TodoList(api, BID, [row("a", "First", 0)], ids)
+  const shown = () => { const [todo] = list.getSnapshot().items; return [todo.status, Boolean(todo.completed_at)] }
+  list.setStatus("a", { id: "blocked", label: "Blocked", color: "red", group: "active" })
+  assert.deepEqual(shown(), ["blocked", false])
+  await tick()
+  assert.deepEqual([calls[0].kind, calls[0].value], ["status", "blocked"])
+  calls[0].resolve({ ok: true, todo: { ...row("a", "First", 0), status: "blocked" } })
+  await list.settle()
+  list.setDone("a", true)
+  assert.deepEqual(shown(), [null, true])
+  await tick()
+  calls[1].resolve({ ok: false, code: "unavailable", message: "" })
+  await list.settle()
+  assert.deepEqual(shown(), ["blocked", false])
 })
 
 test("changes to one to-do save in order, and a failure drops the ones after it", async () => {
@@ -162,6 +181,7 @@ test("a thrown request counts as a failed save", async () => {
     add: async () => { throw new Error("offline") },
     rename: async () => { throw new Error("offline") },
     setDone: async () => { throw new Error("offline") },
+    setStatus: async () => { throw new Error("offline") },
     remove: async () => { throw new Error("offline") },
     assign: async () => { throw new Error("offline") },
     setDue: async () => { throw new Error("offline") }

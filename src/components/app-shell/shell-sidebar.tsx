@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useRef } from "react"
+import { useRef, type ReactNode } from "react"
 import { useShellMemory } from "./shell-memory"
 import { toast } from "sonner"
 import {
@@ -12,6 +12,7 @@ import {
   IconCheck,
   IconCompass,
   IconFileInvoice,
+  IconMessageHeart,
   IconSelector,
   IconUsers,
 } from "@tabler/icons-react"
@@ -81,7 +82,7 @@ const LEARN: NavItem[] = [
   { href: "/guides", label: "Guides", icon: IconBook2, match: (path) => path === "/guides" || path.startsWith("/guides/") },
 ]
 
-export function ShellSidebar({ loading }: { loading: boolean }) {
+export function ShellSidebar({ loading, onFeedback }: { loading: boolean; onFeedback: (opener: HTMLElement) => void }) {
   const pathname = usePathname()
   const { account } = useAccount()
   const { isMobile } = useSidebar()
@@ -120,7 +121,14 @@ export function ShellSidebar({ loading }: { loading: boolean }) {
         )}
       </SidebarContent>
       <SidebarFooter className="pb-3">
-        <NavGroup items={LEARN} pathname={pathname} className="p-0" />
+        <NavGroup items={LEARN} pathname={pathname} className="p-0">
+          <SidebarMenuItem>
+            <SidebarMenuButton tooltip="Give us feedback" disabled={loading} className="text-sm disabled:opacity-100" onClick={(event) => onFeedback(event.currentTarget)}>
+              <IconMessageHeart />
+              <span>Give us feedback</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </NavGroup>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
@@ -132,11 +140,13 @@ function NavGroup({
   items,
   pathname,
   className,
+  children,
 }: {
   label?: string
   items: NavItem[]
   pathname: string
   className?: string
+  children?: ReactNode
 }) {
   const updates = useServiceUpdates()
   return (
@@ -173,6 +183,7 @@ function NavGroup({
               </SidebarMenuItem>
             )
           })}
+          {children}
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
