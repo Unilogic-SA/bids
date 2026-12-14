@@ -1,119 +1,48 @@
 "use client"
-import { IconChevronDown, IconDots } from "@tabler/icons-react"
-import { cn } from "@/lib/utils"
-import { BidStateLabel, bidStateTriggerClass } from "./stage-presentation"
-import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from "@/components/ui/dropdown-menu"
-import {
-  BID_STAGES,
-  type BidStage,
-  type BidOutcome,
-  type WorkspaceEntry
-} from "@/lib/workspace/types"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { bidStatus, type BidStatus } from "@/lib/workspace/statuses"
+import type { BidOutcome, WorkspaceEntry } from "@/lib/workspace/types"
+import { bidLook, outcomeLook, StatusLabel } from "./stage-presentation"
+import { STATUS_ITEM, StatusButton, StatusMenu } from "./status-menu"
+import { useBoard } from "./workspace-board"
+
+/** A bid's status, and how it ended. */
 export function BidStageMenu({
   bid,
   disabled,
-  compact = false,
   onStage,
   onOutcome
 }: {
   bid: WorkspaceEntry
   disabled?: boolean
-  compact?: boolean
-  onStage: (bid: WorkspaceEntry, stage: BidStage) => void
+  onStage: (bid: WorkspaceEntry, status: BidStatus) => void
   onOutcome: (bid: WorkspaceEntry, outcome: BidOutcome | null) => void
 }) {
+  const { statuses } = useBoard()
+  const list = statuses.bid.statuses
+  const trigger = <StatusButton look={bidLook(bid, list)} disabled={disabled} aria-label={`Change status for ${bid.tender.tender_no || bid.tender.title}`} />
+  const outcomes: BidOutcome[] = bid.stage === "submitted" ? ["won", "unsuccessful", "withdrawn"] : ["not_bidding", "withdrawn"]
   return (
-    <div
-      className="inline-flex"
-      data-workspace-control
-      onPointerDown={(event) => event.stopPropagation()}
-      onClick={(event) => event.stopPropagation()}
-    >
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant={compact ? "ghost" : "outline"}
-            size={compact ? "icon-sm" : "sm"}
-            className={cn(
-              "max-w-full cursor-pointer gap-2 disabled:cursor-not-allowed",
-              compact
-                ? "w-9 text-muted-foreground md:w-7"
-                : bidStateTriggerClass(bid.outcome || bid.stage)
-            )}
-            disabled={disabled}
-            aria-label={`Change stage for ${bid.tender.tender_no || bid.tender.title}`}
-          >
-            {compact ? <IconDots /> : (
-              <>
-                <BidStateLabel state={bid.outcome || bid.stage} />
-                <IconChevronDown data-icon="inline-end" />
-              </>
-            )}
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start">
-          {bid.outcome ? (
-            <DropdownMenuItem
-              className="cursor-pointer data-disabled:cursor-default"
-              onSelect={() => onOutcome(bid, null)}
-            >
+    <div className="inline-flex max-w-full" data-workspace-control onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
+      {bid.outcome ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem className={STATUS_ITEM} onSelect={() => onOutcome(bid, null)}>
               Reopen bid
             </DropdownMenuItem>
-          ) : (
-            BID_STAGES.map((stage) => (
-              <DropdownMenuItem
-                className="cursor-pointer data-disabled:cursor-default"
-                key={stage}
-                disabled={stage === bid.stage}
-                onSelect={() => onStage(bid, stage)}
-              >
-                <BidStateLabel state={stage} />
-              </DropdownMenuItem>
-            ))
-          )}
-          {!bid.outcome ? (
-            <>
-              <DropdownMenuSeparator />
-              {bid.stage === "submitted" ? (
-                <>
-                  <DropdownMenuItem
-                    className="cursor-pointer data-disabled:cursor-default"
-                    onSelect={() => onOutcome(bid, "won")}
-                  >
-                    <BidStateLabel state="won" />
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    className="cursor-pointer data-disabled:cursor-default"
-                    onSelect={() => onOutcome(bid, "unsuccessful")}
-                  >
-                    <BidStateLabel state="unsuccessful" />
-                  </DropdownMenuItem>
-                </>
-              ) : (
-                <DropdownMenuItem
-                  className="cursor-pointer data-disabled:cursor-default"
-                  onSelect={() => onOutcome(bid, "not_bidding")}
-                >
-                  <BidStateLabel state="not_bidding" />
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem
-                className="cursor-pointer data-disabled:cursor-default"
-                onSelect={() => onOutcome(bid, "withdrawn")}
-              >
-                <BidStateLabel state="withdrawn" />
-              </DropdownMenuItem>
-            </>
-          ) : null}
-        </DropdownMenuContent>
-      </DropdownMenu>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : (
+        <StatusMenu kind="bid" current={bidStatus(bid, list).id} onPick={(status) => onStage(bid, status)} trigger={trigger}>
+          <DropdownMenuSeparator />
+          {outcomes.map((outcome) => (
+            <DropdownMenuItem key={outcome} className={STATUS_ITEM} onSelect={() => onOutcome(bid, outcome)}>
+              <StatusLabel look={outcomeLook(outcome)} />
+            </DropdownMenuItem>
+          ))}
+        </StatusMenu>
+      )}
     </div>
   )
 }

@@ -67,7 +67,7 @@ export function workspacePagination(
 }
 export function clearWorkspaceFilters(query: string) {
   const params = new URLSearchParams(query)
-  for (const name of ["q", "stage", "week", "page", "view"]) params.delete(name)
+  for (const name of ["q", "stage", "week", "assignee", "page", "view"]) params.delete(name)
   for (const stage of BID_STAGES) params.delete(`offset_${stage}`)
   return params.toString()
 }

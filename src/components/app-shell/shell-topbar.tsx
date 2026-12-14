@@ -9,6 +9,7 @@ import {
   IconChevronDown,
   IconFileInvoice,
   IconLogout,
+  IconMessageHeart,
   IconSearch,
   IconUserCircle,
   IconUsers,
@@ -52,7 +53,7 @@ import { useShellMemory } from "./shell-memory";
 
 type Menu = "activity" | "user";
 
-export function ShellTopbar() {
+export function ShellTopbar({ onFeedback }: { onFeedback: (opener: HTMLElement | null) => void }) {
   const { account } = useAccount();
   const memory = useShellMemory();
   const [open, setOpen] = useState<Menu | null>(null);
@@ -88,7 +89,7 @@ export function ShellTopbar() {
               orientation="vertical"
               className="mx-1.5 hidden data-vertical:h-4 data-vertical:self-center md:block"
             />
-            <UserMenu open={open === "user"} onOpenChange={change("user")} />
+            <UserMenu open={open === "user"} onOpenChange={change("user")} onFeedback={onFeedback} />
           </>
         ) : memory ? (
           // After a full page load, the last shell in this browser stands in until the account loads.
@@ -229,9 +230,11 @@ function TenderSearch() {
 function UserMenu({
   open,
   onOpenChange,
+  onFeedback,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onFeedback: (opener: HTMLElement | null) => void;
 }) {
   const { account } = useAccount();
   const openSettings = useOpenSettings();
@@ -353,6 +356,14 @@ function UserMenu({
               Quote settings
             </DropdownMenuItem>
           ) : null}
+          {/* On larger screens this sits in the sidebar, under Guides. */}
+          <DropdownMenuItem
+            className={cn(item, "md:hidden")}
+            onSelect={() => onFeedback(trigger.current)}
+          >
+            <IconMessageHeart />
+            Give us feedback
+          </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         {error ? (

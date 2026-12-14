@@ -1,3 +1,9 @@
+import type { WorkspaceStatuses } from "./statuses"
+
+/**
+ * What the app acts on: closing reminders, submissions and filters. What people
+ * see is a status (statuses.ts), and every status belongs to one stage.
+ */
 export const BID_STAGES = [
   "saved",
   "reviewing",
@@ -50,6 +56,8 @@ export type WorkspaceBid = {
   company_id: string
   tender_ocid: string
   stage: BidStage
+  /** The status shown, or null for the stage's built-in one. */
+  status: string | null
   outcome: BidOutcome | null
   notes: string
   next_action: string | null
@@ -77,6 +85,8 @@ export type WorkspaceEntry = WorkspaceBid & {
   todo_next_due: string | null
   /** Up to three people with open to-dos, soonest due first. */
   todo_assignees: string[]
+  /** People on the bid, first one added first. */
+  assignees: string[]
 }
 export type SavedBid = Pick<
   WorkspaceBid,
@@ -86,6 +96,7 @@ export type BidPatch = Partial<
   Pick<
     WorkspaceBid,
     | "stage"
+    | "status"
     | "outcome"
     | "notes"
     | "submitted_at"
@@ -96,14 +107,19 @@ export type BidPatch = Partial<
 export type WorkspaceFilters = {
   q: string
   state: "active" | "completed" | "archived"
-  stage: BidStage | "all"
+  /** A status id, or "all". */
+  stage: string
   week: boolean
+  /** Only bids this person is on. */
+  assignee: string | null
   page: number
 }
 export type WorkspacePage = {
   items: WorkspaceEntry[]
   total: number
-  counts: Record<BidStage, number>
+  /** Bids per status id. */
+  counts: Record<string, number>
+  statuses: WorkspaceStatuses
 }
 export type MutationResult =
   | { ok: true; bid: WorkspaceBid | null }

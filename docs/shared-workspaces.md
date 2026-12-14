@@ -68,6 +68,17 @@ to-dos never conflict; a failed to-do save is undone and explained inline.
 An assignee must be a current verified member of the to-do's workspace; the
 database checks this on every change, and removing a member clears their
 assignments in that workspace while keeping the to-dos.
+A bid can have several assignees, kept in `workspace_bid_assignees` by the same
+rules. Assigning doesn't change the bid's version, so it never conflicts with an
+edit; the person is told through the bell, not by email.
+
+Bid and to-do statuses belong to the workspace (`workspace_statuses`, built-in lists
+until someone edits them). Every status belongs to a fixed group: a bid's stage, or
+to do, in progress or done. Reminders, submissions and filters act on the group, so
+names and colours are free to change. Deleting a status moves its bids or to-dos to
+the next one in the same part of the list. Two people editing a list at once get a
+conflict, not a silent overwrite.
+
 Workspace changes save typed to-do names, wait for to-do saves and drain
 in-flight batches; failure keeps the current workspace open. Generation checks
 ignore late responses after identity/scope changes. Removal denies subsequent

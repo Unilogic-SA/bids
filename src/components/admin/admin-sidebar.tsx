@@ -20,7 +20,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { ADMIN_NAV, ADMIN_SYSTEM_NAV, isCurrent, type AdminNavItem } from "./admin-nav"
-import { useWaitingRequests } from "./updates"
+import { useWaiting, waitingWords } from "./updates"
 
 /** The app's own sidebar, with admin's sections. Phones use the bottom bar instead. */
 export function AdminSidebar() {
@@ -58,7 +58,7 @@ export function AdminSidebar() {
 
 function NavGroup({ label, items, className }: { label?: string; items: AdminNavItem[]; className?: string }) {
   const pathname = usePathname()
-  const waiting = useWaitingRequests()
+  const waiting = useWaiting()
   return (
     <SidebarGroup className={className}>
       {label ? <SidebarGroupLabel>{label}</SidebarGroupLabel> : null}
@@ -66,16 +66,16 @@ function NavGroup({ label, items, className }: { label?: string; items: AdminNav
         <SidebarMenu>
           {items.map((item) => {
             const current = isCurrent(pathname, item.href)
-            const count = item.waiting ? waiting : 0
+            const count = item.waiting ? waiting[item.waiting] : 0
             return (
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton asChild isActive={current} tooltip={item.label} className="text-sm data-active:font-medium">
                   <Link href={item.href} aria-current={current ? "page" : undefined} {...(item.newTab ? { target: "_blank", rel: "noopener" } : null)}>
                     <item.icon />
                     <span>{item.label}</span>
-                    {count > 0 ? (
+                    {item.waiting && count > 0 ? (
                       <>
-                        <span className="sr-only">, {count} waiting for a reply</span>
+                        <span className="sr-only">, {waitingWords(item.waiting, count)}</span>
                         <span aria-hidden="true" className="absolute top-1 right-1 hidden size-2 rounded-full bg-primary ring-2 ring-sidebar group-data-[collapsible=icon]:block" />
                       </>
                     ) : null}

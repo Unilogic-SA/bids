@@ -49,8 +49,13 @@ Migration `20261211221500_todo_reminders.sql` adds two personal reasons:
   workspace, is due today or earlier in SAST. The key includes the due date, so
   moving the date makes it news again. Ticking the to-do off removes it.
 
-Both cover active bids only (not archived, no outcome), including bids whose
-tender has left the catalog. The `todos` preference turns both off. Tapping a
+Migration `20261214100000_statuses_and_assignees.sql` adds `bid_assigned`: someone
+else put you on a bid (removing and adding you again makes a new key). It also
+shows a due to-do with nobody on it to the people assigned to its bid. The
+`todos` preference covers all three.
+
+They cover active bids only (not archived, no outcome), including bids whose
+tender has left the catalog. Tapping a
 row whose lead reason is a due to-do opens My to-dos; any other row opens the
 bid. A row lists up to three further reasons and counts the rest. Marking a
 row read sends every key on it, so the key cap is 120 and the request body cap

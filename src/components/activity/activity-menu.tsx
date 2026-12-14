@@ -557,7 +557,7 @@ function KindIcon({ reason, tone }: { reason: ActivityReason; tone: ActivityTone
   if (reason.kind === "cancelled") return <IconBan {...props} />
   if (reason.kind === "briefing") return <IconCalendar {...props} />
   if (reason.kind === "closing") return <IconClock {...props} />
-  if (reason.kind === "todo_assigned") return <IconUserPlus {...props} />
+  if (reason.kind === "todo_assigned" || reason.kind === "bid_assigned") return <IconUserPlus {...props} />
   if (reason.kind === "todo_due") return <IconListCheck {...props} />
   return tone === "warning" ? <IconAlertTriangle {...props} /> : <IconCalendarRepeat {...props} />
 }

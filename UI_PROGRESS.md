@@ -395,3 +395,25 @@ Not tested: real phones and a real Windows touch screen.
 Tested in Chrome and WebKit on both sides of the chat, with the server down, slow sending,
 leaving halfway and 12 quick messages in a row. Four project tests that only failed on
 Windows (line endings and path slashes) pass there now.
+
+## Statuses, assignees, to-dos and feedback (14 December 2026)
+
+- **Edit statuses** is the first item in every status menu, for bids and for to-dos. A
+  workspace can rename, recolour, reorder, add and delete them.
+- **Assignee** is a column in Bids: several people per bid, shown or hidden from View.
+- Selecting bids offers Status, Assign and Add to-do, with outcomes, Archive and Delete
+  under the three dots. Shift selects a range, and most changes can be undone.
+- **My to-dos** is a table like Bids. Status, due date and assignee change in place, a
+  finished to-do stays where it is until you leave, and several can be changed at once.
+  It can be searched, filtered and grouped by due date, status or tender.
+- **Give us feedback** sits under Guides (and in the account menu on phones). It arrives
+  in admin under Feedback.
+- Searching bids also finds them by the name the list shows.
+
+The Worker went from 2451 to 2497 KiB. The two new migrations only add to the database
+and work with the previous release, so they go in before the app.
+
+Tested on the local stand-in in Chrome (desktop and phone) and WebKit (phone, dark):
+every menu and bulk action with its undo, two people in one workspace, a workspace of
+one, failed and slow saves, two people editing the statuses, 248 to-dos and the keyboard.
+Not tested: real phones.

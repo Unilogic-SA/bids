@@ -1,25 +1,16 @@
 "use client"
-import { useRef, useState } from "react"
+import { useState } from "react"
 import { toast } from "sonner"
-import { IconCalendarEvent, IconCheck, IconPlus, IconTrash, IconUser, IconUserPlus } from "@tabler/icons-react"
-import { useOpenSettings } from "@/components/app-shell/settings-context"
-import { DateCalendar, preloadCalendar } from "@/components/date-input"
-import { UserAvatar } from "@/components/account/user-avatar"
+import { IconPlus, IconTrash } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Skeleton } from "@/components/ui/skeleton"
-import { TODO_LIMIT, type Todo, type TodoList, type TodoMember, type TodoSnapshot } from "@/lib/workspace/todos"
-import {
-  addDays,
-  dayBeforeClosing,
-  dueAfterClosing,
-  dueLabel,
-  isOverdue,
-  sastToday
-} from "@/lib/workspace/todo-dates"
+import { todoStatus } from "@/lib/workspace/statuses"
+import { TODO_LIMIT, type Todo, type TodoList, type TodoSnapshot } from "@/lib/workspace/todos"
 import { cn } from "@/lib/utils"
+import { TodoAssigneeField, TodoDueField, TodoStatusField } from "./todo-fields"
+import { useBoard } from "./workspace-board"
 
 /**
  * A bid's to-dos. Each change saves on its own; a failed save is undone and
@@ -31,9 +22,6 @@ export function BidTodos({
   status,
   disabled,
   onRetry,
-  members,
-  membersFailed = false,
-  onRetryMembers,
   closingAt,
   now
 }: {
@@ -42,16 +30,11 @@ export function BidTodos({
   status: "loading" | "ready" | "error"
   disabled: boolean
   onRetry: () => void
-  /** People in the workspace, or null while they load. */
-  members: TodoMember[] | null
-  /** The roster couldn't be read, so the person picker says so instead of waiting. */
-  membersFailed?: boolean
-  /** Reads the roster again after it failed. */
-  onRetryMembers?: () => void
   closingAt: string | null
   now: number
 }) {
   const [draft, setDraft] = useState("")
+  const statuses = useBoard().statuses.todo.statuses
   const { items } = state
   const full = items.length >= TODO_LIMIT
   const done = items.filter((item) => item.completed_at).length
@@ -62,12 +45,12 @@ export function BidTodos({
     // If it can't be saved it comes back, unless the next one is being typed.
     if (list.add(draft, (label) => setDraft((current) => current || label))) setDraft("")
   }
-  // Deleting is immediate; Undo puts the to-do back with its date, person and tick.
+  // Deleting is immediate; Undo puts the to-do back with its date, person and status.
   const remove = (item: Todo) => {
     list.remove(item.id)
     toast("To-do deleted", {
       description: item.label,
-      action: { label: "Undo", onClick: () => void list.restore(item) }
+      action: { label: "Undo", onClick: () => void list.restore(item, todoStatus(item, statuses)) }
     })
   }
   // "Saved" only makes sense next to to-dos; after the last one is removed
@@ -135,15 +118,18 @@ export function BidTodos({
               />
               {/* On phones these sit on a second line, so the name keeps the full width. */}
               <div className="order-last flex w-full items-center gap-1 pl-6 sm:order-none sm:w-auto sm:pl-0">
-                <TodoAssignee
+                <TodoStatusField
                   item={item}
-                  members={members}
-                  failed={membersFailed}
-                  onRetry={onRetryMembers}
+                  disabled={disabled}
+                  className="max-w-32"
+                  onChange={(next) => list.setStatus(item.id, next)}
+                />
+                <TodoAssigneeField
+                  item={item}
                   disabled={disabled}
                   onChange={(assigneeId) => list.assign(item.id, assigneeId)}
                 />
-                <TodoDue
+                <TodoDueField
                   item={item}
                   closingAt={closingAt}
                   now={now}
@@ -203,191 +189,5 @@ export function BidTodos({
         </p>
       ) : null}
     </section>
-  )
-}
-
-const photoOf = (members: TodoMember[] | null, id: string | null) =>
-  (id && members?.find((member) => member.id === id)?.avatarUrl) || null
-const nameOf = (members: TodoMember[] | null, id: string | null) =>
-  !id ? null : members ? members.find((member) => member.id === id)?.name ?? "Former member" : "Someone"
-
-/**
- * Who does this to-do. Always shown: with teammates it lists them; when it's
- * just you, it offers "Invite a teammate", which opens Settings on Team.
- */
-function TodoAssignee({
-  item,
-  members,
-  failed,
-  onRetry,
-  disabled,
-  onChange
-}: {
-  item: Todo
-  /** Null while the roster loads. */
-  members: TodoMember[] | null
-  failed: boolean
-  onRetry?: () => void
-  disabled: boolean
-  onChange: (assigneeId: string | null) => void
-}) {
-  const [open, setOpen] = useState(false)
-  const trigger = useRef<HTMLButtonElement>(null)
-  const openSettings = useOpenSettings()
-  const name = nameOf(members, item.assignee_id)
-  const alone = members !== null && members.length <= 1
-  const pick = (assigneeId: string | null) => {
-    setOpen(false)
-    if (assigneeId !== item.assignee_id) onChange(assigneeId)
-  }
-  const options: { id: string | null; name: string }[] = members
-    ? [{ id: null, name: "No one" }, ...members.map((member) => ({ id: member.id, name: alone ? "Just you" : member.name }))]
-    : []
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          ref={trigger}
-          size="icon-sm"
-          variant="ghost"
-          disabled={disabled}
-          className="shrink-0 rounded-full text-muted-foreground"
-          aria-label={name ? `Assigned to ${name}. Change` : `Assign ${item.label || "this to-do"}`}
-          title={name ?? "Assign"}
-        >
-          {name ? (
-            <UserAvatar size="sm" name={name} src={photoOf(members, item.assignee_id)} />
-          ) : (
-            <IconUser />
-          )}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-60 p-1">
-        {members === null ? (
-          <div role="status" className="flex flex-col items-start gap-1 px-2 py-1.5 text-xs text-muted-foreground">
-            {failed ? "Your team couldn’t be loaded." : "Loading your team…"}
-            {failed && onRetry ? (
-              <Button variant="link" size="sm" className="h-auto px-0 text-sm" onClick={onRetry}>
-                Try again
-              </Button>
-            ) : null}
-          </div>
-        ) : (
-          <ul className="max-h-64 overflow-y-auto" aria-label="Assign to">
-            {options.map((member) => (
-              <li key={member.id ?? "none"}>
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start gap-2 px-2 font-normal"
-                  onClick={() => pick(member.id)}
-                >
-                  {member.id ? (
-                    <UserAvatar size="sm" name={nameOf(members, member.id) ?? member.name} src={photoOf(members, member.id)} />
-                  ) : (
-                    <IconUser className="size-6 p-0.5 text-muted-foreground" />
-                  )}
-                  <span className="min-w-0 flex-1 truncate text-left">{member.name}</span>
-                  {member.id === item.assignee_id ? <IconCheck className="text-muted-foreground" /> : null}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="mt-1 border-t pt-1">
-          {alone ? <p className="px-2 py-1 text-xs text-muted-foreground">It’s just you in this workspace.</p> : null}
-          <Button
-            variant="ghost"
-            className="w-full justify-start gap-2 px-2 font-normal"
-            onClick={() => {
-              setOpen(false)
-              openSettings("team", trigger.current)
-            }}
-          >
-            <IconUserPlus className="size-6 p-0.5 text-muted-foreground" />
-            Invite a teammate
-          </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
-  )
-}
-
-/** A due date: quick picks, any date, or none. */
-function TodoDue({
-  item,
-  closingAt,
-  now,
-  disabled,
-  onChange
-}: {
-  item: Todo
-  closingAt: string | null
-  now: number
-  disabled: boolean
-  onChange: (dueOn: string | null) => void
-}) {
-  const [open, setOpen] = useState(false)
-  const today = sastToday(now)
-  // Left out once it has passed, or when Today or Tomorrow already says it.
-  const closingDay = dayBeforeClosing(closingAt)
-  const beforeClosing = closingDay && closingDay > addDays(today, 1) ? closingDay : null
-  const due = item.due_on
-  const late = dueAfterClosing(due, closingAt)
-  const overdue = !item.completed_at && isOverdue(due, now)
-  const pick = (value: string | null) => {
-    setOpen(false)
-    if (value !== due) onChange(value)
-  }
-  const label = due ? dueLabel(due, now) : null
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={disabled}
-          {...preloadCalendar}
-          className={cn(
-            "shrink-0 gap-1 px-2 text-xs font-normal text-muted-foreground",
-            !due && "w-9 px-0 md:w-7",
-            late && "text-warning",
-            overdue && "text-destructive"
-          )}
-          aria-label={
-            label
-              ? `Due ${label}${overdue ? ", overdue" : ""}${late ? ", after the tender closes" : ""}. Change`
-              : `Set a due date for ${item.label}`
-          }
-        >
-          <IconCalendarEvent />
-          {label ? <span className="tabular-nums">{label}</span> : null}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent data-calendar-popup="" align="end" className="max-h-(--radix-popover-content-available-height) w-64 overflow-y-auto overscroll-contain pointer-coarse:w-72">
-        <div className="grid grid-cols-2 gap-1.5">
-          <Button size="sm" variant="outline" className="font-normal" onClick={() => pick(today)}>
-            Today
-          </Button>
-          <Button size="sm" variant="outline" className="font-normal" onClick={() => pick(addDays(today, 1))}>
-            Tomorrow
-          </Button>
-          {beforeClosing ? (
-            <Button size="sm" variant="outline" className="col-span-2 justify-start font-normal" onClick={() => pick(beforeClosing)}>
-              Day before closing
-              <span className="ml-auto text-xs text-muted-foreground">{dueLabel(beforeClosing, now)}</span>
-            </Button>
-          ) : null}
-        </div>
-        <DateCalendar value={due ?? ""} onPick={pick} />
-        {late ? (
-          <p className="text-xs text-warning">This is after the tender closes.</p>
-        ) : null}
-        {due ? (
-          <Button variant="ghost" className="w-full justify-start font-normal text-muted-foreground" onClick={() => pick(null)}>
-            Clear date
-          </Button>
-        ) : null}
-      </PopoverContent>
-    </Popover>
   )
 }

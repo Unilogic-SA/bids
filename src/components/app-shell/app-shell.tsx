@@ -23,7 +23,7 @@ const AccountWorkspaceDialog = dynamic(
   () => import("@/components/account/account-workspace-dialog").then((module) => module.AccountWorkspaceDialog),
   { ssr: false, loading: () => <span role="status" className="sr-only">Opening settings…</span> }
 )
-
+const FeedbackDialog = dynamic(() => import("@/components/feedback/feedback-dialog").then((module) => module.FeedbackDialog), { ssr: false })
 
 const noSubscription = () => () => {}
 // Set before first paint by the inline script in the root layout, from the
@@ -47,6 +47,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const cookieOpen = useSyncExternalStore(noSubscription, readSidebarOpen, () => true)
   const [openOverride, setOpenOverride] = useState<boolean | null>(null)
   const [settings, setSettings] = useState<{ tab: SettingsTab; opener: HTMLElement | null } | null>(null)
+  // Once opened it stays mounted, so words typed and not sent are there the next time.
+  const [feedback, setFeedback] = useState<{ open: boolean; opener: HTMLElement | null } | null>(null)
   const signedIn = account.status === "signed-in"
   const app = signedIn || (account.status === "loading" && hinted)
   const content = useRef<HTMLDivElement>(null)
@@ -84,6 +86,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const openSettings = useCallback((tab: SettingsTab, opener: HTMLElement | null) => setSettings({ tab, opener }), [])
 
+  const openFeedback = useCallback((opener: HTMLElement | null) => setFeedback({ open: true, opener }), [])
+
   // `?settings=<group>` opens the settings dialog, so old links and emails land in the right place.
   useEffect(() => {
     if (!signedIn) return
@@ -109,7 +113,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           className="min-h-svh flex-1 [html[data-shell=app]_&]:bg-background"
         >
           {app ? (
-            <ShellSidebar loading={!signedIn} />
+            <ShellSidebar loading={!signedIn} onFeedback={openFeedback} />
           ) : (
             // Reserves the sidebar before hydration for people who were signed in.
             <div
@@ -118,7 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             />
           )}
           <div className="flex min-w-0 flex-1 flex-col">
-            {app ? <ShellTopbar /> : <PublicAppHeader />}
+            {app ? <ShellTopbar onFeedback={openFeedback} /> : <PublicAppHeader />}
             <div
               ref={content}
               className={cn(
@@ -135,6 +139,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </TooltipProvider>
       {settings && signedIn ? (
         <AccountWorkspaceDialog initialTab={settings.tab} opener={settings.opener} onClose={() => setSettings(null)} />
+      ) : null}
+      {feedback && signedIn ? (
+        <FeedbackDialog open={feedback.open} opener={feedback.opener} onClose={() => setFeedback((current) => current && { ...current, open: false })} />
       ) : null}
     </SettingsContext.Provider>
   )
