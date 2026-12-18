@@ -11,6 +11,7 @@ export type CustomerQuote = {
   number: string
   issueDate: string
   validUntil: string
+  /** Printed under the quote number; from a bid, it leads with the tender number. */
   subject: string
   to: string[]
   from: string[]
@@ -148,15 +149,24 @@ async function writeQuotePdf({ jsPDF }: typeof import("jspdf"), data: CustomerQu
     return doc.splitTextToSize(value, width) as string[]
   }
 
-  // Header: title, number, dates; logo top right.
+  // Header: title, number, subject, dates; logo top right. The subject sits
+  // under the number because it carries the buyer's tender reference.
   text("Quote", LEFT, 64, { size: 17, bold: true })
   text(`Quote Number ${data.number}`, LEFT, 97, { size: 8.5 })
-  text("Date", LEFT, 127, { size: 7.5, color: MUTED })
-  text(data.issueDate, LEFT, 141, { size: 8.5 })
-  if (data.validUntil) {
-    text("Valid Until", LEFT, 170, { size: 7.5, color: MUTED })
-    text(data.validUntil, LEFT, 184, { size: 8.5 })
+  // Each label sits 29pt under the value above it, and its value 14pt under it.
+  let label = 127
+  const field = (name: string, value: string[]) => {
+    text(name, LEFT, label, { size: 7.5, color: MUTED })
+    let line = label + 14
+    for (const part of value) {
+      text(part, LEFT, line, { size: 8.5 })
+      line += 11.5
+    }
+    label = line - 11.5 + 29
   }
+  if (data.subject) field("Subject", data.subject.split(/\r?\n/).flatMap((part) => wrap(part || " ", 330, 8.5)))
+  field("Date", [data.issueDate])
+  if (data.validUntil) field("Valid Until", [data.validUntil])
   if (data.logo) {
     try {
       const size = await imageSize(data.logo)
@@ -171,8 +181,8 @@ async function writeQuotePdf({ jsPDF }: typeof import("jspdf"), data: CustomerQu
     }
   }
 
-  // To / From.
-  let y = 223
+  // To / From, 39pt under the last date as before, and clear of the logo.
+  let y = Math.max(223, label + 10)
   text("To", LEFT, y, { size: 7.5, color: MUTED })
   text("From", COL_FROM, y, { size: 7.5, color: MUTED })
   const block = (rows: string[], x: number, width: number) => {
@@ -186,16 +196,6 @@ async function writeQuotePdf({ jsPDF }: typeof import("jspdf"), data: CustomerQu
     return line
   }
   y = Math.max(block(data.to, LEFT, COL_FROM - LEFT - 16), block(data.from, COL_FROM, RIGHT - COL_FROM)) + 26
-
-  if (data.subject) {
-    text("Subject", LEFT, y, { size: 7.5, color: MUTED })
-    y += 13
-    for (const part of wrap(data.subject, 330, 8.5)) {
-      text(part, LEFT, y, { size: 8.5 })
-      y += 11.5
-    }
-    y += 28
-  }
 
   const tableHeader = () => {
     text("#", LEFT, y, { size: 7.5, color: MUTED })

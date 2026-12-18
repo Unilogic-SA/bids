@@ -1,6 +1,6 @@
 import { formatQuantity, formatRands, isLowMargin, lineAmount } from "./pricing"
 import { normalizeTenderTitle } from "@/lib/tenders/presentation"
-import type { Quote, QuoteLine } from "./types"
+import type { Quote, QuoteBidLink, QuoteLine } from "./types"
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -36,6 +36,19 @@ export function tidyBidSubject(subject: string) {
   if (at === -1) return subject
   const description = subject.slice(at + 3)
   return `${subject.slice(0, at)} – ${normalizeTenderTitle(description) || description}`.slice(0, 500)
+}
+
+/**
+ * The subject a quote takes from its bid, as when it is started from the bid:
+ * the tender number first, since that is how the buyer matches the quote to
+ * their request, then the description.
+ */
+export function bidSubject(bid: Pick<QuoteBidLink, "tender_no" | "title">) {
+  const reference = bid.tender_no?.trim() || ""
+  const title = bid.title.replace(/\s+/g, " ").trim()
+  // "Saved tender" is the link's placeholder when the bid has neither.
+  const description = title && title !== "Saved tender" && title.toLowerCase() !== reference.toLowerCase() ? title : ""
+  return tidyBidSubject([reference, description].filter(Boolean).join(" – ")).slice(0, 500)
 }
 
 export function pricingLabel(line: Pick<QuoteLine, "pricing">) {

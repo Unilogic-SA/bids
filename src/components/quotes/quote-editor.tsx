@@ -63,7 +63,7 @@ import { updateBid } from "@/lib/workspace/actions"
 import { canonicalLine, sameValue } from "@/lib/quotes/lines"
 import { customerQuote } from "@/lib/quotes/pdf"
 import { formatPercent, formatRands, isLowMargin, parsePercent, priceLine, quoteTotals, type PricingRules } from "@/lib/quotes/pricing"
-import { formatQuoteDate, isExpired, quoteFileName, quoteLabel } from "@/lib/quotes/presentation"
+import { bidSubject, formatQuoteDate, isExpired, quoteFileName, quoteLabel } from "@/lib/quotes/presentation"
 import { DateInput } from "@/components/date-input"
 import { looksLikeEmail, quoteReadiness } from "@/lib/quotes/readiness"
 import { quoteExpiry } from "@/lib/quotes/expiry"
@@ -397,6 +397,14 @@ function QuoteEditor({
   }
 
   const linkBid = (next: QuoteBidLink | null) => {
+    // An empty subject, or one still as the last bid filled it, takes the new
+    // bid's tender number: buyers match quotes to their request by it. Typed or
+    // cleared text stays, and a locked quote can change only its bid link.
+    if (next && next.id !== bid?.id && draft.status === "draft") {
+      const subject = draft.subject.trim()
+      const filled = bidSubject(next)
+      if (filled && (!subject || (bid && subject === bidSubject(bid)))) change("subject", filled)
+    }
     setBid(next)
     change("workspace_bid_id", next?.id ?? null)
   }

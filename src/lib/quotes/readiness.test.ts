@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { tidyBidSubject } from "./presentation"
+import { bidSubject, tidyBidSubject } from "./presentation"
 import { quoteReadiness } from "./readiness"
 import type { QuoteLine } from "./types"
 
@@ -62,6 +62,14 @@ test("bid subjects keep the reference and read the description in sentence case"
   assert.equal(tidyBidSubject("RFQ/522/2026 – SUPPLY OF 365 MICROSOFT LICENCES"), "RFQ/522/2026 – Supply of 365 microsoft licences")
   assert.equal(tidyBidSubject("RFQ 9/2026"), "RFQ 9/2026")
   assert.equal(tidyBidSubject("Bid 4 – Supply of laptops"), "Bid 4 – Supply of laptops")
+})
+
+test("a bid links its tender number into the subject, as starting a quote from it does", () => {
+  assert.equal(bidSubject({ tender_no: "RFQ/522/2026", title: "SUPPLY OF 365  MICROSOFT LICENCES" }), "RFQ/522/2026 – Supply of 365 microsoft licences")
+  // eTenders snapshots often hold only the reference as the title.
+  assert.equal(bidSubject({ tender_no: "RFQ 9/2026", title: "rfq 9/2026" }), "RFQ 9/2026")
+  assert.equal(bidSubject({ tender_no: null, title: "Supply of laptops" }), "Supply of laptops")
+  assert.equal(bidSubject({ tender_no: null, title: "Saved tender" }), "")
 })
 
 test("a quote for a bid warns when it is dated after closing or lapses before it", () => {
