@@ -11,6 +11,12 @@ export function QuotePreview({ data }: { data: CustomerQuote }) {
               <h2 className="text-2xl font-semibold text-neutral-900">Quote</h2>
               <p className="mt-2">Quote Number {data.number}</p>
             </div>
+            {data.subject ? (
+              <div className="max-w-md">
+                <p className="text-xs text-neutral-500">Subject</p>
+                <p className="whitespace-pre-line">{data.subject}</p>
+              </div>
+            ) : null}
             <div>
               <p className="text-xs text-neutral-500">Date</p>
               <p>{data.issueDate}</p>
@@ -31,12 +37,6 @@ export function QuotePreview({ data }: { data: CustomerQuote }) {
           <AddressBlock label="To" rows={data.to} />
           <AddressBlock label="From" rows={data.from} />
         </div>
-        {data.subject ? (
-          <div className="mt-10 max-w-md">
-            <p className="text-xs text-neutral-500">Subject</p>
-            <p className="mt-1 whitespace-pre-line">{data.subject}</p>
-          </div>
-        ) : null}
         <table className="mt-10 w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-neutral-200 text-xs text-neutral-500">
