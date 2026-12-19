@@ -5,16 +5,17 @@ import dayGridPlugin from "@fullcalendar/react/daygrid"
 import interactionPlugin from "@fullcalendar/react/interaction"
 import { EventCalendarCloseIcon } from "@/components/event-calendar-icons"
 import { EventCalendarViews } from "@/components/ui/event-calendar-views"
-import { itemSummary, type CalendarItem } from "@/lib/calendar/items"
+import { isLate, itemSummary, type CalendarItem } from "@/lib/calendar/items"
 import { SAST_TIME_ZONE } from "@/lib/sast-date"
 import { cn } from "@/lib/utils"
 import { KIND_STYLES } from "./kinds"
+import { TodoPerson, TodoTick } from "./todo-parts"
 
 const PLUGINS = [dayGridPlugin, interactionPlugin]
 const itemOf = (event: { extendedProps: Record<string, unknown> }) => event.extendedProps.item as CalendarItem
 
 /** The month, drawn by FullCalendar. Loaded only here and only in the browser; it decides nothing about dates. */
-export default function CalendarGrid({ day, items, onOpen }: { day: string; items: CalendarItem[]; onOpen: (item: CalendarItem) => void }) {
+export default function CalendarGrid({ day, today, items, onOpen, onDone }: { day: string; today: string; items: CalendarItem[]; onOpen: (item: CalendarItem) => void; onDone: (item: CalendarItem, done: boolean) => void }) {
   const controller = useCalendarController()
   const month = day.slice(0, 7)
   useEffect(() => {
@@ -22,7 +23,7 @@ export default function CalendarGrid({ day, items, onOpen }: { day: string; item
     // The controller is a new object on each render; only a new month moves it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [month])
-  const events = useMemo(() => items.map((item): EventInput => ({ id: item.id, title: item.title, start: item.at, allDay: false, extendedProps: { item } })), [items])
+  const events = useMemo(() => items.map((item, order): EventInput => ({ id: item.id, title: item.title, start: item.at ?? item.day, allDay: !item.at, extendedProps: { item, order } })), [items])
   return (
     <EventCalendarViews
       controller={controller}
@@ -38,12 +39,14 @@ export default function CalendarGrid({ day, items, onOpen }: { day: string; item
       fixedWeekCount={false}
       events={events}
       eventDisplay="block"
-      eventOrder={["start", "title"]}
+      eventOrder="order"
       displayEventEnd={false}
       // Tender dates are the buyer's: nothing here can be dragged or resized.
       editable={false}
       eventInteractive
-      eventClick={({ event }) => onOpen(itemOf(event))}
+      eventClick={({ event, jsEvent }) => {
+        if (!(jsEvent.target as Element).closest("[data-todo-tick]")) onOpen(itemOf(event))
+      }}
       dayMaxEvents={4}
       popoverCloseContent={() => <EventCalendarCloseIcon />}
       dayCellInnerClass={({ inPopover }) => (inPopover ? "p-2" : "min-h-16 md:min-h-24")}
@@ -54,7 +57,10 @@ export default function CalendarGrid({ day, items, onOpen }: { day: string; item
       }}
       blockEventInnerClass=""
       rowEventInnerClass="min-w-0"
-      eventContent={({ event }) => <MonthItem item={itemOf(event)} />}
+      eventContent={({ event }) => {
+        const item = itemOf(event)
+        return item.todo ? <MonthTodo item={item} late={isLate(item, today)} onDone={(done) => onDone(item, done)} /> : <MonthItem item={item} />
+      }}
     />
   )
 }
@@ -74,6 +80,20 @@ function MonthItem({ item }: { item: CalendarItem }) {
           {["Compulsory", item.venue].filter(Boolean).join(" · ")}
         </div>
       ) : null}
+    </div>
+  )
+}
+
+function MonthTodo({ item, late, onDone }: { item: CalendarItem; late: boolean; onDone: (done: boolean) => void }) {
+  return (
+    <div title={itemSummary(item)} className="@container min-w-0 px-1 py-0.5 text-[0.6875rem]/4 md:px-1.5 md:text-xs/4">
+      <div className="flex min-w-0 items-center gap-1.5">
+        {/* Too small to hit in a phone's narrow day; the "+N more" list and the agenda have it. */}
+        <TodoTick item={item} onDone={onDone} className="hidden size-3.5 bg-card after:-inset-1 @min-[4.5rem]:flex" />
+        <span className="sr-only">{late ? "Overdue to-do" : "To-do"}</span>
+        <span className={cn("min-w-0 flex-1 truncate", late && "text-destructive", item.todo?.done && "text-muted-foreground line-through")}>{item.title}</span>
+        <TodoPerson item={item} className="hidden size-4 @min-[4.5rem]:flex" fallbackClassName="bg-card text-[0.5rem]" />
+      </div>
     </div>
   )
 }

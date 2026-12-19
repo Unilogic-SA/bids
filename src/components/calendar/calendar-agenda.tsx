@@ -1,13 +1,14 @@
 "use client"
 import { Badge } from "@/components/ui/badge"
-import { agendaParts, KIND_LABELS, type CalendarItem } from "@/lib/calendar/items"
+import { agendaParts, isLate, KIND_LABELS, type CalendarItem } from "@/lib/calendar/items"
 import { AGENDA_DAYS, dayHeading, longDay } from "@/lib/calendar/range"
 import { addDays } from "@/lib/workspace/todo-dates"
 import { cn } from "@/lib/utils"
 import { KIND_STYLES } from "./kinds"
+import { TodoPerson, TodoTick } from "./todo-parts"
 
 /** Days as headings from the first one forward, with empty days left out. */
-export function CalendarAgenda({ from, today, items, onOpen }: { from: string; today: string; items: CalendarItem[]; onOpen: (item: CalendarItem) => void }) {
+export function CalendarAgenda({ from, today, items, onOpen, onDone }: { from: string; today: string; items: CalendarItem[]; onOpen: (item: CalendarItem) => void; onDone: (item: CalendarItem, done: boolean) => void }) {
   const parts = agendaParts(items, from, today)
   const last = addDays(from, AGENDA_DAYS - 1)
   return (
@@ -21,7 +22,11 @@ export function CalendarAgenda({ from, today, items, onOpen }: { from: string; t
             <ul className="min-w-0">
               {part.items.map((item) => (
                 <li key={item.id}>
-                  <AgendaItem item={item} onOpen={() => onOpen(item)} />
+                  {item.todo ? (
+                    <AgendaTodo item={item} late={isLate(item, today)} onOpen={() => onOpen(item)} onDone={(done) => onDone(item, done)} />
+                  ) : (
+                    <AgendaItem item={item} onOpen={() => onOpen(item)} />
+                  )}
                 </li>
               ))}
             </ul>
@@ -44,14 +49,44 @@ function DayHeading({ day, today }: { day: string; today: string }) {
   )
 }
 
+const ROW = "-mx-2 flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-muted"
+
+/** The tick sits where the time does; the rest of the row opens the bid at its to-dos. */
+function AgendaTodo({ item, late, onOpen, onDone }: { item: CalendarItem; late: boolean; onOpen: () => void; onDone: (done: boolean) => void }) {
+  const style = KIND_STYLES.todo
+  return (
+    <div className={cn(ROW, "relative")}>
+      <span className="flex w-10 shrink-0 pt-0.5">
+        <TodoTick item={item} onDone={onDone} className="z-10 pointer-coarse:size-5" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-x-3 gap-y-1 sm:flex-row">
+        <Badge variant="secondary" className={cn("sm:w-18", style.fill, style.text)}>
+          {KIND_LABELS.todo}
+        </Badge>
+        <span className="min-w-0 flex-1 text-sm/5">
+          <button
+            type="button"
+            onClick={onOpen}
+            className={cn("line-clamp-2 cursor-pointer text-left outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50", late && "text-destructive", item.todo?.done && "text-muted-foreground line-through")}
+          >
+            {item.title}
+          </button>
+          <span className="line-clamp-1 text-xs/5 text-muted-foreground">{item.about}</span>
+        </span>
+      </span>
+      <TodoPerson item={item} className="size-6" fallbackClassName="text-[0.625rem]" />
+    </div>
+  )
+}
+
 function AgendaItem({ item, onOpen }: { item: CalendarItem; onOpen: () => void }) {
   const style = KIND_STYLES[item.kind]
-  const details = [item.buyer, item.venue].filter(Boolean).join(" · ")
+  const details = [item.about, item.venue].filter(Boolean).join(" · ")
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="-mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-start gap-3 rounded-lg px-2 py-1.5 text-left outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className={cn(ROW, "w-[calc(100%+1rem)] cursor-pointer text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50")}
     >
       <span className="w-10 shrink-0 text-sm/5 tabular-nums">{item.time}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-x-3 gap-y-1 sm:flex-row">

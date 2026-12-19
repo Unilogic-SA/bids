@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { agendaParts, bidItems, itemSummary, type CalendarBid } from "./items"
+import { agendaParts, bidItems, filterItems, inOrder, isLate, itemSummary, todoItems, withTodoDone, type CalendarBid, type CalendarTodo } from "./items"
 
 const bid = (id: string, changes: Partial<CalendarBid> = {}): CalendarBid => ({
   id,
@@ -11,6 +11,7 @@ const bid = (id: string, changes: Partial<CalendarBid> = {}): CalendarBid => ({
   briefing_datetime: null,
   compulsory_briefing: null,
   briefing_venue: null,
+  assignees: [],
   ...changes
 })
 const range = { from: "2026-12-14", to: "2026-12-21" }
@@ -37,7 +38,7 @@ test("shows a bid's closing and briefing apart, with the venue and a compulsory 
   const [briefing, closing] = bidItems(
     [bid("a", { closing_at: "2026-12-18T09:00:00Z", briefing_datetime: "2026-12-15T08:00:00Z", compulsory_briefing: true, briefing_venue: " Room 1,  Civic Centre " })],
     range
-  )
+  ).sort(inOrder)
   assert.equal(briefing.kind, "briefing")
   assert.equal(briefing.compulsory, true)
   assert.equal(briefing.venue, "Room 1, Civic Centre")
@@ -69,4 +70,32 @@ test("always says so when today is empty, but skips a short gap elsewhere", () =
   assert.deepEqual(outline(agendaParts(on("2026-12-15"), "2026-12-14", "2026-12-14")), ["until 2026-12-15", "2026-12-15"])
   assert.deepEqual(outline(agendaParts(on("2027-02-03"), "2027-02-01", "2026-12-14")), ["2027-02-03"])
   assert.deepEqual(agendaParts([], "2026-12-14", "2026-12-14"), [])
+})
+
+const todo = (id: string, changes: Partial<CalendarTodo> = {}): CalendarTodo => ({ id, bid_id: "a", label: `To-do ${id}`, due_on: "2026-12-15", completed_at: null, assignee_id: null, ...changes })
+
+test("shows due to-dos on these bids only, after the day's timed dates and finished ones last", () => {
+  const bids = [bid("a", { closing_at: "2026-12-15T09:00:00Z" })]
+  const items = [
+    ...todoItems([todo("done", { completed_at: "2026-12-14T08:00:00Z" }), todo("open"), todo("undated", { due_on: null }), todo("gone", { bid_id: "archived" }), todo("later", { due_on: "2026-12-21" })], bids, range),
+    ...bidItems(bids, range)
+  ].sort(inOrder)
+  assert.deepEqual(items.map((item) => item.id), ["closing:a", "todo:open", "todo:done"])
+  assert.equal(items[1].about, "Bid a")
+})
+
+test("mine is my bids' dates and the to-dos given to me; finished to-dos stay out until asked for", () => {
+  const bids = [bid("a", { closing_at: "2026-12-15T09:00:00Z", assignees: ["me", "you"] }), bid("b", { closing_at: "2026-12-16T09:00:00Z", assignees: ["you"] })]
+  const items = [...bidItems(bids, range), ...todoItems([todo("mine", { assignee_id: "me" }), todo("yours", { assignee_id: "you" }), todo("nobody"), todo("finished", { assignee_id: "me", completed_at: "2026-12-14T08:00:00Z" })], bids, range)]
+  const ids = (mine: string | null, done: boolean) => filterItems(items, { mine, done }).map((item) => item.id)
+  assert.deepEqual(ids("me", false), ["closing:a", "todo:mine"])
+  assert.deepEqual(ids("me", true), ["closing:a", "todo:mine", "todo:finished"])
+  assert.equal(ids(null, false).length, 5)
+})
+
+test("a to-do is late from the day after it was due, until it is done", () => {
+  const items = todoItems([todo("a")], [bid("a")], range)
+  assert.equal(isLate(items[0], "2026-12-15"), false)
+  assert.equal(isLate(items[0], "2026-12-16"), true)
+  assert.equal(isLate(withTodoDone(items, "a", true)[0], "2026-12-16"), false)
 })
