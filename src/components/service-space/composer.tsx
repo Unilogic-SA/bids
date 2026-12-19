@@ -7,6 +7,7 @@ import { AttachmentGroup } from "@/components/ui/attachment"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "@/components/ui/input-group"
 import { FILE_ACCEPT, fileProblem, fileType, MAX_FILES_PER_MESSAGE } from "@/lib/services/files"
 import { cn } from "@/lib/utils"
+import { EmojiButton } from "./emoji-button"
 import { DraftFileCard, type DraftFile } from "./files"
 import type { OutgoingFile, SpaceTransport } from "./use-service-thread"
 
@@ -132,6 +133,22 @@ export function Composer({
 
   useImperativeHandle(ref, () => ({ addFiles, insert }), [addFiles, insert])
 
+  /** Goes where the cursor was, replacing anything selected. */
+  function addAtCursor(text: string) {
+    const field = textarea.current
+    if (!field) return
+    const start = field.selectionStart ?? field.value.length
+    const end = field.selectionEnd ?? start
+    const next = field.value.slice(0, start) + text + field.value.slice(end)
+    if (next.length > MAX_LENGTH) return setNotice(TOO_LONG)
+    setBody(next)
+    keepDraft(requestId, next)
+    requestAnimationFrame(() => {
+      field.focus({ preventScroll: true })
+      field.setSelectionRange(start + text.length, start + text.length)
+    })
+  }
+
   const uploading = files.some((file) => !file.path && !file.problem)
   const ready = files.filter((file) => file.path)
   const canSend = !uploading && (body.trim().length > 0 || ready.length > 0)
@@ -181,6 +198,7 @@ export function Composer({
           <InputGroupButton size="icon-sm" aria-label="Attach files" onClick={() => picker.current?.click()} className="size-9 rounded-xl">
             <IconPaperclip />
           </InputGroupButton>
+          <EmojiButton onPick={addAtCursor} />
         </InputGroupAddon>
         <InputGroupTextarea
           ref={textarea}
