@@ -1,25 +1,37 @@
 "use client"
 import { Badge } from "@/components/ui/badge"
 import { agendaParts, isLate, KIND_LABELS, type CalendarItem } from "@/lib/calendar/items"
-import { AGENDA_DAYS, dayHeading, longDay } from "@/lib/calendar/range"
+import { dayHeading, longDay, viewRange } from "@/lib/calendar/range"
 import { addDays } from "@/lib/workspace/todo-dates"
 import { cn } from "@/lib/utils"
 import { KIND_STYLES } from "./kinds"
 import { TodoPerson, TodoTick } from "./todo-parts"
 
 /** Days as headings from the first one forward, with empty days left out. */
-export function CalendarAgenda({ from, today, items, onOpen, onDone }: { from: string; today: string; items: CalendarItem[]; onOpen: (item: CalendarItem) => void; onDone: (item: CalendarItem, done: boolean) => void }) {
-  const parts = agendaParts(items, from, today)
-  const last = addDays(from, AGENDA_DAYS - 1)
+export function CalendarAgenda({ from, today, items, holidays, onOpen, onDone }: { from: string; today: string; items: CalendarItem[]; holidays: boolean; onOpen: (item: CalendarItem) => void; onDone: (item: CalendarItem, done: boolean) => void }) {
+  const range = viewRange("agenda", from)
+  const parts = agendaParts(items, range, today, holidays)
+  const last = addDays(range.to, -1)
   return (
     <div className="divide-y rounded-xl bg-card ring-1 ring-border">
       {parts.map((part) =>
         part.type === "quiet" ? (
           <Quiet key={`until-${part.until}`}>Nothing due until {longDay(part.until, today)}</Quiet>
         ) : (
-          <section key={part.day} aria-labelledby={`day-${part.day}`} className="grid gap-x-6 px-4 py-3 md:grid-cols-[11rem_1fr]">
+          <section key={part.day} aria-labelledby={`day-${part.day}`} className={cn("grid gap-x-6 px-4 py-3 md:grid-cols-[11rem_1fr]", part.holiday && "bg-muted/50")}>
             <DayHeading day={part.day} today={today} />
             <ul className="min-w-0">
+              {part.holiday ? (
+                <li className="flex items-start gap-3 py-1.5">
+                  <span className="w-10 shrink-0" />
+                  <span className="flex min-w-0 flex-1 flex-col gap-x-3 gap-y-1 sm:flex-row">
+                    <Badge variant="secondary" className={cn("sm:w-18", KIND_STYLES.holiday.fill, KIND_STYLES.holiday.text)}>
+                      Holiday
+                    </Badge>
+                    <span className="text-sm/5">{part.holiday}</span>
+                  </span>
+                </li>
+              ) : null}
               {part.items.map((item) => (
                 <li key={item.id}>
                   {item.todo ? (

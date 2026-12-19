@@ -13,6 +13,14 @@ test("a month shows whole weeks around it", () => {
   assert.deepEqual(viewRange("month", "2027-02-10"), { from: "2027-02-01", to: "2027-03-01" })
 })
 
+test("a week runs from Monday to Sunday, and its arrows land on Mondays", () => {
+  assert.deepEqual(viewRange("week", "2026-12-19"), { from: "2026-12-14", to: "2026-12-21" })
+  assert.equal(stepDay("week", "2026-12-19", 1), "2026-12-21")
+  assert.equal(stepDay("week", "2026-12-19", -1), "2026-12-07")
+  assert.equal(viewTitle("week", "2026-12-19"), "14 – 20 Dec 2026")
+  assert.equal(viewTitle("week", "2026-12-01"), "30 Nov – 6 Dec 2026")
+})
+
 test("arrows move by a month, or by the agenda's eight weeks", () => {
   assert.equal(stepDay("month", "2026-12-31", 1), "2027-01-01")
   assert.equal(stepDay("month", "2027-01-31", -1), "2026-12-01")
