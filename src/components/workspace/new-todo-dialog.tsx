@@ -20,15 +20,15 @@ type BidChoice = { id: string; title: string; reference: string | null }
 
 /**
  * A to-do with a date and a person, on one bid chosen here or on every bid in
- * `bids`. `onDone` gets how many bids it was added to.
+ * `bids`. `due` is the date it starts with. `onDone` gets how many bids it was added to.
  */
-export function NewTodoDialog({ bids, onClose, onDone }: { bids?: string[]; onClose: () => void; onDone: (added: number) => void }) {
+export function NewTodoDialog({ bids, due: startDue = "", onClose, onDone }: { bids?: string[]; due?: string; onClose: () => void; onDone: (added: number) => void }) {
   const { companyId, trackOperation } = useWorkspace()
   const { members, me } = useBoard().roster
   const team = members && members.length > 1 ? members : null
   const [label, setLabel] = useState("")
   const [bid, setBid] = useState<BidChoice | null>(null)
-  const [due, setDue] = useState("")
+  const [due, setDue] = useState(startDue)
   const [assignee, setAssignee] = useState(me ?? "")
   const [saving, setSaving] = useState(false)
   const [tried, setTried] = useState(false)

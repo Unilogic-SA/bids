@@ -3,6 +3,8 @@ import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { IconPlus } from "@tabler/icons-react"
+import { toast } from "sonner"
 import { useAccount } from "@/components/account/account-provider"
 import { EventCalendarToolbar } from "@/components/event-calendar-toolbar"
 import { PageBody, PageHeader } from "@/components/page-header"
@@ -26,6 +28,7 @@ import { CalendarFilters } from "./calendar-filters"
 import { CalendarSkeleton, CalendarViewSkeleton } from "./calendar-skeleton"
 import { useCalendar } from "./use-calendar"
 
+const NewTodoDialog = dynamic(() => import("@/components/workspace/new-todo-dialog").then((module) => module.NewTodoDialog), { ssr: false })
 const CalendarGrid = dynamic(() => import("./calendar-grid"), { ssr: false, loading: () => <CalendarViewSkeleton /> })
 const VIEWS = CALENDAR_VIEWS.map((id) => ({ id, label: VIEW_LABELS[id] }))
 const isDay = (value: string | null): value is string => Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)))
@@ -142,6 +145,8 @@ function SignedInCalendar() {
     if (item.quoteId) router.push(`/workspace/quotes/${item.quoteId}`)
     else if (item.bidId) bids.openBidById(item.bidId, item.todo ? "todos" : undefined)
   }
+  /** The day a new to-do is being added to. */
+  const [adding, setAdding] = useState<string | null>(null)
   const finish = (item: CalendarItem, done: boolean) => void calendar.setDone(item, done)
 
   return (
@@ -166,7 +171,12 @@ function SignedInCalendar() {
                     onView={changeView}
                     onToday={() => goTo(today)}
                     onStep={(step) => goTo(stepDay(view, day, step))}
-                  />
+                  >
+                    <Button type="button" variant="outline" className="max-sm:order-first md:ml-auto" onClick={() => setAdding(day)}>
+                      <IconPlus data-icon="inline-start" />
+                      Add a to-do
+                    </Button>
+                  </EventCalendarToolbar>
                   <CalendarFilters
                     show={choice}
                     done={choice.done}
@@ -187,13 +197,25 @@ function SignedInCalendar() {
                   {!data ? (
                     calendar.failed ? null : <CalendarViewSkeleton agenda={view === "agenda"} />
                   ) : view === "agenda" ? (
-                    <CalendarAgenda from={day} today={today} items={items} holidays={choice.holiday} onOpen={open} onDone={finish} />
+                    <CalendarAgenda from={day} today={today} items={items} holidays={choice.holiday} onOpen={open} onDone={finish} onAdd={setAdding} />
                   ) : (
-                    <CalendarGrid view={view} day={day} today={today} items={items} holidays={choice.holiday} narrow={isMobile} onOpen={open} onDone={finish} />
+                    <CalendarGrid view={view} day={day} today={today} items={items} holidays={choice.holiday} narrow={isMobile} onOpen={open} onDone={finish} onMove={(item, to) => void calendar.moveTodo(item, to)} onAdd={setAdding} />
                   )}
                 </>
               )}
               {bids.panel}
+              {adding ? (
+                <NewTodoDialog
+                  due={adding}
+                  onClose={() => setAdding(null)}
+                  onDone={() => {
+                    toast.success("To-do added")
+                    // It would be odd to add one and not see it.
+                    if (!choice.todo) setChoice({ todo: true })
+                    setChanges((value) => value + 1)
+                  }}
+                />
+              ) : null}
             </PageBody>
           </main>
         </BidQuotesProvider>

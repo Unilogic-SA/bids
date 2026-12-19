@@ -155,6 +155,10 @@ export const isLate = (item: CalendarItem, today: string) => Boolean(item.todo &
 export const withTodoDone = (items: CalendarItem[], todoId: string, done: boolean) =>
   items.map((item) => (item.todo?.id === todoId ? { ...item, todo: { ...item.todo, done } } : item))
 
+/** The same items with one to-do due on another day. */
+export const withTodoDay = (items: CalendarItem[], todoId: string, day: string) =>
+  items.map((item) => (item.todo?.id === todoId ? { ...item, day } : item)).sort(inOrder)
+
 /** What an item is, in words, for screen readers and tooltips. */
 export function itemSummary(item: CalendarItem) {
   if (item.todo) return [item.todo.done ? "Finished to-do" : "To-do", item.title, item.about].filter(Boolean).join(", ")
