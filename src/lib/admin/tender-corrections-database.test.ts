@@ -38,7 +38,7 @@ test("admin can hide or correct a notice, and the sync keeps the fix", async t =
     insert into public.tenders(ocid, release_id, tender_no, title, province, industry) values
       ('ocds-saved', 'r1', 'T1', 'Road works', 'Gauteng', 'Services: Civil'),
       ('ocds-other', 'r2', 'T2', 'Office chairs', 'Limpopo', 'Supplies: General');`)
-  await db.exec(await migration("20261212140000_tender_corrections.sql"))
+  await db.exec(await migration("20261219090000_tender_corrections.sql"))
   await db.exec("grant usage on schema public to anon, authenticated, service_role; grant select on public.tenders to anon, authenticated;")
 
   const set = (ocid: string, hidden: boolean, province: string | null, industry: string | null) =>
