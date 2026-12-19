@@ -1,0 +1,73 @@
+"use client"
+import { Badge } from "@/components/ui/badge"
+import { agendaParts, KIND_LABELS, type CalendarItem } from "@/lib/calendar/items"
+import { AGENDA_DAYS, dayHeading, longDay } from "@/lib/calendar/range"
+import { addDays } from "@/lib/workspace/todo-dates"
+import { cn } from "@/lib/utils"
+import { KIND_STYLES } from "./kinds"
+
+/** Days as headings from the first one forward, with empty days left out. */
+export function CalendarAgenda({ from, today, items, onOpen }: { from: string; today: string; items: CalendarItem[]; onOpen: (item: CalendarItem) => void }) {
+  const parts = agendaParts(items, from, today)
+  const last = addDays(from, AGENDA_DAYS - 1)
+  return (
+    <div className="divide-y rounded-xl bg-card ring-1 ring-border">
+      {parts.map((part) =>
+        part.type === "quiet" ? (
+          <Quiet key={`until-${part.until}`}>Nothing due until {longDay(part.until, today)}</Quiet>
+        ) : (
+          <section key={part.day} aria-labelledby={`day-${part.day}`} className="grid gap-x-6 px-4 py-3 md:grid-cols-[11rem_1fr]">
+            <DayHeading day={part.day} today={today} />
+            <ul className="min-w-0">
+              {part.items.map((item) => (
+                <li key={item.id}>
+                  <AgendaItem item={item} onOpen={() => onOpen(item)} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      )}
+      <Quiet>{`Nothing ${items.length ? "else " : ""}due up to ${longDay(last, today)}`}</Quiet>
+    </div>
+  )
+}
+
+const Quiet = ({ children }: { children: React.ReactNode }) => <p className="px-4 py-3 text-sm text-muted-foreground">{children}</p>
+
+function DayHeading({ day, today }: { day: string; today: string }) {
+  const heading = dayHeading(day, today)
+  return (
+    <h3 id={`day-${day}`} className="py-1.5 text-sm font-medium">
+      {heading.name} <span className="font-normal text-muted-foreground">{heading.date}</span>
+    </h3>
+  )
+}
+
+function AgendaItem({ item, onOpen }: { item: CalendarItem; onOpen: () => void }) {
+  const style = KIND_STYLES[item.kind]
+  const details = [item.buyer, item.venue].filter(Boolean).join(" · ")
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="-mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-start gap-3 rounded-lg px-2 py-1.5 text-left outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    >
+      <span className="w-10 shrink-0 text-sm/5 tabular-nums">{item.time}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-x-3 gap-y-1 sm:flex-row">
+        <Badge variant="secondary" className={cn("sm:w-18", item.saved ? style.light : style.fill, style.text)}>
+          {KIND_LABELS[item.kind]}
+        </Badge>
+        <span className="min-w-0 flex-1 text-sm/5">
+          <span className={cn("line-clamp-2", item.saved && "text-muted-foreground")}>{item.title}</span>
+          {item.compulsory || details ? (
+            <span className="block text-xs/5 text-muted-foreground">
+              {item.compulsory ? <span className={cn("font-medium", style.text)}>Compulsory{details ? " · " : ""}</span> : null}
+              {details}
+            </span>
+          ) : null}
+        </span>
+      </span>
+    </button>
+  )
+}

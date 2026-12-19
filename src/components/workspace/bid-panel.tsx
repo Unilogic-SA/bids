@@ -421,9 +421,6 @@ function Preparation({
                       <br />
                       Current: {workspaceDate(bid.tender.closing_at)}
                     </p>
-                    <p>
-                      Update any calendar event you exported.
-                    </p>
                     <Button
                       size="sm"
                       disabled={pending}

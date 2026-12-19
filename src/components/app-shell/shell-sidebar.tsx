@@ -9,6 +9,7 @@ import {
   IconBook2,
   IconBookmark,
   IconBuildingStore,
+  IconCalendarEvent,
   IconCheck,
   IconCompass,
   IconFileInvoice,
@@ -63,6 +64,7 @@ const FIND: NavItem[] = [
 
 const WORK: NavItem[] = [
   { href: "/workspace", label: "Bids", icon: IconBookmark, match: (path) => path === "/workspace" },
+  { href: "/workspace/calendar", label: "Calendar", icon: IconCalendarEvent, match: (path) => path === "/workspace/calendar" },
   {
     href: "/workspace/quotes",
     label: "Quotes",
@@ -105,7 +107,7 @@ export function ShellSidebar({ loading, onFeedback }: { loading: boolean; onFeed
           <SidebarGroup>
             <SidebarGroupLabel>Workspace</SidebarGroupLabel>
             <SidebarMenu>
-              {[0, 1, 2].map((index) => (
+              {[0, 1, 2, 3].map((index) => (
                 <SidebarMenuItem key={index}>
                   <SidebarMenuSkeleton showIcon />
                 </SidebarMenuItem>

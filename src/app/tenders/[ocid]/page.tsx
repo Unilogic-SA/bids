@@ -19,7 +19,6 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { TenderBookmarkButton } from "@/components/tender-bookmark-button"
-import { TenderCalendarAction } from "@/components/tender-calendar-action"
 import {
   TenderConditionsDisclosure,
   type TenderConditionItem,
@@ -47,9 +46,9 @@ import {
 import { PageTrail } from "@/components/navigation/page-trail"
 import { getRelatedTenders } from "@/lib/tenders/query"
 import type { TenderDetail, TenderDocument } from "@/lib/tenders/types"
-import { formatClosingUrgency, normalizeTenderTitle } from "@/lib/tenders/presentation"
+import { formatClosingUrgency, getMeaningfulText, normalizeTenderTitle } from "@/lib/tenders/presentation"
 import { formatTenderLocation } from "@/lib/tenders/location"
-import { isElapsedTenderTimestamp } from "@/lib/tenders/calendar"
+import { isElapsedTenderTimestamp } from "@/lib/tenders/timestamp"
 
 // Each block of a tender page matches the shadcn Card: a hairline ring, the
 // title on top and no divider, so spacing rather than borders separates parts.
@@ -148,7 +147,6 @@ export default async function TenderPage({ params }: TenderPageProps) {
   const description = normalizeTenderTitle(getPrimaryDescription(tender)) || "Tender notice"
   const buyer = getPrimaryBuyer(tender)
   const canonicalPath = tender.detail_path || `/tenders/${encodeURIComponent(tender.ocid)}`
-  const canonicalUrl = absoluteUrl(canonicalPath)
   const location = formatTenderLocation(tender)
   const hasBriefing = hasMeaningfulBriefing(tender)
   const conditionItems = getConditionItems(tender)
@@ -194,24 +192,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
                 : [{ name: "Browse tenders", path: "/tenders" }]),
               { name: tender.tender_no || "Tender notice", path: canonicalPath },
             ]}
-            actions={
-              <>
-                <TenderBookmarkButton ocid={tender.ocid} secondary={closed} />
-                <TenderCalendarAction
-                  tender={{
-                    ocid: tender.ocid,
-                    tenderNumber: getMeaningfulText(tender.tender_no) || "Tender notice",
-                    description,
-                    buyer,
-                    canonicalUrl,
-                    closingAt: tender.closing_at,
-                    briefingAt: hasBriefing ? tender.briefing_datetime : null,
-                    briefingVenue: getMeaningfulText(tender.briefing_venue),
-                    briefingCompulsory: tender.compulsory_briefing,
-                  }}
-                />
-              </>
-            }
+            actions={<TenderBookmarkButton ocid={tender.ocid} secondary={closed} />}
           />
 
           <div className="flex min-w-0 flex-col gap-2">
@@ -804,16 +785,6 @@ function getTelephoneTarget(value: string) {
 
   const digits = normalized.replace(/\D/g, "")
   return digits.length >= 7 && !/^0+$/.test(digits) ? normalized : ""
-}
-
-function getMeaningfulText(value?: string | null) {
-  const candidate = cleanText(value)
-
-  return ["not supplied", "not applicable", "n/a", "none", "-"].includes(
-    candidate.toLocaleLowerCase("en-ZA")
-  )
-    ? ""
-    : candidate
 }
 
 function areEquivalent(first: string, second: string) {

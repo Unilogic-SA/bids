@@ -50,6 +50,7 @@ export function getSafePublicNextPath(value?: string | null) {
       resourcePaths.has(path) ||
       path === "/" ||
       path === "/workspace" ||
+      path === "/workspace/calendar" ||
       /^\/workspace\/services(?:\/[0-9a-f-]{36})?$/.test(path) ||
       path === "/account/settings" ||
       /^\/tenders\/[A-Za-z0-9_-]+$/.test(path)

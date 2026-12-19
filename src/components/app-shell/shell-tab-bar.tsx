@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { IconBook2, IconBookmark, IconBuildingStore, IconCompass, IconFileInvoice } from "@tabler/icons-react"
+import { IconBookmark, IconBuildingStore, IconCalendarEvent, IconCompass, IconFileInvoice } from "@tabler/icons-react"
 
 import { useAccount } from "@/components/account/account-provider"
 import { useServiceUpdates } from "@/components/service-space/updates"
@@ -15,12 +15,12 @@ const TABS = [
   { href: "/workspace", label: "Bids", icon: IconBookmark, match: (path: string) => path === "/workspace" },
   { href: "/workspace/quotes", label: "Quotes", icon: IconFileInvoice, match: (path: string) => path === "/workspace/quotes" || path.startsWith("/workspace/quotes/") },
   { href: "/workspace/services", label: "Services", icon: IconBuildingStore, match: (path: string) => /^\/(?:workspace\/)?services(?:\/|$)/.test(path), updates: true },
-  { href: "/guides", label: "Guides", icon: IconBook2, match: (path: string) => path === "/guides" || path.startsWith("/guides/") },
+  { href: "/workspace/calendar", label: "Calendar", icon: IconCalendarEvent, match: (path: string) => path === "/workspace/calendar" },
 ]
 
 /**
  * The phone's main navigation for signed-in people: the same sections as the
- * sidebar, one tap away at the bottom of the screen like an app. It steps
+ * sidebar, except Guides (in the account menu), one tap away at the bottom of the screen like an app. It steps
  * aside on screens with their own bottom action bar (`data-bottom-bar`) and
  * while a text field has focus, so it never sits on the keyboard. It floats
  * as a rounded bar above the home indicator; `--tab-bar` in globals.css keeps

@@ -40,7 +40,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     let identifiedUserId: string | null = null
     let answered = false
     const transition = new AccountTransition(state => {
-      if (confirmed.status === "signed-in" && state.status === "signed-in" && confirmed.workspace.id !== state.workspace.id && window.location.pathname === "/workspace") router.replace("/workspace", { scroll: true })
+      if (confirmed.status === "signed-in" && state.status === "signed-in" && confirmed.workspace.id !== state.workspace.id && ["/workspace", "/workspace/calendar"].includes(window.location.pathname)) router.replace(window.location.pathname, { scroll: true })
       confirmed = state
       identityRef.current = state.status === "signed-in" ? state.user.id : null
       // Identify once per confirmed sign-in; reset only on leaving an identified session.
