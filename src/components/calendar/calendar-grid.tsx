@@ -59,17 +59,18 @@ export default function CalendarGrid({ day, items, onOpen }: { day: string; item
   )
 }
 
+/** Laid out by its own width: a phone's narrow day shows the time only, and the "+N more" list shows all of it. */
 function MonthItem({ item }: { item: CalendarItem }) {
   const { text } = KIND_STYLES[item.kind]
   return (
-    <div title={itemSummary(item)} className="min-w-0 px-1 py-0.5 text-[0.6875rem]/4 md:px-1.5 md:text-xs/4">
+    <div title={itemSummary(item)} className="@container min-w-0 px-1 py-0.5 text-[0.6875rem]/4 md:px-1.5 md:text-xs/4">
       <span className="sr-only">{itemSummary(item)}</span>
       <div aria-hidden="true" className="flex min-w-0 gap-1">
         <span className={cn("shrink-0 font-medium tabular-nums", text)}>{item.time}</span>
-        <span className={cn("truncate max-sm:hidden", item.saved && "text-muted-foreground")}>{item.title}</span>
+        <span className={cn("hidden truncate @min-[4.5rem]:block", item.saved && "text-muted-foreground")}>{item.title}</span>
       </div>
       {item.compulsory ? (
-        <div aria-hidden="true" className={cn("truncate text-[0.6875rem]/4 max-sm:hidden", text)}>
+        <div aria-hidden="true" className={cn("hidden truncate text-[0.6875rem]/4 @min-[4.5rem]:block", text)}>
           {["Compulsory", item.venue].filter(Boolean).join(" · ")}
         </div>
       ) : null}
