@@ -1,7 +1,7 @@
 "use client"
 
-// Email-only account gate for signed-out visitors (Save, Add to calendar,
-// Request a service, and "email me a code" on /sign-in). One field, then a code; the original action
+// Email-only account gate for signed-out visitors (Save, Request a service,
+// and "email me a code" on /sign-in). One field, then a code; the original action
 // completes in place. See docs/authentication.md "Email-only sign-up".
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -37,8 +37,6 @@ type GateContext = {
   requestAccount: (intent: EmailGateIntent, email?: string) => void
   finishing: Finishing | null
   complete: () => void
-  calendarRequest: string | null
-  setCalendarRequest: (ocid: string | null) => void
   serviceDraft: ServiceDraft | null
   setServiceDraft: (draft: ServiceDraft | null) => void
   serviceRequest: ServiceRequestHandoff | null
@@ -48,8 +46,6 @@ const Context = createContext<GateContext>({
   requestAccount: () => {},
   finishing: null,
   complete: () => {},
-  calendarRequest: null,
-  setCalendarRequest: () => {},
   serviceDraft: null,
   setServiceDraft: () => {},
   serviceRequest: null,
@@ -58,12 +54,11 @@ const Context = createContext<GateContext>({
 export function useEmailGate() { return useContext(Context) }
 
 const storage = () => { try { return window.localStorage } catch { return null } }
-// Funnel events. `surface` is save | calendar | service | sign-in; no email, name, phone or code is ever sent.
+// Funnel events. `surface` is save | service | sign-in; no email, name, phone or code is ever sent.
 const track = (name: string, data: Record<string, string | boolean | undefined> = {}) => trackUmamiEvent(`tender_signup_${name}`, data)
 
 const copy: Record<Exclude<EmailGateIntent["kind"], "service">, { title: string; description: string; working: string }> = {
   save: { title: "Save this tender", description: "Enter your email to get a free workspace for the tenders you’re tracking. No password needed.", working: "Saving to your workspace…" },
-  calendar: { title: "Add it to your calendar", description: "Enter your email to get a free workspace and closing-date reminders in one place. No password needed.", working: "Setting up your workspace…" },
   "sign-in": { title: "Sign in with an email code", description: "We’ll email you a code. No password needed.", working: "Signing you in…" },
 }
 function gateCopy(intent: EmailGateIntent | null) {
@@ -84,7 +79,6 @@ export function EmailGateProvider({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState("")
   const [resendAfter, setResendAfter] = useState(0)
   const [finishing, setFinishing] = useState<Finishing | null>(null)
-  const [calendarRequest, setCalendarRequest] = useState<string | null>(null)
   const [serviceDraft, setServiceDraft] = useState<ServiceDraft | null>(null)
   const [serviceRequest, setServiceRequest] = useState<ServiceRequestHandoff | null>(null)
 
@@ -132,7 +126,7 @@ export function EmailGateProvider({ children }: { children: ReactNode }) {
 
   const text = gateCopy(intent)
   return (
-    <Context.Provider value={{ requestAccount, finishing, complete, calendarRequest, setCalendarRequest, serviceDraft, setServiceDraft, serviceRequest, setServiceRequest }}>
+    <Context.Provider value={{ requestAccount, finishing, complete, serviceDraft, setServiceDraft, serviceRequest, setServiceRequest }}>
       {children}
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="gap-5 sm:max-w-sm" showCloseButton={step !== "finishing"}>
@@ -281,7 +275,7 @@ export function EmailGateRunner() {
   const { account } = useAccount()
   const router = useRouter()
   const running = useRef(false)
-  const { finishing, complete, setCalendarRequest, setServiceRequest } = gate
+  const { finishing, complete, setServiceRequest } = gate
   useEffect(() => {
     if (!workspace.identity || running.current || account.status !== "signed-in") return
     const stored = claimEmailGateIntent(storage())
@@ -312,9 +306,6 @@ export function EmailGateRunner() {
             action: { label: "View", onClick: () => router.push(result.bid ? `/workspace?bid=${result.bid.id}` : "/workspace") },
           })
         }
-      } else if (intent.kind === "calendar") {
-        track("action_done", { surface: "calendar" })
-        setCalendarRequest(intent.ocid)
       } else if (intent.kind === "service") {
         // This tab's dialog sends what the visitor typed straight away. Signed in
         // elsewhere (another tab, Google): open the form ready to press Request.
@@ -326,6 +317,6 @@ export function EmailGateRunner() {
       }
       complete()
     })()
-  }, [workspace, account, finishing, complete, setCalendarRequest, setServiceRequest, router])
+  }, [workspace, account, finishing, complete, setServiceRequest, router])
   return null
 }

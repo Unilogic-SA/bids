@@ -28,8 +28,10 @@ export function useWorkspaceSwitch(onSwitched?: (id: string) => void) {
           setError(result.message);
           return;
         }
-        if (window.location.pathname === "/workspace")
-          router.replace("/workspace", { scroll: true });
+        // An open bid belongs to the workspace being left.
+        const path = window.location.pathname;
+        if (path === "/workspace" || path === "/workspace/calendar")
+          router.replace(path, { scroll: true });
         refreshAccount();
         router.refresh();
         onSwitched?.(id);
