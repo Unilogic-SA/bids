@@ -66,6 +66,8 @@ import { BidQuotes } from "@/components/quotes/bid-quotes"
 
 type Props = {
   opener?: HTMLElement | null
+  /** Opens scrolled to the to-dos. */
+  atTodos?: boolean
   bid: WorkspaceEntry
   pending: boolean
   now: number
@@ -135,6 +137,14 @@ export function BidPanel(props: Props) {
     if (todoStatus !== "ready") return
     onTodoCounts.current?.(latestBid.current, summarizeTodos(todoState.items))
   }, [todoState.items, todoStatus])
+  const scroller = useRef<HTMLDivElement>(null)
+  const scrolled = useRef(!props.atTodos)
+  useEffect(() => {
+    if (scrolled.current || todoStatus === "loading" || !scroller.current) return
+    scrolled.current = true
+    const heading = scroller.current.querySelector("#bid-todos-heading")
+    if (heading) scroller.current.scrollTop += heading.getBoundingClientRect().top - scroller.current.getBoundingClientRect().top - 16
+  }, [todoStatus])
   const [expanded, setExpanded] = useState(false)
   const [opener] = useState(
     () =>
@@ -293,7 +303,7 @@ export function BidPanel(props: Props) {
     </>
   )
   const body = (
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 short:flex-none short:overflow-visible sm:px-6">
+    <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 short:flex-none short:overflow-visible sm:px-6">
       <Preparation
         key={props.bid.id}
         {...props}
@@ -420,9 +430,6 @@ function Preparation({
                       Previous: {workspaceDate(bid.acknowledged_closing_at)}
                       <br />
                       Current: {workspaceDate(bid.tender.closing_at)}
-                    </p>
-                    <p>
-                      Update any calendar event you exported.
                     </p>
                     <Button
                       size="sm"

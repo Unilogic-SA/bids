@@ -23,7 +23,15 @@ import { Spinner } from "@/components/ui/spinner"
 import { adminLogHrefForTarget } from "@/lib/admin/log-links"
 import { inboxHref, isLate, waited } from "@/lib/services/admin-inbox"
 import type { RequestContext } from "@/lib/services/admin"
-import { createTeamUpload, markNoReplyNeeded, markTeamRead, nudgeCustomer, sendTeamMessage } from "@/lib/services/admin-actions"
+import {
+  createTeamUpload,
+  deleteServiceMessage,
+  editServiceMessage,
+  markNoReplyNeeded,
+  markTeamRead,
+  nudgeCustomer,
+  sendTeamMessage,
+} from "@/lib/services/admin-actions"
 import { serviceName } from "@/lib/services/catalogue"
 import { formatSaPhone } from "@/lib/services/request"
 import { isFinished } from "@/lib/services/status"
@@ -48,6 +56,8 @@ const teamTransport = (requestId: string): SpaceTransport => ({
   upload: (file) => createTeamUpload({ requestId, ...file }),
   markRead: () => markTeamRead({ requestId }),
   nudge: () => nudgeCustomer({ requestId }),
+  editMessage: (message) => editServiceMessage({ requestId, ...message }),
+  deleteMessage: (message) => deleteServiceMessage({ requestId, ...message }),
 })
 
 const tenderHref = (ocid: string) => `/admin/tenders/${encodeURIComponent(ocid)}`
