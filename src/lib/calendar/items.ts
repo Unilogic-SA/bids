@@ -140,9 +140,9 @@ export function quoteItems(quotes: CalendarQuote[], bids: CalendarBid[], { from,
 }
 
 const later = (a: string | null, b: string | null) => (a === b ? 0 : a === null ? 1 : b === null ? -1 : a.localeCompare(b))
-/** By day, then what has a time in that order, then the rest with finished to-dos last. */
+/** By day, then what has a time in that order with bids only saved after the others, then the rest with finished to-dos last. */
 export const inOrder = (a: CalendarItem, b: CalendarItem) =>
-  a.day.localeCompare(b.day) || later(a.at, b.at) || Number(a.todo?.done ?? 0) - Number(b.todo?.done ?? 0) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id)
+  a.day.localeCompare(b.day) || later(a.at, b.at) || Number(a.saved) - Number(b.saved) || Number(a.todo?.done ?? 0) - Number(b.todo?.done ?? 0) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id)
 
 /** What to show: `mine` is a person's id to see only what is theirs. Finished to-dos stay out unless asked for. */
 export type CalendarFilter = { show: Record<CalendarFilterId, boolean>; mine: string | null; done: boolean }

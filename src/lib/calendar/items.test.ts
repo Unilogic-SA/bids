@@ -164,3 +164,9 @@ test("lists outside the calendar get closings, briefings and open to-dos, whoeve
   const items = [...bidItems(bids, range), ...todoItems([todo("open", { assignee_id: "you" }), todo("done", { completed_at: "2026-12-14T08:00:00Z" })], bids, range)].sort(inOrder)
   assert.deepEqual(defaultItems(items).map((item) => item.id), ["briefing:a", "todo:open", "closing:a"])
 })
+
+test("at the same time, a bid being worked on comes before one only saved", () => {
+  const closing_at = "2026-12-16T09:00:00Z"
+  const items = bidItems([bid("a", { stage: "saved", closing_at }), bid("b", { closing_at })], range).sort(inOrder)
+  assert.deepEqual(items.map((item) => item.bidId), ["b", "a"])
+})

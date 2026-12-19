@@ -209,9 +209,10 @@ export function EventCalendarViews({
 
       moreLinkClass="focus-visible:outline-3 outline-ring/50"
       moreLinkInnerClass='whitespace-nowrap overflow-hidden'
-      columnMoreLinkClass="mb-px rounded-sm border border-transparent print:border-black bg-[color-mix(in_oklab,var(--foreground)_10%,var(--background))] hover:bg-[color-mix(in_oklab,var(--foreground)_13%,var(--background))] print:bg-white ring ring-background"
+      columnMoreLinkClass="group mb-px flex flex-col items-end justify-end rounded-sm"
       columnMoreLinkInnerClass={(info) => cn(
-        'p-0.5',
+        // A label in the corner: the strip itself stays clear, so the item under it can be read.
+        'rounded-sm px-1 py-0.5 bg-[color-mix(in_oklab,var(--foreground)_10%,var(--background))] group-hover:bg-[color-mix(in_oklab,var(--foreground)_16%,var(--background))] print:bg-white',
         info.isNarrow ? xxsTextClass : 'text-xs',
       )}
 

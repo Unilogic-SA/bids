@@ -171,10 +171,10 @@ const HolidayName = ({ className, children }: { className?: string; children: st
 function WeekItem({ item }: { item: CalendarItem }) {
   const { text } = KIND_STYLES[item.kind]
   return (
-    <div title={itemSummary(item)} className="@container h-full min-w-0 px-0.5 py-0.5 text-[0.625rem]/4 md:px-1.5 md:text-[0.6875rem]/4">
+    <div title={itemSummary(item)} className="@container h-full min-w-0 py-0.5 text-[0.625rem]/4 md:text-[0.6875rem]/4">
       <span className="sr-only">{itemSummary(item)}</span>
-      <div aria-hidden="true">
-        <div className={cn("truncate font-medium tabular-nums", text)}>
+      <div aria-hidden="true" className="px-0.5 @min-[4.5rem]:px-1.5">
+        <div className={cn("overflow-hidden whitespace-nowrap font-medium tabular-nums", text)}>
           {item.time}
           {item.compulsory ? <span className="@max-[6rem]:hidden"> · Compulsory</span> : null}
         </div>
