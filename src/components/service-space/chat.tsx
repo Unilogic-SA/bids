@@ -256,48 +256,28 @@ function Face({ side, person }: { side: ServiceSide; person: ChatPerson }) {
 }
 
 /**
- * What was asked for opens the conversation, as the customer's first message.
- * Where the details sit beside it, they hold the answers and only the note is said here.
+ * What was asked for opens the conversation, as the customer's first message, at
+ * every width. A request often has no note and no reply yet, and on a wide screen
+ * the conversation would otherwise start empty, with the request only in the details.
  */
 const RequestMessage = memo(function RequestMessage({ thread, side, other, tenderHref }: { thread: ServiceThread; side: ServiceSide; other: ChatPerson; tenderHref?: (ocid: string) => string }) {
   const mine = side === "customer"
   const { request, messages } = thread
-  const says = (className: string, children: ReactNode) => (
-    <Message align={mine ? "end" : "start"} className={className}>
-      {mine ? null : <Face side={otherSide(side)} person={other} />}
-      <MessageContent className="gap-1.5">
-        {mine ? null : <MessageHeader>{other.name}</MessageHeader>}
-        {children}
-        <MessageFooter className="font-normal">{timeOf(request.createdAt)}</MessageFooter>
-      </MessageContent>
-    </Message>
-  )
   return (
     <>
-      <Marker className="hidden justify-center text-xs lg:flex">
-        <MarkerContent className="text-center">
-          {mine ? "You sent this request" : `${other.name} asked for ${serviceName(request.slug)}`} · {timeOf(request.createdAt)}
-        </MarkerContent>
-      </Marker>
-      {request.note
-        ? says(
-            "max-lg:hidden",
-            <Bubble variant={mine ? "default" : "muted"} align={mine ? "end" : "start"} className="max-w-[80%]">
-              <BubbleContent>
-                <MessageText text={request.note} />
-              </BubbleContent>
-            </Bubble>
-          )
-        : null}
-      {says(
-        "lg:hidden",
-        <Bubble variant={mine ? "tinted" : "muted"} align={mine ? "end" : "start"} className="max-w-[90%] sm:max-w-[80%]">
-          <BubbleContent className="px-4 py-3">
-            {mine ? null : <p className="mb-3 font-medium">{serviceName(request.slug)}</p>}
-            <RequestAnswers request={request} tenderHref={tenderHref} />
-          </BubbleContent>
-        </Bubble>
-      )}
+      <Message align={mine ? "end" : "start"}>
+        {mine ? null : <Face side={otherSide(side)} person={other} />}
+        <MessageContent className="gap-1.5">
+          {mine ? null : <MessageHeader>{other.name}</MessageHeader>}
+          <Bubble variant={mine ? "tinted" : "muted"} align={mine ? "end" : "start"} className="max-w-[90%] sm:max-w-[80%]">
+            <BubbleContent className="px-4 py-3">
+              {mine ? null : <p className="mb-3 font-medium">{serviceName(request.slug)}</p>}
+              <RequestAnswers request={request} tenderHref={tenderHref} />
+            </BubbleContent>
+          </Bubble>
+          <MessageFooter className="font-normal">{timeOf(request.createdAt)}</MessageFooter>
+        </MessageContent>
+      </Message>
       {mine && messages.length === 0 && request.chatOpen ? (
         <p className="mx-auto max-w-sm text-center text-sm leading-6 text-balance text-muted-foreground">We&apos;ll reply here within one working day. Add anything that could help in the meantime, such as documents.</p>
       ) : null}
