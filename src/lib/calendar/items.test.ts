@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { agendaParts, bidItems, FILTER_DEFAULTS, filterItems, inOrder, isLate, itemSummary, quoteItems, todoItems, weekHours, withTodoDay, withTodoDone, type CalendarBid, type CalendarQuote, type CalendarTodo } from "./items"
+import { agendaParts, bidItems, defaultItems, FILTER_DEFAULTS, filterItems, inOrder, isLate, itemSummary, quoteItems, todoItems, weekHours, withTodoDay, withTodoDone, type CalendarBid, type CalendarQuote, type CalendarTodo } from "./items"
 
 const bid = (id: string, changes: Partial<CalendarBid> = {}): CalendarBid => ({
   id,
@@ -157,4 +157,10 @@ test("moving a to-do changes its day only, and keeps the days in order", () => {
     ["closing:a", "2026-12-16"],
     ["todo:a", "2026-12-17"]
   ])
+})
+
+test("lists outside the calendar get closings, briefings and open to-dos, whoever they belong to", () => {
+  const bids = [bid("a", { closing_at: "2026-12-16T09:00:00Z", briefing_datetime: "2026-12-15T08:00:00Z", next_action: "Call", next_action_due_at: "2026-12-17T08:00:00Z" })]
+  const items = [...bidItems(bids, range), ...todoItems([todo("open", { assignee_id: "you" }), todo("done", { completed_at: "2026-12-14T08:00:00Z" })], bids, range)].sort(inOrder)
+  assert.deepEqual(defaultItems(items).map((item) => item.id), ["briefing:a", "todo:open", "closing:a"])
 })

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { dayHeading, longDay, monthStart, stepDay, viewRange, viewTitle, weekStart } from "./range"
+import { dayHeading, longDay, monthStart, shortDay, stepDay, viewRange, viewTitle, weekAhead, weekStart } from "./range"
 
 test("weeks start on Monday", () => {
   assert.equal(weekStart("2026-12-14"), "2026-12-14")
@@ -35,4 +35,11 @@ test("titles and headings name days the South African way", () => {
   assert.deepEqual(dayHeading("2027-01-05", "2026-12-19"), { name: "Tuesday", date: "5 January 2027" })
   assert.equal(longDay("2026-12-20", "2026-12-19"), "tomorrow")
   assert.equal(longDay("2026-12-21", "2026-12-19"), "Monday 21 December")
+})
+
+test("the week ahead is today and the next six days, named briefly", () => {
+  assert.deepEqual(weekAhead("2026-12-28"), { from: "2026-12-28", to: "2027-01-04" })
+  assert.equal(shortDay("2026-12-19", "2026-12-19"), "Today")
+  assert.equal(shortDay("2026-12-20", "2026-12-19"), "Tomorrow")
+  assert.equal(shortDay("2026-12-23", "2026-12-19"), "Wed 23 Dec")
 })
