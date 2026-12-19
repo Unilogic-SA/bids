@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { useAccount } from "@/components/account/account-provider"
 import { EventCalendarToolbar } from "@/components/event-calendar-toolbar"
 import { PageBody, PageHeader } from "@/components/page-header"
@@ -10,6 +10,8 @@ import { BidQuotesProvider } from "@/components/quotes/bid-quote-chip"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { Toggle } from "@/components/ui/toggle"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useTableView } from "@/components/workspace/table-view"
 import { useBidPanel } from "@/components/workspace/use-bid-panel"
@@ -17,6 +19,7 @@ import { useRoster } from "@/components/workspace/use-roster"
 import { WorkspaceBoard } from "@/components/workspace/workspace-board"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { filterItems, type CalendarItem } from "@/lib/calendar/items"
 import { CALENDAR_VIEWS, monthStart, stepDay, VIEW_LABELS, viewRange, viewTitle, type CalendarView } from "@/lib/calendar/range"
 import { sastToday } from "@/lib/workspace/todo-dates"
 import { DEFAULT_STATUSES } from "@/lib/workspace/statuses"
@@ -96,7 +99,7 @@ function SignedInCalendar() {
     return () => clearInterval(clock)
   }, [])
   // A phone and a computer each keep their own choice, since they suit different views.
-  const [choice, setChoice] = useTableView<{ desktop: string; phone: string }>("calendar", { desktop: "month", phone: "agenda" })
+  const [choice, setChoice] = useTableView<{ desktop: string; phone: string; mine: boolean; done: boolean }>("calendar", { desktop: "month", phone: "agenda", mine: false, done: false })
   const device = isMobile ? "phone" : "desktop"
   const view = CALENDAR_VIEWS.find((id) => id === choice[device]) ?? (isMobile ? "agenda" : "month")
   const today = sastToday(now)
@@ -129,6 +132,12 @@ function SignedInCalendar() {
     onItems: () => setChanges((value) => value + 1)
   })
   const roster = useRoster(refresh)
+  // Someone working alone has nobody to tell apart from, so "mine" is everything.
+  const team = (roster.members?.length ?? 0) > 1
+  const mine = team && choice.mine ? roster.me : null
+  const items = useMemo(() => (data ? filterItems(data.items, { mine, done: choice.done }) : []), [data, mine, choice.done])
+  const open = (item: CalendarItem) => bids.openBidById(item.bidId, item.todo ? "todos" : undefined)
+  const finish = (item: CalendarItem, done: boolean) => void calendar.setDone(item, done)
 
   return (
     <TooltipProvider delayDuration={250}>
@@ -152,7 +161,35 @@ function SignedInCalendar() {
                     onView={changeView}
                     onToday={() => goTo(today)}
                     onStep={(step) => goTo(stepDay(view, day, step))}
-                  />
+                  >
+                    <div className="flex items-center gap-2 md:ml-auto">
+                      {team ? (
+                        <ToggleGroup
+                          type="single"
+                          spacing={0}
+                          value={choice.mine ? "mine" : "everyone"}
+                          onValueChange={(value) => {
+                            if (value) setChoice({ mine: value === "mine" })
+                          }}
+                          aria-label="Whose dates to show"
+                          className="h-8 rounded-lg bg-muted p-[3px]"
+                        >
+                          {(["everyone", "mine"] as const).map((value) => (
+                            <ToggleGroupItem
+                              key={value}
+                              value={value}
+                              className="h-full rounded-md! px-2.5 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-2xs"
+                            >
+                              {value === "mine" ? "Mine" : "Everyone"}
+                            </ToggleGroupItem>
+                          ))}
+                        </ToggleGroup>
+                      ) : null}
+                      <Toggle variant="outline" pressed={choice.done} onPressedChange={(done) => setChoice({ done })}>
+                        Show done
+                      </Toggle>
+                    </div>
+                  </EventCalendarToolbar>
                   {calendar.failed ? (
                     <Alert>
                       <AlertDescription>
@@ -166,9 +203,9 @@ function SignedInCalendar() {
                   {!data ? (
                     calendar.failed ? null : <CalendarViewSkeleton agenda={view === "agenda"} />
                   ) : view === "agenda" ? (
-                    <CalendarAgenda from={day} today={today} items={data.items} onOpen={(item) => bids.openBidById(item.bidId)} />
+                    <CalendarAgenda from={day} today={today} items={items} onOpen={open} onDone={finish} />
                   ) : (
-                    <CalendarGrid day={day} items={data.items} onOpen={(item) => bids.openBidById(item.bidId)} />
+                    <CalendarGrid day={day} today={today} items={items} onOpen={open} onDone={finish} />
                   )}
                 </>
               )}
