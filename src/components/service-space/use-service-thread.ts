@@ -27,7 +27,12 @@ export type SpaceTransport = {
   markRead: () => Promise<unknown>
   /** Emails the other side if they still haven't seen what was sent. */
   nudge: () => Promise<unknown>
+  /** Only the team can change or take back what was written. */
+  editMessage?: (message: { messageId: string; body: string }) => Promise<{ ok: true; body: string } | { ok: false; message: string }>
+  deleteMessage?: (message: { messageId: string }) => Promise<{ ok: true } | { ok: false; message: string }>
 }
+
+export type ChangeResult = { ok: true } | { ok: false; message: string }
 
 /** Long enough that someone in the conversation would have seen it. */
 const NUDGE_AFTER_MS = 150_000
@@ -287,7 +292,42 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
     }
   }, [accept, read])
 
-  return { thread, error, outbox, send, retry, discard, refresh, loadEarlier, loadingEarlier, earlierFailed }
+  /** Changes one message on screen as soon as the server has it. */
+  const change = useCallback((id: string, update: (message: ServiceMessage) => ServiceMessage | null) => {
+    const now = current.current
+    if (!now) return
+    const messages = now.messages.flatMap((message) => {
+      if (message.id !== id) return [message]
+      const next = update(message)
+      return next ? [next] : []
+    })
+    const next = { ...now, messages }
+    current.current = next
+    setThread(next)
+  }, [])
+
+  const editMessage = useCallback(
+    async (messageId: string, body: string): Promise<ChangeResult> => {
+      const edit = transportRef.current.editMessage
+      if (!edit) return { ok: false, message: "Messages can't be edited here." }
+      const result = await inTime(edit({ messageId, body })).catch(() => ({ ok: false as const, message: NO_ANSWER }))
+      if (result.ok) change(messageId, (message) => ({ ...message, body: result.body }))
+      return result.ok ? { ok: true } : result
+    },
+    [change]
+  )
+  const deleteMessage = useCallback(
+    async (messageId: string): Promise<ChangeResult> => {
+      const remove = transportRef.current.deleteMessage
+      if (!remove) return { ok: false, message: "Messages can't be deleted here." }
+      const result = await inTime(remove({ messageId })).catch(() => ({ ok: false as const, message: NO_ANSWER }))
+      if (result.ok) change(messageId, () => null)
+      return result
+    },
+    [change]
+  )
+
+  return { thread, error, outbox, send, retry, discard, refresh, loadEarlier, loadingEarlier, earlierFailed, editMessage, deleteMessage }
 }
 
 export type ServiceThreadState = ReturnType<typeof useServiceThread>

@@ -8,6 +8,7 @@ import { sendResendEmail } from "@/lib/email/resend"
 import { absoluteUrl } from "@/lib/seo"
 import { serviceName, serviceSpacePath } from "./catalogue"
 import { requestCompleteEmail, servicesFrom } from "./emails"
+import { SERVICE_FILES_BUCKET } from "./files"
 import { createUpload, customerEmail, emailOtherSide, messageFiles, messageInput, uploadInput, type UploadTicket } from "./space"
 import { SERVICE_STATUSES } from "./status"
 import type { ServiceMessage } from "./thread"
@@ -15,6 +16,7 @@ import type { ServiceMessage } from "./thread"
 type Failed = { ok: false; message: string }
 type Saved = { ok: true } | Failed
 type SentMessage = { ok: true; message: ServiceMessage } | Failed
+type EditedMessage = { ok: true; body: string } | Failed
 
 const request = z.object({ requestId: z.uuid() })
 const teamMessage = messageInput.extend({ requestId: z.uuid() })
@@ -26,6 +28,8 @@ const quoteInput = z.object({
   summary: z.string().trim().min(1, "Say what the price covers.").max(2000, "Keep this under 2,000 characters."),
 })
 const statusInput = z.object({ requestId: z.uuid(), status: z.enum(SERVICE_STATUSES) })
+const messageRef = z.object({ requestId: z.uuid(), messageId: z.uuid() })
+const messageEdit = messageRef.extend({ body: z.string().max(4000, "Keep messages under 4,000 characters.") })
 const noteInput = z.object({ requestId: z.uuid(), note: z.string().max(4000, "Keep the note under 4,000 characters.") })
 
 const target = (id: string) => ({ targetType: "service_request", targetId: id })
@@ -127,4 +131,47 @@ export const markTeamRead = adminAction<typeof request, Saved>("service_request.
 export const nudgeCustomer = adminAction<typeof request, Saved>("service_request.nudge", request, async ({ requestId }) => {
   emailOtherSide("customer", requestId)
   return { result: { ok: true as const }, audit: null }
+})
+
+const NOT_FOUND = { result: { ok: false as const, message: "That message could not be found. It may have been deleted." }, audit: null }
+
+/** Changes the words of a message the team sent. Customers can't edit or delete messages. */
+export const editServiceMessage = adminAction<typeof messageEdit, EditedMessage>("service_request.message_edit", messageEdit, async (input, { service }) => {
+  const body = input.body.trim()
+  const { data: message } = await service
+    .from("service_messages")
+    .select("id, sender, kind, service_message_files(id)")
+    .eq("id", input.messageId)
+    .eq("request_id", input.requestId)
+    .maybeSingle()
+  if (!message || message.kind !== "text") return NOT_FOUND
+  if (message.sender !== "team") return { result: { ok: false as const, message: "Only the team's own messages can be edited." }, audit: null }
+  if (!body && !message.service_message_files.length) return { result: { ok: false as const, message: "Write something, or delete the message instead." }, audit: null }
+  const { error } = await service.from("service_messages").update({ body }).eq("id", input.messageId)
+  if (error) return failed(input.requestId, error, SAVE_FAILED)
+  // What was written stays in the conversation, not in the log.
+  return { result: { ok: true as const, body }, audit: { ...target(input.requestId), summary: { messageId: input.messageId } } }
+})
+
+/** Takes a written message, and any files on it, out of the conversation for both sides. */
+export const deleteServiceMessage = adminAction<typeof messageRef, Saved>("service_request.message_delete", messageRef, async (input, { service }) => {
+  const { data: message } = await service
+    .from("service_messages")
+    .select("id, sender, kind, service_message_files(path)")
+    .eq("id", input.messageId)
+    .eq("request_id", input.requestId)
+    .maybeSingle()
+  if (!message || message.kind !== "text") return NOT_FOUND
+  const { error } = await service.from("service_messages").delete().eq("id", input.messageId)
+  if (error) return failed(input.requestId, error, SAVE_FAILED)
+  const paths = message.service_message_files.map((file) => file.path)
+  if (paths.length) {
+    const { error: removed } = await service.storage.from(SERVICE_FILES_BUCKET).remove(paths)
+    // The message is gone either way; a stored file left behind is only space.
+    if (removed) console.warn("service_message_files_remove_failed", { count: paths.length })
+  }
+  return {
+    result: { ok: true as const },
+    audit: { ...target(input.requestId), summary: { messageId: input.messageId, sender: message.sender, files: paths.length } },
+  }
 })

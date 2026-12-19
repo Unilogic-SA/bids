@@ -3,6 +3,8 @@
 const ACTION_LABELS: Record<string, string> = {
   "service_request.update": "Request updated",
   "service_request.message": "Message sent to a customer",
+  "service_request.message_edit": "Message edited",
+  "service_request.message_delete": "Message deleted",
   "service_request.quote": "Quote sent to a customer",
   "service_request.upload": "File upload failed",
   "service_request.status": "Request moved on",

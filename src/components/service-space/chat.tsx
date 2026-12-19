@@ -28,6 +28,7 @@ import { RequestAnswers } from "./answers"
 import { Composer, type ComposerHandle } from "./composer"
 import { FileCard, type FileHref } from "./files"
 import { dayOf, timeOf } from "./format"
+import { MessageEditor, MessageMenu, type MessageActions } from "./message-tools"
 import { MessageText } from "./message-text"
 import { QuoteCard, quoteElementId, type AnswerQuote } from "./quote-card"
 import type { Outgoing, ServiceThreadState, SpaceTransport } from "./use-service-thread"
@@ -81,6 +82,13 @@ function Conversation({ state, thread, transport, other, onAnswerQuote, tenderHr
   const viewport = useRef<HTMLDivElement>(null)
   const fromEnd = useRef<number | null>(null)
   const { request, messages, quotes } = thread
+  // Only the team's side is given a way to change messages; the server checks again.
+  const { editMessage, deleteMessage } = state
+  const canChange = side === "team" && Boolean(transport.editMessage && transport.deleteMessage)
+  const actions = useMemo<MessageActions | undefined>(
+    () => (canChange ? { edit: editMessage, remove: deleteMessage } : undefined),
+    [canChange, editMessage, deleteMessage]
+  )
 
   const rows = useMemo(() => {
     const after = messages.at(-1)?.at ?? request.createdAt
@@ -195,6 +203,7 @@ function Conversation({ state, thread, transport, other, onAnswerQuote, tenderHr
                     seen={row.messages.at(-1)!.id === seenId}
                     onRetry={state.retry}
                     onDiscard={state.discard}
+                    actions={actions}
                   />
                 </MessageScrollerItem>
               )
@@ -298,6 +307,7 @@ const MessageRun = memo(function MessageRun({
   seen,
   onRetry,
   onDiscard,
+  actions,
 }: {
   messages: ServiceMessage[]
   mine: boolean
@@ -310,6 +320,7 @@ const MessageRun = memo(function MessageRun({
   seen: boolean
   onRetry: (item: Outgoing) => void
   onDiscard: (item: Outgoing) => void
+  actions?: MessageActions
 }) {
   const last = messages.at(-1)!
   const waiting = messages.map((message) => (message.clientId ? unsent.get(message.clientId) : undefined)).filter((item) => item !== undefined)
@@ -328,19 +339,15 @@ const MessageRun = memo(function MessageRun({
                 <QuoteCard quote={quote} side={side} onAnswer={onAnswerQuote} />
               </div>
             )
+          const stored = !message.clientId || !unsent.has(message.clientId)
           return (
-            <div key={message.clientId ?? message.id} data-slot="bubble-group" className={cn("flex w-full min-w-0 flex-col gap-1.5", mine ? "items-end" : "items-start")}>
-              {message.body ? (
-                <Bubble variant={mine ? "default" : "muted"} align={align} className="max-w-[85%] sm:max-w-[80%]">
-                  <BubbleContent>
-                    <MessageText text={message.body} />
-                  </BubbleContent>
-                </Bubble>
-              ) : null}
-              {message.files.map((file, index) => (
-                <FileCard key={file.id || index} file={file} href={fileHref} />
-              ))}
-            </div>
+            <WrittenMessage
+              key={message.clientId ?? message.id}
+              message={message}
+              mine={mine}
+              fileHref={fileHref}
+              actions={stored && message.kind === "text" ? actions : undefined}
+            />
           )
         })}
         {failed.length ? (
@@ -364,3 +371,31 @@ const MessageRun = memo(function MessageRun({
     </Message>
   )
 })
+
+/** One written message: its words and files, and for the team, a way to edit or delete it. */
+function WrittenMessage({ message, mine, fileHref, actions }: { message: ServiceMessage; mine: boolean; fileHref: FileHref; actions?: MessageActions }) {
+  const [editing, setEditing] = useState(false)
+  const align = mine ? "end" : "start"
+  const canEdit = message.sender === "team"
+  return (
+    <div data-slot="bubble-group" className={cn("group/row flex w-full min-w-0 items-center gap-1", mine && "flex-row-reverse")}>
+      <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", mine ? "items-end" : "items-start")}>
+        {editing && actions ? (
+          <MessageEditor body={message.body} onSave={(body) => actions.edit(message.id, body)} onDone={() => setEditing(false)} />
+        ) : message.body ? (
+          <Bubble variant={mine ? "default" : "muted"} align={align} className="max-w-[85%] sm:max-w-[80%]">
+            <BubbleContent>
+              <MessageText text={message.body} />
+            </BubbleContent>
+          </Bubble>
+        ) : null}
+        {message.files.map((file, index) => (
+          <FileCard key={file.id || index} file={file} href={fileHref} />
+        ))}
+      </div>
+      {actions && !editing ? (
+        <MessageMenu mine={mine} canEdit={canEdit} onEdit={() => setEditing(true)} onDelete={() => actions.remove(message.id)} />
+      ) : null}
+    </div>
+  )
+}
