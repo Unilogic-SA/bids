@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { agendaParts, bidItems, FILTER_DEFAULTS, filterItems, inOrder, isLate, itemSummary, quoteItems, todoItems, weekHours, withTodoDone, type CalendarBid, type CalendarQuote, type CalendarTodo } from "./items"
+import { agendaParts, bidItems, FILTER_DEFAULTS, filterItems, inOrder, isLate, itemSummary, quoteItems, todoItems, weekHours, withTodoDay, withTodoDone, type CalendarBid, type CalendarQuote, type CalendarTodo } from "./items"
 
 const bid = (id: string, changes: Partial<CalendarBid> = {}): CalendarBid => ({
   id,
@@ -147,4 +147,14 @@ test("each kind can be shown or hidden; quotes and next steps start hidden", () 
 test("a week shows the working day, and longer only when something falls outside it", () => {
   assert.deepEqual(weekHours([]), { from: 8, to: 17 })
   assert.deepEqual(weekHours(bidItems([bid("a", { closing_at: "2026-12-15T21:59:00Z", briefing_datetime: "2026-12-15T04:30:00Z" })], range)), { from: 6, to: 24 })
+})
+
+test("moving a to-do changes its day only, and keeps the days in order", () => {
+  const bids = [bid("a", { closing_at: "2026-12-16T09:00:00Z" })]
+  const items = [...todoItems([todo("a"), todo("b")], bids, range), ...bidItems(bids, range)].sort(inOrder)
+  assert.deepEqual(withTodoDay(items, "a", "2026-12-17").map((item) => [item.id, item.day]), [
+    ["todo:b", "2026-12-15"],
+    ["closing:a", "2026-12-16"],
+    ["todo:a", "2026-12-17"]
+  ])
 })

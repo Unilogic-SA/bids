@@ -6,6 +6,9 @@ import FullCalendar, { type CalendarOptions } from '@fullcalendar/react'
 import '@fullcalendar/react/skeleton.css'
 import { cn } from '@/lib/utils'
 
+/** Marks the "+N more" list, so a page can tell when it is open. */
+export const popoverMarker = 'event-calendar-popover'
+
 export const xxsTextClass = 'text-[0.6875rem]/[1.090909]'
 
 const blockPointerResizerClass = 'absolute hidden group-hover:block'
@@ -243,7 +246,7 @@ export function EventCalendarViews({
       /* Popover
       ----------------------------------------------------------------------------------------- */
 
-      popoverClass='border rounded-lg overflow-hidden shadow-lg m-1 bg-popover text-popover-foreground z-40 pointer-events-auto w-64'
+      popoverClass={`${popoverMarker} border rounded-lg overflow-hidden shadow-lg m-1 bg-popover text-popover-foreground z-40 pointer-events-auto w-64`}
       popoverCloseClass="group absolute top-1 end-1 rounded-sm p-0.5 cursor-pointer focus-visible:outline-3 outline-ring/50"
 
       /* Lane

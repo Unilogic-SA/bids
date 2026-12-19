@@ -48,7 +48,7 @@ export function EventCalendarToolbar<View extends string>({
           </TabsList>
         </Tabs>
       </div>
-      <h2 aria-live="polite" className="font-heading text-base font-medium max-sm:order-first max-sm:w-full">
+      <h2 aria-live="polite" className="font-heading text-base font-medium max-sm:order-first max-sm:flex-1">
         {title}
       </h2>
       {children}
