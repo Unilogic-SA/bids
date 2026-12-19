@@ -1,5 +1,5 @@
 import { differenceInSastCalendarDays, SAST_TIME_ZONE } from "../sast-date"
-import { parseTenderTimestamp } from "./calendar"
+import { parseTenderTimestamp } from "./timestamp"
 
 const dayFormatter = new Intl.DateTimeFormat("en-ZA", {
   day: "numeric",
@@ -32,6 +32,17 @@ export function normalizeTenderTitle(value?: string | null) {
     /\b(rfq|rfp|rfi|eoi|ict|ot|ntcsa|sita|scm|cidb|vat|bbbee|b-bbee|csd|ppe|hvac|ups|cctv|nersa|soc|ltd|pty)\b/giu,
     (match) => match.toLocaleUpperCase("en-ZA")
   )
+}
+
+/** Source text with its spacing tidied, or "" when it only says there is nothing to say. */
+export function getMeaningfulText(value?: string | null) {
+  const candidate = value?.replace(/\s+/g, " ").trim() || ""
+
+  return ["not supplied", "not applicable", "n/a", "none", "-"].includes(
+    candidate.toLocaleLowerCase("en-ZA")
+  )
+    ? ""
+    : candidate
 }
 
 // Deadline tone: red inside 24 hours, amber up to five days, otherwise quiet.

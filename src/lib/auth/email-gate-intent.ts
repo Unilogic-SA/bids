@@ -7,7 +7,7 @@ import { getSafePublicNextPath } from "./redirects"
  * in another tab (the emailed link) or after a Google round trip.
  */
 export type EmailGateIntent =
-  | { kind: "save" | "calendar"; ocid: string }
+  | { kind: "save"; ocid: string }
   | { kind: "sign-in"; next: string }
   /** Requesting a service: only the slug is stored. What the visitor typed stays in memory. */
   | { kind: "service"; slug: string }
@@ -30,7 +30,7 @@ export function parseEmailGateIntent(value: unknown, now = Date.now()): StoredEm
   if (!value || typeof value !== "object") return null
   const candidate = value as Record<string, unknown>
   if (typeof candidate.at !== "number" || candidate.at > now + 60_000 || now - candidate.at > EMAIL_GATE_INTENT_TTL) return null
-  if ((candidate.kind === "save" || candidate.kind === "calendar") && typeof candidate.ocid === "string" && OCID.test(candidate.ocid))
+  if (candidate.kind === "save" && typeof candidate.ocid === "string" && OCID.test(candidate.ocid))
     return { kind: candidate.kind, ocid: candidate.ocid, at: candidate.at }
   if (candidate.kind === "sign-in" && typeof candidate.next === "string")
     return { kind: "sign-in", next: getSafePublicNextPath(candidate.next), at: candidate.at }

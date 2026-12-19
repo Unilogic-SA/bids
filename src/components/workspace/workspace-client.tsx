@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import dynamic from "next/dynamic"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
   IconPlus,
@@ -10,12 +10,9 @@ import {
 } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
-import { onReturn } from "@/lib/on-return"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { DateTimeInput } from "@/components/date-input"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
@@ -25,25 +22,15 @@ import {
   EmptyDescription,
   EmptyContent
 } from "@/components/ui/empty"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter
-} from "@/components/ui/dialog"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "./workspace-provider"
 import { GuestImportPrompt } from "./guest-import-prompt"
 import { ProfilePrompt } from "./profile-prompt"
 import { BidQuotesProvider } from "@/components/quotes/bid-quote-chip"
-import { OutcomeQuoteField } from "@/components/quotes/outcome-quote-option"
-import { updateQuote } from "@/lib/quotes/actions"
-import { followOutcome, type outcomeQuoteOffer } from "@/lib/quotes/outcome"
+import { useBidPanel } from "./use-bid-panel"
+import { useRoster } from "./use-roster"
 import { WorkspaceList } from "./workspace-list"
-import { BidPanelLoading } from "./bid-panel-loading"
 import { WorkspaceSkeleton, WorkspaceRowsSkeleton } from "./workspace-skeleton"
 import { WorkspaceFilterMenu } from "./workspace-filter-menu"
 import { MyTodosView, useMyTodos } from "./my-todos"
@@ -51,17 +38,9 @@ import { useTableView, ViewMenu } from "./table-view"
 import { WorkspaceBoard } from "./workspace-board"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { assignBids } from "@/lib/workspace/status-actions"
-import { DEFAULT_STATUSES, type BidStatus, type StatusKind, type StatusList } from "@/lib/workspace/statuses"
+import { DEFAULT_STATUSES, type StatusKind, type StatusList } from "@/lib/workspace/statuses"
 
-import {
-  OUTCOME_LABELS,
-  type BidOutcome,
-  type BidPatch,
-  type MutationResult,
-  type WorkspaceEntry,
-  type WorkspacePage
-} from "@/lib/workspace/types"
+import type { WorkspacePage } from "@/lib/workspace/types"
 import {
   clearWorkspaceFilters,
   workspacePagination,
@@ -69,38 +48,8 @@ import {
   workspaceStateQuery
 } from "@/lib/workspace/client-state"
 import { parseWorkspaceFilters } from "@/lib/workspace/validation"
-import type { TodoMember, TodoSummary } from "@/lib/workspace/todos"
-import { loadWorkspaceMembers } from "@/lib/workspace/invitation-actions"
-import {
-  fromSastInput,
-  sastInput,
-  workspaceMutationMessage,
-  workspaceUndoPatch
-} from "@/lib/workspace/presentation"
-import { fetchAgain, readAgain } from "@/lib/read-again"
-const BidPanel = dynamic(
-  () => import("./bid-panel").then((module) => module.BidPanel),
-  { loading: () => <BidPanelLoading /> }
-)
+import { fetchAgain } from "@/lib/read-again"
 const NewTodoDialog = dynamic(() => import("./new-todo-dialog").then((module) => module.NewTodoDialog), { ssr: false })
-type Confirmation = {
-  bid: WorkspaceEntry
-  kind: "submit" | "backward" | "outcome" | "delete"
-  /** Where the bid goes, for submit and backward. */
-  status?: BidStatus
-  outcome?: BidOutcome | null
-}
-/** People being put on bids, or taken off, shown before it is saved. */
-type AssignOp = { bids: string[]; add: string[]; remove: string[] }
-const withPeople = (bid: WorkspaceEntry, ops: AssignOp[]) => {
-  const mine = ops.filter((op) => op.bids.includes(bid.id))
-  if (!mine.length) return bid
-  const assignees = mine.reduce(
-    (people, op) => [...people.filter((id) => !op.remove.includes(id)), ...op.add.filter((id) => !people.includes(id))],
-    bid.assignees ?? []
-  )
-  return { ...bid, assignees }
-}
 const emptyPage: WorkspacePage = {
   items: [],
   total: 0,
@@ -124,22 +73,8 @@ export function WorkspaceClient() {
   const loadedQueryRef = useRef<string | null>(null)
   const [error, setError] = useState(false)
   const [refresh, setRefresh] = useState(0)
-  const [selected, setSelected] = useState<WorkspaceEntry | null>(null)
-  const [dismissedId, setDismissedId] = useState<string | null>(null)
-  const [selectionError, setSelectionError] = useState(false)
-  const [pending, setPending] = useState(new Set<string>())
-  const [optimistic, setOptimistic] = useState<Record<string, Pick<WorkspaceEntry, "stage" | "status">>>({})
-  const [assigning, setAssigning] = useState<AssignOp[]>([])
-  const assignQueue = useRef<Promise<unknown>>(Promise.resolve())
   const [view, setView] = useTableView<{ assignee: boolean }>("bids", { assignee: true })
   const [addingTodo, setAddingTodo] = useState(false)
-  const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
-  // Recording an outcome can move the bid's sent quote along (#162).
-  const [quoteOffer, setQuoteOffer] = useState<ReturnType<typeof outcomeQuoteOffer>>(null)
-  const [followQuote, setFollowQuote] = useState(true)
-  const [quoteRefresh, setQuoteRefresh] = useState(0)
-  const [submitted, setSubmitted] = useState(() => sastInput())
-  const [reference, setReference] = useState("")
   const [now, setNow] = useState(() => Date.now())
   const [searchDraft, setSearchDraft] = useState({
     query: filters.q,
@@ -147,11 +82,6 @@ export function WorkspaceClient() {
   })
   const draftSearch =
     searchDraft.query === filters.q ? searchDraft.value : filters.q
-  const patchLocks = useRef(new Set<string>())
-  const confirmationLock = useRef(false)
-  const [opener, setOpener] = useState<HTMLElement | null>(null)
-  const selectedRequest = useRef(0)
-  const selectedRef = useRef<WorkspaceEntry | null>(null)
   const { identity, revision, accountGuard } = workspace
   useEffect(() => {
     const clock = setInterval(() => setNow(Date.now()), 60000)
@@ -203,99 +133,39 @@ export function WorkspaceClient() {
     void load()
     return () => controller.abort()
   }, [listQuery, identity, revision, refresh, accountGuard, router, filters, workspace.companyId, refreshAccount])
-  // People who can be given a bid or a to-do.
-  const [team, setTeam] = useState<{ company: string; members: TodoMember[] } | null>(null)
-  // The workspace whose roster couldn't be read, so pickers can say so instead of waiting.
-  const [teamFailed, setTeamFailed] = useState<string | null>(null)
-  // Bumped by the person picker's Try again.
-  const [teamAttempt, setTeamAttempt] = useState(0)
-  useEffect(() => {
-    const company = workspace.companyId
-    if (!identity || !company) return
-    let live = true
-    let latest = 0
-    // A failed read keeps the last roster, and the next focus or refresh tries again.
-    const load = () => {
-      const request = ++latest
-      void readAgain(() => loadWorkspaceMembers(company))
-        .catch(() => null)
-        .then((value) => {
-          if (!live || request !== latest) return
-          if (!value) return setTeamFailed(company)
-          setTeamFailed(null)
-          setTeam({
-            company,
-            members: value.members.map((member) => ({
-              id: member.userId,
-              name: member.displayName?.trim() || member.email || "Workspace member",
-              avatarUrl: member.avatarUrl ?? null
-            }))
-          })
-        })
-    }
-    load()
-    const stop = onReturn(load)
-    return () => {
-      live = false
-      stop()
-    }
-  }, [identity, workspace.companyId, revision, refresh, teamAttempt])
-  const retryMembers = useCallback(() => setTeamAttempt((value) => value + 1), [])
-  const members = team && team.company === workspace.companyId ? team.members : null
-  const membersFailed = !members && teamFailed !== null && teamFailed === workspace.companyId
-  const me = account.status === "signed-in" ? account.user.id : null
-  const roster = useMemo(() => ({ members, failed: membersFailed, retry: retryMembers, me }), [members, membersFailed, retryMembers, me])
-  const selectedId = search.get("bid")
+  const bids = useBidPanel({
+    selectedId: search.get("bid"),
+    onSelect: (id) => {
+      const params = new URLSearchParams(query)
+      if (id) params.set("bid", id)
+      else params.delete("bid")
+      router.replace(`/workspace?${params}`, { scroll: false })
+    },
+    statuses: page.statuses,
+    now,
+    refresh,
+    onRefresh: () => setRefresh((value) => value + 1),
+    onItems: (change) =>
+      setPage((previous) => {
+        const items = previous.items.map(change)
+        return items.some((item, index) => item !== previous.items[index]) ? { ...previous, items } : previous
+      })
+  })
+  const { pending, patch, stage, outcome, recordSubmission, assign, openBid, openBidById } = bids
+  const roster = useRoster(refresh)
+  const { members, me } = roster
   const tab = search.get("tab") === "todos" ? "todos" : "bids"
   // Ticking in My to-dos changes the bid list's counts; refresh it on the way back.
   const listStale = useRef(false)
-  const panelOpen = Boolean(selectedId && dismissedId !== selectedId)
   const myTodos = useMyTodos(
     workspace.companyId,
     identity,
-    `${revision}:${refresh}:${tab}:${panelOpen ? "open" : "closed"}`,
+    `${revision}:${refresh}:${tab}:${bids.open ? "open" : "closed"}`,
     () => {
       listStale.current = true
     }
   )
   const solo = myTodos.solo ?? members?.length === 1
-  if (dismissedId && selectedId !== dismissedId) setDismissedId(null)
-  useEffect(() => {
-    if (!identity || !selectedId || dismissedId === selectedId) return
-    const request = ++selectedRequest.current
-    const controller = new AbortController()
-    const current = accountGuard()
-    const load = async () => {
-      setSelectionError(false)
-      try {
-        const response = await fetchAgain(
-          `/api/workspace?company=${workspace.companyId}&bid=${encodeURIComponent(selectedId)}`,
-          {
-            cache: "no-store",
-            credentials: "same-origin",
-            signal: controller.signal
-          }
-        )
-        if (response.status === 403) refreshAccount()
-        if (!response.ok) throw new Error("Bid unavailable")
-        const bid = (await response.json()) as WorkspaceEntry
-        if (
-          current() &&
-          !controller.signal.aborted &&
-          request === selectedRequest.current
-        ) {
-          selectedRef.current = bid
-          setSelected(bid)
-        }
-      } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") return
-        if (current() && request === selectedRequest.current)
-          setSelectionError(true)
-      }
-    }
-    void load()
-    return () => controller.abort()
-  }, [selectedId, dismissedId, identity, revision, refresh, accountGuard, workspace.companyId, refreshAccount])
   function changeFilter(name: string, value: string) {
     const params = new URLSearchParams(query)
     if (value) params.set(name, value)
@@ -316,217 +186,11 @@ export function WorkspaceClient() {
     }
     router.replace(`/workspace?${params}`, { scroll: false })
   }
-  function openBidById(id: string) {
-    selectedRequest.current++
-    setDismissedId(null)
-    setOpener(document.activeElement as HTMLElement | null)
-    const params = new URLSearchParams(query)
-    params.set("bid", id)
-    router.replace(`/workspace?${params}`, { scroll: false })
-  }
-  function openBid(bid: WorkspaceEntry) {
-    selectedRequest.current++
-    setDismissedId(null)
-    setOpener(document.activeElement as HTMLElement | null)
-    selectedRef.current = bid
-    setSelected(bid)
-    const params = new URLSearchParams(query)
-    params.set("bid", bid.id)
-    router.replace(`/workspace?${params}`, { scroll: false })
-  }
-  function closeBid() {
-    selectedRequest.current++
-    setDismissedId(selectedId)
-    selectedRef.current = null
-    setSelected(null)
-    const params = new URLSearchParams(query)
-    params.delete("bid")
-    router.replace(`/workspace?${params}`, { scroll: false })
-  }
-  async function patch(
-    bid: WorkspaceEntry,
-    changes: BidPatch,
-    version = bid.version,
-    undoable = true
-  ): Promise<MutationResult> {
-    if (patchLocks.current.has(bid.id))
-      return {
-        ok: false,
-        code: "unavailable",
-        message: "This bid is already being updated."
-      }
-    patchLocks.current.add(bid.id)
-    const current = accountGuard()
-    setPending((previous) => new Set(previous).add(bid.id))
-    const { stage: nextStage, status: nextStatus = null } = changes
-    if (nextStage && (nextStage !== "submitted" || bid.stage === "submitted"))
-      setOptimistic((previous) => ({ ...previous, [bid.id]: { stage: nextStage, status: nextStatus } }))
-    let result: MutationResult
-    try {
-      result = await workspace.update(bid.id, version, changes)
-    } catch {
-      result = {
-        ok: false,
-        code: "unavailable",
-        message: "Your change could not be saved. Please retry."
-      }
-    } finally {
-      patchLocks.current.delete(bid.id)
-    }
-    if (current()) {
-      setPending((previous) => {
-        const next = new Set(previous)
-        next.delete(bid.id)
-        return next
-      })
-      setOptimistic((previous) => {
-        const next = { ...previous }
-        delete next[bid.id]
-        return next
-      })
-      const updated = result.ok ? result.bid : result.bid
-      const entry = updated ? { ...bid, ...updated } : null
-      if (entry) {
-        setPage((previous) => ({
-          ...previous,
-          items: previous.items.map((item) =>
-            item.id === bid.id ? entry : item
-          )
-        }))
-        if (selectedRef.current?.id === bid.id) {
-          selectedRef.current = entry
-          setSelected(entry)
-        }
-      }
-      if (!result.ok) {
-        toast.error(result.message)
-        setRefresh((previous) => previous + 1)
-      } else {
-        const undo = undoable && entry ? workspaceUndoPatch(bid, changes) : null
-        const moved = page.statuses.bid.statuses.find((status) => status.id === changes.status)
-        toast.success(workspaceMutationMessage(changes, moved?.label), {
-          action: undo && entry
-            ? { label: "Undo", onClick: () => void patch(entry, undo, entry.version, false) }
-            : undefined
-        })
-      }
-    }
-    return result
-  }
-  function todoCounts(bid: WorkspaceEntry, counts: TodoSummary) {
-    const apply = (item: WorkspaceEntry) =>
-      item.id === bid.id &&
-      (item.todo_total !== counts.todo_total ||
-        item.todo_open !== counts.todo_open ||
-        item.todo_next_due !== counts.todo_next_due ||
-        item.todo_assignees.join() !== counts.todo_assignees.join())
-        ? { ...item, ...counts }
-        : item
-    setPage((previous) => {
-      const items = previous.items.map(apply)
-      return items.some((item, index) => item !== previous.items[index]) ? { ...previous, items } : previous
-    })
-    if (selectedRef.current?.id === bid.id) {
-      const next = apply(selectedRef.current)
-      if (next !== selectedRef.current) {
-        selectedRef.current = next
-        setSelected(next)
-      }
-    }
-  }
-  function stage(bid: WorkspaceEntry, status: BidStatus) {
-    const submitting = status.group === "submitted"
-    // Moving between statuses on the same side of a submission asks nothing.
-    if (submitting === (bid.stage === "submitted")) return void patch(bid, { stage: status.group, status: status.id })
-    if (submitting) {
-      setSubmitted(sastInput())
-      setReference("")
-    }
-    setConfirmation({ bid, kind: submitting ? "submit" : "backward", status })
-  }
-  const recordSubmission = (bid: WorkspaceEntry) => stage(bid, page.statuses.bid.statuses.find((status) => status.id === "submitted")!)
-  /** Shows at once; changes save one after another, so the last tick wins. */
-  function assign(bids: WorkspaceEntry[], add: string[], remove: string[]) {
-    const companyId = workspace.companyId
-    if (!companyId) return
-    const op: AssignOp = { bids: bids.map((bid) => bid.id), add, remove }
-    const current = accountGuard()
-    setAssigning((previous) => [...previous, op])
-    assignQueue.current = assignQueue.current.then(async () => {
-      if (!current()) return
-      const result = await workspace.trackOperation(assignBids(companyId, op.bids, add, remove)).catch(() => null)
-      if (!current()) return
-      if (result?.ok) {
-        setPage((previous) => ({ ...previous, items: previous.items.map((item) => withPeople(item, [op])) }))
-        if (selectedRef.current) {
-          selectedRef.current = withPeople(selectedRef.current, [op])
-          setSelected(selectedRef.current)
-        }
-      } else toast.error(result?.message ?? "That couldn’t be saved. Try again.")
-      setAssigning((previous) => previous.filter((entry) => entry !== op))
-      setRefresh((previous) => previous + 1)
-    })
-  }
   function statusesSaved(kind: StatusKind, list: StatusList) {
     setPage((previous) => ({ ...previous, statuses: { ...previous.statuses, [kind]: list } }))
     if (kind === "bid" && filters.stage !== "all" && !list.statuses.some((status) => status.id === filters.stage)) changeFilter("stage", "")
     // Bids and to-dos on a deleted status have moved.
     setRefresh((previous) => previous + 1)
-  }
-  function outcome(bid: WorkspaceEntry, value: BidOutcome | null) {
-    setFollowQuote(true)
-    setConfirmation({ bid, kind: "outcome", outcome: value })
-  }
-  async function confirm() {
-    if (!confirmation || confirmationLock.current) return
-    confirmationLock.current = true
-    try {
-      const { bid, kind } = confirmation
-      const current = accountGuard()
-      if (kind === "delete") {
-        setPending((previous) => new Set(previous).add(bid.id))
-        const result = await workspace.remove(bid.id, bid.version)
-        if (!current()) return
-        setPending((previous) => {
-          const next = new Set(previous)
-          next.delete(bid.id)
-          return next
-        })
-        if (!result.ok) {
-          toast.error(result.message)
-          return
-        }
-        setConfirmation(null)
-        closeBid()
-        toast.success("Bid permanently deleted")
-        return
-      }
-      const changes: BidPatch =
-        kind === "submit"
-          ? {
-              stage: "submitted",
-              status: confirmation.status?.id ?? "submitted",
-              submitted_at: fromSastInput(submitted),
-              submission_reference: reference || null
-            }
-          : kind === "backward"
-            ? { stage: confirmation.status!.group, status: confirmation.status!.id }
-            : { outcome: confirmation.outcome ?? null }
-      // The offer the dialog showed, taken before the dialog closes.
-      const offer = kind === "outcome" && followQuote ? quoteOffer : null
-      const result = await patch(bid, changes)
-      if (result.ok && current()) setConfirmation(null)
-      // The outcome is saved first; a quote that doesn't follow never undoes it.
-      if (result.ok && offer && workspace.companyId) {
-        const companyId = workspace.companyId
-        const failed = await followOutcome(offer, (id, version, status) => updateQuote(companyId, id, version, { status }))
-        if (!current()) return
-        if (failed) toast.error(failed)
-        setQuoteRefresh((previous) => previous + 1)
-      }
-    } finally {
-      confirmationLock.current = false
-    }
   }
   function changeState(value: string) {
     if (value !== "active" && value !== "completed" && value !== "archived")
@@ -546,11 +210,7 @@ export function WorkspaceClient() {
     filters.page,
     page.items.length
   )
-  const confirmationPending = Boolean(
-    confirmation && pending.has(confirmation.bid.id)
-  )
-  const shown = (bid: WorkspaceEntry) => withPeople({ ...bid, ...optimistic[bid.id] }, assigning)
-  const items = page.items.map(shown)
+  const items = page.items.map(bids.shown)
   const filtered = Boolean(filters.q || filters.stage !== "all" || filters.week || filters.assignee)
   if (account.status === "loading") return <WorkspaceSkeleton />
   if (account.status === "unavailable")
@@ -597,7 +257,7 @@ export function WorkspaceClient() {
   return (
     <TooltipProvider delayDuration={250}>
       <WorkspaceBoard statuses={page.statuses} roster={roster} onStatuses={statusesSaved}>
-      <BidQuotesProvider refreshKey={`${identity}:${revision}:${refresh}:${quoteRefresh}`}>
+      <BidQuotesProvider refreshKey={`${identity}:${revision}:${refresh}:${bids.quoteRefresh}`}>
       <main inert={workspace.switching} className="w-full min-w-0 [&_button:not([data-workspace-control]):not([data-workspace-open]):not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed">
         <PageHeader
           title={tab === "todos" ? (solo ? "To-dos" : "My to-dos") : "Bids"}
@@ -836,43 +496,7 @@ export function WorkspaceClient() {
         ) : null}
         </>
         )}
-        {selectedId &&
-        dismissedId !== selectedId &&
-        selected?.id === selectedId ? (
-          <BidPanel
-            key={selected.id}
-            bid={shown(selected)}
-            opener={opener}
-            pending={pending.has(selected.id)}
-            now={now}
-            onClose={closeBid}
-            onPatch={patch}
-            onStage={stage}
-            onOutcome={outcome}
-            onRecordSubmission={recordSubmission}
-            onAssign={assign}
-            onDelete={(bid) => setConfirmation({ bid, kind: "delete" })}
-            onTodoCounts={todoCounts}
-          />
-        ) : selectedId && dismissedId !== selectedId && selectionError ? (
-          <Alert>
-            <AlertDescription>
-              This bid could not be opened.
-              <Button
-                size="sm"
-                className="ml-2"
-                onClick={() => setRefresh((value) => value + 1)}
-              >
-                Retry
-              </Button>
-              <Button size="sm" variant="ghost" onClick={closeBid}>
-                Close
-              </Button>
-            </AlertDescription>
-          </Alert>
-        ) : selectedId && dismissedId !== selectedId ? (
-          <BidPanelLoading />
-        ) : null}
+        {bids.panel}
         {addingTodo ? (
           <NewTodoDialog
             onClose={() => setAddingTodo(false)}
@@ -883,104 +507,6 @@ export function WorkspaceClient() {
             }}
           />
         ) : null}
-        <Dialog
-          open={Boolean(confirmation)}
-          onOpenChange={(open) => {
-            if (!open && !confirmationPending) setConfirmation(null)
-          }}
-        >
-          <DialogContent
-            showCloseButton={!confirmationPending}
-            onEscapeKeyDown={(event) => {
-              if (confirmationPending) event.preventDefault()
-            }}
-            onInteractOutside={(event) => {
-              if (confirmationPending) event.preventDefault()
-            }}
-            className="[&_button:not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed"
-          >
-            <DialogHeader>
-              <DialogTitle>
-                {confirmation?.kind === "submit"
-                  ? "Already submitted this bid?"
-                  : confirmation?.kind === "backward"
-                    ? "Move this bid back?"
-                    : confirmation?.kind === "delete"
-                      ? "Permanently delete this bid?"
-                      : confirmation?.outcome
-                        ? `Record ${OUTCOME_LABELS[confirmation.outcome].toLowerCase()}?`
-                        : "Reopen this bid?"}
-              </DialogTitle>
-              <DialogDescription>
-                {confirmation?.kind === "submit"
-                  ? "Record the submission you made outside OpenBids. OpenBids does not submit your tender."
-                  : confirmation?.kind === "backward"
-                    ? "The current submission date and reference will be cleared. Your preparation stays available."
-                    : confirmation?.kind === "delete"
-                      ? "This permanently deletes the saved bid and all its preparation data. This cannot be undone."
-                      : "Your tender details and preparation will be kept."}
-              </DialogDescription>
-            </DialogHeader>
-            {confirmation?.kind === "submit" ? (
-              <div className="space-y-3">
-                <Label htmlFor="submitted-at">
-                  Actual submission time (SAST)
-                </Label>
-                <DateTimeInput id="submitted-at" max={sastInput().slice(0, 10)} value={submitted} onValueChange={setSubmitted} />
-                <Label htmlFor="submission-reference">
-                  Reference or link (optional)
-                </Label>
-                <Input
-                  id="submission-reference"
-                  maxLength={500}
-                  value={reference}
-                  onChange={(event) => setReference(event.target.value)}
-                />
-                {confirmation.bid.todo_open > 0 ? (
-                  <p className="text-xs text-muted-foreground">
-                    Some to-dos are not done. You can still record a
-                    submission if preparation happened elsewhere.
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-            {confirmation?.kind === "outcome" ? (
-              <OutcomeQuoteField
-                bidId={confirmation.bid.id}
-                outcome={confirmation.outcome ?? null}
-                checked={followQuote}
-                disabled={confirmationPending}
-                onCheckedChange={setFollowQuote}
-                onOffer={setQuoteOffer}
-              />
-            ) : null}
-            <DialogFooter>
-              <Button
-                variant="outline"
-                disabled={confirmationPending}
-                onClick={() => setConfirmation(null)}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant={
-                  confirmation?.kind === "delete" ? "destructive" : "default"
-                }
-                disabled={
-                  Boolean(confirmation && pending.has(confirmation.bid.id)) ||
-                  (confirmation?.kind === "submit" && !submitted)
-                }
-                onClick={() => void confirm()}
-              >
-                {confirmation?.kind === "submit"
-                  ? "Mark submitted"
-                  : confirmation?.kind === "delete"
-                    ? "Delete permanently"
-                    : "Confirm"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
         </PageBody>
       </main>
       </BidQuotesProvider>
