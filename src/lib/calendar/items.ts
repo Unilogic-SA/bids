@@ -140,14 +140,17 @@ export function quoteItems(quotes: CalendarQuote[], bids: CalendarBid[], { from,
 }
 
 const later = (a: string | null, b: string | null) => (a === b ? 0 : a === null ? 1 : b === null ? -1 : a.localeCompare(b))
-/** By day, then what has a time in that order, then the rest with finished to-dos last. */
+/** By day, then what has a time in that order with bids only saved after the others, then the rest with finished to-dos last. */
 export const inOrder = (a: CalendarItem, b: CalendarItem) =>
-  a.day.localeCompare(b.day) || later(a.at, b.at) || Number(a.todo?.done ?? 0) - Number(b.todo?.done ?? 0) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id)
+  a.day.localeCompare(b.day) || later(a.at, b.at) || Number(a.saved) - Number(b.saved) || Number(a.todo?.done ?? 0) - Number(b.todo?.done ?? 0) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id)
 
 /** What to show: `mine` is a person's id to see only what is theirs. Finished to-dos stay out unless asked for. */
 export type CalendarFilter = { show: Record<CalendarFilterId, boolean>; mine: string | null; done: boolean }
 export const filterItems = (items: CalendarItem[], { show, mine, done }: CalendarFilter) =>
   items.filter((item) => show[item.kind] && (!mine || item.people.includes(mine)) && (done || !item.todo?.done))
+
+/** What the calendar shows before anyone changes a filter, for lists of it elsewhere. */
+export const defaultItems = (items: CalendarItem[]) => filterItems(items, { show: FILTER_DEFAULTS, mine: null, done: false })
 
 export const isLate = (item: CalendarItem, today: string) => Boolean(item.todo && !item.todo.done && item.day < today)
 
