@@ -23,8 +23,7 @@ export const EDGE_STORED_AT_HEADER = "X-OpenBids-Stored-At"
 // ?page=), so it is part of the cache key.
 const LISTING_PATH = /^\/(?:tenders\/(?:buyer|industry|province)\/[^/]+|tenders\/buyers)?$/
 
-// Tender detail pages (`/tenders/<ocid>`), not their sub-routes such as
-// `/calendar`. Their HTML does not depend on the query string (the `?from=` back
+// Tender detail pages (`/tenders/<ocid>`), not anything below them. Their HTML does not depend on the query string (the `?from=` back
 // link is resolved in the browser), so the query is dropped from the cache key
 // and every visitor shares one copy per tender.
 const TENDER_DETAIL_PATH = /^\/tenders\/(?!buyers?$|industry$|province$)[^/]+$/

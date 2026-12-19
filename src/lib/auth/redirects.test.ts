@@ -71,6 +71,7 @@ test("workspace login return allows private deep links and rejects nested/encode
     getSafePublicNextPath("/workspace?bid=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&view=board"),
     "/workspace?bid=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&view=board"
   )
+  assert.equal(getSafePublicNextPath("/workspace/calendar?bid=a"), "/workspace/calendar?bid=a")
   assert.equal(getSafePublicNextPath("/workspace/other"), "/")
   assert.equal(getSafePublicNextPath("/work%73pace"), "/")
 })

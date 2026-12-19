@@ -19,6 +19,7 @@ test("stale, malformed or unsafe intents are ignored", () => {
   assert.equal(parseEmailGateIntent({ kind: "save", ocid: "ocds-1", at: 0 }, EMAIL_GATE_INTENT_TTL + 1), null)
   assert.equal(parseEmailGateIntent({ kind: "save", ocid: "../admin", at: 5 }, 10), null)
   assert.equal(parseEmailGateIntent({ kind: "delete", ocid: "ocds-1", at: 5 }, 10), null)
+  assert.equal(parseEmailGateIntent({ kind: "calendar", ocid: "ocds-1", at: 5 }, 10), null)
   assert.equal(parseEmailGateIntent("save", 10), null)
   assert.deepEqual(parseEmailGateIntent({ kind: "sign-in", next: "https://evil.example", at: 5 }, 10), { kind: "sign-in", next: "/", at: 5 })
   const broken = memory()
@@ -27,7 +28,7 @@ test("stale, malformed or unsafe intents are ignored", () => {
 })
 
 test("the emailed link returns to the tender the visitor was on", () => {
-  assert.equal(intentNext({ kind: "calendar", ocid: "ocds-9" }), "/tenders/ocds-9")
+  assert.equal(intentNext({ kind: "save", ocid: "ocds-9" }), "/tenders/ocds-9")
   assert.equal(intentNext({ kind: "sign-in", next: "/workspace" }), "/workspace")
 })
 

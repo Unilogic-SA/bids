@@ -71,7 +71,7 @@ the cache key gains `__html=limited` for those crawlers. Without it, Googlebot
 could be served a copy rendered for a person, with no canonical in `<head>`.
 
 Only `200` HTML responses without `Set-Cookie` are stored. Client-side
-navigation payloads (`RSC`), sub-routes such as `/tenders/<ocid>/calendar`,
+navigation payloads (`RSC`), sub-routes of `/tenders/<ocid>`,
 `404`s and every private route bypass it. A response carries
 `X-OpenBids-Edge-Cache: HIT`, `STALE` or `MISS`.
 

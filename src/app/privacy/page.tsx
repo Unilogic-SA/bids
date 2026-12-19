@@ -58,7 +58,7 @@ export default function Page() {
       <section>
         <h2>Official documents and external links</h2>
         <p>
-          Opening an official source, document, calendar service or buyer website can send your
+          Opening an official source, document or buyer website can send your
           browser to a separate provider. That provider applies its own privacy practices. Public
           procurement contact details in a notice originate from the publishing source.
         </p>

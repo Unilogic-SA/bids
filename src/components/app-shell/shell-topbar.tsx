@@ -1,10 +1,12 @@
 "use client";
 
 import Form from "next/form";
+import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
   IconBell,
+  IconBook2,
   IconCheck,
   IconChevronDown,
   IconFileInvoice,
@@ -356,7 +358,13 @@ function UserMenu({
               Quote settings
             </DropdownMenuItem>
           ) : null}
-          {/* On larger screens this sits in the sidebar, under Guides. */}
+          {/* On larger screens these two sit at the bottom of the sidebar. */}
+          <DropdownMenuItem asChild className={cn(item, "md:hidden")}>
+            <Link href="/guides">
+              <IconBook2 />
+              Guides
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuItem
             className={cn(item, "md:hidden")}
             onSelect={() => onFeedback(trigger.current)}

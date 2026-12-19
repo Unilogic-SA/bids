@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import {
   Dialog,
   DialogContent,
@@ -32,6 +32,7 @@ export function loadingDrawerElapsed() {
 export function BidPanelLoading() {
   const mobile = useIsMobile()
   const router = useRouter()
+  const pathname = usePathname()
   const search = useSearchParams()
   const [since] = useState(() => loadingSince ?? performance.now())
   const [enterElapsed] = useState(() => loadingDrawerElapsed())
@@ -46,7 +47,7 @@ export function BidPanelLoading() {
   function leave() {
     const params = new URLSearchParams(search.toString())
     params.delete("bid")
-    router.replace(`/workspace?${params}`, { scroll: false })
+    router.replace(`${pathname}?${params}`, { scroll: false })
   }
   function change(next: boolean) {
     if (next) return

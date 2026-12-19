@@ -6,7 +6,7 @@ import { IconBuildingFactory2, IconMapPin } from "@tabler/icons-react"
 
 import { Badge } from "@/components/ui/badge"
 import { trackUmamiEvent } from "@/lib/analytics"
-import { parseTenderTimestamp } from "@/lib/tenders/calendar"
+import { parseTenderTimestamp } from "@/lib/tenders/timestamp"
 import { formatClosingUrgency, normalizeTenderTitle } from "@/lib/tenders/presentation"
 import { SAST_TIME_ZONE } from "@/lib/sast-date"
 import { cn } from "@/lib/utils"

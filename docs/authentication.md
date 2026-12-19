@@ -6,7 +6,7 @@
 > `wrangler.jsonc` (non-secret vars) and `wrangler secret put` (secrets).
 
 This implements steps 1–3 of [master #48](https://github.com/Unilogic-SA/bids/issues/48).
-Browsing, tender filters/details/documents/calendar actions and existing device
+Browsing, tender filters/details/documents and existing device
 bookmarks remain public. Profile/company completion is optional. Settings,
 email/password management outside recovery, global sign-out, account deletion,
 and account menu/prompt composition belong to #50/#51. The customer foundation
@@ -46,14 +46,13 @@ reaches the code step and nothing else.
 Before release, Authentication › Multi-Factor › Authenticator app (TOTP) must be
 enabled in Supabase, or setup fails and admin can't be opened.
 
-## Email-only sign-up on Save and Add to calendar: 9 December 2026
+## Email-only sign-up on Save: 9 December 2026
 
-Signed-out visitors no longer save tenders on the device. **Save** and **Add to
-calendar** open one small dialog (`src/components/account/email-gate.tsx`) that
+Signed-out visitors no longer save tenders on the device. **Save** opens one small
+dialog (`src/components/account/email-gate.tsx`) that
 asks only for an email, then a 6-digit code (owner's choice on 9 December, over an
 instant unverified session or a link-only flow). The original action then
-completes in place: Save writes the bid and shows "Saved to … · View"; Add to
-calendar opens the date menu. `/sign-in` also offers "Email me a sign-in code".
+completes in place: Save writes the bid and shows "Saved to … · View". `/sign-in` also offers "Email me a sign-in code".
 
 - **One path for new and existing emails.** `signInWithOtp({ shouldCreateUser: true })`
   creates the user the first time and signs an existing user in after that, so an
@@ -67,7 +66,7 @@ calendar opens the date menu. `/sign-in` also offers "Email me a sign-in code".
   `/auth/confirm?type=email&next=/tenders/<ocid>`. With the token-hash templates
   below it verifies on any device; with the default hosted Magic Link body it
   returns a PKCE `code` that `/auth/confirm` exchanges (same browser only). The
-  intent (save/calendar + ocid, never the email) is kept in localStorage for an
+  intent (save + ocid, never the email) is kept in localStorage for an
   hour so the other tab, or a Google return, finishes the action once.
 - **Device saves.** A brand-new account imports this device's old saves silently
   (its workspace is personal). An existing account keeps the explicit import
