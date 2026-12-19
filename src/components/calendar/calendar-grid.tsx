@@ -5,7 +5,7 @@ import dayGridPlugin from "@fullcalendar/react/daygrid"
 import interactionPlugin from "@fullcalendar/react/interaction"
 import timeGridPlugin from "@fullcalendar/react/timegrid"
 import { EventCalendarCloseIcon } from "@/components/event-calendar-icons"
-import { EventCalendarViews, getDayClass, getDayNumberClass } from "@/components/ui/event-calendar-views"
+import { EventCalendarViews, getDayClass, getDayNumberClass, xxsTextClass } from "@/components/ui/event-calendar-views"
 import { isLate, itemSummary, weekHours, type CalendarItem } from "@/lib/calendar/items"
 import { monthStart, weekStart } from "@/lib/calendar/range"
 import { publicHoliday } from "@/lib/sa-holidays"
@@ -108,18 +108,21 @@ export default function CalendarGrid({
         return (
           <>
             <span className={getDayNumberClass(info)}>{info.text}</span>
-            <HolidayName className={cn("max-md:w-full max-md:pb-0.5 md:px-0", KIND_STYLES.holiday.text)}>{holiday}</HolidayName>
+            <HolidayName className={cn("max-md:w-full max-md:pb-0.5", KIND_STYLES.holiday.text)}>{holiday}</HolidayName>
           </>
         )
       }}
+      dayHeaderInnerClass={(info) =>
+        info.inPopover ? "mx-1 my-0.5 px-1 py-1 text-sm font-medium" : cn("my-0.5 text-muted-foreground", info.isNarrow ? xxsTextClass : "text-xs font-medium", view === "week" && "w-full min-w-0")
+      }
       dayHeaderContent={(info) => {
         if (info.inPopover || view === "month") return info.text
         const holiday = holidayOn(info.date)
         return (
-          <span className="flex min-w-0 flex-col items-center py-1">
+          <span className="flex w-full min-w-0 flex-col items-center py-1">
             <span>{info.weekdayText}</span>
             <span className={cn("text-sm text-foreground tabular-nums", info.isToday && "rounded-full bg-foreground px-1.5 text-background")}>{info.dayNumberText}</span>
-            {holiday ? <HolidayName className="text-center">{holiday}</HolidayName> : null}
+            {holiday ? <HolidayName className="max-w-full text-center">{holiday}</HolidayName> : null}
           </span>
         )
       }}
@@ -141,7 +144,7 @@ export default function CalendarGrid({
 }
 
 const HolidayName = ({ className, children }: { className?: string; children: string }) => (
-  <span title={`${children}, public holiday`} className={cn("line-clamp-2 min-w-0 px-1 text-[0.625rem]/3 font-normal break-words", className)}>
+  <span title={`${children}, public holiday`} className={cn("line-clamp-3 min-w-0 px-px whitespace-normal text-[0.5625rem]/3 font-normal tracking-tight break-words hyphens-auto md:line-clamp-2 md:text-[0.625rem]/3 md:tracking-normal", className)}>
     {children}
   </span>
 )
@@ -150,7 +153,7 @@ const HolidayName = ({ className, children }: { className?: string; children: st
 function WeekItem({ item }: { item: CalendarItem }) {
   const { text } = KIND_STYLES[item.kind]
   return (
-    <div title={itemSummary(item)} className="@container h-full min-w-0 px-1 py-0.5 text-[0.6875rem]/4 md:px-1.5">
+    <div title={itemSummary(item)} className="@container h-full min-w-0 px-0.5 py-0.5 text-[0.625rem]/4 md:px-1.5 md:text-[0.6875rem]/4">
       <span className="sr-only">{itemSummary(item)}</span>
       <div aria-hidden="true">
         <div className={cn("truncate font-medium tabular-nums", text)}>
