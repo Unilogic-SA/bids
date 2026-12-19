@@ -16,11 +16,22 @@ const blockTouchResizerClass = 'absolute size-2 border border-(--fc-event-color)
 const rowTouchResizerClass = `${blockTouchResizerClass} top-1/2 -mt-1`
 const columnTouchResizerClass = `${blockTouchResizerClass} left-1/2 -ml-1`
 
-const getDayClass = (info: { isMajor: boolean, isToday: boolean, isDisabled: boolean }) => cn(
+export const getDayClass = (info: { isMajor: boolean, isToday: boolean, isDisabled: boolean }) => cn(
   'border',
   info.isMajor && 'border-foreground/20',
   info.isDisabled ? 'bg-foreground/3' :
     info.isToday && 'bg-muted/60',
+)
+
+/** The day's number in a month cell; today's is a dark pill. */
+export const getDayNumberClass = (info: { isNarrow: boolean, isOther: boolean, isToday: boolean }) => cn(
+  'mx-1 whitespace-nowrap',
+  info.isNarrow
+    ? `my-0.5 ${xxsTextClass}`
+    : 'my-1 text-sm',
+  'tabular-nums',
+  info.isOther && 'text-muted-foreground',
+  info.isToday && '-ms-0.5 rounded-full bg-foreground px-1.5 font-medium text-background',
 )
 
 const getSlotClass = (info: { isMinor: boolean }) => cn(
@@ -226,15 +237,7 @@ export function EventCalendarViews({
         info.isNarrow ? 'min-h-px' : 'min-h-0.5',
         'flex flex-row',
       )}
-      dayCellTopInnerClass={(info) => cn(
-        'mx-1 whitespace-nowrap',
-        info.isNarrow
-          ? `my-0.5 ${xxsTextClass}`
-          : 'my-1 text-sm',
-        'tabular-nums',
-        info.isOther && 'text-muted-foreground',
-        info.isToday && '-ms-0.5 rounded-full bg-foreground px-1.5 font-medium text-background',
-      )}
+      dayCellTopInnerClass={getDayNumberClass}
       dayCellInnerClass={(info) => cn(info.inPopover && 'p-2')}
 
       /* Popover
@@ -304,7 +307,7 @@ export function EventCalendarViews({
           allDayHeaderClass: 'items-center justify-end',
           allDayHeaderInnerClass: (info) => cn(
             'mx-1 my-2 text-end',
-            info.isNarrow ? xxsTextClass : 'text-sm',
+            'text-muted-foreground', info.isNarrow ? xxsTextClass : 'text-xs',
           ),
           allDayDividerClass: 'border-y pb-0.5 bg-foreground/5',
 
@@ -314,7 +317,7 @@ export function EventCalendarViews({
           slotHeaderClass: 'justify-end',
           slotHeaderInnerClass: (info) => cn(
             'mx-1 my-0.5',
-            info.isNarrow ? xxsTextClass : 'text-sm',
+            'text-muted-foreground', info.isNarrow ? xxsTextClass : 'text-xs',
           ),
           slotHeaderDividerClass: 'border-e',
 

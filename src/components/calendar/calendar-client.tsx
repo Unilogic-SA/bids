@@ -1,8 +1,8 @@
 "use client"
 import dynamic from "next/dynamic"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
-import { useEffect, useState, type ReactNode } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { useAccount } from "@/components/account/account-provider"
 import { EventCalendarToolbar } from "@/components/event-calendar-toolbar"
 import { PageBody, PageHeader } from "@/components/page-header"
@@ -17,10 +17,12 @@ import { useRoster } from "@/components/workspace/use-roster"
 import { WorkspaceBoard } from "@/components/workspace/workspace-board"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { FILTER_DEFAULTS, filterItems, type CalendarItem } from "@/lib/calendar/items"
 import { CALENDAR_VIEWS, monthStart, stepDay, VIEW_LABELS, viewRange, viewTitle, type CalendarView } from "@/lib/calendar/range"
 import { sastToday } from "@/lib/workspace/todo-dates"
 import { DEFAULT_STATUSES } from "@/lib/workspace/statuses"
 import { CalendarAgenda } from "./calendar-agenda"
+import { CalendarFilters } from "./calendar-filters"
 import { CalendarSkeleton, CalendarViewSkeleton } from "./calendar-skeleton"
 import { useCalendar } from "./use-calendar"
 
@@ -88,6 +90,8 @@ const Notice = ({ title, description, children }: { title: string; description?:
 
 function SignedInCalendar() {
   const workspace = useWorkspace()
+  const { account } = useAccount()
+  const router = useRouter()
   const search = useSearchParams()
   const isMobile = useIsMobile()
   const [now, setNow] = useState(() => Date.now())
@@ -96,7 +100,7 @@ function SignedInCalendar() {
     return () => clearInterval(clock)
   }, [])
   // A phone and a computer each keep their own choice, since they suit different views.
-  const [choice, setChoice] = useTableView<{ desktop: string; phone: string }>("calendar", { desktop: "month", phone: "agenda" })
+  const [choice, setChoice] = useTableView("calendar", { desktop: "month", phone: "agenda", mine: false, done: false, ...FILTER_DEFAULTS } as { desktop: string; phone: string; mine: boolean; done: boolean } & typeof FILTER_DEFAULTS)
   const device = isMobile ? "phone" : "desktop"
   const view = CALENDAR_VIEWS.find((id) => id === choice[device]) ?? (isMobile ? "agenda" : "month")
   const today = sastToday(now)
@@ -104,8 +108,9 @@ function SignedInCalendar() {
   const day = isDay(asked) ? asked : today
   const goTo = (next: string) => setParam("date", next === today ? null : next)
   function changeView(next: CalendarView) {
-    // The agenda starts today when today is in the month being left.
-    if (next === "agenda") goTo(monthStart(day) === monthStart(today) ? today : monthStart(day))
+    // Today stays in view when it was; otherwise the new view opens on the days being left.
+    const { from, to } = view === "month" ? { from: monthStart(day), to: monthStart(day, 1) } : viewRange(view, day)
+    goTo(today >= from && today < to ? today : from)
     setChoice({ [device]: next })
   }
 
@@ -129,6 +134,15 @@ function SignedInCalendar() {
     onItems: () => setChanges((value) => value + 1)
   })
   const roster = useRoster(refresh)
+  // Someone working alone has nobody to tell apart from, so "mine" is everything.
+  const team = (roster.members?.length ?? 0) > 1
+  const mine = team && choice.mine ? roster.me : null
+  const items = useMemo(() => (data ? filterItems(data.items, { show: choice, mine, done: choice.done }) : []), [data, mine, choice])
+  function open(item: CalendarItem) {
+    if (item.quoteId) router.push(`/workspace/quotes/${item.quoteId}`)
+    else if (item.bidId) bids.openBidById(item.bidId, item.todo ? "todos" : undefined)
+  }
+  const finish = (item: CalendarItem, done: boolean) => void calendar.setDone(item, done)
 
   return (
     <TooltipProvider delayDuration={250}>
@@ -137,7 +151,7 @@ function SignedInCalendar() {
           <main inert={workspace.switching} className="w-full min-w-0">
             <PageHeader title="Calendar" />
             <PageBody>
-              {data && !data.hasBids ? (
+              {data && !data.hasBids && !data.items.length ? (
                 <Notice title="Save a tender and its closing date shows here">
                   <Button asChild>
                     <Link href="/">Discover tenders</Link>
@@ -153,6 +167,13 @@ function SignedInCalendar() {
                     onToday={() => goTo(today)}
                     onStep={(step) => goTo(stepDay(view, day, step))}
                   />
+                  <CalendarFilters
+                    show={choice}
+                    done={choice.done}
+                    mine={team ? choice.mine : null}
+                    quotes={account.status === "signed-in" && Boolean(account.workspace.quotesEnabled)}
+                    onChange={setChoice}
+                  />
                   {calendar.failed ? (
                     <Alert>
                       <AlertDescription>
@@ -166,9 +187,9 @@ function SignedInCalendar() {
                   {!data ? (
                     calendar.failed ? null : <CalendarViewSkeleton agenda={view === "agenda"} />
                   ) : view === "agenda" ? (
-                    <CalendarAgenda from={day} today={today} items={data.items} onOpen={(item) => bids.openBidById(item.bidId)} />
+                    <CalendarAgenda from={day} today={today} items={items} holidays={choice.holiday} onOpen={open} onDone={finish} />
                   ) : (
-                    <CalendarGrid day={day} items={data.items} onOpen={(item) => bids.openBidById(item.bidId)} />
+                    <CalendarGrid view={view} day={day} today={today} items={items} holidays={choice.holiday} narrow={isMobile} onOpen={open} onDone={finish} />
                   )}
                 </>
               )}

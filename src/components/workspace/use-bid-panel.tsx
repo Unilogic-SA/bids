@@ -108,6 +108,7 @@ export function useBidPanel({
   const patchLocks = useRef(new Set<string>())
   const confirmationLock = useRef(false)
   const [opener, setOpener] = useState<HTMLElement | null>(null)
+  const [atTodos, setAtTodos] = useState(false)
   const selectedRequest = useRef(0)
   const selectedRef = useRef<WorkspaceEntry | null>(null)
   if (dismissedId && selectedId !== dismissedId) setDismissedId(null)
@@ -148,15 +149,18 @@ export function useBidPanel({
     void load()
     return () => controller.abort()
   }, [selectedId, dismissedId, identity, revision, refresh, accountGuard, workspace.companyId, refreshAccount])
-  function openBidById(id: string) {
+  /** `at: "todos"` scrolls the panel to the bid's to-dos. */
+  function openBidById(id: string, at?: "todos") {
     selectedRequest.current++
     setDismissedId(null)
+    setAtTodos(at === "todos")
     setOpener(document.activeElement as HTMLElement | null)
     onSelect(id)
   }
   function openBid(bid: WorkspaceEntry) {
     selectedRequest.current++
     setDismissedId(null)
+    setAtTodos(false)
     setOpener(document.activeElement as HTMLElement | null)
     selectedRef.current = bid
     setSelected(bid)
@@ -351,6 +355,7 @@ export function useBidPanel({
           key={selected.id}
           bid={shown(selected)}
           opener={opener}
+          atTodos={atTodos}
           pending={pending.has(selected.id)}
           now={now}
           onClose={closeBid}
