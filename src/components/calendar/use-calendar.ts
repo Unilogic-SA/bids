@@ -2,11 +2,14 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
-import { withTodoDone, type CalendarItem, type DayRange } from "@/lib/calendar/items"
+import { withTodoDay, withTodoDone, type CalendarItem, type DayRange } from "@/lib/calendar/items"
+import { longDay } from "@/lib/calendar/range"
 import { readCalendar, type CalendarData } from "@/lib/calendar/read"
+import type { TodoResult } from "@/lib/workspace/todos"
 import { onReturn } from "@/lib/on-return"
 import { readAgain } from "@/lib/read-again"
-import { setTodoDone } from "@/lib/workspace/todo-actions"
+import { sastToday } from "@/lib/workspace/todo-dates"
+import { setTodoDone, setTodoDue } from "@/lib/workspace/todo-actions"
 
 /**
  * What the calendar shows between two days. Days already seen show at once and
@@ -48,20 +51,29 @@ export function useCalendar({ from, to }: DayRange, refresh: number) {
     }
   }, [owner, companyId, from, to, key, revision, refresh, attempt])
   const retry = useCallback(() => setAttempt((value) => value + 1), [])
-  /** Finishes or reopens a to-do. It shows at once, and goes back with a message if it can't be saved. */
+  /** Shows a change to a to-do at once, and puts it back with a message if it can't be saved. */
+  async function change(save: Promise<TodoResult>, after: (items: CalendarItem[]) => CalendarItem[], before: (items: CalendarItem[]) => CalendarItem[]) {
+    const show = (edit: typeof after) => setSeen((previous) => Object.fromEntries(Object.entries(previous).map(([range, data]) => [range, { ...data, items: edit(data.items) }])))
+    show(after)
+    const result = await trackOperation(save).catch(() => null)
+    // A read that began before this was saved would put the old value back.
+    latest.current++
+    show(result?.ok ? after : before)
+    if (!result?.ok) toast.error(result?.message ?? "Your change couldn’t be saved. Try again.")
+    retry()
+    return Boolean(result?.ok)
+  }
   async function setDone(item: CalendarItem, done: boolean): Promise<void> {
     const id = item.todo?.id
     if (!id || !companyId) return
-    const show = (value: boolean) =>
-      setSeen((previous) => Object.fromEntries(Object.entries(previous).map(([range, data]) => [range, { ...data, items: withTodoDone(data.items, id, value) }])))
-    show(done)
-    const result = await trackOperation(setTodoDone(companyId, id, done)).catch(() => null)
-    // A read that began before this was saved would put the old value back.
-    latest.current++
-    show(result?.ok ? done : !done)
-    if (!result?.ok) toast.error(result?.message ?? "Your change couldn’t be saved. Try again.")
-    else if (done) toast.success("To-do done", { description: item.title, action: { label: "Undo", onClick: () => void setDone(item, false) } })
-    retry()
+    const saved = await change(setTodoDone(companyId, id, done), (items) => withTodoDone(items, id, done), (items) => withTodoDone(items, id, !done))
+    if (saved && done) toast.success("To-do done", { description: item.title, action: { label: "Undo", onClick: () => void setDone(item, false) } })
   }
-  return { setDone, data: seen[key] ?? null, failed: failed === key, retry }
+  async function moveTodo(item: CalendarItem, day: string): Promise<void> {
+    const id = item.todo?.id
+    if (!id || !companyId || day === item.day) return
+    const saved = await change(setTodoDue(companyId, id, day), (items) => withTodoDay(items, id, day), (items) => withTodoDay(items, id, item.day))
+    if (saved) toast.success(`Due ${longDay(day, sastToday())}`, { description: item.title, action: { label: "Undo", onClick: () => void moveTodo({ ...item, day }, item.day) } })
+  }
+  return { setDone, moveTodo, data: seen[key] ?? null, failed: failed === key, retry }
 }

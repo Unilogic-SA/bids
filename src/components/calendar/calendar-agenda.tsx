@@ -1,5 +1,7 @@
 "use client"
+import { IconPlus } from "@tabler/icons-react"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { agendaParts, isLate, KIND_LABELS, type CalendarItem } from "@/lib/calendar/items"
 import { dayHeading, longDay, viewRange } from "@/lib/calendar/range"
 import { addDays } from "@/lib/workspace/todo-dates"
@@ -8,7 +10,7 @@ import { KIND_STYLES } from "./kinds"
 import { TodoPerson, TodoTick } from "./todo-parts"
 
 /** Days as headings from the first one forward, with empty days left out. */
-export function CalendarAgenda({ from, today, items, holidays, onOpen, onDone }: { from: string; today: string; items: CalendarItem[]; holidays: boolean; onOpen: (item: CalendarItem) => void; onDone: (item: CalendarItem, done: boolean) => void }) {
+export function CalendarAgenda({ from, today, items, holidays, onOpen, onDone, onAdd }: { from: string; today: string; items: CalendarItem[]; holidays: boolean; onOpen: (item: CalendarItem) => void; onDone: (item: CalendarItem, done: boolean) => void; onAdd: (day: string) => void }) {
   const range = viewRange("agenda", from)
   const parts = agendaParts(items, range, today, holidays)
   const last = addDays(range.to, -1)
@@ -19,7 +21,7 @@ export function CalendarAgenda({ from, today, items, holidays, onOpen, onDone }:
           <Quiet key={`until-${part.until}`}>Nothing due until {longDay(part.until, today)}</Quiet>
         ) : (
           <section key={part.day} aria-labelledby={`day-${part.day}`} className={cn("grid gap-x-6 px-4 py-3 md:grid-cols-[11rem_1fr]", part.holiday && "bg-muted/50")}>
-            <DayHeading day={part.day} today={today} />
+            <DayHeading day={part.day} today={today} onAdd={() => onAdd(part.day)} />
             <ul className="min-w-0">
               {part.holiday ? (
                 <li className="flex items-start gap-3 py-1.5">
@@ -52,12 +54,17 @@ export function CalendarAgenda({ from, today, items, holidays, onOpen, onDone }:
 
 const Quiet = ({ children }: { children: React.ReactNode }) => <p className="px-4 py-3 text-sm text-muted-foreground">{children}</p>
 
-function DayHeading({ day, today }: { day: string; today: string }) {
+function DayHeading({ day, today, onAdd }: { day: string; today: string; onAdd: () => void }) {
   const heading = dayHeading(day, today)
   return (
-    <h3 id={`day-${day}`} className="py-1.5 text-sm font-medium">
-      {heading.name} <span className="font-normal text-muted-foreground">{heading.date}</span>
-    </h3>
+    <div className="flex items-start justify-between gap-2 md:justify-start md:gap-1">
+      <h3 id={`day-${day}`} className="py-1.5 text-sm font-medium">
+        {heading.name} <span className="font-normal text-muted-foreground">{heading.date}</span>
+      </h3>
+      <Button type="button" variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label={`Add a to-do on ${longDay(day, today)}`} onClick={onAdd}>
+        <IconPlus />
+      </Button>
+    </div>
   )
 }
 
