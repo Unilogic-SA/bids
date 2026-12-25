@@ -1,13 +1,6 @@
 import { addDays } from "@/lib/workspace/todo-dates"
 import type { DayRange } from "./items"
 
-export const CALENDAR_VIEWS = ["month", "week", "agenda"] as const
-export type CalendarView = (typeof CALENDAR_VIEWS)[number]
-export const VIEW_LABELS: Record<CalendarView, string> = { month: "Month", week: "Week", agenda: "Agenda" }
-
-/** How far the agenda looks ahead, and how far its arrows move. */
-export const AGENDA_DAYS = 56
-
 const date = (day: string) => new Date(`${day}T00:00:00Z`)
 const key = (year: number, month: number) => new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10)
 
@@ -19,39 +12,37 @@ export function weekStart(day: string) {
 export function monthStart(day: string, months = 0) {
   return key(date(day).getUTCFullYear(), date(day).getUTCMonth() + months)
 }
-/** Every day a view shows. A month shows whole weeks, Monday to Sunday. */
-export function viewRange(view: CalendarView, day: string): DayRange {
-  if (view === "agenda") return { from: day, to: addDays(day, AGENDA_DAYS) }
-  if (view === "week") return { from: weekStart(day), to: addDays(weekStart(day), 7) }
-  const next = monthStart(day, 1)
-  return { from: weekStart(monthStart(day)), to: addDays(weekStart(addDays(next, -1)), 7) }
+/** What the list covers: the chosen day, up to the end of the month after it. */
+export const listRange = (day: string): DayRange => ({ from: day, to: monthStart(day, 2) })
+/** Every day the month and its list show. The month has whole weeks, Monday to Sunday. */
+export const shownRange = (day: string): DayRange => ({ from: weekStart(monthStart(day)), to: monthStart(day, 2) })
+
+/** Months read together around today, so moving between them waits for nothing. */
+const NEAR = { before: -2, after: 7 }
+/** The days to read for what is shown: everything near today at once, and any other month by itself. */
+export function readRange(day: string, today: string): DayRange {
+  const shown = shownRange(day)
+  const near = { from: weekStart(monthStart(today, NEAR.before)), to: monthStart(today, NEAR.after) }
+  return shown.from >= near.from && shown.to <= near.to ? near : shown
 }
-/** Where the arrows go from here. */
-export function stepDay(view: CalendarView, day: string, step: 1 | -1) {
-  return view === "agenda" ? addDays(day, step * AGENDA_DAYS) : view === "week" ? addDays(weekStart(day), step * 7) : monthStart(day, step)
+/** The day to choose in the month before or after: today when it is there, or else the first. */
+export function stepMonth(day: string, step: number, today: string) {
+  const month = monthStart(day, step)
+  return month === monthStart(today) ? today : month
 }
 
 const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...options })
 const month = format({ month: "long", year: "numeric" })
-const dayOnly = format({ day: "numeric" })
-const short = format({ day: "numeric", month: "short" })
-const full = format({ day: "numeric", month: "short", year: "numeric" })
 const weekday = format({ weekday: "long" })
 const dayMonth = format({ day: "numeric", month: "long" })
+const short = format({ day: "numeric", month: "short" })
 
-/** "December 2026", or "21 – 27 Dec 2026" for the days in view. */
-export function viewTitle(view: CalendarView, day: string) {
-  if (view === "month") return month.format(date(day))
-  const { from, to } = viewRange(view, day)
-  const last = addDays(to, -1)
-  return `${(from.slice(0, 7) === last.slice(0, 7) ? dayOnly : from.slice(0, 4) === last.slice(0, 4) ? short : full).format(date(from))} – ${full.format(date(last))}`
-}
-/** "Monday 21 December", with "Today" or "Tomorrow" in place of the weekday, and the year when it isn't this one. */
+/** "December 2026". */
+export const monthTitle = (day: string) => month.format(date(day))
+/** "Monday" and "21 December", with "Today" or "Tomorrow" in place of the weekday, and the year when it isn't this one. */
 export function dayHeading(day: string, today: string) {
   const name = day === today ? "Today" : day === addDays(today, 1) ? "Tomorrow" : weekday.format(date(day))
   return { name, date: `${dayMonth.format(date(day))}${day.slice(0, 4) === today.slice(0, 4) ? "" : ` ${day.slice(0, 4)}`}` }
 }
-export const longDay = (day: string, today: string) => {
-  const heading = dayHeading(day, today)
-  return day > addDays(today, 1) || day < today ? `${heading.name} ${heading.date}` : heading.name.toLowerCase()
-}
+/** "22 Dec". */
+export const shortDate = (day: string) => short.format(date(day))
