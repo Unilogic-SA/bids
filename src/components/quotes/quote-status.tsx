@@ -1,3 +1,5 @@
+
+import type { Look } from "@/lib/workspace/statuses"
 import { cn } from "@/lib/utils"
 import { QUOTE_STATUS_LABELS, type QuoteStatus } from "@/lib/quotes/types"
 
@@ -38,3 +40,7 @@ export function QuoteStatusBadge({ status, expired = false, className }: { statu
     </span>
   )
 }
+
+const COLORS: Record<QuoteState, Look["color"]> = { draft: "gray", sent: "teal", accepted: "green", declined: "red", expired: "red" }
+/** The quote's state for the pill that opens a menu, the same one bids have. */
+export const quoteLook = (status: QuoteStatus, expired = false): Look => ({ label: label(status, expired), color: COLORS[expired ? "expired" : status] })

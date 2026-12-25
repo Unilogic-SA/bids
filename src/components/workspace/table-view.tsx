@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { workspacePagination } from "@/lib/workspace/client-state"
 import { isWorkspaceControl } from "@/lib/workspace/interaction"
@@ -173,10 +174,10 @@ export function SelectCell({ selection, id, name, disabled, className }: { selec
 const BAR_ID = "selection-actions"
 
 /** The "..." on a row, in a DropdownMenuTrigger. */
-export function RowMenuButton({ name, ...props }: { name: string } & Omit<ComponentProps<typeof Button>, "children">) {
+export function RowMenuButton({ name, busy = false, ...props }: { name: string; /** Something chosen from it is under way. */ busy?: boolean } & Omit<ComponentProps<typeof Button>, "children">) {
   return (
     <Button data-workspace-control type="button" variant="ghost" size="icon-sm" aria-label={`More actions for ${name}`} {...props}>
-      <IconDots />
+      {busy ? <Spinner /> : <IconDots />}
     </Button>
   )
 }

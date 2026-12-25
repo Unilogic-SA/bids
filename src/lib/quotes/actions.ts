@@ -1,10 +1,11 @@
 "use server"
 import { z } from "zod"
 import { VERSION_CONFLICT } from "@/lib/supabase/errors"
+import { summarizeQuote } from "./bulk"
 import { tidyBidSubject } from "./presentation"
-import { normalizeProfile, normalizeQuote, quotesClient } from "./query"
-import { quoteClientSchema, quotePatchSchema, quoteProfileSchema } from "./validation"
-import type { ProfileResult, QuoteClient, QuotePatch, QuoteProfileInput, QuoteResult } from "./types"
+import { normalizeProfile, normalizeQuote, quotesClient, type QuotesClient } from "./query"
+import { quoteClientSchema, quotePatchSchema, quoteProfileSchema, quoteRefsSchema } from "./validation"
+import { QUOTE_STATUSES, type ProfileResult, type QuoteChange, type QuoteChanges, type QuoteClient, type QuotePatch, type QuoteProfileInput, type QuoteResult, type QuoteStatus } from "./types"
 
 const unavailable = (message = "Your quote could not be saved. Please retry."): QuoteResult => ({
   ok: false,
@@ -64,6 +65,36 @@ export async function reviseQuote(companyId: string, sourceId: string): Promise<
   }
 }
 
+/** Saves one quote at the version that was read. The database checks membership, the version and the lock. */
+async function savePatch(client: QuotesClient, id: string, version: number, patch: QuotePatch): Promise<QuoteResult> {
+  const { data, error } = await client.supabase.rpc("update_workspace_quote", {
+    p_company_id: client.companyId,
+    p_id: id,
+    p_version: version,
+    p_patch: patch
+  })
+  if (error?.code === VERSION_CONFLICT) {
+    const { data: current } = await client.supabase
+      .from("workspace_quotes")
+      .select("*")
+      .eq("company_id", client.companyId)
+      .eq("id", id)
+      .maybeSingle()
+    return {
+      ok: false,
+      code: "conflict",
+      message: current
+        ? "Someone else changed this quote. Your edits are kept; review the latest version and retry."
+        : "This quote was deleted.",
+      quote: current ? normalizeQuote(current) : undefined
+    }
+  }
+  if (error && /locked/i.test(error.message))
+    return { ok: false, code: "invalid", message: "This quote has been sent, so it is locked. Create a revision, or move it back to draft." }
+  if (error) return unavailable()
+  return { ok: true, quote: normalizeQuote(data) }
+}
+
 export async function updateQuote(
   companyId: string,
   id: string,
@@ -76,56 +107,70 @@ export async function updateQuote(
   try {
     const client = await quotesClient(companyId)
     if (!client) return signedOut()
-    const { data, error } = await client.supabase.rpc("update_workspace_quote", {
-      p_company_id: client.companyId,
-      p_id: id,
-      p_version: version,
-      p_patch: parsed.data
-    })
-    if (error?.code === VERSION_CONFLICT) {
-      const { data: current } = await client.supabase
-        .from("workspace_quotes")
-        .select("*")
-        .eq("company_id", client.companyId)
-        .eq("id", id)
-        .maybeSingle()
-      return {
-        ok: false,
-        code: "conflict",
-        message: current
-          ? "Someone else changed this quote. Your edits are kept; review the latest version and retry."
-          : "This quote was deleted.",
-        quote: current ? normalizeQuote(current) : undefined
-      }
-    }
-    if (error && /locked/i.test(error.message))
-      return { ok: false, code: "invalid", message: "This quote has been sent, so it is locked. Create a revision, or move it back to draft." }
-    if (error) return unavailable()
-    return { ok: true, quote: normalizeQuote(data) }
+    return await savePatch(client, id, version, parsed.data)
   } catch {
     return unavailable()
   }
 }
 
-export async function deleteQuote(companyId: string, id: string, version: number): Promise<QuoteResult | { ok: true; quote: null }> {
+type DeleteResult = QuoteResult | { ok: true; quote: null }
+
+/** Deletes one draft at the version that was read. */
+async function drop(client: QuotesClient, id: string, version: number): Promise<DeleteResult> {
+  const { error } = await client.supabase.rpc("delete_workspace_quote", {
+    p_company_id: client.companyId,
+    p_id: id,
+    p_version: version
+  })
+  if (error?.code === VERSION_CONFLICT)
+    return { ok: false, code: "conflict", message: "This quote changed. Reload it before deleting." }
+  if (error && /locked/i.test(error.message))
+    return { ok: false, code: "invalid", message: "Move this quote back to draft before deleting it." }
+  return error ? unavailable("The quote could not be deleted. Please retry.") : { ok: true, quote: null }
+}
+
+export async function deleteQuote(companyId: string, id: string, version: number): Promise<DeleteResult> {
   if (!z.uuid().safeParse(id).success || !Number.isInteger(version) || version < 1)
     return { ok: false, code: "invalid", message: "Invalid quote." }
   try {
     const client = await quotesClient(companyId)
     if (!client) return signedOut()
-    const { error } = await client.supabase.rpc("delete_workspace_quote", {
-      p_company_id: client.companyId,
-      p_id: id,
-      p_version: version
-    })
-    if (error?.code === VERSION_CONFLICT)
-      return { ok: false, code: "conflict", message: "This quote changed. Reload it before deleting." }
-    if (error && /locked/i.test(error.message))
-      return { ok: false, code: "invalid", message: "Move this quote back to draft before deleting it." }
-    return error ? unavailable("The quote could not be deleted. Please retry.") : { ok: true, quote: null }
+    return await drop(client, id, version)
   } catch {
     return unavailable("The quote could not be deleted. Please retry.")
   }
+}
+
+/** One change to several quotes, each saved on its own, so one that fails doesn't hold back the rest. */
+async function changeEach(companyId: string, refs: unknown, change: (client: QuotesClient, id: string, version: number) => Promise<DeleteResult>): Promise<QuoteChanges> {
+  const parsed = quoteRefsSchema.safeParse(refs)
+  if (!parsed.success) return { ok: false, message: "Those quotes can’t be changed together." }
+  try {
+    const client = await quotesClient(companyId)
+    if (!client) return { ok: false, message: "Your account changed or quotes are not available in this workspace. Sign in and try again." }
+    const changes = await Promise.all(
+      parsed.data.map(async ({ id, version }): Promise<QuoteChange> => {
+        const result = await change(client, id, version).catch(() => unavailable("Try again."))
+        if (result.ok) return { id, ok: true, quote: result.quote && summarizeQuote(result.quote) }
+        // The editor's own message talks about a draft; here nothing was being written.
+        return { id, ok: false, message: result.code === "conflict" ? "Someone else just changed it, so check it and try again." : result.message }
+      })
+    )
+    return { ok: true, changes }
+  } catch {
+    return { ok: false, message: "Try again." }
+  }
+}
+
+/** Gives several quotes a status. */
+export async function updateQuoteStatuses(companyId: string, refs: { id: string; version: number }[], status: QuoteStatus): Promise<QuoteChanges> {
+  if (!QUOTE_STATUSES.includes(status)) return { ok: false, message: "Choose a status from the list." }
+  return changeEach(companyId, refs, (client, id, version) => savePatch(client, id, version, { status }))
+}
+
+/** Deletes several quotes. Ones that aren't drafts are refused by the database and stay. */
+export async function deleteQuotes(companyId: string, refs: { id: string; version: number }[]): Promise<QuoteChanges> {
+  return changeEach(companyId, refs, drop)
 }
 
 export async function saveQuoteProfile(companyId: string, profile: QuoteProfileInput): Promise<ProfileResult> {

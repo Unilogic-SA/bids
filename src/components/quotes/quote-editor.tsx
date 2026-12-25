@@ -325,16 +325,8 @@ function QuoteEditor({
     setCheck(null)
     setBusy("pdf")
     try {
-      const { renderQuotePdf } = await import("@/lib/quotes/pdf")
-      const blob = await renderQuotePdf(customer, profile.business_name || "OpenBids")
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement("a")
-      link.href = url
-      link.download = quoteFileName(draft)
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      const [{ renderQuotePdf }, { saveFile }] = await Promise.all([import("@/lib/quotes/pdf"), import("@/lib/quotes/download")])
+      saveFile(await renderQuotePdf(customer, profile.business_name || "OpenBids"), quoteFileName(draft))
       if (draft.status === "draft")
         toast.success(`Quote ${quoteLabel(draft)} downloaded`, {
           description: "Sending it to the client? Mark it as sent so the list shows it.",
