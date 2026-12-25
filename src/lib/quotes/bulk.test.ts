@@ -4,7 +4,7 @@ import { changeQuotes, listLabels, QUOTE_BATCH, sharedWarnings, statusChange, un
 import type { QuoteStatus, QuoteSummary } from "./types"
 import { quoteIdsSchema, quoteRefsSchema } from "./validation"
 
-const row = (id: string, status: QuoteStatus = "draft", version = 1): QuoteRow => ({ id, version, number: 100 + Number(id), revision: 1, status, total_cents: 0 })
+const row = (id: string, status: QuoteStatus = "draft", version = 1): QuoteRow => ({ id, version, number: 100 + Number(id), revision: 1, status, total_cents: 0, workspace_bid_id: null })
 const saved = (quote: QuoteRow, status: QuoteStatus) => ({ ...quote, status, version: quote.version + 1 }) as QuoteSummary
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`
 

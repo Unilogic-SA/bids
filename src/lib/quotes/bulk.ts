@@ -8,7 +8,7 @@ export const QUOTE_BATCH = 10
 export const QUOTE_READ_LIMIT = 50
 
 /** What changing a quote needs to know about it: from the list, or from the whole quote. */
-export type QuoteRow = Pick<QuoteSummary, "id" | "version" | "number" | "revision" | "status" | "total_cents">
+export type QuoteRow = Pick<QuoteSummary, "id" | "version" | "number" | "revision" | "status" | "total_cents" | "workspace_bid_id">
 
 /** What choosing a status would do to these quotes, so the list knows what to ask first. */
 export function statusChange<T extends Pick<QuoteRow, "status">>(quotes: T[], status: QuoteStatus) {

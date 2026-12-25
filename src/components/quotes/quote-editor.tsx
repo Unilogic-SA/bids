@@ -88,6 +88,7 @@ import { QuotePreview } from "./quote-preview"
 import { ReadinessDialog, type ReadinessIntent } from "./quote-readiness"
 import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
 import { QuotesShell } from "./quotes-shell"
+import { keepSentCopies } from "./sent-copies"
 
 const EDITABLE = ["status", "issue_date", "valid_until", "subject", "client_name", "client_email", "client_address", "notes", "vat_rate", "lines", "workspace_bid_id"] as const
 type Editable = (typeof EDITABLE)[number]
@@ -107,6 +108,9 @@ function diff(saved: Quote, draft: Quote): QuotePatch {
   }
   return patch as QuotePatch
 }
+
+/** One toast per quote for "marked as sent" and how its copy went. */
+const sentToast = (quote: Pick<Quote, "id">) => `quote-sent-${quote.id}`
 
 type Loaded = { quote: Quote; profile: QuoteProfile; clients: QuoteClient[]; revisions: QuoteRevision[]; bid: QuoteBidLink | null }
 
@@ -211,12 +215,21 @@ function QuoteEditor({
   useEffect(() => {
     latest.current = { saved, draft }
   }, [saved, draft])
+  const printed = useRef(profile)
+  useEffect(() => {
+    printed.current = profile
+  }, [profile])
 
   const rules = profile
   const totals = useMemo(() => quoteTotals(draft.lines, draft.vat_rate), [draft.lines, draft.vat_rate])
   const lowLines = draft.lines.filter((line) => isLowMargin(line, profile.low_margin_percent)).length
   const customer = useMemo(() => customerQuote(draft, profile), [draft, profile])
   const dirty = Object.keys(diff(saved, draft)).length > 0
+
+  /** A quote just marked as sent keeps its PDF with its bid. Takes the quote as the database saved it. */
+  const keepCopy = useCallback((sent: Quote) => {
+    if (sent.workspace_bid_id) void keepSentCopies({ companyId, quotes: [sent], read: async () => ({ quotes: [sent], profile: printed.current }), toastId: sentToast(sent) })
+  }, [companyId])
 
   // One save at a time. Resolves true when the server accepted the patch.
   const save = useCallback(async (): Promise<boolean> => {
@@ -234,6 +247,7 @@ function QuoteEditor({
         if (result.ok) {
           latest.current = { saved: result.quote, draft: latest.current.draft }
           setSaved(result.quote)
+          if (base.status !== "sent" && result.quote.status === "sent") keepCopy(result.quote)
           const remaining = diff(result.quote, latest.current.draft)
           // A save that leaves the same patch behind made no progress; stop
           // instead of saving again forever.
@@ -246,6 +260,8 @@ function QuoteEditor({
           return true
         }
         if (result.code === "conflict") {
+          // Our own earlier save may have arrived although its answer didn't.
+          if (patch.status === "sent" && result.quote?.status === "sent") keepCopy(result.quote)
           setConflict(result.quote ?? null)
           setSaveState("conflict")
           return false
@@ -275,7 +291,7 @@ function QuoteEditor({
     })()
     inFlight.current = run
     return run
-  }, [companyId])
+  }, [companyId, keepCopy])
 
   // Saves until nothing is left to send; false when a save fails.
   const flush = useCallback(async () => {
@@ -465,7 +481,8 @@ function QuoteEditor({
     setCheck(null)
     if (done) {
       posthog.capture("quote_status_changed", { status: "sent", total_cents: draft.total_cents })
-      toast.success(`Quote ${quoteLabel(draft)} marked as sent`)
+      // With a bid, the copy's toast says it.
+      if (!latest.current.saved.workspace_bid_id) toast.success(`Quote ${quoteLabel(draft)} marked as sent`)
     }
   }
 
@@ -476,7 +493,7 @@ function QuoteEditor({
     if (next === "draft") return setConfirmDraft(true)
     change("status", next)
     posthog.capture("quote_status_changed", { status: next, total_cents: draft.total_cents })
-    toast.success(`Quote ${quoteLabel(draft)} marked as ${QUOTE_STATUS_LABELS[next].toLowerCase()}`)
+    toast.success(`Quote ${quoteLabel(draft)} marked as ${QUOTE_STATUS_LABELS[next].toLowerCase()}`, { id: next === "sent" ? sentToast(draft) : undefined })
   }
 
   const requestPdf = () => {

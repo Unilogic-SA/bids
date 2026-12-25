@@ -38,6 +38,12 @@ function busy(change: 1 | -1) {
   if (active === 0) window.removeEventListener("beforeunload", warn)
 }
 
+/** The same for work outside this list. Returns how to let go. */
+export function holdPage() {
+  busy(1)
+  return () => busy(-1)
+}
+
 /**
  * Uploads to one bid, one at a time. It outlives the bid panel, so closing the
  * bid doesn't stop an upload; `away` hears how it ended when nobody is watching.

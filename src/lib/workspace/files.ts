@@ -73,7 +73,9 @@ export function cleanFileName(name: string) {
 
 const stamp = new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", day: "numeric", month: "short", year: "numeric" })
 const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Johannesburg", hour: "2-digit", minute: "2-digit" })
+/** "25 Dec 2026 09.15" in South Africa, for a file name. */
+export const fileStamp = (time: Date) => `${stamp.format(time)} ${clock.format(time).replace(":", ".")}`
 /** A pasted picture always arrives as "image.png". Its day and time say more. */
 export function pastedFileName(name: string, now = new Date()) {
-  return /^image\.(png|jpe?g|webp)$/i.test(name) ? `Screenshot ${stamp.format(now)} ${clock.format(now).replace(":", ".")}${splitFileName(name)[1]}` : name
+  return /^image\.(png|jpe?g|webp)$/i.test(name) ? `Screenshot ${fileStamp(now)}${splitFileName(name)[1]}` : name
 }
