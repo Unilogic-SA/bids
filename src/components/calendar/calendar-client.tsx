@@ -1,37 +1,33 @@
 "use client"
 import dynamic from "next/dynamic"
 import Link from "next/link"
-import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useMemo, useState, type ReactNode } from "react"
-import { IconPlus } from "@tabler/icons-react"
+import { useSearchParams } from "next/navigation"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { useAccount } from "@/components/account/account-provider"
-import { EventCalendarToolbar } from "@/components/event-calendar-toolbar"
 import { PageBody, PageHeader } from "@/components/page-header"
 import { BidQuotesProvider } from "@/components/quotes/bid-quote-chip"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { useTableView } from "@/components/workspace/table-view"
 import { useBidPanel } from "@/components/workspace/use-bid-panel"
 import { useRoster } from "@/components/workspace/use-roster"
 import { WorkspaceBoard } from "@/components/workspace/workspace-board"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
-import { useIsMobile } from "@/hooks/use-mobile"
-import { FILTER_DEFAULTS, filterItems, type CalendarItem } from "@/lib/calendar/items"
-import { CALENDAR_VIEWS, monthStart, stepDay, VIEW_LABELS, viewRange, viewTitle, type CalendarView } from "@/lib/calendar/range"
-import { sastToday } from "@/lib/workspace/todo-dates"
+import type { CalendarItem } from "@/lib/calendar/items"
+import { monthTitle, readRange, stepMonth } from "@/lib/calendar/range"
+import { parseDay } from "@/lib/dates"
 import { DEFAULT_STATUSES } from "@/lib/workspace/statuses"
-import { CalendarAgenda } from "./calendar-agenda"
-import { CalendarFilters } from "./calendar-filters"
-import { CalendarSkeleton, CalendarViewSkeleton } from "./calendar-skeleton"
+import { sastToday } from "@/lib/workspace/todo-dates"
+import { CalendarList } from "./calendar-list"
+import { CalendarMonth } from "./calendar-month"
+import { CALENDAR_LAYOUT, CalendarListSkeleton, CalendarSkeleton } from "./calendar-skeleton"
 import { useCalendar } from "./use-calendar"
 
 const NewTodoDialog = dynamic(() => import("@/components/workspace/new-todo-dialog").then((module) => module.NewTodoDialog), { ssr: false })
-const CalendarGrid = dynamic(() => import("./calendar-grid"), { ssr: false, loading: () => <CalendarViewSkeleton /> })
-const VIEWS = CALENDAR_VIEWS.map((id) => ({ id, label: VIEW_LABELS[id] }))
-const isDay = (value: string | null): value is string => Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)))
+const isDay = (value: string | null): value is string => parseDay(value) !== null
 
 /** Changes the address without asking the server for anything; `useSearchParams` follows. */
 function setParam(name: string, value: string | null) {
@@ -41,6 +37,8 @@ function setParam(name: string, value: string | null) {
   const query = params.toString()
   window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname)
 }
+
+const NONE: CalendarItem[] = []
 
 export function CalendarClient() {
   const { account, refreshAccount } = useAccount()
@@ -91,37 +89,28 @@ const Notice = ({ title, description, children }: { title: string; description?:
   </Empty>
 )
 
+/**
+ * One month and, beside or under it, what is due from the chosen day on. The
+ * chosen day is the page's only setting and lives in the address (`?date=`).
+ */
 function SignedInCalendar() {
   const workspace = useWorkspace()
-  const { account } = useAccount()
-  const router = useRouter()
   const search = useSearchParams()
-  const isMobile = useIsMobile()
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const clock = setInterval(() => setNow(Date.now()), 60000)
     return () => clearInterval(clock)
   }, [])
-  // A phone and a computer each keep their own choice, since they suit different views.
-  const [choice, setChoice] = useTableView("calendar", { desktop: "month", phone: "agenda", mine: false, done: false, ...FILTER_DEFAULTS } as { desktop: string; phone: string; mine: boolean; done: boolean } & typeof FILTER_DEFAULTS)
-  const device = isMobile ? "phone" : "desktop"
-  const view = CALENDAR_VIEWS.find((id) => id === choice[device]) ?? (isMobile ? "agenda" : "month")
   const today = sastToday(now)
   const asked = search.get("date")
   const day = isDay(asked) ? asked : today
   const goTo = (next: string) => setParam("date", next === today ? null : next)
-  function changeView(next: CalendarView) {
-    // Today stays in view when it was; otherwise the new view opens on the days being left.
-    const { from, to } = view === "month" ? { from: monthStart(day), to: monthStart(day, 1) } : viewRange(view, day)
-    goTo(today >= from && today < to ? today : from)
-    setChoice({ [device]: next })
-  }
 
   // One counter reads the open bid again with the calendar; the other only the calendar.
   const [refresh, setRefresh] = useState(0)
   const [changes, setChanges] = useState(0)
   const selectedId = search.get("bid")
-  const calendar = useCalendar(viewRange(view, day), refresh + changes)
+  const calendar = useCalendar(readRange(day, today), today, refresh + changes)
   const { data } = calendar
   const statuses = data?.statuses ?? DEFAULT_STATUSES
   const bids = useBidPanel({
@@ -137,81 +126,80 @@ function SignedInCalendar() {
     onItems: () => setChanges((value) => value + 1)
   })
   const roster = useRoster(refresh)
-  // Someone working alone has nobody to tell apart from, so "mine" is everything.
-  const team = (roster.members?.length ?? 0) > 1
-  const mine = team && choice.mine ? roster.me : null
-  const items = useMemo(() => (data ? filterItems(data.items, { show: choice, mine, done: choice.done }) : []), [data, mine, choice])
-  function open(item: CalendarItem) {
-    if (item.quoteId) router.push(`/workspace/quotes/${item.quoteId}`)
-    else if (item.bidId) bids.openBidById(item.bidId, item.todo ? "todos" : undefined)
-  }
-  /** The day a new to-do is being added to. */
-  const [adding, setAdding] = useState<string | null>(null)
-  const finish = (item: CalendarItem, done: boolean) => void calendar.setDone(item, done)
+  const open = (item: CalendarItem) => bids.openBidById(item.bidId, item.todo ? "todos" : undefined)
+  const [adding, setAdding] = useState(false)
+  // Today goes away once it is pressed, so the keyboard moves on to the next button.
+  const later = useRef<HTMLButtonElement>(null)
 
   return (
     <TooltipProvider delayDuration={250}>
       <WorkspaceBoard statuses={statuses} roster={roster} onStatuses={() => setRefresh((value) => value + 1)}>
         <BidQuotesProvider refreshKey={`${workspace.identity}:${workspace.revision}:${refresh}:${bids.quoteRefresh}`}>
           <main inert={workspace.switching} className="w-full min-w-0">
-            <PageHeader title="Calendar" />
-            <PageBody>
-              {data && !data.hasBids && !data.items.length ? (
-                <Notice title="Save a tender and its closing date shows here">
-                  <Button asChild>
-                    <Link href="/">Discover tenders</Link>
-                  </Button>
-                </Notice>
-              ) : (
+            <PageHeader
+              title={
                 <>
-                  <EventCalendarToolbar
-                    title={viewTitle(view, day)}
-                    view={view}
-                    views={VIEWS}
-                    onView={changeView}
-                    onToday={() => goTo(today)}
-                    onStep={(step) => goTo(stepDay(view, day, step))}
-                  >
-                    <Button type="button" variant="outline" className="max-sm:order-first md:ml-auto" onClick={() => setAdding(day)}>
-                      <IconPlus data-icon="inline-start" />
-                      Add a to-do
-                    </Button>
-                  </EventCalendarToolbar>
-                  <CalendarFilters
-                    show={choice}
-                    done={choice.done}
-                    mine={team ? choice.mine : null}
-                    quotes={account.status === "signed-in" && Boolean(account.workspace.quotesEnabled)}
-                    onChange={setChoice}
-                  />
-                  {calendar.failed ? (
-                    <Alert>
-                      <AlertDescription>
-                        {data ? "Your calendar may be out of date." : "Your calendar could not be loaded."}
-                        <Button size="sm" variant="outline" className="ml-2" onClick={calendar.retry}>
-                          Retry
-                        </Button>
-                      </AlertDescription>
-                    </Alert>
-                  ) : null}
-                  {!data ? (
-                    calendar.failed ? null : <CalendarViewSkeleton agenda={view === "agenda"} />
-                  ) : view === "agenda" ? (
-                    <CalendarAgenda from={day} today={today} items={items} holidays={choice.holiday} onOpen={open} onDone={finish} onAdd={setAdding} />
-                  ) : (
-                    <CalendarGrid view={view} day={day} today={today} items={items} holidays={choice.holiday} narrow={isMobile} onOpen={open} onDone={finish} onMove={(item, to) => void calendar.moveTodo(item, to)} onAdd={setAdding} />
-                  )}
+                  <span className="sr-only">Calendar, </span>
+                  <span className="sm:inline-block sm:min-w-48">{monthTitle(day)}</span>
                 </>
-              )}
+              }
+              controls={
+                <div className="flex items-center gap-1">
+                  {day === today ? null : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="mr-1 sm:order-last sm:mr-0 sm:ml-2"
+                      onClick={() => {
+                        goTo(today)
+                        later.current?.focus({ preventScroll: true })
+                      }}
+                    >
+                      Today
+                    </Button>
+                  )}
+                  <Button type="button" variant="ghost" size="icon-lg" aria-label="Previous month" onClick={() => goTo(stepMonth(day, -1, today))}>
+                    <IconChevronLeft />
+                  </Button>
+                  <Button ref={later} type="button" variant="ghost" size="icon-lg" aria-label="Next month" onClick={() => goTo(stepMonth(day, 1, today))}>
+                    <IconChevronRight />
+                  </Button>
+                </div>
+              }
+            />
+            <PageBody className="@container space-y-4 pt-2">
+              {calendar.failed ? (
+                <Alert>
+                  <AlertDescription>
+                    {data ? "Your calendar may be out of date." : "Your calendar could not be loaded."}
+                    <Button size="sm" variant="outline" className="ml-2" onClick={calendar.retry}>
+                      Retry
+                    </Button>
+                  </AlertDescription>
+                </Alert>
+              ) : null}
+              <div className={CALENDAR_LAYOUT}>
+                <CalendarMonth day={day} today={today} items={data?.items ?? NONE} onDay={goTo} onOpen={open} />
+                {data && !data.hasBids ? (
+                  <Notice title="Nothing here yet" description="Save a tender and its closing and briefing dates show here.">
+                    <Button asChild>
+                      <Link href="/">Discover tenders</Link>
+                    </Button>
+                  </Notice>
+                ) : data ? (
+                  <CalendarList key={day} day={day} today={today} now={now} items={data.items} onOpen={open} onDone={(item, done) => void calendar.setDone(item, done)} onAdd={() => setAdding(true)} />
+                ) : calendar.failed ? null : (
+                  <CalendarListSkeleton />
+                )}
+              </div>
               {bids.panel}
               {adding ? (
                 <NewTodoDialog
-                  due={adding}
-                  onClose={() => setAdding(null)}
+                  // A to-do can't be planned for a day that has passed.
+                  due={day < today ? today : day}
+                  onClose={() => setAdding(false)}
                   onDone={() => {
                     toast.success("To-do added")
-                    // It would be odd to add one and not see it.
-                    if (!choice.todo) setChoice({ todo: true })
                     setChanges((value) => value + 1)
                   }}
                 />

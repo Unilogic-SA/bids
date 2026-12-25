@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils"
  * - `trail`: the PageTrail or SeoBreadcrumbs row above the title, for pages
  *   below a main section.
  * - `actions`: buttons for the page as a whole, right-aligned from `sm` up.
+ * - `controls`: small buttons that change what the title names, such as a
+ *   month's arrows, on the title's own line at every width.
  * - `children`: extra lines under the description (counts, meta).
  *
  * The band is `max-w-7xl` like Discover; reading pages keep a narrow text
@@ -19,6 +21,7 @@ export function PageHeader({
   description,
   trail,
   actions,
+  controls,
   children,
   eyebrow,
   className,
@@ -28,6 +31,7 @@ export function PageHeader({
   description?: ReactNode
   trail?: ReactNode
   actions?: ReactNode
+  controls?: ReactNode
   children?: ReactNode
   eyebrow?: ReactNode
   className?: string
@@ -40,9 +44,12 @@ export function PageHeader({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div className="flex min-w-0 flex-col gap-2">
             {eyebrow ? <p className="text-xs font-medium text-muted-foreground">{eyebrow}</p> : null}
-            <h1 id={titleId} className="text-xl font-semibold tracking-tight md:text-2xl">
-              {title}
-            </h1>
+            <div className={controls ? "flex items-center justify-between gap-3 sm:justify-start" : "contents"}>
+              <h1 id={titleId} className="text-xl font-semibold tracking-tight md:text-2xl">
+                {title}
+              </h1>
+              {controls}
+            </div>
             {description ? (
               <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
             ) : null}
