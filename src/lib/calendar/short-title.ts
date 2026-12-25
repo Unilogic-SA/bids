@@ -12,10 +12,15 @@ const OPENINGS = [
   new RegExp(`^(?:invitation|request) (?:to|for)(?: an?)?(?: open)? (?:${BUYING}) for (?:the )?`, "i"),
   // "Appointment of a suitable service provider for", "Panel of three (03) service providers to"
   /^(?:the )?(?:appointment|panel|invitation|request|tenders are)\b.{0,90}?\bservices? providers?\b(?: to| for)(?: the)? /i,
+  // "Appointment of contractors for", where who is appointed is all there is to say
+  /^(?:the )?appointment of (?:an? |the )?/i,
   new RegExp(`^submit (?:an? )?(?:${BUYING})(?: to \\S+)? for (?:an? |the )?`, "i"),
   new RegExp(`^(?:the )?(?:${joined(WORK)}*|(?:${WORK})) of (?:an? |the )?`, "i"),
   new RegExp(`^${joined(DOING)}+ (?!of )(?:an? |the )?`, "i")
 ]
+
+/** How long it runs, which is not what it is for: "a period of three years", "36 months". */
+const LENGTH = /^(?:an? |the )?(?:period|term|duration|[\w-]+ (?:\(\w+\) )?(?:months?|years?))\b/i
 
 /**
  * What a tender is for, for a space of a few words. Most official titles open
@@ -24,7 +29,10 @@ const OPENINGS = [
  */
 export function shortTitle(title: string) {
   let short = title.trim()
-  for (const opening of OPENINGS) short = short.replace(opening, "")
+  for (const opening of OPENINGS) {
+    const rest = short.replace(opening, "")
+    if (!LENGTH.test(rest)) short = rest
+  }
   // Too little left to say what it is.
   if (short.length < 4) return title
   return short.charAt(0).toUpperCase() + short.slice(1)

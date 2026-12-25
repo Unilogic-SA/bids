@@ -16,6 +16,10 @@ test("a tender's name on the month says what it is for, not how it is bought", (
     ["Invitation for open tender for the supply and delivery of laptops", "Laptops"],
     ["Tenders are hereby invited for the appointment of a suitably experienced service provider to redesign the website", "Redesign the website"],
     ["Request for potential service providers to submit a quotation to abcd for a phone system", "Phone system"],
+    ["Appointment of a panel of ICT service providers for a period of three years", "Panel of ICT service providers for a period of three years"],
+    ["Appointment of a service provider for the period of 36 months: cleaning", "Service provider for the period of 36 months: cleaning"],
+    ["Appointment of a service provider for three (3) years for cleaning", "Service provider for three (3) years for cleaning"],
+    ["Appointment of contractors for road repairs", "Contractors for road repairs"],
     ["Supply, deliver, install, and support a cybersecurity solution", "Cybersecurity solution"]
   ])
     assert.equal(shortTitle(title), short)
