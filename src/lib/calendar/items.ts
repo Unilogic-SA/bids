@@ -149,9 +149,6 @@ export type CalendarFilter = { show: Record<CalendarFilterId, boolean>; mine: st
 export const filterItems = (items: CalendarItem[], { show, mine, done }: CalendarFilter) =>
   items.filter((item) => show[item.kind] && (!mine || item.people.includes(mine)) && (done || !item.todo?.done))
 
-/** What the calendar shows before anyone changes a filter, for lists of it elsewhere. */
-export const defaultItems = (items: CalendarItem[]) => filterItems(items, { show: FILTER_DEFAULTS, mine: null, done: false })
-
 export const isLate = (item: CalendarItem, today: string) => Boolean(item.todo && !item.todo.done && item.day < today)
 
 /** The same items with one to-do finished or reopened. */

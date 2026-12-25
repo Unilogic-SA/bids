@@ -26,8 +26,6 @@ export function viewRange(view: CalendarView, day: string): DayRange {
   const next = monthStart(day, 1)
   return { from: weekStart(monthStart(day)), to: addDays(weekStart(addDays(next, -1)), 7) }
 }
-/** Today and the six days after it. */
-export const weekAhead = (today: string): DayRange => ({ from: today, to: addDays(today, 7) })
 /** Where the arrows go from here. */
 export function stepDay(view: CalendarView, day: string, step: 1 | -1) {
   return view === "agenda" ? addDays(day, step * AGENDA_DAYS) : view === "week" ? addDays(weekStart(day), step * 7) : monthStart(day, step)
@@ -39,7 +37,6 @@ const dayOnly = format({ day: "numeric" })
 const short = format({ day: "numeric", month: "short" })
 const full = format({ day: "numeric", month: "short", year: "numeric" })
 const weekday = format({ weekday: "long" })
-const weekdayShort = format({ weekday: "short" })
 const dayMonth = format({ day: "numeric", month: "long" })
 
 /** "December 2026", or "21 – 27 Dec 2026" for the days in view. */
@@ -58,6 +55,3 @@ export const longDay = (day: string, today: string) => {
   const heading = dayHeading(day, today)
   return day > addDays(today, 1) || day < today ? `${heading.name} ${heading.date}` : heading.name.toLowerCase()
 }
-/** "Today", "Tomorrow" or "Wed 23 Dec", for a list with little room. */
-export const shortDay = (day: string, today: string) =>
-  day === today ? "Today" : day === addDays(today, 1) ? "Tomorrow" : `${weekdayShort.format(date(day))} ${short.format(date(day))}`
