@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { trackUmamiEvent } from "@/lib/analytics"
@@ -21,15 +20,15 @@ import { authPageHref } from "@/lib/auth/redirects"
 import { getServiceRequestPrefill, submitServiceRequest } from "@/lib/services/actions"
 import { todayInSouthAfrica } from "@/lib/quotes/presentation"
 import { servicePath, serviceSpacePath, type Service } from "@/lib/services/catalogue"
-import { ALL, BUSINESS_STAGES, COMPLIANCE_CHECKS, DRAFT_HELP, toggleChoice } from "@/lib/services/questions"
+import { ALL, DRAFT_HELP, toggleChoice } from "@/lib/services/questions"
 import { emptyRequestValues, parseServiceRequest, type ServiceRequestField, type ServiceRequestResult, type ServiceRequestValues } from "@/lib/services/request"
 import { browserDraftStorage, clearServiceDraft, readServiceDraft, storeServiceDraft } from "@/lib/services/request-draft"
 import type { WorkspacePage } from "@/lib/workspace/types"
 
-type TextName = "name" | "company" | "note" | "tender" | "closing" | "deadline" | "stage" | "tenderOcid"
+type TextName = "name" | "company" | "note" | "tender" | "closing" | "tenderOcid"
 type SavedTender = { ocid: string; label: string }
 
-const initialValues = (): ServiceRequestValues => ({ ...emptyRequestValues(), help: [ALL], checks: [ALL] })
+const initialValues = (): ServiceRequestValues => ({ ...emptyRequestValues(), help: [ALL] })
 const fieldId = (field: ServiceRequestField) => `service-request-${field}`
 
 /** A tender's link from a saved bid: /services/tender-drafting?tender=<ocid>#request */
@@ -53,7 +52,6 @@ async function loadSavedTenders(companyId: string, signal: AbortSignal): Promise
 
 export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" | "name" | "action"> }) {
   const { slug } = service
-  const drafting = slug === "tender-drafting"
   const router = useRouter()
   const { account } = useAccount()
   const gate = useEmailGate()
@@ -85,7 +83,7 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
   useEffect(() => {
     if (draft) return
     const stored = readServiceDraft(browserDraftStorage(), slug)
-    const linked = drafting ? linkedTender() : ""
+    const linked = linkedTender()
     if (!stored && !linked) return
     const frame = requestAnimationFrame(() =>
       setValues((current) => {
@@ -99,7 +97,7 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
       })
     )
     return () => cancelAnimationFrame(frame)
-  }, [draft, slug, drafting])
+  }, [draft, slug])
 
   // Fill what OpenBids already knows, without overwriting anything typed.
   useEffect(() => {
@@ -123,14 +121,14 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
   }, [signedIn, workspaceId, displayName, workspaceName])
 
   useEffect(() => {
-    if (!drafting || !workspaceId) return
+    if (!workspaceId) return
     const controller = new AbortController()
     loadSavedTenders(workspaceId, controller.signal).then(
       (tenders) => !controller.signal.aborted && setSaved(tenders),
       () => undefined
     )
     return () => controller.abort()
-  }, [drafting, workspaceId])
+  }, [workspaceId])
 
   function set(change: Partial<ServiceRequestValues>) {
     for (const field of Object.keys(change) as ServiceRequestField[]) touched.current.add(field)
@@ -224,51 +222,27 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
       {/* Honeypot for simple bots; people never see or fill it. */}
       <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <FieldGroup className="gap-5">
-        {drafting ? (
+        {tenders.length ? (
+          <TextRow field="tenderOcid" label="Which tender?" error={errors.tenderOcid}>
+            <OptionSelect
+              {...text("tenderOcid")}
+              onValueChange={(tenderOcid) => set({ tenderOcid })}
+              options={[...tenders.map((tender) => ({ value: tender.ocid, label: tender.label })), { value: "", label: "Another tender" }]}
+            />
+            <FieldDescription className="text-xs">From your saved bids.</FieldDescription>
+          </TextRow>
+        ) : null}
+        {values.tenderOcid ? null : (
           <>
-            {tenders.length ? (
-              <TextRow field="tenderOcid" label="Which tender?" error={errors.tenderOcid}>
-                <OptionSelect
-                  {...text("tenderOcid")}
-                  onValueChange={(tenderOcid) => set({ tenderOcid })}
-                  options={[...tenders.map((tender) => ({ value: tender.ocid, label: tender.label })), { value: "", label: "Another tender" }]}
-                />
-                <FieldDescription className="text-xs">From your saved bids.</FieldDescription>
-              </TextRow>
-            ) : null}
-            {values.tenderOcid ? null : (
-              <>
-                <TextRow field="tender" label={tenders.length ? "Tell us about the tender" : "Which tender?"} error={errors.tender}>
-                  <Textarea {...text("tender")} onChange={typed} rows={2} maxLength={500} placeholder="The tender number, who it's from, or a link" className="min-h-16" />
-                </TextRow>
-                <TextRow field="closing" label="Closing date" optional error={errors.closing}>
-                  <DateInput {...text("closing")} min={today} onValueChange={(closing) => set({ closing })} />
-                </TextRow>
-              </>
-            )}
-            <Choices legend="What do you need help with?" field="help" options={DRAFT_HELP} chosen={values.help} error={errors.help} disabled={pending} onChange={(help) => set({ help })} />
-          </>
-        ) : (
-          <>
-            <FieldSet data-invalid={Boolean(errors.stage)} className="gap-2.5">
-              <FieldLegend variant="label" className="mb-2.5">
-                What describes your business?
-              </FieldLegend>
-              <RadioGroup name="stage" value={values.stage} disabled={pending} aria-invalid={Boolean(errors.stage)} onValueChange={(stage) => set({ stage })} className="gap-2">
-                {BUSINESS_STAGES.map((option) => (
-                  <Choice key={option.value} id={`${fieldId("stage")}-${option.value}`} label={option.label}>
-                    <RadioGroupItem id={`${fieldId("stage")}-${option.value}`} value={option.value} aria-invalid={Boolean(errors.stage) || undefined} />
-                  </Choice>
-                ))}
-              </RadioGroup>
-              {errors.stage ? <FieldError>{errors.stage}</FieldError> : null}
-            </FieldSet>
-            <Choices legend="What should we check?" field="checks" options={COMPLIANCE_CHECKS} chosen={values.checks} error={errors.checks} disabled={pending} onChange={(checks) => set({ checks })} />
-            <TextRow field="deadline" label="Do you need it by a date?" optional error={errors.deadline}>
-              <DateInput {...text("deadline")} min={today} onValueChange={(deadline) => set({ deadline })} />
+            <TextRow field="tender" label={tenders.length ? "Tell us about the tender" : "Which tender?"} error={errors.tender}>
+              <Textarea {...text("tender")} onChange={typed} rows={2} maxLength={500} placeholder="The tender number, who it's from, or a link" className="min-h-16" />
+            </TextRow>
+            <TextRow field="closing" label="Closing date" optional error={errors.closing}>
+              <DateInput {...text("closing")} min={today} onValueChange={(closing) => set({ closing })} />
             </TextRow>
           </>
         )}
+        <Choices legend="What do you need help with?" field="help" options={DRAFT_HELP} chosen={values.help} error={errors.help} disabled={pending} onChange={(help) => set({ help })} />
         <div className="grid gap-5 sm:grid-cols-2">
           <TextRow field="name" label="Your name" error={errors.name}>
             <Input {...text("name")} onChange={typed} autoComplete="name" required maxLength={200} />
@@ -345,7 +319,7 @@ function Choices({
   onChange,
 }: {
   legend: string
-  field: "help" | "checks"
+  field: "help"
   options: { value: string; label: string }[]
   chosen: string[]
   error?: string

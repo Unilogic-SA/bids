@@ -25,7 +25,7 @@ import { ServiceStatusBadge } from "./status-badge"
 import { setServiceUpdates } from "./updates"
 
 const TITLE = "Services"
-const LEAD = "Ask for help with a tender or your compliance. Each request has its own space for messages, quotes and files."
+const LEAD = "Ask for help with a tender. Each request has its own space for messages, quotes and files."
 const REFRESH_MS = 60_000
 
 /** The last list in this browser tab, per person, so coming back here shows it at once. */
@@ -132,7 +132,7 @@ export function ServicesHome() {
             <h2 id="offers" className="text-sm font-semibold">
               {any ? "Ask for something new" : "What do you need help with?"}
             </h2>
-            <ul className={cn("grid gap-3", !any && "md:grid-cols-2")}>
+            <ul className={cn("grid gap-3", !any && "max-w-xl")}>
               {SERVICES.map((service) => (
                 <li key={service.slug}>
                   <ServiceCard service={service} compact={any} />
@@ -216,7 +216,6 @@ export function ServicesHomeSkeleton() {
           </div>
           <div className="flex flex-col gap-3">
             <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-24 rounded-xl" />
             <Skeleton className="h-24 rounded-xl" />
           </div>
         </div>
