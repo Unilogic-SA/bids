@@ -20,7 +20,7 @@ test("a draft comes back for the same service in the same tab", () => {
   const storage = memoryStorage()
   storeServiceDraft(storage, "tender-drafting", values, 1_000)
   assert.deepEqual(readServiceDraft(storage, "tender-drafting", 2_000), values)
-  assert.equal(readServiceDraft(storage, "compliance-house", 2_000), null)
+  assert.equal(readServiceDraft(storage, "another-service", 2_000), null)
 })
 
 test("a draft expires after an hour and is cleared once sent", () => {
@@ -37,8 +37,8 @@ test("broken or odd storage never throws", () => {
   const storage = memoryStorage()
   storage.setItem("openbid:service-request-draft", "{not json")
   assert.equal(readServiceDraft(storage, "tender-drafting"), null)
-  storage.setItem("openbid:service-request-draft", JSON.stringify({ slug: "tender-drafting", values: { name: 5, help: "all", checks: [1, "tax"] }, savedAt: Date.now() }))
-  assert.deepEqual(readServiceDraft(storage, "tender-drafting"), { ...emptyRequestValues(), checks: ["tax"] })
+  storage.setItem("openbid:service-request-draft", JSON.stringify({ slug: "tender-drafting", values: { name: 5, tender: "RFQ 12", help: [1, "forms"], checks: ["tax"] }, savedAt: Date.now() }))
+  assert.deepEqual(readServiceDraft(storage, "tender-drafting"), { ...emptyRequestValues(), tender: "RFQ 12", help: ["forms"] })
   const throwing = { getItem: () => { throw new Error("blocked") }, setItem: () => { throw new Error("blocked") }, removeItem: () => { throw new Error("blocked") } }
   assert.equal(readServiceDraft(throwing, "tender-drafting"), null)
   storeServiceDraft(throwing, "tender-drafting", values)

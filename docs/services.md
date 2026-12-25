@@ -1,7 +1,8 @@
 # Services
 
-OpenBids offers two services: Tender drafting and Compliance house. A request opens a
-space that the customer and the team share, with its status, messages, files and quotes.
+OpenBids offers one service for now: Tender drafting. A monthly subscription may join it
+later. A request opens a space that the customer and the team share, with its status,
+messages, files and quotes.
 
 | | Customer | Team |
 | --- | --- | --- |
@@ -12,7 +13,9 @@ space that the customer and the team share, with its status, messages, files and
 ## Where things are
 
 - `src/lib/services/catalogue.ts` and `questions.ts`: the services, their words and what
-  the form asks. `RETIRED_SERVICES` sends old addresses to the service that replaced them.
+  the form asks. `RETIRED_SERVICES` keeps the names of services we dropped, such as
+  Compliance house, so requests made for them stay readable and answerable on both sides.
+  `retiredServicePath` says where their old pages lead.
 - `src/components/service-space/`: the conversation and its parts, used by both sides.
   `use-service-thread.ts` loads, polls and sends. The customer reaches
   `/api/workspace/services/<id>`; the team reaches guarded admin actions.
