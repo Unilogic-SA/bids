@@ -173,7 +173,7 @@ export function WorkspaceBulkBar({
         : ask?.kind === "delete"
           ? {
               title: `Permanently delete ${bids(items.length)}?`,
-              text: "This deletes the saved bids and everything prepared on them, for everyone in this workspace. It cannot be undone.",
+              text: "This deletes the saved bids with their to-dos and files, for everyone in this workspace. It cannot be undone.",
               action: "Delete permanently"
             }
           : null

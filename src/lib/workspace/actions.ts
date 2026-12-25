@@ -1,6 +1,7 @@
 "use server"
 import { z } from "zod"
 import { VERSION_CONFLICT } from "@/lib/supabase/errors"
+import { removeUnusedFiles } from "./file-storage"
 import { workspaceClient } from "./query"
 import { importSchema, mutationSchema, ocidSchema } from "./validation"
 import type {
@@ -113,7 +114,10 @@ export async function deleteBid(
         code: "conflict",
         message: "This bid changed. Refresh before removing it."
       }
-    return error ? unavailable() : { ok: true, bid: null }
+    if (error) return unavailable()
+    // The bid is gone either way; anything left behind is cleared the next time.
+    await removeUnusedFiles(client.supabase, client.companyId)
+    return { ok: true, bid: null }
   } catch {
     return unavailable()
   }
