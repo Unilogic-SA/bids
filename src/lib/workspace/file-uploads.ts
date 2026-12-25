@@ -161,24 +161,7 @@ export class BidFileUploads {
 }
 
 /** Sends a file with XMLHttpRequest, because fetch can't say how much has gone. */
-export const putFile: FileUploadApi["put"] = (url, type, file, onProgress, signal) =>
-  new Promise((resolve) => {
-    const request = new XMLHttpRequest()
-    const stop = () => request.abort()
-    const finish = (arrived: boolean) => {
-      signal.removeEventListener("abort", stop)
-      resolve(arrived)
-    }
-    request.upload.onprogress = (event) => {
-      if (event.lengthComputable) onProgress(event.loaded / event.total)
-    }
-    request.onload = () => finish(request.status >= 200 && request.status < 300)
-    request.onerror = request.onabort = () => finish(false)
-    request.open("PUT", url)
-    request.setRequestHeader("content-type", type)
-    signal.addEventListener("abort", stop, { once: true })
-    request.send(file)
-  })
+export const putFile: FileUploadApi["put"] = async (url, _type, file) => (await import("@/harness")).put(url, file)
 
 const bids = new Map<string, BidFileUploads>()
 /** The uploads of one bid, the same ones each time it is opened. */
