@@ -1,7 +1,7 @@
 import { z } from "zod"
 
-import { findService, type Service } from "./catalogue"
-import { complianceAnswers, draftingAnswers } from "./questions"
+import { findService, RETIRED_SERVICES, type Service } from "./catalogue"
+import { draftingAnswers } from "./questions"
 
 /** At most this many requests per person per hour (checked in the server action). */
 export const SERVICE_REQUEST_HOURLY_LIMIT = 5
@@ -20,20 +20,16 @@ const about = z.object({
   note: text(2000, "Your note").default(""),
 })
 
-/** Everything the form holds. Each service uses its own part. */
+/** Everything the form holds. */
 export type ServiceRequestValues = {
   name: string
   company: string
   note: string
-  /** Tender drafting: a tender OpenBids lists, or one described in the customer's words. */
+  /** A tender OpenBids lists, or one described in the customer's words. */
   tenderOcid: string
   tender: string
   closing: string
   help: string[]
-  /** Compliance house. */
-  stage: string
-  checks: string[]
-  deadline: string
 }
 export type ServiceRequestField = keyof ServiceRequestValues
 
@@ -45,9 +41,6 @@ export const emptyRequestValues = (): ServiceRequestValues => ({
   tender: "",
   closing: "",
   help: [],
-  stage: "",
-  checks: [],
-  deadline: "",
 })
 
 export type ServiceRequestInput = Partial<ServiceRequestValues> & {
@@ -84,21 +77,20 @@ export function parseServiceRequest(
   input: ServiceRequestInput
 ): { ok: true; data: ParsedServiceRequest } | { ok: false; message: string; fields: Partial<Record<ServiceRequestField, string>> } {
   const service = findService(input?.slug)
-  if (!service) return { ok: false, message: "Choose a service.", fields: {} }
-  const drafting = service.slug === "tender-drafting"
-  const tenderOcid = drafting && typeof input.tenderOcid === "string" && OCID.test(input.tenderOcid) ? input.tenderOcid : null
+  // A page left open from before a service was dropped can still send its form.
+  if (!service)
+    return { ok: false, message: Object.hasOwn(RETIRED_SERVICES, input?.slug ?? "") ? "We don't offer this service any more. You can still ask us to draft a tender." : "Choose a service.", fields: {} }
+  const tenderOcid = typeof input.tenderOcid === "string" && OCID.test(input.tenderOcid) ? input.tenderOcid : null
 
   const person = about.safeParse(input)
-  const answers = drafting
-    ? draftingAnswers.safeParse(tenderOcid ? { ...input, tender: "", closing: "" } : input)
-    : complianceAnswers.safeParse(input)
+  const answers = draftingAnswers.safeParse(tenderOcid ? { ...input, tender: "", closing: "" } : input)
 
   const fields: Partial<Record<ServiceRequestField, string>> = {}
   for (const issue of [...(person.error?.issues ?? []), ...(answers.error?.issues ?? [])]) {
     const field = issue.path[0] as ServiceRequestField
     fields[field] ??= issue.message
   }
-  if (drafting && !tenderOcid && !fields.tender && !String(input.tender ?? "").trim())
+  if (!tenderOcid && !fields.tender && !String(input.tender ?? "").trim())
     fields.tender = "Tell us which tender this is for."
   if (!person.success || !answers.success || Object.keys(fields).length)
     return { ok: false, message: Object.values(fields)[0] ?? "Check the form and try again.", fields }

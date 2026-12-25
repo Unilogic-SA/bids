@@ -148,6 +148,7 @@ async function TenderResults({
             <TenderListItem
               renderedAt={renderTime()}
               key={tender.ocid}
+              ocid={tender.ocid}
               analytics={{
                 activeFilterCount,
                 page,

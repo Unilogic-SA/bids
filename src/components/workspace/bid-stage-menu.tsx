@@ -1,8 +1,8 @@
 "use client"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { bidStatus, type BidStatus } from "@/lib/workspace/statuses"
+import { bidLook, bidStatus, outcomeLook, type BidStatus } from "@/lib/workspace/statuses"
 import type { BidOutcome, WorkspaceEntry } from "@/lib/workspace/types"
-import { bidLook, outcomeLook, StatusLabel } from "./stage-presentation"
+import { StatusLabel } from "./stage-presentation"
 import { STATUS_ITEM, StatusButton, StatusMenu } from "./status-menu"
 import { useBoard } from "./workspace-board"
 

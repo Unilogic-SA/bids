@@ -70,10 +70,13 @@ text stays in "About this tender".
 - **Public, phone:** logo, Sign in, Create account and a menu button that opens
   a Sheet. Footer link groups collapse into an accordion.
 - **Signed in:** the app shell. Desktop has a top bar with the account menu;
-  phones get the floating tab bar at the bottom. Every screen below a section
-  shows its trail (`PageTrail`/`SeoBreadcrumbs`) above the title: the full
-  breadcrumb from `sm` up, and on phones a single "← Parent" link in that same
-  spot, so "back" is always in one place and never a floating button.
+  phones get the floating tab bar at the bottom, with the daily sections in the
+  sidebar's order (Discover, Bids, Calendar, Quotes). Services and Guides are in
+  the account menu there. The bar is as wide as its tabs need, never the whole
+  screen. Every screen below a section shows its trail
+  (`PageTrail`/`SeoBreadcrumbs`) above the title: the full breadcrumb from `sm`
+  up, and on phones a single "← Parent" link in that same spot, so "back" is
+  always in one place and never a floating button.
 - **Admin:** shadcn `Sidebar` with the inset layout.
 
 ## Buttons
@@ -105,6 +108,8 @@ text stays in "About this tender".
 
 - Tender lists are `Item`-style rows in one card with `divide-y`, never a wide
   table on phones.
+- A tender row shows where the team's bid stands (dot and name) at the end of its
+  first line. It is no taller than that line, so rows don't move when it loads.
 - Data tables (admin, quote lines) use shadcn `Table`; below `md` they either
   become stacked rows or scroll inside their own card, never the page.
 - Tables people work in (bids, to-dos) share one set of parts, so both behave the

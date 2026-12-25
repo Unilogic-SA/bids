@@ -1,4 +1,4 @@
-import type { WorkspaceStatuses } from "./statuses"
+import type { Look, WorkspaceStatuses } from "./statuses"
 
 /**
  * What the app acts on: closing reminders, submissions and filters. What people
@@ -91,7 +91,11 @@ export type WorkspaceEntry = WorkspaceBid & {
 export type SavedBid = Pick<
   WorkspaceBid,
   "id" | "tender_ocid" | "stage" | "outcome" | "archived_at" | "version"
-> & { has_work: boolean }
+> & {
+  has_work: boolean
+  /** What a tender row shows. Read from the server, so a change made here has none until the next read. */
+  look?: Look
+}
 export type BidPatch = Partial<
   Pick<
     WorkspaceBid,

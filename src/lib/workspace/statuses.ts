@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { BID_STAGES, type BidStage } from "./types"
+import { BID_STAGES, OUTCOME_LABELS, type BidOutcome, type BidStage } from "./types"
 
 /** Colours a status can have; each is a pair of theme tokens (status-label.tsx). */
 export const STATUS_COLORS = ["gray", "blue", "teal", "amber", "green", "red"] as const
@@ -97,6 +97,18 @@ export function bidStatus(bid: { stage: BidStage; status?: string | null }, stat
     DEFAULT_BID_STATUSES.find((status) => status.id === bid.stage)!
   )
 }
+
+/** What a status or an outcome looks like. */
+export type Look = { label: string; color: StatusColor }
+const OUTCOME_COLORS: Record<BidOutcome, StatusColor> = { won: "green", unsuccessful: "red", not_bidding: "gray", withdrawn: "gray" }
+export const outcomeLook = (outcome: BidOutcome): Look => ({ label: OUTCOME_LABELS[outcome], color: OUTCOME_COLORS[outcome] })
+/** How a bid ended, or the status it is at. */
+export function bidLook(bid: { stage: BidStage; status?: string | null; outcome: BidOutcome | null }, statuses: BidStatus[]): Look {
+  if (bid.outcome) return outcomeLook(bid.outcome)
+  const { label, color } = bidStatus(bid, statuses)
+  return { label, color }
+}
+
 export function todoStatus(todo: { status?: string | null; completed_at: string | null }, statuses: TodoStatus[]): TodoStatus {
   const fallback = todo.completed_at ? "done" : "todo"
   return (

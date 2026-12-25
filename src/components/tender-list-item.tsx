@@ -1,10 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import { useSyncExternalStore, type ReactNode } from "react"
+import { useEffect, useSyncExternalStore, type ReactNode } from "react"
 import { IconBuildingFactory2, IconMapPin } from "@tabler/icons-react"
 
 import { Badge } from "@/components/ui/badge"
+import { StatusLabel } from "@/components/workspace/stage-presentation"
+import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { trackUmamiEvent } from "@/lib/analytics"
 import { parseTenderTimestamp } from "@/lib/tenders/timestamp"
 import { formatClosingUrgency, normalizeTenderTitle } from "@/lib/tenders/presentation"
@@ -61,7 +63,20 @@ export function TenderResultList({
   )
 }
 
+/**
+ * Where the team's bid on this tender stands, or undefined when they have none.
+ * All the rows on a page share one request, sent only for signed-in people. An
+ * archived bid shows nothing, as the Save button on the tender's page treats it.
+ */
+function useBidLook(ocid: string) {
+  const { register, status } = useWorkspace()
+  useEffect(() => register(ocid), [register, ocid])
+  const { bid } = status(ocid)
+  return bid?.archived_at ? undefined : bid?.look
+}
+
 type TenderListItemProps = {
+  ocid: string
   headingLevel?: "h2" | "h3"
   title?: string | null
   buyer?: string | null
@@ -85,6 +100,7 @@ type TenderListItemProps = {
 }
 
 export function TenderListItem({
+  ocid,
   headingLevel = "h2",
   title,
   buyer,
@@ -102,6 +118,7 @@ export function TenderListItem({
   analytics,
 }: TenderListItemProps) {
   const now = useRenderTime(renderedAt)
+  const look = useBidLook(ocid)
   const Heading = headingLevel
   const displayTenderNumber = cleanText(tenderNumber)
   const displayTitle =
@@ -117,7 +134,7 @@ export function TenderListItem({
 
   return (
     <Link
-      aria-label={`${displayTitle}. ${closing.label}.`}
+      aria-label={`${displayTitle}. ${closing.label}.${look ? ` In your workspace: ${look.label}.` : ""}`}
       className="group grid min-w-0 scroll-mt-32 gap-x-6 gap-y-2 px-4 py-3.5 text-card-foreground outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset sm:grid-cols-[minmax(0,1fr)_9.5rem] lg:scroll-mt-20"
       href={detailUrl}
       id={resultId}
@@ -143,6 +160,13 @@ export function TenderListItem({
             <p className="hidden max-w-[40%] shrink-0 truncate font-mono text-[0.7rem] md:block">
               {displayTenderNumber}
             </p>
+          ) : null}
+          {/* As tall as the text beside it, so nothing moves when it arrives. */}
+          {look ? (
+            <StatusLabel
+              look={look}
+              className="ml-auto max-w-1/2 shrink-0 gap-1.5 font-medium text-foreground/80"
+            />
           ) : null}
         </div>
         <Heading className="line-clamp-2 text-sm font-medium leading-snug text-foreground decoration-foreground/30 underline-offset-2 group-hover:underline">
