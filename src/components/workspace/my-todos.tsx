@@ -1,11 +1,9 @@
 "use client"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { IconCalendarEvent, IconDots, IconFilter, IconPlus, IconSearch, IconTrash, IconUser } from "@tabler/icons-react"
+import { IconCalendarEvent, IconPlus, IconTrash, IconUser } from "@tabler/icons-react"
 import { preloadCalendar } from "@/components/date-input"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,13 +15,11 @@ import {
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Input } from "@/components/ui/input"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { TableCell, TableRow } from "@/components/ui/table"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { onReturn } from "@/lib/on-return"
 import { readAgain } from "@/lib/read-again"
-import { isWorkspaceControl } from "@/lib/workspace/interaction"
 import {
   bidName,
   byCompleted,
@@ -46,9 +42,24 @@ import { cn } from "@/lib/utils"
 import { PeoplePicker, personOf } from "./people-picker"
 import { StatusLabel } from "./stage-presentation"
 import { StatusMenu } from "./status-menu"
-import { BarButton, SelectionBar, useTableView, ViewMenu } from "./table-view"
+import {
+  BarButton,
+  FilterButton,
+  ListBody,
+  ListHead,
+  ListRow,
+  ListTable,
+  RowMenuButton,
+  SelectAllHead,
+  SelectCell,
+  SelectionBar,
+  TableSearch,
+  TableToolbar,
+  useTableView,
+  ViewMenu
+} from "./table-view"
 import { DuePicker, TodoAssigneeField, TodoDueField, TodoStatusField } from "./todo-fields"
-import { useRowSelection } from "./use-row-selection"
+import { useRowSelection, type RowSelection } from "./use-row-selection"
 import { useBoard } from "./workspace-board"
 import { useWorkspace } from "./workspace-provider"
 import { WorkspaceRowsSkeleton } from "./workspace-skeleton"
@@ -251,13 +262,9 @@ export function MyTodosView({ todos, ready, now, onOpenBid, onNew }: { todos: My
 
   return (
     <div className={cn("flex flex-col gap-4", selected.length && "pb-24")}>
-      <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
-        <InputGroup className="w-full min-w-0 sm:w-auto sm:min-w-52 sm:flex-1 lg:max-w-80">
-          <InputGroupAddon>
-            <IconSearch />
-          </InputGroupAddon>
-          <InputGroupInput type="search" enterKeyHint="search" aria-label="Find a to-do" placeholder="Find a to-do" value={query} maxLength={200} onChange={(event) => setQuery(event.target.value)} />
-        </InputGroup>
+      {/* The search filters as it is typed, so there is nothing to submit. */}
+      <TableToolbar onSubmit={(event) => event.preventDefault()}>
+        <TableSearch label="Find a to-do" value={query} onChange={(event) => setQuery(event.target.value)} />
         <ToggleGroup
           type="single"
           spacing={0}
@@ -283,11 +290,7 @@ export function MyTodosView({ todos, ready, now, onOpenBid, onNew }: { todos: My
         </ToggleGroup>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button type="button" variant="outline" className="shrink-0" aria-label={filters ? `Filter, ${filters} on` : "Filter"}>
-              <IconFilter data-icon="inline-start" />
-              Filter
-              {filters ? <Badge className="h-5 min-w-5 px-1.5 tabular-nums">{filters}</Badge> : null}
-            </Button>
+            <FilterButton active={filters} />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-56">
             {todos.solo ? null : (
@@ -327,7 +330,7 @@ export function MyTodosView({ todos, ready, now, onOpenBid, onNew }: { todos: My
             Clear filters
           </Button>
         ) : null}
-      </div>
+      </TableToolbar>
 
       {todos.status === "error" ? (
         <div className="flex flex-wrap items-center gap-2">
@@ -366,61 +369,58 @@ export function MyTodosView({ todos, ready, now, onOpenBid, onNew }: { todos: My
           </EmptyContent>
         </Empty>
       ) : (
-        <div className="overflow-hidden border-y bg-card md:rounded-xl md:border-0 md:ring-1 md:ring-border">
-          <Table>
-            <TableHeader className="hidden md:table-header-group [&_th]:px-3">
-              <TableRow>
-                <TableHead className="w-10">
-                  <Checkbox className="cursor-pointer" aria-label="Select all to-dos shown" checked={selection.all} onCheckedChange={(checked) => selection.setAll(checked === true)} />
-                </TableHead>
-                <TableHead className="min-w-56 md:w-2/5">To-do</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Due</TableHead>
-                {view.assignee ? <TableHead>Assignee</TableHead> : null}
-                <TableHead className="w-12">
-                  <span className="sr-only">Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            {groups.map((group) => (
-              <TableBody key={group.key} className="[&_tr:last-child]:border-b last:[&_tr:last-child]:border-b-0">
-                {group.label ? (
-                  <TableRow className="bg-muted/50 hover:bg-muted/50 max-md:grid">
-                    <th colSpan={view.assignee ? 6 : 5} scope="colgroup" className="px-3 py-2 text-left text-xs font-medium max-md:px-1">
-                      <span className={cn("inline-flex max-w-full items-center gap-2 text-muted-foreground", group.key === "overdue" && grouping === "due" && "text-destructive")}>
-                        {group.status ? <StatusLabel look={group.status} /> : <span className="line-clamp-1 min-w-0 whitespace-normal">{group.label}</span>}
-                        <span className="tabular-nums">{group.items.length}</span>
-                      </span>
-                    </th>
-                  </TableRow>
-                ) : null}
-                {group.items.map((item) => (
-                  <TodoRow
-                    key={item.id}
-                    item={item}
-                    now={now}
-                    assignee={view.assignee}
-                    showBid={grouping !== "tender"}
-                    checkbox={selection.row(item.id)}
-                    renaming={renaming === item.id}
-                    onRenaming={(on) => setRenaming(on ? item.id : null)}
-                    onRename={(label) => void todos.rename(item, label)}
-                    onChange={(next) => void todos.change([item], next)}
-                    onRemove={() => remove([item])}
-                    onOpen={() => onOpenBid(item.bid_id)}
-                  />
-                ))}
-              </TableBody>
-            ))}
-          </Table>
-        </div>
+        <ListTable
+          head={
+            <>
+              <SelectAllHead selection={selection} label="Select all to-dos shown" />
+              <ListHead className="min-w-56 md:w-2/5">To-do</ListHead>
+              <ListHead>Status</ListHead>
+              <ListHead>Due</ListHead>
+              {view.assignee ? <ListHead>Assignee</ListHead> : null}
+              <ListHead className="w-12">
+                <span className="sr-only">Actions</span>
+              </ListHead>
+            </>
+          }
+        >
+          {groups.map((group) => (
+            <ListBody key={group.key} className="[&_tr:last-child]:border-b last:[&_tr:last-child]:border-b-0">
+              {group.label ? (
+                <TableRow className="bg-muted/50 hover:bg-muted/50 max-md:grid">
+                  <th colSpan={view.assignee ? 6 : 5} scope="colgroup" className="px-3 py-2 text-left text-xs font-medium max-md:px-1">
+                    <span className={cn("inline-flex max-w-full items-center gap-2 text-muted-foreground", group.key === "overdue" && grouping === "due" && "text-destructive")}>
+                      {group.status ? <StatusLabel look={group.status} /> : <span className="line-clamp-1 min-w-0 whitespace-normal">{group.label}</span>}
+                      <span className="tabular-nums">{group.items.length}</span>
+                    </span>
+                  </th>
+                </TableRow>
+              ) : null}
+              {group.items.map((item) => (
+                <TodoRow
+                  key={item.id}
+                  item={item}
+                  now={now}
+                  assignee={view.assignee}
+                  showBid={grouping !== "tender"}
+                  selection={selection}
+                  renaming={renaming === item.id}
+                  onRenaming={(on) => setRenaming(on ? item.id : null)}
+                  onRename={(label) => void todos.rename(item, label)}
+                  onChange={(next) => void todos.change([item], next)}
+                  onRemove={() => remove([item])}
+                  onOpen={() => onOpenBid(item.bid_id)}
+                />
+              ))}
+            </ListBody>
+          ))}
+        </ListTable>
       )}
       {todos.status === "ready" && todos.total > todos.read ? (
         <p className="text-xs text-muted-foreground">
           Showing the {state === "done" ? "latest" : "first"} {todos.read} of {todos.total}. {state === "open" ? "Finish a few to see the rest." : ""}
         </p>
       ) : null}
-      {selected.length ? <TodoBulkBar items={selected} now={now} todos={todos} onClear={() => selection.setAll(false)} onRemove={() => remove(selected)} /> : null}
+      {selected.length ? <TodoBulkBar items={selected} now={now} todos={todos} selection={selection} onRemove={() => remove(selected)} /> : null}
     </div>
   )
 }
@@ -430,7 +430,7 @@ function TodoRow({
   now,
   assignee,
   showBid,
-  checkbox,
+  selection,
   renaming,
   onRenaming,
   onRename,
@@ -443,7 +443,7 @@ function TodoRow({
   assignee: boolean
   /** Left out when the rows are already grouped under their tender. */
   showBid: boolean
-  checkbox: ReturnType<ReturnType<typeof useRowSelection>["row"]>
+  selection: RowSelection
   renaming: boolean
   onRenaming: (on: boolean) => void
   onRename: (label: string) => void
@@ -453,18 +453,8 @@ function TodoRow({
 }) {
   const done = item.completed_at !== null
   return (
-    <TableRow
-      aria-selected={checkbox.checked}
-      className="grid cursor-pointer grid-cols-[1.5rem_auto_auto_minmax(0,1fr)_auto] items-center gap-x-1 gap-y-1.5 px-1 py-3.5 hover:bg-transparent has-aria-expanded:bg-transparent md:table-row md:p-0"
-      onClick={(event) => {
-        if (isWorkspaceControl(event.target)) return
-        event.currentTarget.querySelector<HTMLButtonElement>("[data-workspace-open]")?.focus()
-        onOpen()
-      }}
-    >
-      <TableCell className="row-span-2 self-start px-0 py-0 md:px-3 md:py-2.5">
-        <Checkbox className="relative mt-0.5 cursor-pointer before:absolute before:-inset-3.5 before:content-[''] md:mt-0 md:before:hidden" aria-label={`Select ${item.label}`} {...checkbox} />
-      </TableCell>
+    <ListRow selected={selection.has(item.id)} className="grid-cols-[1.5rem_auto_auto_minmax(0,1fr)_auto] items-center gap-x-1 gap-y-1.5" onOpen={onOpen}>
+      <SelectCell className="row-span-2 self-start" selection={selection} id={item.id} name={item.label} />
       <TableCell className="col-span-4 min-w-0 px-0 py-0 whitespace-normal md:px-3 md:py-2.5">
         {renaming ? (
           <RenameField
@@ -507,9 +497,7 @@ function TodoRow({
       <TableCell className="col-start-5 row-start-2 justify-self-end px-0 py-0 md:px-3 md:py-2.5">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button data-workspace-control type="button" variant="ghost" size="icon-sm" aria-label={`More actions for ${item.label}`} onClick={(event) => event.stopPropagation()}>
-              <IconDots />
-            </Button>
+            <RowMenuButton name={item.label} />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
@@ -528,7 +516,7 @@ function TodoRow({
           </DropdownMenuContent>
         </DropdownMenu>
       </TableCell>
-    </TableRow>
+    </ListRow>
   )
 }
 
@@ -573,7 +561,7 @@ function RenameField({ label, onDone }: { label: string; onDone: (label: string 
   )
 }
 
-function TodoBulkBar({ items, now, todos, onClear, onRemove }: { items: MyTodo[]; now: number; todos: MyTodosState; onClear: () => void; onRemove: () => void }) {
+function TodoBulkBar({ items, now, todos, selection, onRemove }: { items: MyTodo[]; now: number; todos: MyTodosState; selection: RowSelection; onRemove: () => void }) {
   const { statuses, roster } = useBoard()
   const list = statuses.todo.statuses
   const [working, setWorking] = useState<string | null>(null)
@@ -597,7 +585,7 @@ function TodoBulkBar({ items, now, todos, onClear, onRemove }: { items: MyTodo[]
   const due = shared((item) => item.due_on)
   const person = shared((item) => item.assignee_id)
   return (
-    <SelectionBar count={items.length} label="Change the selected to-dos" working={working} onClear={onClear}>
+    <SelectionBar selection={selection} count={items.length} label="Change the selected to-dos" working={working}>
       <StatusMenu
         kind="todo"
         align="center"

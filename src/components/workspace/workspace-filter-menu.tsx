@@ -1,7 +1,4 @@
 "use client"
-import { IconFilter } from "@tabler/icons-react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -15,6 +12,7 @@ import {
 import type { BidStatus } from "@/lib/workspace/statuses"
 import { cn } from "@/lib/utils"
 import { StatusLabel } from "./stage-presentation"
+import { FilterButton } from "./table-view"
 
 /**
  * The one Filter menu on the Bids toolbar: a status (counts cover every status,
@@ -48,11 +46,7 @@ export function WorkspaceFilterMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" className="shrink-0" aria-label={active ? `Filter, ${active} on` : "Filter"}>
-          <IconFilter data-icon="inline-start" />
-          Filter
-          {active ? <Badge className="h-5 min-w-5 px-1.5 tabular-nums">{active}</Badge> : null}
-        </Button>
+        <FilterButton active={active} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-60">
         <DropdownMenuLabel>Status</DropdownMenuLabel>

@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
+import { WorkspaceRowsSkeleton } from "@/components/workspace/workspace-skeleton"
 import { workspaceLabel } from "@/lib/auth/account-state"
 
 export function QuotesSkeleton() {
@@ -27,14 +28,7 @@ export function QuotesSkeleton() {
       </div>
       <PageBody>
       <Skeleton className="h-9 w-full max-w-md max-md:h-10" />
-      <div className="divide-y border-y md:rounded-lg md:border" aria-hidden="true">
-        {[1, 2, 3].map((value) => (
-          <div key={value} className="space-y-3 px-3 py-4">
-            <Skeleton className="h-4 w-3/4 md:w-2/5" />
-            <Skeleton className="h-3 w-1/2 md:w-1/4" />
-          </div>
-        ))}
-      </div>
+      <WorkspaceRowsSkeleton label="Loading quotes" />
       </PageBody>
     </main>
   )

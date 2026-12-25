@@ -1,15 +1,7 @@
 "use client"
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell
-} from "@/components/ui/table"
+import { TableCell } from "@/components/ui/table"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useState } from "react"
-import { Checkbox } from "@/components/ui/checkbox"
 import { WorkspaceBulkBar } from "./workspace-bulk-bar"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -19,17 +11,16 @@ import {
   TooltipTrigger
 } from "@/components/ui/tooltip"
 import { BidDeadline, BidSignals } from "./bid-summary"
-import { isWorkspaceControl } from "@/lib/workspace/interaction"
 import type { BidOutcome, WorkspaceEntry } from "@/lib/workspace/types"
 import { bidStatus, type BidStatus } from "@/lib/workspace/statuses"
 import { BidStageMenu } from "./bid-stage-menu"
 import { BidAssignees } from "./people-picker"
+import { ListBody, ListHead, ListRow, ListTable, RowMenuButton, SelectAllHead, SelectCell } from "./table-view"
 import { useRowSelection } from "./use-row-selection"
 import { useBoard } from "./workspace-board"
 import { BidQuoteChip } from "@/components/quotes/bid-quote-chip"
 import { dueLabel, isOverdue } from "@/lib/workspace/todo-dates"
 import { cn } from "@/lib/utils"
-import { IconDots } from "@tabler/icons-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -60,157 +51,133 @@ export function WorkspaceList(props: Props) {
   const selectedItems = eligible.filter((bid) => selection.has(bid.id))
   return (
     <div className={selectedItems.length ? "pb-24" : ""}>
-      <div className="overflow-hidden border-y bg-card md:rounded-xl md:border-0 md:ring-1 md:ring-border">
-        <Table>
-          <TableHeader className="hidden md:table-header-group [&_th]:px-3">
-            <TableRow>
-              <TableHead className="w-10">
-                <Checkbox
-                  className="cursor-pointer"
-                  aria-label="Select all tenders on this page"
-                  disabled={busy || props.selectionDisabled || !eligible.length}
-                  checked={selection.all}
-                  onCheckedChange={(checked) => selection.setAll(checked === true)}
+      <ListTable
+        head={
+          <>
+            <SelectAllHead selection={selection} label="Select all tenders on this page" disabled={busy || props.selectionDisabled || !eligible.length} />
+            <ListHead className="min-w-56 md:w-2/5">Tender</ListHead>
+            <ListHead>Status</ListHead>
+            <ListHead>Closing</ListHead>
+            {props.assignees ? <ListHead>Assignee</ListHead> : null}
+            <ListHead className="w-12">
+              <span className="sr-only">Actions</span>
+            </ListHead>
+          </>
+        }
+      >
+        <ListBody>
+          {props.items.map((bid) => {
+            return (
+              <ListRow
+                key={bid.id}
+                selected={selection.has(bid.id)}
+                className="grid-cols-[1.5rem_minmax(0,1fr)_auto_auto] gap-x-2 gap-y-1"
+                onOpen={() => props.onOpen(bid)}
+              >
+                <SelectCell
+                  className="row-span-3"
+                  selection={selection}
+                  id={bid.id}
+                  name={bid.tender.title || bid.tender.tender_no || "saved tender"}
+                  disabled={busy || props.selectionDisabled || props.pending.has(bid.id)}
                 />
-              </TableHead>
-              <TableHead className="min-w-56 md:w-2/5">Tender</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Closing</TableHead>
-              {props.assignees ? <TableHead>Assignee</TableHead> : null}
-              <TableHead className="w-12">
-                <span className="sr-only">Actions</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {props.items.map((bid) => {
-              return (
-                <TableRow
-                  key={bid.id}
-                  aria-selected={selection.has(bid.id)}
-                  className="grid cursor-pointer hover:bg-transparent has-aria-expanded:bg-transparent grid-cols-[1.5rem_minmax(0,1fr)_auto_auto] gap-x-2 gap-y-1 px-1 py-3.5 md:px-3 md:py-2.5 md:table-row md:p-0"
-                  onClick={(event) => {
-                    if (!isWorkspaceControl(event.target)) {
-                      event.currentTarget
-                        .querySelector<HTMLButtonElement>(
-                          "[data-workspace-open]"
-                        )
-                        ?.focus()
-                      props.onOpen(bid)
-                    }
-                  }}
-                >
-                  <TableCell className="row-span-3 px-0 py-0 md:px-3 md:py-2.5">
-                    <Checkbox
-                      className="relative mt-1 cursor-pointer before:absolute before:-inset-3.5 before:content-[''] md:mt-0 md:before:hidden"
-                      aria-label={`Select ${bid.tender.title || bid.tender.tender_no || "saved tender"}`}
-                      disabled={
-                        busy ||
-                        props.selectionDisabled ||
-                        props.pending.has(bid.id)
-                      }
-                      {...selection.row(bid.id)}
-                    />
-                  </TableCell>
-                  <TableCell className="col-span-3 min-w-0 whitespace-normal px-0 py-0 md:px-3 md:py-2.5">
-                    <Tooltip open={mobile ? false : undefined}>
-                      <TooltipTrigger asChild>
-                        <Button
-                          type="button"
-                          data-workspace-open
-                          variant="link"
-                          className="h-auto max-md:h-auto w-full cursor-pointer justify-start whitespace-normal break-words p-0 text-left text-sm font-medium leading-snug text-foreground hover:text-primary dark:hover:text-chart-1"
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            props.onOpen(bid)
-                          }}
-                        >
-                          <span
-                            className="line-clamp-2 min-w-0 break-words"
-                            title={
-                              bid.tender.title ||
-                              bid.tender.tender_no ||
-                              "Saved tender"
-                            }
-                          >
-                            {bid.tender.title ||
-                              bid.tender.tender_no ||
-                              "Saved tender"}
-                          </span>
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent
-                        sideOffset={6}
-                        className="pointer-events-none"
+                <TableCell className="col-span-3 min-w-0 whitespace-normal px-0 py-0 md:px-3 md:py-2.5">
+                  <Tooltip open={mobile ? false : undefined}>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        data-workspace-open
+                        variant="link"
+                        className="h-auto max-md:h-auto w-full cursor-pointer justify-start whitespace-normal break-words p-0 text-left text-sm font-medium leading-snug text-foreground hover:text-primary dark:hover:text-chart-1"
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          props.onOpen(bid)
+                        }}
                       >
-                        {bid.tender.title ||
-                          bid.tender.tender_no ||
-                          "Saved tender"}
-                      </TooltipContent>
-                    </Tooltip>
-                    <p className="mt-1 break-words text-xs leading-relaxed text-muted-foreground">
-                      {bid.tender.buyer_name || "Buyer not supplied"}
-                      {bid.tender.tender_no ? (
-                        <span className="hidden md:inline"> · {bid.tender.tender_no}</span>
-                      ) : null}
-                    </p>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 empty:hidden">
-                      <TodoSummaryLine bid={bid} now={props.now} mobile={mobile} />
-                      <BidQuoteChip bidId={bid.id} />
-                    </div>
-                    <div className="mt-1">
-                      <BidSignals bid={bid} now={props.now} />
-                    </div>
-                  </TableCell>
-                  <TableCell className="col-start-2 row-start-3 px-0 py-1 md:px-3 md:py-2.5">
-                    <BidStageMenu
-                      bid={bid}
-                      disabled={busy || props.pending.has(bid.id)}
-                      onStage={props.onStage}
-                      onOutcome={props.onOutcome}
-                    />
-                    {bid.archived_at ? (
-                      <Badge variant="secondary" className="ml-2">
-                        Archived
-                      </Badge>
+                        <span
+                          className="line-clamp-2 min-w-0 break-words"
+                          title={
+                            bid.tender.title ||
+                            bid.tender.tender_no ||
+                            "Saved tender"
+                          }
+                        >
+                          {bid.tender.title ||
+                            bid.tender.tender_no ||
+                            "Saved tender"}
+                        </span>
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent
+                      sideOffset={6}
+                      className="pointer-events-none"
+                    >
+                      {bid.tender.title ||
+                        bid.tender.tender_no ||
+                        "Saved tender"}
+                    </TooltipContent>
+                  </Tooltip>
+                  <p className="mt-1 break-words text-xs leading-relaxed text-muted-foreground">
+                    {bid.tender.buyer_name || "Buyer not supplied"}
+                    {bid.tender.tender_no ? (
+                      <span className="hidden md:inline"> · {bid.tender.tender_no}</span>
                     ) : null}
-                  </TableCell>
-                  <TableCell className="col-span-3 col-start-2 row-start-2 flex min-w-0 items-center whitespace-normal px-0 py-0 text-xs md:table-cell md:px-3 md:py-2.5">
-                    <BidDeadline bid={bid} mobile={mobile} />
-                  </TableCell>
-                  {props.assignees ? (
-                    <TableCell className="col-start-3 row-start-3 flex items-center px-0 py-0 md:table-cell md:max-w-44 md:px-1.5 md:py-2.5">
-                      <BidAssignees
-                        ids={bid.assignees ?? []}
-                        title={bid.tender.title || bid.tender.tender_no || "this bid"}
-                        disabled={busy}
-                        align={mobile ? "end" : "start"}
-                        onChange={(add, remove) => props.onAssign([bid], add, remove)}
-                      />
-                    </TableCell>
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 empty:hidden">
+                    <TodoSummaryLine bid={bid} now={props.now} mobile={mobile} />
+                    <BidQuoteChip bidId={bid.id} />
+                  </div>
+                  <div className="mt-1">
+                    <BidSignals bid={bid} now={props.now} />
+                  </div>
+                </TableCell>
+                <TableCell className="col-start-2 row-start-3 px-0 py-1 md:px-3 md:py-2.5">
+                  <BidStageMenu
+                    bid={bid}
+                    disabled={busy || props.pending.has(bid.id)}
+                    onStage={props.onStage}
+                    onOutcome={props.onOutcome}
+                  />
+                  {bid.archived_at ? (
+                    <Badge variant="secondary" className="ml-2">
+                      Archived
+                    </Badge>
                   ) : null}
-                  <TableCell className="col-start-4 row-start-3 flex items-center justify-end px-0 py-0 md:table-cell md:px-3 md:py-2.5">
-                    <BidRowActions
-                      bid={bid}
-                      disabled={busy || props.pending.has(bid.id)}
-                      onOpen={() => props.onOpen(bid)}
-                      onRecordSubmission={() => props.onRecordSubmission(bid)}
-                      onArchive={() => props.onArchive(bid)}
+                </TableCell>
+                <TableCell className="col-span-3 col-start-2 row-start-2 flex min-w-0 items-center whitespace-normal px-0 py-0 text-xs md:table-cell md:px-3 md:py-2.5">
+                  <BidDeadline bid={bid} mobile={mobile} />
+                </TableCell>
+                {props.assignees ? (
+                  <TableCell className="col-start-3 row-start-3 flex items-center px-0 py-0 md:table-cell md:max-w-44 md:px-1.5 md:py-2.5">
+                    <BidAssignees
+                      ids={bid.assignees ?? []}
+                      title={bid.tender.title || bid.tender.tender_no || "this bid"}
+                      disabled={busy}
+                      align={mobile ? "end" : "start"}
+                      onChange={(add, remove) => props.onAssign([bid], add, remove)}
                     />
                   </TableCell>
-                </TableRow>
-              )
-            })}
-          </TableBody>
-        </Table>
-      </div>
+                ) : null}
+                <TableCell className="col-start-4 row-start-3 flex items-center justify-end px-0 py-0 md:table-cell md:px-3 md:py-2.5">
+                  <BidRowActions
+                    bid={bid}
+                    disabled={busy || props.pending.has(bid.id)}
+                    onOpen={() => props.onOpen(bid)}
+                    onRecordSubmission={() => props.onRecordSubmission(bid)}
+                    onArchive={() => props.onArchive(bid)}
+                  />
+                </TableCell>
+              </ListRow>
+            )
+          })}
+        </ListBody>
+      </ListTable>
       {selectedItems.length > 0 ? (
         <WorkspaceBulkBar
           items={selectedItems}
           disabled={props.selectionDisabled}
           onBusy={setBusy}
-          onClear={() => selection.setAll(false)}
-          onFailed={selection.only}
+          selection={selection}
           onAssign={props.onAssign}
           onChanged={props.onChanged}
         />
@@ -243,17 +210,7 @@ function BidRowActions({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          data-workspace-control
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          disabled={disabled}
-          aria-label={`More actions for ${title}`}
-          onClick={(event) => event.stopPropagation()}
-        >
-          <IconDots />
-        </Button>
+        <RowMenuButton name={title} disabled={disabled} />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"

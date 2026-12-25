@@ -16,6 +16,7 @@ import { PeoplePicker, sharedPeople } from "./people-picker"
 import { StatusLabel } from "./stage-presentation"
 import { STATUS_ITEM, StatusMenu } from "./status-menu"
 import { BarButton, SelectionBar } from "./table-view"
+import type { RowSelection } from "./use-row-selection"
 import { useBoard } from "./workspace-board"
 import { useWorkspace } from "./workspace-provider"
 
@@ -25,19 +26,16 @@ const bids = (count: number) => `${count} bid${count === 1 ? "" : "s"}`
 /** What can be done to every ticked bid: move it, give it to someone, add a to-do, archive or delete it. */
 export function WorkspaceBulkBar({
   items,
+  selection,
   disabled,
   onBusy,
-  onClear,
-  onFailed,
   onAssign,
   onChanged
 }: {
   items: WorkspaceEntry[]
+  selection: RowSelection
   disabled: boolean
   onBusy: (busy: boolean) => void
-  onClear: () => void
-  /** Keeps only the bids that didn't change ticked, to try again. */
-  onFailed: (ids: Set<string>) => void
   onAssign: (bids: WorkspaceEntry[], add: string[], remove: string[]) => void
   onChanged: () => void
 }) {
@@ -82,7 +80,8 @@ export function WorkspaceBulkBar({
       }
       if (failed.size) {
         setFailure(`${bids(failed.size)} couldn’t be updated. ${message || "Please retry."}`)
-        onFailed(failed)
+        // Only the bids that didn't change stay ticked, to try again.
+        selection.only(failed)
       }
       onChanged()
     } finally {
@@ -120,7 +119,7 @@ export function WorkspaceBulkBar({
       setAsk(null)
       if (failed.size < items.length) toast.success(`${bids(items.length - failed.size)} permanently deleted`)
       if (failed.size) setFailure(`${bids(failed.size)} couldn’t be deleted. ${message}`)
-      onFailed(failed)
+      selection.only(failed)
       onChanged()
     } finally {
       locked.current = false
@@ -181,17 +180,11 @@ export function WorkspaceBulkBar({
   return (
     <>
       <SelectionBar
+        selection={selection}
         count={items.length}
         label="Change the selected bids"
         working={working}
-        onClear={onClear}
-        note={
-          failure ? (
-            <p className="px-2 pt-1 pb-0.5 text-xs text-destructive" role="alert">
-              {failure} {items.length === 1 ? "It’s" : "They’re"} still selected.
-            </p>
-          ) : null
-        }
+        failure={failure}
       >
         {active ? (
           <StatusMenu

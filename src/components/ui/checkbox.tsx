@@ -3,7 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
-import { IconCheck } from "@tabler/icons-react"
+import { IconCheck, IconMinus } from "@tabler/icons-react"
 
 function Checkbox({
   className,
@@ -20,10 +20,10 @@ function Checkbox({
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
-        className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
+        className="group/indicator grid place-content-center text-current transition-none [&>svg]:size-3.5"
       >
-        <IconCheck
-        />
+        <IconCheck className="group-data-[state=indeterminate]/indicator:hidden" />
+        <IconMinus className="hidden group-data-[state=indeterminate]/indicator:block" />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   )

@@ -112,10 +112,20 @@ text stays in "About this tender".
   first line. It is no taller than that line, so rows don't move when it loads.
 - Data tables (admin, quote lines) use shadcn `Table`; below `md` they either
   become stacked rows or scroll inside their own card, never the page.
-- Tables people work in (bids, to-dos) share one set of parts, so both behave the
-  same: `StatusMenu`, `PeoplePicker`, `useRowSelection` and the `SelectionBar`,
-  `BarButton` and `ViewMenu` from `table-view.tsx`. Every cell is edited in place.
-  A new column goes in the View menu, so people can hide it.
+- Lists people work in (bids, to-dos, quotes) are built from one set of parts in
+  `table-view.tsx`, after shadcn's data table, so they look and behave the same:
+  - `TableToolbar` with `TableSearch`, then `FilterButton` and `ViewMenu`.
+  - `ListTable` with `ListRow`: edge to edge and stacked on phones, a card with
+    columns from `md`. A click on a row opens it; its controls don't.
+  - `SelectAllHead`, `SelectCell` and `useRowSelection` to tick rows, and the
+    `SelectionBar` with `BarButton`s for what can be done to them. A ticked row is
+    shaded. Phones tick every row from the bar. Escape clears.
+  - `RowMenuButton` for the row's own actions, `ListFooter` for the count, Refresh
+    and pages, `WorkspaceRowsSkeleton` while loading.
+  - Selection covers the rows on screen. A new search, filter or page starts it over;
+    a refresh keeps it.
+- Cells are edited in place where one value can change on its own. A new column goes
+  in the View menu, so people can hide it.
 - A status has a colour from `STATUS_COLORS`, never a raw one, and always its name.
 - A change to many rows says how many, and offers Undo when it can be put back.
 

@@ -193,6 +193,12 @@
   html:has([data-bottom-bar]) {
     --toast-lift: 4.5rem;
   }
+  /* The bar for ticked rows: beside the toasts only on a wide screen. */
+  @media (max-width: 1279px) {
+    html:has(#selection-actions) {
+      --toast-lift: 5rem;
+    }
+  }
   @media (min-width: 1024px) {
     html:has([data-bottom-bar]) {
       --toast-lift: 0px;

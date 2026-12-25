@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 export function WorkspaceRowsSkeleton({ label = "Loading bids" }: { label?: string }) {
   return (
-    <div className="divide-y border-y md:rounded-lg md:border" aria-label={label} aria-busy="true">
+    <div className="divide-y border-y bg-card md:rounded-xl md:border-0 md:ring-1 md:ring-border" aria-label={label} aria-busy="true">
       <span className="sr-only" role="status">{label}…</span>
       {[1, 2, 3].map(value => (
         <div key={value} className="space-y-3 px-3 py-4" aria-hidden="true">
