@@ -104,6 +104,8 @@ function MonthDay({ day, modifiers, className, children, ...props }: ComponentPr
   const items = days.get(key) ?? []
   const holiday = publicHoliday(key)
   const styleOf = (item: CalendarItem) => KIND_STYLES[isLate(item, today) ? "late" : item.kind]
+  // What has passed steps back, so the eye lands on today and after. An overdue to-do doesn't.
+  const faded = (item: CalendarItem) => !modifiers.outside && key < today && !isLate(item, today) && "opacity-60"
   // One left over is shown rather than counted.
   const names = items.length > NAMES ? NAMES - 1 : NAMES
   const dots = items.length > DOTS ? DOTS - 1 : DOTS
@@ -139,7 +141,7 @@ function MonthDay({ day, modifiers, className, children, ...props }: ComponentPr
         {items.length ? (
           <span aria-hidden="true" className={cn("flex h-2 items-center gap-0.5 @xl/month:hidden", modifiers.outside && "opacity-50")}>
             {items.slice(0, dots).map((item) => (
-              <span key={item.id} className={cn("size-1.5 rounded-full", styleOf(item).dot)} />
+              <span key={item.id} className={cn("size-1.5 rounded-full", styleOf(item).dot, faded(item))} />
             ))}
             {items.length > dots ? <span className="text-[0.625rem] leading-none font-medium text-muted-foreground tabular-nums">+{items.length - dots}</span> : null}
           </span>
@@ -148,7 +150,7 @@ function MonthDay({ day, modifiers, className, children, ...props }: ComponentPr
           {items.slice(0, names).map((item) => {
             const style = styleOf(item)
             return (
-              <button key={item.id} type="button" tabIndex={-1} title={`${KIND_NAMES[item.kind]}: ${item.title}`} onClick={() => onOpen(item)} className={cn("pointer-events-auto cursor-pointer rounded-sm px-1.5 py-0.5 text-left hover:ring-1 hover:ring-border", items.length > 2 ? "truncate" : "line-clamp-2", style.fill, isLate(item, today) && style.text)}>
+              <button key={item.id} type="button" tabIndex={-1} title={`${KIND_NAMES[item.kind]}: ${item.title}`} onClick={() => onOpen(item)} className={cn("pointer-events-auto cursor-pointer rounded-sm px-1.5 py-0.5 text-left hover:ring-1 hover:ring-border", items.length > 2 ? "truncate" : "line-clamp-2", style.fill, isLate(item, today) && style.text, faded(item))}>
                 {item.title}
               </button>
             )
