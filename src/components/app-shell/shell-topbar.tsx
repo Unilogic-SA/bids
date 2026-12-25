@@ -7,6 +7,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import {
   IconBell,
   IconBook2,
+  IconBuildingStore,
   IconCheck,
   IconChevronDown,
   IconFileInvoice,
@@ -48,7 +49,9 @@ import { useAccount } from "@/components/account/account-provider";
 import { useCustomerSignOut } from "@/components/account/account-menu";
 import { ActivityMenu } from "@/components/activity/activity-menu";
 import { useWorkspaceSwitch } from "@/components/account/workspace-selector";
+import { useServiceUpdates } from "@/components/service-space/updates";
 import { workspaceLabel } from "@/lib/auth/account-state";
+import { MY_SERVICES_PATH } from "@/lib/services/catalogue";
 import { toast } from "sonner";
 import { useOpenSettings } from "./settings-context";
 import { useShellMemory } from "./shell-memory";
@@ -240,6 +243,7 @@ function UserMenu({
 }) {
   const { account } = useAccount();
   const openSettings = useOpenSettings();
+  const serviceUpdates = useServiceUpdates();
   const trigger = useRef<HTMLButtonElement>(null);
   const { signOut, pending, error, captureNext } = useCustomerSignOut();
   // Phones have no sidebar, so its workspace switcher moves into this menu there.
@@ -358,7 +362,24 @@ function UserMenu({
               Quote settings
             </DropdownMenuItem>
           ) : null}
-          {/* On larger screens these two sit at the bottom of the sidebar. */}
+          {/* On larger screens these three are in the sidebar. */}
+          <DropdownMenuItem asChild className={cn(item, "md:hidden")}>
+            <Link href={MY_SERVICES_PATH}>
+              <IconBuildingStore />
+              Services
+              {serviceUpdates > 0 ? (
+                <>
+                  <span className="sr-only">, {serviceUpdates} new</span>
+                  <span
+                    aria-hidden="true"
+                    className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-medium text-primary-foreground tabular-nums"
+                  >
+                    {serviceUpdates > 9 ? "9+" : serviceUpdates}
+                  </span>
+                </>
+              ) : null}
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuItem asChild className={cn(item, "md:hidden")}>
             <Link href="/guides">
               <IconBook2 />

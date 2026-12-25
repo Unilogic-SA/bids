@@ -210,7 +210,6 @@ export function BidFiles({ companyId, bidId, now, disabled }: { companyId: strin
           <p className="text-xs text-muted-foreground">Files couldn’t be loaded.</p>
           <Button
             size="sm"
-            variant="outline"
             onClick={() => {
               setFailed(false)
               setAttempt((value) => value + 1)

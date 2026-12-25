@@ -4,7 +4,7 @@ import {
 } from "@/lib/supabase/server"
 import { withWorkspaceTitles, type WorkspaceTitleSource } from "./titles"
 import { isVerifiedCustomer } from "@/lib/auth/workspace"
-import { readStatuses } from "./statuses"
+import { bidLook, readStatuses } from "./statuses"
 import type {
   WorkspaceEntry,
   WorkspaceFilters,
@@ -88,18 +88,28 @@ export async function readSavedBids(
   const { data, error } = await client.supabase
     .from("workspace_bid_entries")
     .select(
-      "id,tender_ocid,stage,outcome,archived_at,version,notes,next_action,next_action_due_at,checklist_initialized,todo_total,briefing_attended_at,submitted_at,submission_reference"
+      "id,tender_ocid,stage,status,outcome,archived_at,version,notes,next_action,next_action_due_at,checklist_initialized,todo_total,briefing_attended_at,submitted_at,submission_reference"
     )
     .eq("company_id", client.companyId)
     .in("tender_ocid", ocids)
   if (error) throw new Error("Saved tenders could not be loaded")
-  return (data || []).map((bid) => ({
+  // Most pages of tenders have none saved, and stop here.
+  if (!data?.length) return []
+  // The names are only for show: without them, the built-in ones do.
+  const { data: lists } = await client.supabase
+    .from("workspace_statuses")
+    .select("kind,statuses,version")
+    .eq("company_id", client.companyId)
+    .eq("kind", "bid")
+  const { statuses } = readStatuses(lists ?? []).bid
+  return data.map((bid) => ({
     id: bid.id,
     tender_ocid: bid.tender_ocid,
     stage: bid.stage,
     outcome: bid.outcome,
     archived_at: bid.archived_at,
     version: bid.version,
+    look: bidLook(bid, statuses),
     has_work:
       bid.stage !== "saved" ||
       Boolean(

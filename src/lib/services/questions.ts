@@ -18,13 +18,14 @@ export const DRAFT_HELP: Option[] = [
   { value: "review", label: "A check of what I've already written" },
 ]
 
-export const BUSINESS_STAGES: Option[] = [
+/** Compliance house is no longer offered; these read back the requests already made for it. */
+const BUSINESS_STAGES: Option[] = [
   { value: "registered", label: "A registered company" },
   { value: "sole", label: "A sole proprietor or informal business" },
   { value: "starting", label: "Not registered yet" },
 ]
 
-export const COMPLIANCE_CHECKS: Option[] = [
+const COMPLIANCE_CHECKS: Option[] = [
   { value: ALL, label: "Everything. Tell me what's missing" },
   { value: "cipc", label: "Company registration (CIPC)" },
   { value: "csd", label: "Supplier database (CSD)" },
@@ -43,11 +44,6 @@ export const draftingAnswers = z.object({
   tender: z.string().trim().max(500, "Keep this under 500 characters.").default(""),
   closing: date,
   help: pick(DRAFT_HELP, "Choose what you need help with."),
-})
-export const complianceAnswers = z.object({
-  stage: z.enum(values(BUSINESS_STAGES), "Choose what describes your business."),
-  checks: pick(COMPLIANCE_CHECKS, "Choose what you'd like us to check."),
-  deadline: date,
 })
 
 /** Ticking "everything" clears the rest, and ticking one of the rest clears "everything". */
