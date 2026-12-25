@@ -105,10 +105,12 @@ export function useQuoteChanges({
         marked: changed,
         read: readWhole,
         toastId: crypto.randomUUID(),
-        undo: () => {
-          undone = undo(result.done)
-          void withdrawSentCopies(companyId, copies, undone)
-        },
+        undo: changed.length
+          ? () => {
+              undone = undo(result.done)
+              void withdrawSentCopies(companyId, copies, undone)
+            }
+          : undefined,
         undone: () => undone
       })
     }
