@@ -23,7 +23,7 @@ import { authPageHref, getSafePublicNextPath } from "@/lib/auth/redirects"
 
 // Surfaces with their own chrome. Every other route gets the header, so a new
 // page is never shipped without navigation.
-const HEADERLESS_PREFIXES = ["/admin", "/sign-in", "/sign-up", "/forgot-password", "/account/update-password", "/invitations", "/join", "/auth"]
+const HEADERLESS_PREFIXES = ["/check", "/admin", "/sign-in", "/sign-up", "/forgot-password", "/account/update-password", "/invitations", "/join", "/auth"]
 
 export function hidesHeader(pathname: string) {
   return HEADERLESS_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
