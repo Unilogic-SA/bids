@@ -70,10 +70,13 @@ text stays in "About this tender".
 - **Public, phone:** logo, Sign in, Create account and a menu button that opens
   a Sheet. Footer link groups collapse into an accordion.
 - **Signed in:** the app shell. Desktop has a top bar with the account menu;
-  phones get the floating tab bar at the bottom. Every screen below a section
-  shows its trail (`PageTrail`/`SeoBreadcrumbs`) above the title: the full
-  breadcrumb from `sm` up, and on phones a single "← Parent" link in that same
-  spot, so "back" is always in one place and never a floating button.
+  phones get the floating tab bar at the bottom, with the daily sections in the
+  sidebar's order (Discover, Bids, Calendar, Quotes). Services and Guides are in
+  the account menu there. The bar is as wide as its tabs need, never the whole
+  screen. Every screen below a section shows its trail
+  (`PageTrail`/`SeoBreadcrumbs`) above the title: the full breadcrumb from `sm`
+  up, and on phones a single "← Parent" link in that same spot, so "back" is
+  always in one place and never a floating button.
 - **Admin:** shadcn `Sidebar` with the inset layout.
 
 ## Buttons
