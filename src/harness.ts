@@ -150,13 +150,14 @@ async function run(name: string, mode: string, act: () => Promise<unknown>, sett
   heard = []; last = toasts().join(" + ")
   const timer = setInterval(listen, 40)
   await act(); await wait(settle); clearInterval(timer)
-  results.push(`# ${name}`, ...heard.map((line) => `  ${line}`), `  = ${store.quotes.map((entry) => entry.status[0]).join("")} files: ${store.files.map((file) => `${file.bid_id.at(-1)}:${file.name}`).join(", ") || "none"}`)
+  results.push(`# ${name} [${store.log.length} changes]`, ...heard.map((line) => `  ${line}`), `  = ${store.quotes.map((entry) => entry.status[0]).join("")} files: ${store.files.map((file) => `${file.bid_id.at(-1)}:${file.name}`).join(", ") || "none"}`)
   for (const node of document.querySelectorAll<HTMLElement>("[data-sonner-toast] button")) if (node.textContent === "Dismiss") node.click()
   await until(() => !toasts().length, 7000); keep()
 }
 const send = async (n: number) => { await pick(rowStatus(n), "Sent"); await confirm("Mark as sent") }
 async function autoList() {
   results.length = 0
+  await run("warm up", "normal", async () => { await send(2) })
   await run("undo while saving", "slow", async () => { await send(1); (await toastButton("Undo"))?.click(); await wait(3500) })
   await run("undo after saved", "normal", async () => { await send(1); await until(() => store.files.length); await wait(300); (await toastButton("Undo"))?.click() })
   await run("full bid, then try again", "full bid", async () => { await send(1); await until(() => toasts().some((text) => text.includes("Try again"))); store.mode = "normal"; (await toastButton("Try again"))?.click(); await wait(8000) })
@@ -170,18 +171,29 @@ async function autoList() {
   await run("draft again, sent again", "normal", async () => { await send(1); await wait(2500); await pick(rowStatus(1), "Draft"); await confirm("Move to draft"); await wait(1200); await send(1); await wait(2000) })
   results.push("DONE"); keep()
 }
-const type = (input: HTMLInputElement, value: string) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value); input.dispatchEvent(new Event("input", { bubbles: true })); input.dispatchEvent(new FocusEvent("focusout", { bubbles: true })) }
+const typeIn = (input: HTMLTextAreaElement, value: string) => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(input, value); input.dispatchEvent(new Event("input", { bubbles: true })) }
+async function pdfText(id: string) {
+  try {
+    const name = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs"
+    const pdfjs = await (new Function("name", "return import(name)"))(name)
+    pdfjs.GlobalWorkerOptions.workerSrc = name.replace("pdf.min", "pdf.worker.min")
+    const worker = URL.createObjectURL(new Blob([`import "${pdfjs.GlobalWorkerOptions.workerSrc}"`], { type: "text/javascript" }))
+    pdfjs.GlobalWorkerOptions.workerPort = new Worker(worker, { type: "module" })
+    const page = await (await pdfjs.getDocument({ url: blobs.get(id) }).promise).getPage(1)
+    return (await page.getTextContent()).items.map((item: { str: string }) => item.str).filter(Boolean).join(" / ")
+  } catch (error) { return `!! pdf not read: ${error}` }
+}
 async function autoEditor() {
   results.length = 0
-  const price = () => [...document.querySelectorAll<HTMLInputElement>("main input")].find((input) => input.value.replace(/\s/g, "").startsWith("12500"))
   heard = []; last = ""
   const timer = setInterval(listen, 40)
-  const input = price()
-  if (input) { input.focus(); type(input, "15000") } else results.push("!! no price input")
+  const subject = [...document.querySelectorAll<HTMLTextAreaElement>("main textarea")].find((area) => area.value.includes("Supply of laptops"))
+  if (subject) typeIn(subject, "EDITED JUST BEFORE SENDING"); else results.push("!! no subject")
+  $("main [role=checkbox]")?.click()
   await wait(30)
   byText("main button", "Mark as sent")?.click(); await confirm("Mark as sent")
-  await until(() => store.quotes.some((entry) => entry.status === "sent"))
-  byText("a", "Bids")?.click()
-  await wait(5000); clearInterval(timer)
-  results.push(`left to ${location.pathname}`, ...heard.map((line) => `  ${line}`), `  = files: ${store.files.map((file) => file.name).join(", ") || "none"}`, `  totals: ${store.quotes.filter((entry) => entry.status === "sent").map((entry) => entry.total_cents / 100).join(", ")}`, "DONE"); keep()
+  await until(() => toasts().some((text) => text.includes("marked as sent")))
+  document.querySelector<HTMLElement>('a[href="/workspace"]')?.click()
+  await wait(6000); clearInterval(timer)
+  results.push(`now at ${location.pathname}`, ...heard.map((line) => `  ${line}`), `  = files: ${store.files.map((file) => file.name).join(", ") || "none"}`, `  PDF: ${store.files[0] ? await pdfText(store.files[0].id) : "none"}`, "DONE"); keep()
 }
