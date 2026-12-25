@@ -20,6 +20,10 @@ export default function Page() {
           public tender directory. Consider what you include in a shared checklist and who has
           access to your workspace.
         </p>
+        <p>
+          Files you add to a bid are stored privately. Members of that workspace can open, rename and
+          delete them. Deleting a file, or its bid, deletes it from our storage.
+        </p>
       </section>
       <section>
         <h2>Services you request</h2>

@@ -120,6 +120,7 @@ text stays in "About this tender".
   640px (`phoneSheet`, on by default).
 - `Drawer` (vaul) for phone-first panels such as the bid panel.
 - `Sheet` for side navigation and filters.
+- `DocumentPreview` to open any file: a tender's documents and the files on a bid.
 - `DropdownMenu` for overflow actions; `Popover` for small pickers. A popover with
   a scrolling list needs `modal`, or the list can't be scrolled inside a dialog.
 - Phone sheets and drawers sit above the keyboard through `KeyboardInset`; don't

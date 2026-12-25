@@ -420,7 +420,7 @@ export function useBidPanel({
                 : confirmation?.kind === "backward"
                   ? "The current submission date and reference will be cleared. Your preparation stays available."
                   : confirmation?.kind === "delete"
-                    ? "This permanently deletes the saved bid and all its preparation data. This cannot be undone."
+                    ? "This permanently deletes the saved bid with its to-dos and files, for everyone in this workspace. This cannot be undone."
                     : "Your tender details and preparation will be kept."}
             </DialogDescription>
           </DialogHeader>
