@@ -248,7 +248,7 @@ export function SelectionBar({
   count,
   label,
   working,
-  note,
+  failure,
   children
 }: {
   selection: RowSelection
@@ -256,7 +256,8 @@ export function SelectionBar({
   label: string
   /** What is being saved, such as "Moving…"; the bar waits until it's done. */
   working: string | null
-  note?: ReactNode
+  /** What went wrong last. The rows it went wrong for stay ticked. */
+  failure?: string
   children: ReactNode
 }) {
   const latest = useRef({ selection, working })
@@ -273,8 +274,17 @@ export function SelectionBar({
     document.addEventListener("keydown", escape)
     return () => document.removeEventListener("keydown", escape)
   }, [])
+  const bar = useRef<HTMLElement>(null)
+  const waiting = working !== null
+  const waited = useRef(waiting)
+  useEffect(() => {
+    // Buttons lose the focus while they wait, so the keyboard picks up here.
+    if (waited.current && !waiting && document.activeElement === document.body) bar.current?.focus({ preventScroll: true })
+    waited.current = waiting
+  }, [waiting])
   return (
     <section
+      ref={bar}
       id={BAR_ID}
       tabIndex={-1}
       aria-label={label}
@@ -302,7 +312,11 @@ export function SelectionBar({
           <IconX />
         </Button>
       </div>
-      {note}
+      {failure ? (
+        <p className="max-w-lg px-2 pt-1 pb-0.5 text-xs text-destructive" role="alert">
+          {failure} {count === 1 ? "It’s" : "They’re"} still selected.
+        </p>
+      ) : null}
     </section>
   )
 }

@@ -184,13 +184,7 @@ export function WorkspaceBulkBar({
         count={items.length}
         label="Change the selected bids"
         working={working}
-        note={
-          failure ? (
-            <p className="px-2 pt-1 pb-0.5 text-xs text-destructive" role="alert">
-              {failure} {items.length === 1 ? "It’s" : "They’re"} still selected.
-            </p>
-          ) : null
-        }
+        failure={failure}
       >
         {active ? (
           <StatusMenu
