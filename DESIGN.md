@@ -105,6 +105,8 @@ text stays in "About this tender".
 
 - Tender lists are `Item`-style rows in one card with `divide-y`, never a wide
   table on phones.
+- A tender row shows where the team's bid stands (dot and name) at the end of its
+  first line. It is no taller than that line, so rows don't move when it loads.
 - Data tables (admin, quote lines) use shadcn `Table`; below `md` they either
   become stacked rows or scroll inside their own card, never the page.
 - Tables people work in (bids, to-dos) share one set of parts, so both behave the

@@ -305,6 +305,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
               renderedAt={renderTime()}
               headingLevel="h3"
               key={item.ocid}
+              ocid={item.ocid}
               detailUrl={item.detail_path || buildTenderPath(item.ocid)}
               title={item.bid_description || item.title_snippet || item.title}
               buyer={item.buyer_name}

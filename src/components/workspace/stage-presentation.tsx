@@ -1,7 +1,8 @@
-import type { BidOutcome, WorkspaceEntry } from "@/lib/workspace/types"
-import { OUTCOME_LABELS } from "@/lib/workspace/types"
-import { bidStatus, type BidStatus, type StatusColor } from "@/lib/workspace/statuses"
+import type { Look, StatusColor } from "@/lib/workspace/statuses"
 import { cn } from "@/lib/utils"
+
+// Public tender rows draw these too, so this file takes only types from
+// statuses.ts, which brings zod with it.
 
 // State colour accompanies the label; it never replaces it. Every hue is a
 // semantic token from globals.css, so light and dark themes stay in step.
@@ -31,13 +32,6 @@ const STYLES: Record<StatusColor, { trigger: string; dot: string }> = {
     dot: "bg-destructive",
   },
 }
-
-/** What a status or an outcome looks like. */
-export type Look = { label: string; color: StatusColor }
-
-const OUTCOME_COLORS: Record<BidOutcome, StatusColor> = { won: "green", unsuccessful: "red", not_bidding: "gray", withdrawn: "gray" }
-export const outcomeLook = (outcome: BidOutcome): Look => ({ label: OUTCOME_LABELS[outcome], color: OUTCOME_COLORS[outcome] })
-export const bidLook = (bid: WorkspaceEntry, statuses: BidStatus[]): Look => (bid.outcome ? outcomeLook(bid.outcome) : bidStatus(bid, statuses))
 
 export const statusTriggerClass = (color: StatusColor) => STYLES[color].trigger
 

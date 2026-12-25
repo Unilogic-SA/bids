@@ -118,6 +118,7 @@ export async function BuyerPage(props: BuyerPageProps) {
               <TenderListItem
                 renderedAt={renderTime()}
                 key={tender.ocid}
+                ocid={tender.ocid}
                 detailUrl={tender.detail_path || buildTenderPath(tender.ocid)}
                 title={tender.bid_description || tender.title_snippet || tender.title}
                 buyer={tender.buyer_name || tender.department}
@@ -168,6 +169,7 @@ export async function BuyerPage(props: BuyerPageProps) {
                   renderedAt={renderTime()}
                   headingLevel="h3"
                   key={tender.ocid}
+                  ocid={tender.ocid}
                   detailUrl={tender.detail_path || buildTenderPath(tender.ocid)}
                   title={tender.bid_description || tender.title_snippet || tender.title}
                   buyer={tender.buyer_name || tender.department}
