@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { QUOTE_BATCH, QUOTE_READ_LIMIT } from "./bulk"
 import { QUOTE_LIST_FILTERS, QUOTE_STATUSES } from "./types"
 
 const cents = z.number().int().min(0).max(100_000_000_000)
@@ -47,6 +48,19 @@ export const quotePatchSchema = z
     (value) => !value.issue_date || !value.valid_until || value.valid_until >= value.issue_date,
     "Valid until cannot be before the quote date"
   )
+
+/** Quotes changed together, each at the version that was on screen. */
+export const quoteRefsSchema = z
+  .array(z.object({ id: z.uuid(), version: z.number().int().min(1) }).strict())
+  .min(1)
+  .max(QUOTE_BATCH)
+  .refine((refs) => new Set(refs.map((ref) => ref.id)).size === refs.length, "Each quote can be changed once")
+
+/** "id,id,id" from the address. */
+export const quoteIdsSchema = z
+  .string()
+  .transform((value) => [...new Set(value.split(","))])
+  .pipe(z.array(z.uuid()).min(1).max(QUOTE_READ_LIMIT))
 
 export const markupTiersSchema = z
   .array(z.object({ up_to: cents.nullable(), percent: z.number().min(0).max(1000) }).strict())

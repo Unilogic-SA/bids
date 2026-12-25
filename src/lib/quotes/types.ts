@@ -125,6 +125,9 @@ export type QuoteResult =
       message: string
       quote?: Quote
     }
+/** What a change to several quotes did to each one. `quote` is null once deleted. */
+export type QuoteChange = { id: string; ok: true; quote: QuoteSummary | null } | { id: string; ok: false; message: string }
+export type QuoteChanges = { ok: true; changes: QuoteChange[] } | { ok: false; message: string }
 export type ProfileResult =
   | { ok: true; profile: QuoteProfile }
   | { ok: false; code: "invalid" | "unauthorized" | "unavailable"; message: string }
