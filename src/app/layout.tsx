@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { AppShell } from "@/components/app-shell/app-shell"
 import { SHELL_HINT_SCRIPT } from "@/components/app-shell/shell-hint"
 import { NOTICE_SCRIPT } from "@/lib/notice/notice-script"
+import { FIRST_LOAD_RECOVERY_SCRIPT } from "@/lib/stale-deployment"
 import { THEME_SCRIPT } from "@/lib/theme"
 import { WorkspaceProvider } from "@/components/workspace/workspace-provider"
 import { AccountProvider } from "@/components/account/account-provider"
@@ -134,7 +135,7 @@ export default function RootLayout({
       )}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + SHELL_HINT_SCRIPT + NOTICE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: FIRST_LOAD_RECOVERY_SCRIPT + THEME_SCRIPT + SHELL_HINT_SCRIPT + NOTICE_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
         <script
