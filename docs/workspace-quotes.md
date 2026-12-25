@@ -126,6 +126,27 @@ outcome leave the quote alone (`src/lib/quotes/outcome.ts`). While the board's
 quote list is still loading, or if it failed to load, the dialog says it
 couldn't check the bid's quote instead of offering nothing.
 
+## The copy on the bid
+
+When a quote linked to a bid is marked as Sent, its PDF is saved to the bid's Files
+("Quote 110958 sent 25 Dec 2026 09.15.pdf"), so the team keeps what the buyer got.
+`src/components/quotes/sent-copies.ts` runs it and `src/lib/quotes/sent-copy.ts`
+holds the rules. The editor, a row, the ticked quotes and "Mark as sent" after a
+download all use it.
+
+- The PDF is drawn in the browser from the quote the database saved, which is locked
+  from then on, so edits made just before sending are in it.
+- It runs after the status is saved and never holds it up. The toast that says the
+  quote is sent also says how the copy went, and a failed one stays with **Try again**.
+- The file's id comes from the bid, the quote and `sent_at`, so one send is one file
+  however often it is tried, and from any tab.
+- A quote moved back to draft and sent again gets a second file; the first stays. A
+  revision is named "Rev 2".
+- **Undo** on the toast deletes the copy it made, because the quote was not sent.
+  Moving back to draft from the menu keeps it.
+- Going to another page doesn't stop it. Closing the tab does, so the browser asks first.
+- Linking a bid to a quote that is already sent saves nothing.
+
 ## Editor tools
 
 - **Paste lines**: rows copied from Excel or Google Sheets (tab separated), read

@@ -15,6 +15,7 @@ import { quoteReadiness } from "@/lib/quotes/readiness"
 import { QUOTE_STATUS_LABELS, type Quote, type QuoteChanges, type QuoteProfile, type QuoteStatus, type QuoteSummary } from "@/lib/quotes/types"
 import { fetchAgain } from "@/lib/read-again"
 import { QuotesCheckDialog, type QuotesCheck } from "./quotes-check-dialog"
+import { keepSentCopies, withdrawSentCopies } from "./sent-copies"
 
 type Whole = { quotes: Quote[]; profile: QuoteProfile; closings: Record<string, string | null> }
 type Ask =
@@ -92,27 +93,52 @@ export function useQuoteChanges({
 
   async function giveStatus(quotes: QuoteRow[], status: QuoteStatus, bar: boolean) {
     const result = await save(status === "sent" ? "Marking as sent…" : "Saving…", quotes, (refs) => updateQuoteStatuses(companyId, refs, status), bar)
-    if (!result?.done.length) return result
+    if (!result) return result
     const changed = result.done.map(({ before }) => before)
+    // The ones that failed are looked at too: the change can arrive although its answer doesn't.
+    const linked = status === "sent" ? quotes.filter((quote) => quote.workspace_bid_id) : []
+    if (linked.length) {
+      let undone: Promise<Set<string>> | undefined
+      const copies = keepSentCopies({
+        companyId,
+        quotes: linked,
+        marked: changed,
+        read: readWhole,
+        toastId: crypto.randomUUID(),
+        undo: () => {
+          undone = undo(result.done)
+          void withdrawSentCopies(companyId, copies, undone)
+        },
+        undone: () => undone
+      })
+    }
     for (const quote of changed) posthog.capture("quote_status_changed", { status, total_cents: quote.total_cents, source: "list" })
+    // The copies' toast says the same, and how they went.
+    if (!changed.length || linked.length) return result
     toast.success(status === "draft" ? `${named(changed)} ${changed.length === 1 ? "is a draft" : "are drafts"} again` : `${named(changed)} marked as ${QUOTE_STATUS_LABELS[status].toLowerCase()}`, {
       // Going back to draft forgets when a quote was sent, so that can't be put back.
       action: status === "draft" ? undefined : { label: "Undo", onClick: () => void undo(result.done) }
     })
     return result
   }
+  /** Answers with the quotes that are drafts again. */
   async function undo(done: ChangeResult["done"]) {
-    for (const { status, quotes } of undoStatus(done)) await save("Undoing…", quotes, (refs) => updateQuoteStatuses(companyId, refs, status), false, "put back")
+    const drafts = new Set<string>()
+    for (const { status, quotes } of undoStatus(done)) {
+      const result = await save("Undoing…", quotes, (refs) => updateQuoteStatuses(companyId, refs, status), false, "put back")
+      if (status === "draft") for (const { before } of result?.done ?? []) drafts.add(before.id)
+    }
+    return drafts
+  }
+  async function readWhole(ids: string[]) {
+    const response = await fetchAgain(`/api/workspace/quotes?${new URLSearchParams({ company: companyId, ids: ids.join(",") })}`, { cache: "no-store" })
+    if (!response.ok) throw new Error("Quotes unavailable")
+    return (await response.json()) as Whole
   }
 
   /** Reads the quotes whole and runs the editor's check on each. */
   async function check(intent: "send" | "pdf", picked: QuoteRow[], settledQuotes: QuoteRow[], bar: boolean) {
-    const whole = await exclusive("Checking…", picked, async () => {
-      const params = new URLSearchParams({ company: companyId, ids: picked.map((quote) => quote.id).join(",") })
-      const response = await fetchAgain(`/api/workspace/quotes?${params}`, { cache: "no-store" })
-      if (!response.ok) throw new Error("Quotes unavailable")
-      return (await response.json()) as Whole
-    }).catch(() => "failed" as const)
+    const whole = await exclusive("Checking…", picked, () => readWhole(picked.map((quote) => quote.id))).catch(() => "failed" as const)
     if (whole === "failed") return fail(`${named(picked)} couldn’t be checked. Check your connection and try again.`, bar)
     if (!whole || !shown.current) return
     // In the list's order, and only what is still as the list showed it.

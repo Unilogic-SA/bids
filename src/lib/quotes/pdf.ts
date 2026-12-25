@@ -103,6 +103,10 @@ function loadFont(weight: 400 | 600) {
         let binary = ""
         for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
         return btoa(binary)
+      }).catch((error) => {
+        // Not kept, so trying again fetches it again.
+        fontCache.delete(url)
+        throw error
       })
     )
   return fontCache.get(url) as Promise<string>

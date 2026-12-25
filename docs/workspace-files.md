@@ -27,6 +27,11 @@ It holds whatever a team wants to keep with the bid. Nothing is asked for or req
 - A file keeps its ending when it is renamed, because the ending decides how it opens.
 - Uploads outlive the panel. Closing the bid lets them finish and a toast says how it went.
 
+## The quote as it was sent
+
+Marking a quote that is linked to a bid as Sent puts its PDF here, named with the time it
+was sent. See `workspace-quotes.md`, "The copy on the bid".
+
 ## Deleting
 
 - Deleting a file removes the row, then the stored file. Storage refuses to remove a file
