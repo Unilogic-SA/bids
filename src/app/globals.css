@@ -285,7 +285,7 @@ body {
   overflow-x: clip;
 }
 
-/* Room for the floating phone tab bar (shell-tab-bar.tsx): its height, its
+/* Room for the floating phone tab bar (app-shell/tab-bar.tsx): its height, its
    gap from the bottom edge (or the home indicator) and a gap above it. It
    hides on screens with their own bottom action bar, so the room goes too.
    Other floating bars sit at this height, just above the tab bar. */
