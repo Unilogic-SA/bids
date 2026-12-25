@@ -56,7 +56,7 @@ export function BidPanelLoading() {
     if (mobile && !prefersReducedMotion()) setOpen(false)
     else leave()
   }
-  // Laid out like the loaded panel (stage, dates, pricing, to-dos), so it
+  // Laid out like the loaded panel (stage, dates, pricing, to-dos, files), so it
   // doesn't grow in steps when the bid arrives.
   const titleLines = (
     <div className="space-y-2" aria-hidden="true">
@@ -74,7 +74,7 @@ export function BidPanelLoading() {
         <Skeleton className="h-9 w-full" />
         <Skeleton className="h-9 w-full" />
       </div>
-      {[0, 1].map((key) => (
+      {[0, 1, 2].map((key) => (
         <div key={key} className="space-y-3 border-t pt-5" aria-hidden="true">
           <Skeleton className="h-4 w-16" />
           <Skeleton className="h-8 w-full" />

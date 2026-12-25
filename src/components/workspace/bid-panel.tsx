@@ -60,6 +60,7 @@ import { useWorkspace } from "./workspace-provider"
 import { TodoList, summarizeTodos, type TodoSnapshot, type TodoSummary } from "@/lib/workspace/todos"
 import { addTodo, assignTodo, listTodos, removeTodo, renameTodo, setTodoDone, setTodoDue, setTodoStatus as saveTodoStatus } from "@/lib/workspace/todo-actions"
 import { readAgain } from "@/lib/read-again"
+import { BidFiles } from "./bid-files"
 import { BidTodos } from "./bid-todos"
 import { useAccount } from "@/components/account/account-provider"
 import { BidQuotes } from "@/components/quotes/bid-quotes"
@@ -528,6 +529,7 @@ function Preparation({
         closingAt={bid.tender.closing_at}
         now={now}
       />
+      <BidFiles companyId={bid.company_id} bidId={bid.id} now={now} disabled={leaving} />
       <div className="flex justify-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -3,7 +3,8 @@ export const SERVICE_FILES_BUCKET = "service-files"
 export const MAX_FILE_BYTES = 10 * 1024 * 1024
 export const MAX_FILES_PER_MESSAGE = 5
 
-const TYPES: Record<string, string> = {
+/** Every kind of file OpenBids takes. A bid's own files (src/lib/workspace/files.ts) build on it. */
+export const FILE_TYPES: Record<string, string> = {
   pdf: "application/pdf",
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -17,12 +18,12 @@ const TYPES: Record<string, string> = {
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 }
 /** For the file picker. */
-export const FILE_ACCEPT = Object.keys(TYPES).map((extension) => `.${extension}`).join(",")
+export const FILE_ACCEPT = Object.keys(FILE_TYPES).map((extension) => `.${extension}`).join(",")
 export const FILE_TYPES_TEXT = "PDF, Word, Excel, photos or text, up to 10 MB each"
 
-const extensionOf = (name: string) => name.toLowerCase().match(/\.([a-z0-9]{2,5})$/)?.[1] ?? ""
+export const extensionOf = (name: string) => name.toLowerCase().match(/\.([a-z0-9]{2,5})$/)?.[1] ?? ""
 /** The type comes from the file's name, so what is stored and how it opens always agree. */
-export const fileType = (name: string): string | null => TYPES[extensionOf(name)] ?? null
+export const fileType = (name: string): string | null => FILE_TYPES[extensionOf(name)] ?? null
 
 /** Why a file can't be sent, or null when it can. */
 export function fileProblem(file: { name: string; size: number }) {
