@@ -1,11 +1,12 @@
 /**
- * The two services OpenBids offers. There is no admin editor: a new service,
- * or a change to one, is a commit to this file and to questions.ts.
+ * What OpenBids offers: one service for now. There is no admin editor: a new
+ * service, or a change to one, is a commit to this file and to questions.ts.
  *
  * Kept free of React so server actions, the sitemap and guides can import it.
  * `icon` names a Tabler icon; `src/components/services/service-icon.tsx` maps it.
  */
-export type ServiceSlug = "tender-drafting" | "compliance-house"
+export type ServiceSlug = "tender-drafting"
+/** The shield stands for requests made for a service we no longer offer. */
 export type ServiceIcon = "IconFilePencil" | "IconShieldCheck"
 
 export type Service = {
@@ -54,34 +55,6 @@ export const SERVICES: Service[] = [
       "You sign and submit the finished response.",
     ],
   },
-  {
-    slug: "compliance-house",
-    name: "Compliance house",
-    summary: "We check whether your business's compliance is in order, and fix what isn't.",
-    description:
-      "Tenders are lost on an expired certificate or a missing registration. Send us what you have. We check your business against what government buyers ask for, tell you exactly what's missing, and quote to put it right.",
-    icon: "IconShieldCheck",
-    action: "Request a check",
-    invitation: "Get your compliance checked",
-    included: [
-      "A review of your registrations, certificates and expiry dates",
-      "A clear list of what's in order, what's missing and what expires soon",
-      "A quote for anything you want us to sort out",
-      "One person who looks after your business from start to finish",
-    ],
-    youNeed: [
-      "Your company registration documents, if you have them",
-      "Any certificates you already hold, even expired ones",
-      "Your CSD number and tax details, if you have them",
-      "A few minutes to tell us about your business",
-    ],
-    steps: [
-      "Tell us about your business and what you'd like checked.",
-      "Send your documents in the chat. We tell you what's in order and what's missing.",
-      "If there's something to fix, we send you a quote.",
-      "Accept it and we do the work, with every update in one place.",
-    ],
-  },
 ]
 
 /**
@@ -89,6 +62,7 @@ export const SERVICES: Service[] = [
  * sides, so their names stay here; their old pages redirect (next.config.ts).
  */
 export const RETIRED_SERVICES: Record<string, string> = {
+  "compliance-house": "Compliance house",
   "csd-registration": "CSD registration",
   "tax-compliance-pin": "Tax compliance PIN",
   "bbbee-affidavit": "B-BBEE affidavit",
@@ -96,6 +70,21 @@ export const RETIRED_SERVICES: Record<string, string> = {
   "cidb-grade-1": "CIDB Grade 1 registration",
   "company-registration": "Company registration",
   "liquor-licence": "Liquor licence registration",
+}
+
+/** Registrations people can do themselves, with the guide that explains how. */
+const RETIRED_SERVICE_GUIDES: Record<string, string> = {
+  "csd-registration": "csd-registration",
+  "tax-compliance-pin": "tax-compliance-status-pin",
+  "bbbee-affidavit": "bbbee-sworn-affidavit",
+  "cidb-grade-1": "cidb-registration",
+}
+
+/** Where a retired service's old page leads: its guide if there is one, or what we offer now. */
+export function retiredServicePath(slug: string) {
+  const guide = RETIRED_SERVICE_GUIDES[slug]
+  if (guide) return `/guides/${guide}`
+  return slug === "compliance-house" ? servicePath("tender-drafting") : "/services"
 }
 
 export function servicePath(slug: string) {

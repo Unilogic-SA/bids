@@ -1,5 +1,3 @@
-import type { ServiceSlug } from "./catalogue"
-
 /**
  * Starting points for messages the team sends often. Picking one fills the
  * message box, so it can be changed before it is sent.
@@ -12,7 +10,7 @@ const EVERY: QuickReply[] = [
   { label: "Work is finished", text: "Everything is finished and attached here. Please look through it and tell us if anything needs changing." },
 ]
 
-const BY_SERVICE: Record<ServiceSlug, QuickReply[]> = {
+const BY_SERVICE: Record<string, QuickReply[]> = {
   "tender-drafting": [
     {
       label: "Ask for the tender documents",
@@ -20,6 +18,7 @@ const BY_SERVICE: Record<ServiceSlug, QuickReply[]> = {
     },
     { label: "Draft ready to check", text: "Your draft is attached. Please check the prices, names and dates, then tell us what to change." },
   ],
+  // No longer offered, but requests already made for it still get answered.
   "compliance-house": [
     {
       label: "Ask for compliance documents",
@@ -29,4 +28,4 @@ const BY_SERVICE: Record<ServiceSlug, QuickReply[]> = {
   ],
 }
 
-export const quickReplies = (slug: string): QuickReply[] => [...(BY_SERVICE[slug as ServiceSlug] ?? []), ...EVERY]
+export const quickReplies = (slug: string): QuickReply[] => [...(BY_SERVICE[slug] ?? []), ...EVERY]

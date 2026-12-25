@@ -5,7 +5,7 @@ import { describeAnswers, toggleChoice } from "./questions"
 import { formatSaPhone, parseServiceRequest } from "./request"
 
 test("a drafting request needs a name, a tender and what to help with", () => {
-  const ok = parseServiceRequest({ slug: "tender-drafting", name: "  Thandi  ", tender: "RFQ 12, cleaning", closing: "2027-01-15", help: ["forms", "pricing"], checks: ["tax"] })
+  const ok = parseServiceRequest({ slug: "tender-drafting", name: "  Thandi  ", tender: "RFQ 12, cleaning", closing: "2027-01-15", help: ["forms", "pricing"] })
   assert.ok(ok.ok)
   assert.equal(ok.data.name, "Thandi")
   assert.equal(ok.data.tenderOcid, null)
@@ -17,25 +17,23 @@ test("a drafting request needs a name, a tender and what to help with", () => {
   assert.ok(!parseServiceRequest({ slug: "tender-drafting", name: "T", tender: "x", help: ["all"], closing: "soon" }).ok)
 })
 
-test("a chosen tender stands in for the description, and only for drafting", () => {
+test("a chosen tender stands in for the description", () => {
   const chosen = parseServiceRequest({ slug: "tender-drafting", name: "T", tenderOcid: "ocds-9t57fa-1", tender: "left over", closing: "2027-01-15", help: ["all"] })
   assert.ok(chosen.ok)
   assert.equal(chosen.data.tenderOcid, "ocds-9t57fa-1")
   assert.deepEqual(chosen.data.details, { help: ["all"] })
   assert.ok(!parseServiceRequest({ slug: "tender-drafting", name: "T", tenderOcid: "../x", help: ["all"] }).ok)
-  const other = parseServiceRequest({ slug: "compliance-house", name: "T", tenderOcid: "ocds-9t57fa-1", stage: "registered", checks: ["all"] })
-  assert.ok(other.ok && other.data.tenderOcid === null)
 })
 
-test("a compliance request needs the kind of business and what to check", () => {
-  const bad = parseServiceRequest({ slug: "compliance-house", name: "T", checks: ["nonsense"] })
-  assert.ok(!bad.ok)
-  assert.deepEqual(Object.keys(bad.fields).sort(), ["checks", "stage"])
+test("a compliance request can't be sent any more, even from a page left open", () => {
+  const old = parseServiceRequest({ slug: "compliance-house", name: "T", tender: "x", help: ["all"] })
+  assert.ok(!old.ok)
+  assert.match(old.message, /don't offer this service any more/)
 })
 
 test("retired and unknown services can't be requested, and long notes are refused", () => {
   for (const slug of ["csd-registration", "made-up", ""]) assert.ok(!parseServiceRequest({ slug, name: "T" }).ok, slug)
-  const long = parseServiceRequest({ slug: "compliance-house", name: "T", stage: "sole", checks: ["all"], note: "x".repeat(2001) })
+  const long = parseServiceRequest({ slug: "tender-drafting", name: "T", tender: "x", help: ["all"], note: "x".repeat(2001) })
   assert.ok(!long.ok && long.fields.note)
 })
 
