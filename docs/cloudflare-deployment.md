@@ -134,6 +134,12 @@ unknown, instead of retrying every 5 seconds. OpenNext's skew protection would
 serve old builds instead, but it is experimental and needs a Cloudflare API
 token at deploy time, so it is not used.
 
+A page opened within seconds of a deploy can get its HTML from one build and be
+refused its scripts by the other. React then never starts, so no error boundary
+runs. `FIRST_LOAD_RECOVERY_SCRIPT`, inline in the root layout, reloads such a page:
+only while it is loading, only when a file is really missing (`404`), and at most
+four times in a minute.
+
 Every deploy also empties the edge cache (keys include the deployment ID) and
 starts a new page-cache prefix in R2, so the first views after a deploy are full
 renders. Batching merges into fewer deploys keeps pages fast.

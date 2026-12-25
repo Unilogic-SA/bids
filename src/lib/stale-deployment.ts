@@ -57,3 +57,18 @@ export function reloadIfStaleDeployment(error: unknown): boolean {
   window.location.reload()
   return true
 }
+
+/**
+ * The same recovery for a page that is only just opening. For some seconds
+ * around a deploy the page and its files can come from different builds, so its
+ * scripts are 404s, React never starts and no error boundary can help: the page
+ * would stay on its loading state (25 December 2026). This runs inline in the
+ * document's head, before those scripts.
+ *
+ * - Only while the page loads. Later failures are left to the error boundaries,
+ *   so nothing typed is lost.
+ * - Only when the file really is missing. On a bad connection the page stays as
+ *   it is, since it may be readable without its scripts.
+ * - At most four times in a minute, a little later each time.
+ */
+export const FIRST_LOAD_RECOVERY_SCRIPT = `(function(){var asked=false,key="openbids:first-load-reload",waits=[1000,4000,8000,15000];addEventListener("error",function(event){var tag=event.target,url=tag&&(tag.tagName==="SCRIPT"?tag.src:tag.tagName==="LINK"&&tag.rel==="stylesheet"?tag.href:"");if(asked||document.readyState==="complete"||!url||url.indexOf(location.origin+"/_next/static/")!==0)return;asked=true;fetch(url,{method:"HEAD",cache:"no-store"}).then(function(response){if(!response.ok&&response.status!==404)return;var last=null;try{last=JSON.parse(sessionStorage.getItem(key))}catch(e){}var now=Date.now(),count=last&&now-last.at<60000?last.count:0;if(count>=waits.length)return;try{sessionStorage.setItem(key,JSON.stringify({at:count?last.at:now,count:count+1}))}catch(e){return}setTimeout(function(){location.reload()},waits[count])}).catch(function(){})},true)})();`
