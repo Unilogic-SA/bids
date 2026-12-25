@@ -78,6 +78,29 @@ With the floor on (default), an item just above a tier limit never sells for
 less than the dearest item of the tier below. Any line can instead use a typed
 markup % or a typed unit price; the other value follows.
 
+## The list
+
+The list is built from the same parts as Bids and To-dos (`table-view.tsx`, see
+`DESIGN.md`). A status changes in place, each row has a menu (open, download PDF,
+new revision, duplicate, delete), and ticked quotes can be changed together
+(`use-quote-changes.tsx`):
+
+- **Status.** Draft to Sent reads the quotes whole (`?ids=`, up to 50) and runs
+  the readiness check on each. Ones with a blocker stay drafts and stay ticked, and
+  the dialog names what to fix; a warning several quotes share is said once. Back
+  to draft asks first. Everything else saves at once and offers Undo, except back
+  to draft, which clears the sent date.
+- **Download PDFs.** The same check, then one PDF, or a zip of them for several.
+  Made in the browser like the editor's.
+- **Delete.** Drafts only, after a confirmation that says how many stay.
+
+A change goes to the server in batches of 10 (`updateQuoteStatuses`,
+`deleteQuotes`), which keeps one request inside Cloudflare's 50 calls out. Each
+quote is saved on its own through the same database functions as in the editor, at
+the version on screen, so membership, the lock and someone else's newer change are
+checked for every one. One that fails doesn't stop the rest: it stays ticked, and
+the bar says why.
+
 ## Working with bids
 
 A bid's panel lists its quotes and has **Create quote**, which fills the

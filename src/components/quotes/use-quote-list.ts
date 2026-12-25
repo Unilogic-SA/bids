@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { onReturn } from "@/lib/on-return"
 import { fetchAgain } from "@/lib/read-again"
-import type { QuoteListPage } from "@/lib/quotes/types"
+import type { QuoteListPage, QuoteSummary } from "@/lib/quotes/types"
 
 export type QuoteList = QuoteListPage & { lowMarginPercent: number; configured: boolean; owner: boolean }
 
@@ -29,11 +29,20 @@ export function useQuoteList(companyId: string, filters: { q: string; status: st
   }, [query, turn])
   const refresh = useCallback(() => setTurn((value) => value + 1), [])
   useEffect(() => onReturn(refresh), [refresh])
+  /** Shows saved changes before the next read does. Deleted quotes are `null`. */
+  const apply = useCallback((changes: Map<string, QuoteSummary | null>) => {
+    setLoaded((previous) =>
+      previous?.data
+        ? { ...previous, data: { ...previous.data, items: previous.data.items.flatMap((item) => (changes.has(item.id) ? (changes.get(item.id) ?? []) : item)) } }
+        : previous
+    )
+  }, [])
   const loading = loaded?.query !== query || loaded.turn !== turn
   return {
     data: loaded?.query === query ? loaded.data : null,
     loading,
     failed: !loading && loaded.failed,
-    refresh
+    refresh,
+    apply
   }
 }

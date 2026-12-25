@@ -1,12 +1,10 @@
 "use client"
-import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { IconPlus, IconSettings } from "@tabler/icons-react"
 import { posthog } from "@/lib/posthog"
 import { toast } from "sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -18,21 +16,18 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Spinner } from "@/components/ui/spinner"
-import { TableCell } from "@/components/ui/table"
 import { createQuote } from "@/lib/quotes/actions"
-import { formatPercent, formatRands } from "@/lib/quotes/pricing"
-import { formatQuoteDate, isExpired, quoteLabel } from "@/lib/quotes/presentation"
-import { quoteExpiry } from "@/lib/quotes/expiry"
 import { QUOTE_LIST_FILTERS } from "@/lib/quotes/types"
 import { isSettingsTab, useOpenSettings } from "@/components/app-shell/settings-context"
-import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
+import { QuoteStatusLabel } from "./quote-status"
 import { useQuoteSettingsEvent } from "./quote-settings-events"
 import { PageBody } from "@/components/page-header"
 import { ActionPrompt } from "@/components/action-prompt"
-import { FilterButton, ListBody, ListFooter, ListHead, ListRow, ListTable, TableSearch, TableToolbar, useTableView, ViewMenu } from "@/components/workspace/table-view"
+import { FilterButton, ListFooter, TableSearch, TableToolbar, useTableView, ViewMenu } from "@/components/workspace/table-view"
 import { WorkspaceRowsSkeleton } from "@/components/workspace/workspace-skeleton"
 import { QuotesHeading, QuotesShell } from "./quotes-shell"
-import { useQuoteList, type QuoteList } from "./use-quote-list"
+import { QuotesTable, type QuoteColumns } from "./quotes-table"
+import { useQuoteList } from "./use-quote-list"
 
 const PAGE_SIZE = 50
 
@@ -54,7 +49,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
   const [creating, setCreating] = useState(false)
   const [view, setView] = useTableView<QuoteColumns>("quotes", { date: true, valid: true })
   const openSettings = useOpenSettings()
-  const { data, loading, failed, refresh } = useQuoteList(companyId, { q, status, page })
+  const { data, loading, failed, refresh, apply } = useQuoteList(companyId, { q, status, page })
   // Saving quote settings can change whether business details are set up.
   useQuoteSettingsEvent("openbids:quote-profile-saved", companyId, refresh)
   const filtered = Boolean(q) || status !== "all"
@@ -190,7 +185,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
           </AlertDescription>
         </Alert>
       ) : null}
-      {!data || page > lastPage ? (
+      {!data || page > lastPage || (!data.items.length && loading) ? (
         failed ? null : <WorkspaceRowsSkeleton label="Loading quotes" />
       ) : !data.items.length ? (
         <Empty className="items-start justify-start gap-3 px-0 py-8 text-left">
@@ -212,7 +207,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
           )}
         </Empty>
       ) : (
-        <QuotesTable data={data} columns={view} onOpen={(id) => router.push(`/workspace/quotes/${id}`)} />
+        <QuotesTable key={`${q}|${status}|${page}`} companyId={companyId} data={data} columns={view} onSaved={apply} onChanged={refresh} />
       )}
       {data && data.items.length ? (
         <ListFooter one="quote" total={data.total} page={page} shown={data.items.length} loading={loading} onRefresh={refresh} onPage={(next) => navigate({ page: String(next) })} />
@@ -221,80 +216,3 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
     </>
   )
 }
-
-type QuoteColumns = { date: boolean; valid: boolean }
-
-function QuotesTable({ data, columns, onOpen }: { data: QuoteList; columns: QuoteColumns; onOpen: (id: string) => void }) {
-  return (
-    <ListTable
-      head={
-        <>
-          <ListHead className="w-24">Quote</ListHead>
-          <ListHead className="min-w-40 lg:min-w-56">Client and subject</ListHead>
-          <ListHead className="w-28">Status</ListHead>
-          {/* The issue date waits for desktop width so tablets keep the total in view. */}
-          {columns.date ? <ListHead className="hidden w-28 lg:table-cell">Date</ListHead> : null}
-          {columns.valid ? <ListHead className="w-32">Valid until</ListHead> : null}
-          <ListHead className="w-36 text-right">Total</ListHead>
-        </>
-      }
-    >
-      <ListBody>
-        {data.items.map((quote) => {
-          const profit = quote.subtotal_cents - quote.cost_cents
-          const margin = quote.subtotal_cents > 0 ? (profit / quote.subtotal_cents) * 100 : null
-          const low = margin !== null && quote.cost_cents > 0 && margin < data.lowMarginPercent
-          const expiry = quoteExpiry(quote)
-          return (
-            <ListRow key={quote.id} selected={false} className="grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1" onOpen={() => onOpen(quote.id)}>
-              <TableCell className="px-0 py-0 font-mono text-xs tabular-nums md:px-3 md:py-2.5">
-                <Link
-                  data-workspace-open
-                  href={`/workspace/quotes/${quote.id}`}
-                  className="rounded-sm font-medium outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  {quoteLabel(quote)}
-                </Link>
-              </TableCell>
-              <TableCell className="col-span-2 row-start-2 min-w-0 whitespace-normal px-0 py-0 md:px-3 md:py-2.5">
-                <p className="text-sm font-medium leading-snug wrap-anywhere">
-                  {quote.client_name || "No client yet"}
-                  {quote.workspace_bid_id ? (
-                    <Badge variant="outline" className="ml-2 align-middle text-[10px] font-normal">Bid</Badge>
-                  ) : null}
-                </p>
-                {quote.subject ? <p className="line-clamp-1 text-xs text-muted-foreground wrap-anywhere">{quote.subject}</p> : null}
-              </TableCell>
-              <TableCell className="row-start-3 px-0 py-0 text-xs md:px-3 md:py-2.5">
-                <QuoteStatusBadge status={quote.status} expired={isExpired(quote)} />
-              </TableCell>
-              {columns.date ? (
-                <TableCell className="hidden px-3 py-2.5 text-xs text-muted-foreground tabular-nums lg:table-cell">{formatQuoteDate(quote.issue_date)}</TableCell>
-              ) : null}
-              {columns.valid ? (
-                <TableCell className="row-start-3 self-center px-0 py-0 text-right text-xs tabular-nums md:px-3 md:py-2.5 md:text-left">
-                  {expiry?.tone === "warning" ? (
-                    <span className="font-medium text-warning">{expiry.text}</span>
-                  ) : quote.valid_until ? (
-                    // The status pill already says Expired; here the date shows when.
-                    <span className={expiry?.tone === "destructive" ? "text-destructive" : "text-muted-foreground"}>
-                      <span className="md:hidden">Valid until </span>
-                      {formatQuoteDate(quote.valid_until)}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">–</span>
-                  )}
-                </TableCell>
-              ) : null}
-              <TableCell className="col-start-2 row-start-1 px-0 py-0 text-right tabular-nums md:px-3 md:py-2.5">
-                <span className="block text-sm font-medium">{formatRands(quote.total_cents)}</span>
-                {low ? <span className="block text-xs font-medium text-warning">Low margin {formatPercent(margin)}</span> : null}
-              </TableCell>
-            </ListRow>
-          )
-        })}
-      </ListBody>
-    </ListTable>
-  )
-}
-

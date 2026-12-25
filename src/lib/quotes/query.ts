@@ -144,6 +144,28 @@ export async function readQuote(client: QuotesClient, id: string): Promise<Quote
   return data ? normalizeQuote(data) : null
 }
 
+/**
+ * Whole quotes with the settings they print with, to check or download several.
+ * Quotes that are gone, or belong to another workspace, are left out. `closings`
+ * holds the closing time of each bid they price.
+ */
+export async function readQuotesWhole(client: QuotesClient, ids: string[]) {
+  const [quotes, profile] = await Promise.all([
+    client.supabase.from("workspace_quotes").select("*").eq("company_id", client.companyId).in("id", ids),
+    readQuoteProfile(client)
+  ])
+  if (quotes.error) throw new Error("Quotes could not be loaded")
+  const whole = (quotes.data || []).map(normalizeQuote)
+  const bidIds = [...new Set(whole.flatMap((quote) => quote.workspace_bid_id ?? []))]
+  const closings: Record<string, string | null> = {}
+  if (bidIds.length) {
+    const { data, error } = await client.supabase.from("workspace_bids").select("id,tender_ocid,tender_snapshot").eq("company_id", client.companyId).in("id", bidIds)
+    if (error) throw new Error("Bids could not be loaded")
+    for (const bid of await bidLinks(client, (data || []) as BidRow[])) closings[bid.id] = bid.closing_at ?? null
+  }
+  return { quotes: whole, profile, closings }
+}
+
 type BidRow = { id: string; tender_ocid: string; tender_snapshot: Record<string, unknown> | null; stage?: string; outcome?: string | null; version?: number }
 
 type BidSource = WorkspaceTitleSource & { closing_at: string | null }

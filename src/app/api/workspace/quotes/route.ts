@@ -11,9 +11,10 @@ import {
   readQuoteContext,
   readQuoteListSettings,
   readQuoteProfile,
-  readQuotes
+  readQuotes,
+  readQuotesWhole
 } from "@/lib/quotes/query"
-import { quoteListParamsSchema } from "@/lib/quotes/validation"
+import { quoteIdsSchema, quoteListParamsSchema } from "@/lib/quotes/validation"
 
 export const dynamic = "force-dynamic"
 
@@ -24,6 +25,8 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
  * - `?company=<id>`: the list (`q`, `status`, `page`).
  * - `?company=<id>&quote=<id>`: one quote with the profile used to price and
  *   print it, its other revisions, its bid and the saved clients.
+ * - `?company=<id>&ids=<id>,<id>`: up to 50 whole quotes with the profile and
+ *   their bids' closing times, to check or download them together.
  * - `?company=<id>&settings=1`: the quote profile and saved clients.
  * - `?company=<id>&bid=<id>`: quotes linked to one bid.
  * - `?company=<id>&bids=1`: bids a quote can be linked to.
@@ -37,6 +40,8 @@ export async function GET(request: NextRequest) {
   if (quoteId && !z.uuid().safeParse(quoteId).success) return json({ message: "Invalid quote." }, 400)
   const bidId = params.get("bid")
   if (bidId && !z.uuid().safeParse(bidId).success) return json({ message: "Invalid bid." }, 400)
+  const ids = params.has("ids") ? quoteIdsSchema.safeParse(params.get("ids")) : null
+  if (ids && !ids.success) return json({ message: "Invalid quotes." }, 400)
   try {
     const client = await quotesClient(companyId)
     if (!client) return json({ message: "Quotes are not available in this workspace." }, 403)
@@ -45,6 +50,7 @@ export async function GET(request: NextRequest) {
       if (!quote) return json({ message: "This quote was not found." }, 404)
       return json({ quote, profile, clients, ...(await readQuoteContext(client, quote)), owner: client.owner })
     }
+    if (ids) return json(await readQuotesWhole(client, ids.data))
     if (bidId) return json({ quotes: await readBidQuotes(client, bidId) })
     if (params.get("bidQuotes") === "1") return json({ quotes: await readBidQuoteMap(client) })
     if (params.get("bids") === "1") return json({ bids: await readBidOptions(client) })
