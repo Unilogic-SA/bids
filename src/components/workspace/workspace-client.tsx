@@ -28,7 +28,6 @@ import { useWorkspace } from "./workspace-provider"
 import { GuestImportPrompt } from "./guest-import-prompt"
 import { ProfilePrompt } from "./profile-prompt"
 import { BidQuotesProvider } from "@/components/quotes/bid-quote-chip"
-import { ThisWeek } from "@/components/calendar/this-week"
 import { useBidPanel } from "./use-bid-panel"
 import { useRoster } from "./use-roster"
 import { WorkspaceList } from "./workspace-list"
@@ -50,7 +49,6 @@ import {
 } from "@/lib/workspace/client-state"
 import { parseWorkspaceFilters } from "@/lib/workspace/validation"
 import { fetchAgain } from "@/lib/read-again"
-import { sastToday } from "@/lib/workspace/todo-dates"
 const NewTodoDialog = dynamic(() => import("./new-todo-dialog").then((module) => module.NewTodoDialog), { ssr: false })
 const emptyPage: WorkspacePage = {
   items: [],
@@ -75,8 +73,6 @@ export function WorkspaceClient() {
   const loadedQueryRef = useRef<string | null>(null)
   const [error, setError] = useState(false)
   const [refresh, setRefresh] = useState(0)
-  // Counts changes made to a bid here, so This week is read again without the list.
-  const [changes, setChanges] = useState(0)
   const [view, setView] = useTableView<{ assignee: boolean }>("bids", { assignee: true })
   const [addingTodo, setAddingTodo] = useState(false)
   const [now, setNow] = useState(() => Date.now())
@@ -142,23 +138,18 @@ export function WorkspaceClient() {
     onSelect: (id) => {
       const params = new URLSearchParams(query)
       if (id) params.set("bid", id)
-      else {
-        params.delete("bid")
-        setChanges((value) => value + 1)
-      }
+      else params.delete("bid")
       router.replace(`/workspace?${params}`, { scroll: false })
     },
     statuses: page.statuses,
     now,
     refresh,
     onRefresh: () => setRefresh((value) => value + 1),
-    onItems: (change) => {
-      setChanges((value) => value + 1)
+    onItems: (change) =>
       setPage((previous) => {
         const items = previous.items.map(change)
         return items.some((item, index) => item !== previous.items[index]) ? { ...previous, items } : previous
       })
-    }
   })
   const { pending, patch, stage, outcome, recordSubmission, assign, openBid, openBidById } = bids
   const roster = useRoster(refresh)
@@ -312,13 +303,6 @@ export function WorkspaceClient() {
           />
         ) : (
         <>
-        {filters.state === "active" && !filtered ? (
-          <ThisWeek
-            today={sastToday(now)}
-            refresh={refresh + changes}
-            onOpen={(item) => item.bidId && openBidById(item.bidId, item.todo ? "todos" : undefined)}
-          />
-        ) : null}
         <form
           className="flex flex-wrap items-center gap-2 md:flex-nowrap"
           onSubmit={(event) => {
