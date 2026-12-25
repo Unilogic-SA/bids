@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import { byDay, daySummary, isLate, KIND_NAMES, type CalendarItem } from "@/lib/calendar/items"
 import { monthStart, stepMonth } from "@/lib/calendar/range"
+import { shortTitle } from "@/lib/calendar/short-title"
 import { dayString, parseDay } from "@/lib/dates"
 import { prefersReducedMotion } from "@/lib/reduced-motion"
 import { publicHoliday } from "@/lib/sa-holidays"
@@ -150,8 +151,8 @@ function MonthDay({ day, modifiers, className, children, ...props }: ComponentPr
           {items.slice(0, names).map((item) => {
             const style = styleOf(item)
             return (
-              <button key={item.id} type="button" tabIndex={-1} title={`${KIND_NAMES[item.kind]}: ${item.title}`} onClick={() => onOpen(item)} className={cn("pointer-events-auto cursor-pointer rounded-sm px-1.5 py-0.5 text-left hover:ring-1 hover:ring-border", items.length > 2 ? "truncate" : "line-clamp-2", style.fill, isLate(item, today) && style.text, faded(item))}>
-                {item.title}
+              <button key={item.id} type="button" tabIndex={-1} title={`${KIND_NAMES[item.kind]}: ${item.title}`} onClick={() => onOpen(item)} className={cn("pointer-events-auto cursor-pointer rounded-sm px-1.5 py-0.5 text-left hover:ring-1 hover:ring-border", items.length > 2 ? "truncate" : "line-clamp-2 wrap-anywhere", style.fill, isLate(item, today) && style.text, faded(item))}>
+                {item.todo ? item.title : shortTitle(item.title)}
               </button>
             )
           })}
