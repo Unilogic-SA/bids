@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, startTransition, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { createContext, startTransition, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { usePathname, useSearchParams, useRouter } from "next/navigation"
 import { posthog } from "@/lib/posthog"
 import type { AccountState, AccountSnapshot } from "@/lib/auth/account-state"
@@ -15,12 +15,16 @@ export function useAccount() { return useContext(AccountContext) }
 // Only the browser follows sign-ins; the check keeps this copy of the library out of the Worker.
 const loadAuthClient = () => (typeof window === "undefined" ? null : import("@/lib/supabase/client"))
 
+const NEVER = () => () => {}
+const SPACE = { id: "00000000-0000-4000-8000-000000000001", name: "Made-up Workspace", role: "owner" as const, quotesEnabled: true }
+const MADE_UP: AccountState = { status: "signed-in", user: { id: "00000000-0000-4000-8000-000000000002", email: "made-up@example.test" }, profile: { displayName: "Made Up", avatarUrl: null }, workspace: SPACE, workspaces: [SPACE], invitationsEnabled: false }
+
 export function AccountProvider({ children }: { children: ReactNode }) {
   const router = useRouter()
   const [snapshot, setSnapshot] = useState<AccountState>({ status: "loading" })
   // The account belongs to this browser session, not to a page. Route changes
   // preserve the verified shell; identity changes still clear it immediately.
-  const account = snapshot
+  const account = useSyncExternalStore(NEVER, () => MADE_UP, () => snapshot)
   const workspaceGuards = useRef(new Set<() => Promise<boolean>>())
   const registerWorkspaceGuard = useCallback((guard: () => Promise<boolean>) => { workspaceGuards.current.add(guard); return () => { workspaceGuards.current.delete(guard) } }, [])
   const refreshRef = useRef<(foreground?: boolean) => void>(() => {})

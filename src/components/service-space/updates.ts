@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react"
  * request brings it (activity-menu.tsx); the sidebar and the phone's
  * account menu show it next to Services.
  */
-let count = 0
+let count = 2
 const listeners = new Set<() => void>()
 
 export function setServiceUpdates(next: number) {
