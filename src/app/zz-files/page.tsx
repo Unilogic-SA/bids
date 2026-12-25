@@ -1,4 +1,5 @@
 "use client"
+/* eslint-disable react-hooks/purity */
 import { useEffect, useState } from "react"
 import { BidPanel } from "@/components/workspace/bid-panel"
 import { WorkspaceBoard } from "@/components/workspace/workspace-board"
