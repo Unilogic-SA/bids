@@ -41,7 +41,7 @@ export function useTableView<T extends Record<string, string | boolean>>(name: s
 
 /** The row above a table: search first, then the filters. */
 export function TableToolbar({ className, ...props }: ComponentProps<"form">) {
-  return <form className={cn("flex flex-wrap items-center gap-2 md:flex-nowrap", className)} {...props} />
+  return <form className={cn("flex flex-wrap items-center gap-2", className)} {...props} />
 }
 
 export function TableSearch({ label, placeholder = label, ...props }: { label: string } & Omit<ComponentProps<typeof InputGroupInput>, "type">) {
