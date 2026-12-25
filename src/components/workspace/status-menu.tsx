@@ -10,9 +10,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
-import type { StatusKind, WorkspaceStatuses } from "@/lib/workspace/statuses"
+import type { Look, StatusKind, WorkspaceStatuses } from "@/lib/workspace/statuses"
 import { cn } from "@/lib/utils"
-import { StatusLabel, statusTriggerClass, type Look } from "./stage-presentation"
+import { StatusLabel, statusTriggerClass } from "./stage-presentation"
 import { useBoard } from "./workspace-board"
 
 export const STATUS_ITEM = "cursor-pointer pointer-coarse:min-h-10 data-disabled:cursor-default"

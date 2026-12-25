@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { bidStatus, canRemoveStatus, DEFAULT_BID_STATUSES, DEFAULT_TODO_STATUSES, readStatuses, replacementFor, sortStatuses, statusProblems, statusSchemas, storedTodoStatus, todoStatus, type BidStatus } from "./statuses"
+import { bidLook, bidStatus, canRemoveStatus, DEFAULT_BID_STATUSES, DEFAULT_TODO_STATUSES, readStatuses, replacementFor, sortStatuses, statusProblems, statusSchemas, storedTodoStatus, todoStatus, type BidStatus } from "./statuses"
 
 const find = (id: string) => DEFAULT_BID_STATUSES.find((status) => status.id === id)!
 const without = (...ids: string[]) => DEFAULT_BID_STATUSES.filter((status) => !ids.includes(status.id))
@@ -12,6 +12,13 @@ test("a bid shows its own status, else its stage's, even after the status is gon
   assert.equal(bidStatus({ stage: "preparing", status: null }, list).label, "Preparing")
   assert.equal(bidStatus({ stage: "preparing", status: "s-1" }, DEFAULT_BID_STATUSES).label, "Preparing")
   assert.equal(bidStatus({ stage: "reviewing" }, without("reviewing")).label, "Reviewing")
+})
+
+test("a tender row shows the workspace's own name for the stage, or how the bid ended", () => {
+  const list: BidStatus[] = DEFAULT_BID_STATUSES.map((status) => (status.id === "preparing" ? { ...status, label: "Pricing", color: "red" } : status))
+  assert.deepEqual(bidLook({ stage: "saved", status: null, outcome: null }, list), { label: "Saved", color: "gray" })
+  assert.deepEqual(bidLook({ stage: "preparing", status: null, outcome: null }, list), { label: "Pricing", color: "red" })
+  assert.deepEqual(bidLook({ stage: "submitted", status: null, outcome: "won" }, list), { label: "Won", color: "green" })
 })
 
 test("a to-do without a status is To do, or Done once it is completed", () => {
