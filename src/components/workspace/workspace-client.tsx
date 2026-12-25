@@ -3,16 +3,11 @@ import Link from "next/link"
 import dynamic from "next/dynamic"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import {
-  IconPlus,
-  IconSearch,
-  IconRefresh
-} from "@tabler/icons-react"
+import { IconPlus } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
@@ -34,7 +29,7 @@ import { WorkspaceList } from "./workspace-list"
 import { WorkspaceSkeleton, WorkspaceRowsSkeleton } from "./workspace-skeleton"
 import { WorkspaceFilterMenu } from "./workspace-filter-menu"
 import { MyTodosView, useMyTodos } from "./my-todos"
-import { useTableView, ViewMenu } from "./table-view"
+import { ListFooter, TableSearch, TableToolbar, useTableView, ViewMenu } from "./table-view"
 import { WorkspaceBoard } from "./workspace-board"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -43,7 +38,6 @@ import { DEFAULT_STATUSES, type StatusKind, type StatusList } from "@/lib/worksp
 import type { WorkspacePage } from "@/lib/workspace/types"
 import {
   clearWorkspaceFilters,
-  workspacePagination,
   workspaceListQuery,
   workspaceStateQuery
 } from "@/lib/workspace/client-state"
@@ -205,11 +199,6 @@ export function WorkspaceClient() {
       scroll: false
     })
   }
-  const pagination = workspacePagination(
-    page.total,
-    filters.page,
-    page.items.length
-  )
   const items = page.items.map(bids.shown)
   const filtered = Boolean(filters.q || filters.stage !== "all" || filters.week || filters.assignee)
   if (account.status === "loading") return <WorkspaceSkeleton />
@@ -303,29 +292,20 @@ export function WorkspaceClient() {
           />
         ) : (
         <>
-        <form
-          className="flex flex-wrap items-center gap-2 md:flex-nowrap"
+        <TableToolbar
           onSubmit={(event) => {
             event.preventDefault()
             changeFilter("q", draftSearch)
           }}
         >
-          <div className="relative w-full min-w-0 sm:w-auto sm:flex-1 sm:min-w-52 lg:max-w-80">
-            <IconSearch className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={draftSearch}
-              onChange={(event) =>
-                setSearchDraft({ query: filters.q, value: event.target.value })
-              }
-              type="search"
-              enterKeyHint="search"
-              aria-label="Search your workspace"
-              aria-description="Press Enter to search"
-              placeholder="Search your workspace"
-              className="pl-8"
-              maxLength={200}
-            />
-          </div>
+          <TableSearch
+            label="Search your workspace"
+            aria-description="Press Enter to search"
+            value={draftSearch}
+            onChange={(event) =>
+              setSearchDraft({ query: filters.q, value: event.target.value })
+            }
+          />
           <span role="status" className="sr-only">
             {loading && loadedQuery === listQuery ? "Updating…" : ""}
           </span>
@@ -376,7 +356,7 @@ export function WorkspaceClient() {
               Clear filters
             </Button>
           ) : null}
-        </form>
+        </TableToolbar>
         {error ? (
           <Alert>
             <AlertDescription>
@@ -443,56 +423,19 @@ export function WorkspaceClient() {
           />
         )}
         {loadedQuery === listQuery && !error ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span className="flex items-center gap-2">
-              <span>
-                {page.total > 50 ? `${pagination.start}–${pagination.end} of ` : null}
-                {page.total} bid
-                {page.total === 1 ? "" : "s"}
-              </span>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                disabled={loading}
-                onClick={() => setRefresh((value) => value + 1)}
-              >
-                <IconRefresh className={loading ? "animate-spin" : undefined} />
-                {loading ? "Updating…" : "Refresh"}
-              </Button>
-            </span>
-            {page.total > 50 ? (
-              <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={filters.page === 1 || loading}
-                  onClick={() => {
-                    const params = new URLSearchParams(query)
-                    params.set("page", String(filters.page - 1))
-                    router.replace(`/workspace?${params}`, { scroll: false })
-                  }}
-                >
-                  Previous
-                </Button>
-                <span>
-                  Page {filters.page} of {pagination.pages}
-                </span>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={filters.page * 50 >= page.total || loading}
-                  onClick={() => {
-                    const params = new URLSearchParams(query)
-                    params.set("page", String(filters.page + 1))
-                    router.replace(`/workspace?${params}`, { scroll: false })
-                  }}
-                >
-                  Next
-                </Button>
-              </div>
-            ) : null}
-          </div>
+          <ListFooter
+            one="bid"
+            total={page.total}
+            page={filters.page}
+            shown={page.items.length}
+            loading={loading}
+            onRefresh={() => setRefresh((value) => value + 1)}
+            onPage={(next) => {
+              const params = new URLSearchParams(query)
+              params.set("page", String(next))
+              router.replace(`/workspace?${params}`, { scroll: false })
+            }}
+          />
         ) : null}
         </>
         )}

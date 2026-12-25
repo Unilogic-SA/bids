@@ -9,6 +9,8 @@ export function useRowSelection(ids: string[]) {
   const [ticked, setTicked] = useState<Set<string>>(() => new Set())
   const shift = useRef(false)
   const last = useRef<string | null>(null)
+  // The checkbox used last, which takes the focus back when the bar goes.
+  const box = useRef<HTMLElement | null>(null)
   const selected = ids.filter((id) => ticked.has(id))
   return {
     selected,
@@ -17,12 +19,26 @@ export function useRowSelection(ids: string[]) {
     all: selected.length ? (selected.length === ids.length ? true : ("indeterminate" as const)) : false,
     setAll: (on: boolean) => setTicked(new Set(on ? ids : [])),
     only: (next: Iterable<string>) => setTicked(new Set(next)),
+    /** Unticks everything from the bar, which then closes. */
+    clear: () => {
+      setTicked(new Set())
+      if (box.current?.isConnected) box.current.focus({ preventScroll: true })
+    },
+    /** The row ticked most recently, where the way to the bar is offered. */
+    latest: [...ticked].reverse().find((id) => ids.includes(id)) ?? null,
+    /** Spread on the header's checkbox. */
+    head: () => ({
+      onClick: (event: MouseEvent<HTMLElement>) => {
+        box.current = event.currentTarget
+      }
+    }),
     /** Spread on a row's checkbox. */
     row: (id: string) => ({
       checked: ticked.has(id),
       // Runs before onCheckedChange, which doesn't say whether Shift was down.
-      onClick: (event: MouseEvent) => {
+      onClick: (event: MouseEvent<HTMLElement>) => {
         shift.current = event.shiftKey
+        box.current = event.currentTarget
       },
       onCheckedChange: (checked: boolean | "indeterminate") => {
         const from = shift.current && last.current ? ids.indexOf(last.current) : -1
@@ -41,3 +57,4 @@ export function useRowSelection(ids: string[]) {
     })
   }
 }
+export type RowSelection = ReturnType<typeof useRowSelection>
