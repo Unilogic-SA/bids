@@ -134,3 +134,9 @@ export type TenderDocument = {
   downloaded_at: string | null
   document_hash: string | null
 }
+
+/** What showing a tender document takes; a bid lists its tender's documents too. */
+export type ListedDocument = Pick<
+  TenderDocument,
+  "id" | "document_index" | "document_title" | "document_url" | "document_source" | "file_name" | "file_extension" | "file_size_text" | "date_published"
+>

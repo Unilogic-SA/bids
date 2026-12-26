@@ -319,6 +319,7 @@ export function BidPanel(props: Props) {
         leaving={leaving || switching}
         stageRow={mobile ? null : stageRow}
         onOpen={(href) => { void leave(() => router.push(href)) }}
+        onLeave={(href) => { void leave(() => window.location.assign(href)) }}
       />
     </div>
   )
@@ -387,6 +388,7 @@ function Preparation({
   onRetryTodos,
   leaving,
   onOpen,
+  onLeave,
   stageRow
 }: Props & {
   stageRow: ReactNode
@@ -396,6 +398,8 @@ function Preparation({
   onRetryTodos: () => void
   leaving: boolean
   onOpen: (href: string) => void
+  /** For the Fill in screen: a full page load, so the browser itself warns about unsaved work on the way back. */
+  onLeave: (href: string) => void
 }) {
   const { account } = useAccount()
   const quotesCompany = account.status === "signed-in" && account.workspace.quotesEnabled ? account.workspace.id : null
@@ -529,7 +533,15 @@ function Preparation({
         closingAt={bid.tender.closing_at}
         now={now}
       />
-      <BidFiles companyId={bid.company_id} bidId={bid.id} now={now} disabled={leaving} />
+      <BidFiles
+        companyId={bid.company_id}
+        bidId={bid.id}
+        ocid={bid.tender_ocid}
+        closed={Boolean(bid.tender.closing_at && Date.parse(bid.tender.closing_at) < now)}
+        now={now}
+        disabled={leaving}
+        onLeave={onLeave}
+      />
       <div className="flex justify-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

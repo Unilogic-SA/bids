@@ -1,5 +1,6 @@
 import { bidFileProblem, cleanFileName, type BidFile } from "./files"
-import type { BidFileResult, BidFileTicket } from "./file-actions"
+import type { BidFileTicket } from "./file-actions"
+import type { BidFileResult } from "./file-rows"
 
 /** A file on its way to a bid. */
 export type FileUpload = {

@@ -19,7 +19,7 @@ function bid(broken: Partial<FileUploadApi> = {}) {
     put: async (url) => (stored.add(url), true),
     add: async (id, name) => {
       if (!stored.has(id)) return { ok: false, message: "Didn’t upload. Try again." }
-      const file = rows.get(id) ?? { id, name, extension: "pdf", size_bytes: 4, created_by: null, created_at: "" }
+      const file = rows.get(id) ?? { id, name, extension: "pdf", size_bytes: 4, created_by: null, filled_from: null, created_at: "" }
       rows.set(id, file)
       return { ok: true, file }
     }

@@ -1,7 +1,7 @@
 "use client"
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent } from "react"
 import { toast } from "sonner"
-import { IconDots, IconDownload, IconPencil, IconPlus, IconRefresh, IconTrash, IconX } from "@tabler/icons-react"
+import { IconDots, IconDownload, IconForms, IconPencil, IconPlus, IconRefresh, IconTrash, IconX } from "@tabler/icons-react"
 import { ConfirmDialog } from "@/components/account/settings/confirm-dialog"
 import { SectionEmpty } from "@/components/empty-state"
 import { LoadFailure } from "@/components/load-failure"
@@ -15,15 +15,19 @@ import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { focusOnOpen } from "@/lib/focus"
+import { fillInHref } from "@/lib/fill-in/copies"
+import { downloadLocked } from "@/lib/fill-in/download"
 import { posthog } from "@/lib/posthog"
 import { fetchAgain } from "@/lib/read-again"
 import { getSastDateKey } from "@/lib/sast-date"
 import { fileSizeText } from "@/lib/services/files"
+import type { ListedDocument } from "@/lib/tenders/types"
 import { addBidFile, removeBidFile, renameBidFile, requestBidFileUpload } from "@/lib/workspace/file-actions"
 import { BidFileUploads, bidFileUploads, putFile } from "@/lib/workspace/file-uploads"
 import { BID_FILE_ACCEPT, BID_FILE_NAME_LIMIT, bidFileKind, pastedFileName, splitFileName, type BidFile } from "@/lib/workspace/files"
 import { dueLabel } from "@/lib/workspace/todo-dates"
 import { cn } from "@/lib/utils"
+import { BidDocuments } from "./bid-documents"
 import { useBoard } from "./workspace-board"
 
 const NO_ANSWER = { ok: false as const, message: "Your change could not be saved. Try again." }
@@ -42,7 +46,25 @@ function previewMode(extension: string, src: string): PreviewMode {
  * button, dropped anywhere on the open bid, or pasted. Uploads go on when the
  * bid is closed.
  */
-export function BidFiles({ companyId, bidId, now, disabled }: { companyId: string; bidId: string; now: number; disabled: boolean }) {
+export function BidFiles({
+  companyId,
+  bidId,
+  ocid,
+  closed,
+  now,
+  disabled,
+  onLeave
+}: {
+  companyId: string
+  bidId: string
+  ocid: string
+  /** The tender has closed: its forms are there to read, not to fill in. */
+  closed: boolean
+  now: number
+  disabled: boolean
+  /** Leaves the bid for a page of its own. */
+  onLeave: (href: string) => void
+}) {
   const { members, me } = useBoard().roster
   const [uploads] = useState(() =>
     bidFileUploads(companyId, bidId, () =>
@@ -59,6 +81,7 @@ export function BidFiles({ companyId, bidId, now, disabled }: { companyId: strin
   )
   const sending = useSyncExternalStore(uploads.subscribe, uploads.getSnapshot, uploads.getSnapshot)
   const [files, setFiles] = useState<BidFile[] | null>(null)
+  const [documents, setDocuments] = useState<ListedDocument[]>([])
   const [failed, setFailed] = useState(false)
   const [viewing, setViewing] = useState<{ id: string; open: boolean }>({ id: "", open: false })
   const [renaming, setRenaming] = useState<BidFile | null>(null)
@@ -84,11 +107,12 @@ export function BidFiles({ companyId, bidId, now, disabled }: { companyId: strin
       return fetchAgain(url, { cache: "no-store", signal })
         .then(async (response) => {
           if (!response.ok) throw new Error("Files unavailable")
-          const next = ((await response.json()) as { files: BidFile[] }).files
+          const { files: next, documents: listed } = (await response.json()) as { files: BidFile[]; documents: ListedDocument[] }
           if (signal.aborted) return
           // Something changed here while this was read, so read it again.
           if (started !== revision.current) return load()
           setFiles(next)
+          setDocuments(listed)
           setFailed(false)
         })
         .catch(() => {
@@ -171,6 +195,16 @@ export function BidFiles({ companyId, bidId, now, disabled }: { companyId: strin
   }, [listening, add])
 
   const href = (file: BidFile, view = false) => `/api/workspace/files/${file.id}?company=${companyId}${view ? "&as=view" : ""}`
+  // A filled-in form leaves here as a finished PDF, with nothing left to move or clear.
+  const locked = (file: BidFile) =>
+    file.filled_from
+      ? {
+          onClick: (event: MouseEvent) => {
+            event.preventDefault()
+            void downloadLocked(href(file, true), file.name)
+          }
+        }
+      : {}
   const about = (file: BidFile) => {
     const day = getSastDateKey(file.created_at)
     const who = file.created_by && file.created_by === me ? "You" : members?.find((member) => member.id === file.created_by)?.name
@@ -181,11 +215,20 @@ export function BidFiles({ companyId, bidId, now, disabled }: { companyId: strin
     title: file.name,
     meta: about(file),
     mode: previewMode(file.extension, href(file, true)),
-    download: { href: href(file), rel: "noreferrer" },
-    tabHref: href(file, true)
+    download: { href: href(file), rel: "noreferrer", ...locked(file) },
+    tabHref: href(file, true),
+    action:
+      file.filled_from && !closed ? (
+        <Button type="button" size="sm" onClick={() => onLeave(fillInHref({ bidId, fileId: file.id }))}>
+          <IconForms data-icon="inline-start" />
+          Keep filling in
+        </Button>
+      ) : undefined
   }))
 
   return (
+    <>
+    <BidDocuments documents={documents} files={files ?? []} bidId={bidId} ocid={ocid} closed={closed} disabled={disabled} onLeave={onLeave} />
     <section
       ref={section}
       className={cn("scroll-my-4 space-y-3 border-t pt-5", dropping && "rounded-b-lg bg-primary/5 ring-8 ring-primary/5")}
@@ -265,8 +308,14 @@ export function BidFiles({ companyId, bidId, now, disabled }: { companyId: strin
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  {file.filled_from && !closed ? (
+                    <DropdownMenuItem disabled={disabled} onSelect={() => onLeave(fillInHref({ bidId, fileId: file.id }))}>
+                      <IconForms />
+                      Keep filling in
+                    </DropdownMenuItem>
+                  ) : null}
                   <DropdownMenuItem asChild>
-                    <a href={href(file)} rel="noreferrer">
+                    <a href={href(file)} rel="noreferrer" {...locked(file)}>
                       <IconDownload />
                       Download
                     </a>
@@ -326,6 +375,7 @@ export function BidFiles({ companyId, bidId, now, disabled }: { companyId: strin
         />
       ) : null}
     </section>
+    </>
   )
 }
 
