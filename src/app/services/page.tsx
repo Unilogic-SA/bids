@@ -46,7 +46,7 @@ export default function Page() {
           dangerouslySetInnerHTML={{
             __html: stringifyJsonLd(
               breadcrumbJsonLd([
-                { name: "Discover", path: "/" },
+                { name: "Discover tenders", path: "/" },
                 { name: title, path: "/services" },
               ])
             ),

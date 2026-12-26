@@ -258,7 +258,7 @@ export function WorkspaceClient() {
               </Button>
             ) : (
               <Button asChild size="sm">
-                <Link href="/">Browse tenders</Link>
+                <Link href="/">Discover tenders</Link>
               </Button>
             )
           }
@@ -401,7 +401,7 @@ export function WorkspaceClient() {
               </Button>
             ) : filters.state === "active" ? (
               <Button asChild size="sm" variant="outline">
-                <Link href="/">Browse tenders</Link>
+                <Link href="/">Discover tenders</Link>
               </Button>
             ) : null}
           </Empty>

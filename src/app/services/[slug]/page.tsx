@@ -45,7 +45,7 @@ export default async function Page({ params }: Props) {
         trail={
           <SeoBreadcrumbs
             items={[
-              { name: "Discover", path: "/" },
+              { name: "Discover tenders", path: "/" },
               { name: "Services", path: "/services" },
               { name: service.name, path },
             ]}

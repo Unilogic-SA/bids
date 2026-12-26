@@ -23,7 +23,7 @@ export function PublicArticle({
         trail={
           <SeoBreadcrumbs
             items={[
-              { name: "Discover", path: "/" },
+              { name: "Discover tenders", path: "/" },
               ...(parent ? [parent] : []),
               { name: title, path },
             ]}

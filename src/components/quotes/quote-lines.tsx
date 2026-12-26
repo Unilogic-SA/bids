@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { IconArrowDown, IconArrowUp, IconCopy, IconDots, IconLock, IconPlus, IconTrash } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
@@ -27,6 +28,7 @@ import {
 } from "@/lib/quotes/pricing"
 import { lineRowSummary } from "@/lib/quotes/presentation"
 import type { QuoteLine } from "@/lib/quotes/types"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 import { NumberInput } from "./number-input"
 
@@ -58,7 +60,7 @@ export const READ_ONLY =
  * The lines switch on the card's own width, not the screen's: below 50rem the
  * table's fixed columns (41rem with gaps) leave the item too little room (a
  * tablet, or a laptop with the sidebar open), so lines show as rows that open
- * in a drawer. The widest editor gives the card 55.5rem, so desktops with room
+ * in a dialog, or a drawer on phones. The widest editor gives the card 55.5rem, so desktops with room
  * get the table.
  */
 const TABLE_MIN_WIDTH = 50 * 16
@@ -81,6 +83,7 @@ export function QuoteLines({
   readOnly?: boolean
   onChange: (lines: QuoteLine[]) => void
 }) {
+  const phone = useIsMobile()
   const [openId, setOpenId] = useState<string | null>(null)
   const container = useRef<HTMLDivElement>(null)
   // A line added in the table gets focus once it has rendered.
@@ -107,23 +110,52 @@ export function QuoteLines({
   const add = () => {
     const line = newLine(rules)
     onChange([...lines, line])
-    // As rows, the new line opens straight in its drawer; in the table, its Item field takes focus.
+    // As rows, the new line opens straight in its editor; in the table, its Item field takes focus.
     if ((container.current?.offsetWidth ?? 0) < TABLE_MIN_WIDTH) setOpenId(line.id)
     else focusId.current = line.id
   }
   const openIndex = lines.findIndex((line) => line.id === openId)
   const openLine = openIndex === -1 ? null : lines[openIndex]
-  // The drawer keeps showing the last line while it slides away, so it closes
+  // The editor keeps showing the last line while it slides away, so it closes
   // whole instead of emptying mid-animation.
   const [shown, setShown] = useState<{ line: QuoteLine; index: number } | null>(null)
   if (openLine && (shown?.line !== openLine || shown.index !== openIndex)) setShown({ line: openLine, index: openIndex })
-  const drawerLine = openLine ?? shown?.line ?? null
-  const drawerIndex = openLine ? openIndex : (shown?.index ?? 0)
+  const editorLine = openLine ?? shown?.line ?? null
+  const editorIndex = openLine ? openIndex : (shown?.index ?? 0)
   const empty = <p className="px-3 py-6 text-sm text-muted-foreground">Add the first line: what you are quoting, the supplier&rsquo;s unit cost and the quantity.</p>
+
+  const onEditorOpenChange = (open: boolean) => {
+    if (!open) setOpenId(null)
+  }
+  const editor = editorLine ? (
+    <LineEditorBody
+      surface={phone ? "drawer" : "dialog"}
+      line={editorLine}
+      index={editorIndex}
+      count={lines.length}
+      rules={rules}
+      lowMarginPercent={lowMarginPercent}
+      readOnly={readOnly}
+      update={(patch) => {
+        if (openLine) update(openLine.id, patch)
+      }}
+      onMove={(by) => {
+        if (openLine) move(openIndex, by)
+      }}
+      onDuplicate={() => {
+        if (openLine) setOpenId(duplicate(openIndex).id)
+      }}
+      onDelete={() => {
+        if (!openLine) return
+        setOpenId(null)
+        remove(openLine.id)
+      }}
+    />
+  ) : null
 
   return (
     <div ref={container} className="@container/lines space-y-3">
-      {/* Narrow card: one tappable row per line; its fields open in a drawer. */}
+      {/* Narrow card: one tappable row per line; its fields open in a dialog (a drawer on phones). */}
       <div className="rounded-lg border @min-[50rem]/lines:hidden">
         {lines.length === 0 ? empty : null}
         <ol className="divide-y">
@@ -218,45 +250,22 @@ export function QuoteLines({
           Add line
         </Button>
       )}
-      <Drawer
-        open={openLine !== null}
-        onOpenChange={(open) => {
-          if (!open) setOpenId(null)
-        }}
-      >
-        <DrawerContent className="data-[vaul-drawer-direction=bottom]:max-h-[90dvh] short:overflow-y-auto [&_button:not(:disabled)]:cursor-pointer">
-          {drawerLine ? (
-            <LineDrawerBody
-              line={drawerLine}
-              index={drawerIndex}
-              count={lines.length}
-              rules={rules}
-              lowMarginPercent={lowMarginPercent}
-              readOnly={readOnly}
-              update={(patch) => {
-                if (openLine) update(openLine.id, patch)
-              }}
-              onMove={(by) => {
-                if (openLine) move(openIndex, by)
-              }}
-              onDuplicate={() => {
-                if (openLine) setOpenId(duplicate(openIndex).id)
-              }}
-              onDelete={() => {
-                if (!openLine) return
-                setOpenId(null)
-                remove(openLine.id)
-              }}
-            />
-          ) : null}
-        </DrawerContent>
-      </Drawer>
+      {phone ? (
+        <Drawer open={openLine !== null} onOpenChange={onEditorOpenChange}>
+          <DrawerContent className="data-[vaul-drawer-direction=bottom]:max-h-[90dvh] short:overflow-y-auto [&_button:not(:disabled)]:cursor-pointer">{editor}</DrawerContent>
+        </Drawer>
+      ) : (
+        <Dialog open={openLine !== null} onOpenChange={onEditorOpenChange}>
+          <DialogContent className="sm:max-w-md">{editor}</DialogContent>
+        </Dialog>
+      )}
     </div>
   )
 }
 
-/** One line's fields in a single column (flex, so the item cell's grid span can't add a column), with its actions at the bottom: the phone editor. */
-export function LineDrawerBody({
+/** One line's fields in a single column (flex, so the item cell's grid span can't add a column), with its actions at the bottom. */
+export function LineEditorBody({
+  surface,
   line,
   index,
   count,
@@ -268,6 +277,8 @@ export function LineDrawerBody({
   onDuplicate,
   onDelete
 }: {
+  /** What it sits in: a drawer on phones, a dialog from tablets up. */
+  surface: "drawer" | "dialog"
   line: QuoteLine
   index: number
   count: number
@@ -280,37 +291,61 @@ export function LineDrawerBody({
   onDelete: () => void
 }) {
   const label = line.item.trim() || `line ${index + 1}`
+  const title = `Line ${index + 1}`
+  const description = readOnly ? "This quote is locked, so its lines can't change." : "Changes save automatically."
+  const fields = (
+    <LineFields layout="stack" line={line} label={label} rules={rules} lowMarginPercent={lowMarginPercent} readOnly={readOnly} update={update} />
+  )
+  const actions = readOnly ? null : (
+    <>
+      <Button type="button" variant="outline" disabled={index === 0} onClick={() => onMove(-1)}>
+        <IconArrowUp />
+        Move up
+      </Button>
+      <Button type="button" variant="outline" disabled={index === count - 1} onClick={() => onMove(1)}>
+        <IconArrowDown />
+        Move down
+      </Button>
+      <Button type="button" variant="outline" disabled={count >= 100} onClick={onDuplicate}>
+        <IconCopy />
+        Duplicate line
+      </Button>
+      <Button type="button" variant="outline" className="text-destructive hover:text-destructive" onClick={onDelete}>
+        <IconTrash />
+        Delete line
+      </Button>
+    </>
+  )
+  if (surface === "dialog")
+    return (
+      <>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <fieldset disabled={readOnly} className={cn(READ_ONLY, "flex flex-col gap-3")}>
+          {fields}
+        </fieldset>
+        {actions ? <div className="grid grid-cols-2 gap-2">{actions}</div> : null}
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button">Done</Button>
+          </DialogClose>
+        </DialogFooter>
+      </>
+    )
   return (
     <>
       <DrawerHeader className="text-left">
-        <DrawerTitle>Line {index + 1}</DrawerTitle>
-        <DrawerDescription>{readOnly ? "This quote is locked, so its lines can't change." : "Changes save automatically."}</DrawerDescription>
+        <DrawerTitle>{title}</DrawerTitle>
+        <DrawerDescription>{description}</DrawerDescription>
       </DrawerHeader>
       {/* A fieldset doesn't scroll itself, so this does. The actions scroll along, which leaves the fields more room above the keyboard. */}
       <div className="min-h-0 overflow-y-auto overscroll-contain short:shrink-0 short:overflow-visible">
         <fieldset disabled={readOnly} className={cn(READ_ONLY, "flex flex-col gap-3 px-4 pb-3")}>
-          <LineFields layout="stack" line={line} label={label} rules={rules} lowMarginPercent={lowMarginPercent} readOnly={readOnly} update={update} />
+          {fields}
         </fieldset>
-        {readOnly ? null : (
-          <div className="grid grid-cols-2 gap-2 border-t px-4 pt-3">
-            <Button type="button" variant="outline" disabled={index === 0} onClick={() => onMove(-1)}>
-              <IconArrowUp />
-              Move up
-            </Button>
-            <Button type="button" variant="outline" disabled={index === count - 1} onClick={() => onMove(1)}>
-              <IconArrowDown />
-              Move down
-            </Button>
-            <Button type="button" variant="outline" disabled={count >= 100} onClick={onDuplicate}>
-              <IconCopy />
-              Duplicate line
-            </Button>
-            <Button type="button" variant="outline" className="text-destructive hover:text-destructive" onClick={onDelete}>
-              <IconTrash />
-              Delete line
-            </Button>
-          </div>
-        )}
+        {actions ? <div className="grid grid-cols-2 gap-2 border-t px-4 pt-3">{actions}</div> : null}
       </div>
       <DrawerClose asChild>
         <Button type="button" className="mx-4 mb-4 mt-3">
@@ -321,7 +356,7 @@ export function LineDrawerBody({
   )
 }
 
-/** The cells of one line: a table row (labels for screen readers only), or a drawer column. */
+/** The cells of one line: a table row (labels for screen readers only), or the line editor's column. */
 function LineFields({
   layout,
   line,

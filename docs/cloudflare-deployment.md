@@ -75,6 +75,11 @@ navigation payloads (`RSC`), sub-routes of `/tenders/<ocid>`,
 `404`s and every private route bypass it. A response carries
 `X-OpenBids-Edge-Cache: HIT`, `STALE` or `MISS`.
 
+Addresses under `/tenders/` that can't be a tender (scanners, mistyped links)
+never start their own render. They share one copy of the app's "Tender not
+found" page, rendered once per deployment and kept for a day; if that render
+fails, a plain page answers instead.
+
 Browsers get their own rules (13 December 2026):
 
 - Pages and prefetched page data are sent as `max-age=0, must-revalidate`

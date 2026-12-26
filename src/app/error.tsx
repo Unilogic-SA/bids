@@ -47,7 +47,7 @@ export default function Error({
         <EmptyContent className="flex-row justify-center">
           <Button onClick={() => unstable_retry()}>Try again</Button>
           <Button asChild>
-            <Link href="/">Browse tenders</Link>
+            <Link href="/">Discover tenders</Link>
           </Button>
         </EmptyContent>
       </Empty>

@@ -42,7 +42,7 @@ export function GuideArticle({
         trail={
           <SeoBreadcrumbs
             items={[
-              { name: "Discover", path: "/" },
+              { name: "Discover tenders", path: "/" },
               { name: "Guides", path: "/guides" },
               { name: guide.title, path },
             ]}

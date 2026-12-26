@@ -10,8 +10,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const TOP_LINKS = [
-  { href: "/", label: "Open tenders" },
-  { href: "/tenders", label: "Browse by province, industry or buyer" },
+  { href: "/", label: "Discover tenders" },
+  { href: "/tenders", label: "Browse tenders" },
   { href: "/guides", label: "Tender preparation guides" },
   { href: "/workspace", label: "Your workspace" },
 ];
@@ -32,7 +32,7 @@ export function NotFoundPanel({
         <div className="pt-2">
           {action ?? (
             <Button asChild>
-              <Link href="/">Browse tenders</Link>
+              <Link href="/">Discover tenders</Link>
             </Button>
           )}
         </div>

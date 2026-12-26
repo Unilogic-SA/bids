@@ -35,7 +35,7 @@ export default function BrowseTenders() {
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
           <SeoBreadcrumbs
             items={[
-              { name: "Discover", path: "/" },
+              { name: "Discover tenders", path: "/" },
               { name: "Browse tenders", path: "/tenders" },
             ]}
           />
@@ -44,11 +44,11 @@ export default function BrowseTenders() {
               <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Browse tenders</h1>
               <p className="text-sm leading-6 text-muted-foreground">
                 Choose a province, industry or buyer to see its current public procurement notices.
-                Use Discover for keyword search and more filters.
+                Use Discover tenders for keyword search and more filters.
               </p>
             </div>
             <Button asChild className="w-fit">
-              <Link href="/">Search all tenders</Link>
+              <Link href="/">Discover tenders</Link>
             </Button>
           </div>
         </div>

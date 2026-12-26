@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { LineDrawerBody, QuoteLines } from "@/components/quotes/quote-lines"
+import { LineEditorBody, QuoteLines } from "@/components/quotes/quote-lines"
 import { Drawer } from "@/components/ui/drawer"
 import { DEFAULT_PRICING_RULES } from "./pricing"
 import { lineRowSummary } from "./presentation"
@@ -50,12 +50,12 @@ test("on a narrow card each line renders as one tappable row; the full grid show
 test("the drawer holds that line's values in one column, with its actions", () => {
   const props = { index: 0, count: 2, rules: DEFAULT_PRICING_RULES, lowMarginPercent: 10, update: () => {}, onMove: () => {}, onDuplicate: () => {}, onDelete: () => {} }
   const inDrawer = (body: ReturnType<typeof createElement>) => renderToStaticMarkup(createElement(Drawer, { open: true }, body))
-  const html = inDrawer(createElement(LineDrawerBody, { ...props, line: line({ item: "Mouse" }), readOnly: false }))
+  const html = inDrawer(createElement(LineEditorBody, { surface: "drawer", ...props, line: line({ item: "Mouse" }), readOnly: false }))
   assert.match(html, /value="Mouse"/)
   assert.match(html, /value="12 500,00"|value="12500,00"/)
   assert.match(html, /<fieldset class="[^"]*flex-col[^"]*"/, "a flex column, so the item's col-span-2 can't open a second column")
   for (const action of ["Move up", "Move down", "Duplicate line", "Delete line"]) assert.ok(html.includes(action), action)
-  const locked = inDrawer(createElement(LineDrawerBody, { ...props, line: line(), readOnly: true }))
+  const locked = inDrawer(createElement(LineEditorBody, { surface: "drawer", ...props, line: line(), readOnly: true }))
   assert.match(locked, /<fieldset disabled=""/)
   assert.ok(!locked.includes("Delete line"))
 })

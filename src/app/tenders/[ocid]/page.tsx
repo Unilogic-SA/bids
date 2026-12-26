@@ -129,7 +129,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
         <PageTrail
           listingRoot
           items={[
-            { name: "Discover", path: "/" },
+            { name: "Discover tenders", path: "/" },
             { name: "Tender unavailable", path: `/tenders/${encodeURIComponent(ocid)}` },
           ]}
         />
@@ -186,7 +186,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
           <SeoBreadcrumbs
             listingRoot
             items={[
-              { name: "Discover", path: "/" },
+              { name: "Discover tenders", path: "/" },
               ...(provinceCollection
                 ? [{ name: provinceCollection.name, path: collectionPath(provinceCollection) }]
                 : [{ name: "Browse tenders", path: "/tenders" }]),

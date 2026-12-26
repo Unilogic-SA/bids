@@ -13,7 +13,7 @@ export function TenderListingReturnButton() {
 
   return (
     <Button asChild>
-      <Link href={listingHref}>Back to open tenders</Link>
+      <Link href={listingHref}>Discover tenders</Link>
     </Button>
   )
 }
