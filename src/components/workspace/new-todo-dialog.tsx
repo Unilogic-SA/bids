@@ -207,7 +207,7 @@ function BidPicker({ id, value, invalid, disabled, onChange }: { id: string; val
           <div className="flex items-center justify-between gap-2 px-2 py-1 text-xs text-muted-foreground">
             Your bids could not be loaded.
             <Button type="button" variant="link" size="sm" className="h-auto px-0" onClick={() => { setFound(null); setAttempt((current) => current + 1) }}>
-              Try again
+              Retry
             </Button>
           </div>
         ) : found.bids.length ? (

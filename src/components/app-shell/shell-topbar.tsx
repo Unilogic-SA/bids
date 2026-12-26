@@ -343,7 +343,7 @@ function UserMenu({
             onSelect={() => openSettings("team", trigger.current)}
           >
             <IconUsers />
-            Manage team
+            Team
           </DropdownMenuItem>
           {quotes ? (
             <DropdownMenuItem

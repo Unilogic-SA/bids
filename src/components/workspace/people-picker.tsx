@@ -66,7 +66,7 @@ export function PeoplePicker({
             {failed ? "Your team could not be loaded." : "Loading your team…"}
             {failed ? (
               <Button variant="link" size="sm" className="h-auto px-0 text-sm" onClick={retry}>
-                Try again
+                Retry
               </Button>
             ) : null}
           </div>

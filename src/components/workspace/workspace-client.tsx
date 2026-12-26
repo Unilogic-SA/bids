@@ -5,19 +5,12 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { IconPlus } from "@tabler/icons-react"
 import { toast } from "sonner"
-import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
-import { cn } from "@/lib/utils"
+import { PageBody, PageHeader } from "@/components/page-header"
 import { Button } from "@/components/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { ListEmpty } from "@/components/empty-state"
+import { SignedOutPage } from "@/components/page-message"
 import { LoadFailure } from "@/components/load-failure"
-import {
-  Empty,
-  EmptyHeader,
-  EmptyTitle,
-  EmptyDescription,
-  EmptyContent
-} from "@/components/ui/empty"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "./workspace-provider"
@@ -205,33 +198,20 @@ export function WorkspaceClient() {
   if (account.status === "loading") return <WorkspaceSkeleton />
   if (account.status === "unavailable")
     return (
-      <main className={cn(PAGE_CONTAINER, "py-8")}>
-        <LoadFailure onRetry={() => refreshAccount()}>{account.message}</LoadFailure>
+      <main className="w-full min-w-0">
+        <PageHeader title="Bids" />
+        <PageBody>
+          <LoadFailure onRetry={() => refreshAccount()}>{account.message}</LoadFailure>
+        </PageBody>
       </main>
     )
   if (account.status === "signed-out")
     return (
-      <main className={cn(PAGE_CONTAINER, "py-8")}>
-        <Empty className="items-start justify-start gap-3 px-0 text-left">
-          <EmptyHeader className="max-w-xl items-start gap-2">
-            <EmptyTitle className="text-2xl font-semibold">
-              <h1>Your bid workspace</h1>
-            </EmptyTitle>
-            <EmptyDescription className="text-sm leading-6">
-              Sign in to save tenders, prepare responses and track your bids
-              across devices.
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent className="flex-row flex-wrap items-start">
-            <Button asChild>
-              <Link href="/sign-in?next=%2Fworkspace">Sign in</Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/">Discover tenders</Link>
-            </Button>
-          </EmptyContent>
-        </Empty>
-      </main>
+      <SignedOutPage title="Bids" description="Sign in to save tenders, prepare responses and track your bids across devices." next="/workspace">
+        <Button asChild variant="outline">
+          <Link href="/">Discover tenders</Link>
+        </Button>
+      </SignedOutPage>
     )
   return (
     <TooltipProvider delayDuration={250}>

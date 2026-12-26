@@ -7,14 +7,11 @@ import { useAccount } from "@/components/account/account-provider"
 import { UserAvatar } from "@/components/account/user-avatar"
 import { BrandMark } from "@/components/brand-logo"
 import { PageTrail } from "@/components/navigation/page-trail"
-import { PAGE_CONTAINER } from "@/components/page-header"
+import { PageMessage, SignedOutPage } from "@/components/page-message"
 import { Button } from "@/components/ui/button"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { authPageHref } from "@/lib/auth/redirects"
 import { SERVICES_PATH, serviceName, serviceSpacePath } from "@/lib/services/catalogue"
 import { statusNext } from "@/lib/services/status"
 import type { ServiceThread } from "@/lib/services/thread"
-import { cn } from "@/lib/utils"
 import { RequestAnswers } from "./answers"
 import { ServiceChat } from "./chat"
 import { FileCard } from "./files"
@@ -148,34 +145,21 @@ function Space({ requestId, userId }: { requestId: string; userId: string | null
 }
 
 function SpaceMessage({ kind, message, requestId, onRetry }: { kind: "signed-out" | "missing" | "failed"; message?: string; requestId: string; onRetry?: () => void }) {
-  const words = {
-    "signed-out": { title: "Sign in to open your request", text: "Your messages, quotes and files are kept in your account." },
-    missing: { title: "This request isn’t on your account", text: "It may have been made with a different email. Check which account you’re signed in to." },
-    failed: { title: "Your request didn’t load", text: message ?? "Try again." },
-  }[kind]
+  if (kind === "signed-out")
+    return <SignedOutPage title="Sign in to open your request" description="Your messages, quotes and files are kept in your account." next={serviceSpacePath(requestId)} />
+  if (kind === "missing")
+    return (
+      <PageMessage title="This request isn’t on your account" description="It may have been made with a different email. Check which account you’re signed in to.">
+        <Button asChild>
+          <Link href={SERVICES_PATH}>Go to your services</Link>
+        </Button>
+      </PageMessage>
+    )
   return (
-    <main className={cn(PAGE_CONTAINER, "py-8")}>
-      <Empty className="items-start justify-start gap-4 px-0 text-left">
-        <EmptyHeader className="max-w-xl items-start gap-2">
-          <EmptyTitle className="text-xl font-semibold md:text-2xl">{words.title}</EmptyTitle>
-          <EmptyDescription className="text-sm leading-6">{words.text}</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent className="flex-row flex-wrap items-start">
-          {kind === "signed-out" ? (
-            <Button asChild>
-              <Link href={authPageHref("/sign-in", serviceSpacePath(requestId))}>Sign in</Link>
-            </Button>
-          ) : kind === "failed" ? (
-            <Button type="button" onClick={onRetry}>
-              Try again
-            </Button>
-          ) : (
-            <Button asChild>
-              <Link href={SERVICES_PATH}>Go to your services</Link>
-            </Button>
-          )}
-        </EmptyContent>
-      </Empty>
-    </main>
+    <PageMessage title="Your request didn’t load" description={message ?? "Try again."}>
+      <Button type="button" onClick={onRetry}>
+        Retry
+      </Button>
+    </PageMessage>
   )
 }

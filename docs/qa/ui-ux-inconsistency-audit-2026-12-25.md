@@ -1810,7 +1810,7 @@ These are the most common values in the app. "All pages" means every page in the
 
 ### Settings dialog
 
-- [ ] **UI-168 | Medium | Components | "Upload logo" and "Upload photo" are styled differently**
+- [x] **UI-168 | Medium | Components | "Upload logo" and "Upload photo" are styled differently**
   - **Page:** Settings dialog > Quotes, and Settings dialog > Profile (Account menu > Quote settings / Account settings)
   - **Element:** "Upload logo" button in "Your business"
   - **Viewport/state:** 1440px and 390px, default
@@ -1818,8 +1818,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** outline button (background #fafafa, 1px #d8d8dd border) with a photo icon
   - **Reference:** "Upload photo" in Settings > Profile, which does the same job in the same dialog; "Save changes" is already the one primary button of the Quotes tab
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). Same button in both places: photo icon, 30px, "Upload logo" and "Upload photo". Both are blue, because the owner decided that a primary button never becomes an outline one.
 
-- [ ] **UI-169 | Medium | Size | Cards in Appearance and Notifications are narrower than in the other tabs**
+- [x] **UI-169 | Medium | Size | Cards in Appearance and Notifications are narrower than in the other tabs**
   - **Page:** Settings dialog > Appearance and Settings dialog > Notifications
   - **Element:** the white section cards in the content area
   - **Viewport/state:** 1440px, default
@@ -1827,8 +1828,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 672px wide, filling the content area
   - **Reference:** cards in Profile, General, Team, Quotes and Clients all fill the content area (672px)
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). 672px at 1440px.
 
-- [ ] **UI-170 | Medium | Spacing | Gap between cards is doubled in Quotes and Notifications**
+- [x] **UI-170 | Medium | Spacing | Gap between cards is doubled in Quotes and Notifications**
   - **Page:** Settings dialog > Quotes and Settings dialog > Notifications
   - **Element:** vertical gap between the section cards
   - **Viewport/state:** 1440px, default
@@ -1836,8 +1838,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 16px
   - **Reference:** Profile, General, Team and Clients tabs all use 16px
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). 16px in Quote settings and Notifications.
 
-- [ ] **UI-171 | Medium | Text | The same settings area has three names**
+- [x] **UI-171 | Medium | Text | The same settings area has three names**
   - **Page:** Account menu, Settings dialog > Quotes, Settings dialog > Profile and General
   - **Element:** Account menu item, dialog navigation item, and inline links that open this tab
   - **Viewport/state:** all widths
@@ -1845,8 +1848,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** one name for the area
   - **Reference:** compare the three locations listed
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). "Quote settings" in the menu, the dialog and every link.
 
-- [ ] **UI-172 | Low | Typography | "Logo" and "Your role" labels are smaller than other field labels**
+- [x] **UI-172 | Low | Typography | "Logo" and "Your role" labels are smaller than other field labels**
   - **Page:** Settings dialog > Quotes ("Logo") and Settings dialog > General ("Your role")
   - **Element:** the `span` label above the logo box and above the "Owner" badge
   - **Viewport/state:** 1440px, default
@@ -1854,8 +1858,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 14px, weight 500
   - **Reference:** "Business name", "Address" and "Workspace name" labels in the same cards
   - **Confidence:** measured
+  - **Status:** already fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). 14px, weight 500 since batch 3b. "Your role" checked in code.
 
-- [ ] **UI-173 | Low | Typography | Avatar initials are smaller in the Members list**
+- [x] **UI-173 | Low | Typography | Avatar initials are smaller in the Members list**
   - **Page:** Settings dialog > Team
   - **Element:** initials in the 32px member avatar (`ul [data-slot=avatar-fallback]`)
   - **Viewport/state:** 1440px, default
@@ -1863,8 +1868,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 12px text
   - **Reference:** the 32px avatar at the top left of the same dialog and in the Account menu
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). 12px.
 
-- [ ] **UI-174 | Low | Typography | Navigation group labels are uppercase, unlike the main sidebar**
+- [x] **UI-174 | Low | Typography | Navigation group labels are uppercase, unlike the main sidebar**
   - **Page:** Settings dialog, all tabs
   - **Element:** "ACCOUNT" and "YOUR WORKSPACE" labels in the dialog's left navigation
   - **Viewport/state:** 1440px, default
@@ -1872,8 +1878,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** sentence case, no letter-spacing, colour #09090b at 70%
   - **Reference:** "Find work" and "Workspace" group labels in the main sidebar (12px, weight 500)
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). Sentence case, no letter spacing, black at 70%.
 
-- [ ] **UI-175 | Low | Shape and depth | Navigation items have a larger radius than the main sidebar items**
+- [x] **UI-175 | Low | Shape and depth | Navigation items have a larger radius than the main sidebar items**
   - **Page:** Settings dialog, all tabs
   - **Element:** buttons in the dialog's left navigation (`[role=dialog] nav button`)
   - **Viewport/state:** 1440px, selected item
@@ -1881,8 +1888,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** border-radius 8px, side padding 8px
   - **Reference:** main sidebar links (`[data-slot=sidebar-menu-button]`), which share the same 32px height and #f4f4f5 selected fill
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). Same corner radius as the main sidebar links (5.76px in the compact style), 8px side padding, 32px high.
 
-- [ ] **UI-176 | Low | Colour | Icons of unselected navigation items are grey here but black in the main sidebar**
+- [x] **UI-176 | Low | Colour | Icons of unselected navigation items are grey here but black in the main sidebar**
   - **Page:** Settings dialog, all tabs
   - **Element:** icons in the dialog's left navigation
   - **Viewport/state:** 1440px, unselected items
@@ -1890,8 +1898,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** #09090b
   - **Reference:** icons of unselected main sidebar links (Bids, Calendar, Quotes, Services)
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). Same black as the main sidebar icons.
 
-- [ ] **UI-177 | Low | Alignment | Close button is not centred on the tab title**
+- [x] **UI-177 | Low | Alignment | Close button is not centred on the tab title**
   - **Page:** Settings dialog, all tabs
   - **Element:** "Close settings" button (`[data-slot=dialog-close]`)
   - **Viewport/state:** 1440px, default
@@ -1899,8 +1908,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 32px, the centre of the tab title ("Profile", "Quotes")
   - **Reference:** title line runs from 20px to 44px below the dialog top
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). 32px from the top, level with the title.
 
-- [ ] **UI-178 | Low | Text | Team area is "Manage team" in the menus and "Team" in the dialog**
+- [x] **UI-178 | Low | Text | Team area is "Manage team" in the menus and "Team" in the dialog**
   - **Page:** Account menu, workspace menu, Settings dialog > Team
   - **Element:** "Manage team" menu item and "Team" tab title
   - **Viewport/state:** all widths
@@ -1908,8 +1918,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** one name
   - **Reference:** "Profile", "Appearance", "General", "Notifications" and "Clients" have a single name
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). "Team" in the menus too.
 
-- [ ] **UI-179 | Low | Typography | Helper text under fields has mixed line heights**
+- [x] **UI-179 | Low | Typography | Helper text under fields has mixed line heights**
   - **Page:** Settings dialog > Quotes and > Notifications
   - **Element:** "Just above a limit, an item never sell…" under the "No step-down at tier limits" checkbox, and the closing note under the Notifications cards
   - **Viewport/state:** 1440px, default
@@ -1917,6 +1928,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 12px text with 16px line height
   - **Reference:** helper text under "Display name", "Email", "Workspace name" and "Days a quote stays valid"
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). 16px line in both places.
 
 - [x] **UI-180 | Low | Typography | Setting descriptions use a 21px line height next to 20px card intros**
   - **Page:** Settings dialog > Notifications and > Appearance
@@ -1928,7 +1940,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Confidence:** measured
   - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 14px text on a 20px line.
 
-- [ ] **UI-181 | Low | Icons | Back icon is larger than the close icon in the mobile header**
+- [x] **UI-181 | Low | Icons | Back icon is larger than the close icon in the mobile header**
   - **Page:** Settings dialog, any tab
   - **Element:** "All settings" back button icon (chevron) in the mobile dialog header
   - **Viewport/state:** 390px, default
@@ -1936,8 +1948,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 16 x 16px
   - **Reference:** the close icon in the same header, and header icons on every page
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). 16px.
 
-- [ ] **UI-182 | Low | Text | Reminders text names a status that does not exist**
+- [x] **UI-182 | Low | Text | Reminders text names a status that does not exist**
   - **Page:** Settings dialog > Notifications
   - **Element:** "Only for bids in Reviewing, Preparing or Ready." under Reminders
   - **Viewport/state:** all widths
@@ -1945,8 +1958,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** "Ready to submit"
   - **Reference:** status names in the Bids status menu, filter and "Edit bid statuses" dialog
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). "Reviewing, Preparing or Ready to submit".
 
-- [ ] **UI-183 | Low | Components | Three confirmation dialogs are built differently from the others**
+- [x] **UI-183 | Low | Components | Three confirmation dialogs are built differently from the others**
   - **Page:** Settings > Clients > Remove; Settings > Profile > Remove (photo); /workspace?bid=… > Files > Delete
   - **Element:** "Remove …?" (client), "Remove your photo?" and "Delete [file name]?" dialogs (`[data-slot=dialog-content]`)
   - **Viewport/state:** 1440px
@@ -1954,8 +1968,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** close button 28px at the top right; title 16px / 16px line; description 14px / 20px line
   - **Reference:** "Permanently delete this bid?", "Delete quote …?" and "Mark quote … as sent?" dialogs, same 384px width
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). Close button, 16px title on a 16px line, text on a 20px line. All seven confirmation dialogs that use this component changed.
 
-- [ ] **UI-184 | Low | Shape and depth | Three bordered boxes have a smaller radius than other inner boxes**
+- [x] **UI-184 | Low | Shape and depth | Three bordered boxes have a smaller radius than other inner boxes**
   - **Page:** Settings > Quotes, and /workspace?bid=… > Files (with at least one file)
   - **Element:** "Markup tiers" table, 64 x 64px logo preview box, and the file list in the bid dialog
   - **Viewport/state:** 1440px and 390px
@@ -1963,8 +1978,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** radius 10px
   - **Reference:** bordered lists in Settings > General ("Your workspaces"), Team ("Members") and Clients ("Saved clients")
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). Same radius as the bordered lists in Settings. The quote list in a bid and the preview of pasted lines had the same fault and changed too. The bid's file list was changed in code and not visually verified.
 
-- [ ] **UI-185 | Low | Alignment | Settings menu cards are wider than the cards inside each tab on mobile**
+- [x] **UI-185 | Low | Alignment | Settings menu cards are wider than the cards inside each tab on mobile**
   - **Page:** Settings, first screen compared with any tab
   - **Element:** grouped menu cards (`nav[aria-label="Settings"] ul`)
   - **Viewport/state:** 390px
@@ -1972,8 +1988,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** x=16 to x=374
   - **Reference:** cards in Profile, General, Team, Quotes and the other tabs; the "Settings" title and avatar also start at x=16
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). x=16 to x=374.
 
-- [ ] **UI-186 | Low | Behaviour | Removing a photo asks for confirmation, removing a logo does not**
+- [x] **UI-186 | Low | Behaviour | Removing a photo asks for confirmation, removing a logo does not**
   - **Page:** Settings > Profile (photo) and Settings > Quotes (logo)
   - **Element:** "Remove" button next to the image
   - **Viewport/state:** 1440px, image uploaded
@@ -1981,8 +1998,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** no clear standard; the same steps for both images
   - **Reference:** compare the two "Remove" buttons in the same dialog
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). Both ask first. The logo dialog says that the change counts once you save.
 
-- [ ] **UI-187 | Low | Text | Replacing an image is called "Change" for photos and "Replace" for logos**
+- [x] **UI-187 | Low | Text | Replacing an image is called "Change" for photos and "Replace" for logos**
   - **Page:** Settings > Profile and Settings > Quotes
   - **Element:** image button after an upload
   - **Viewport/state:** all widths, image uploaded
@@ -1990,8 +2008,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** no clear standard; one verb for the same action
   - **Reference:** both are called "Upload …" before an image is set
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). "Change photo" and "Change logo".
 
-- [ ] **UI-188 | Low | Icons | "Remove" has a bin icon for the photo and none for the logo**
+- [x] **UI-188 | Low | Icons | "Remove" has a bin icon for the photo and none for the logo**
   - **Page:** Settings > Profile and Settings > Quotes
   - **Element:** "Remove" button next to the image
   - **Viewport/state:** 1440px, image uploaded
@@ -1999,10 +2018,11 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** no clear standard; the same button for both
   - **Reference:** both are 32px high with #71717b text and sit right of the upload button
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). Bin icon and text on both.
 
 ### Sign-in, sign-up and password reset
 
-- [ ] **UI-189 | Low | Text | Google button is worded two ways**
+- [x] **UI-189 | Low | Text | Google button is worded two ways**
   - **Page:** /sign-in, /sign-up, and the "Save this tender" dialog shown when a signed-out visitor presses Save on a tender
   - **Element:** Google button
   - **Viewport/state:** all widths
@@ -2010,8 +2030,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** no clear standard; one wording
   - **Reference:** all three buttons start the same Google sign-in
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). "Continue with Google" everywhere.
 
-- [ ] **UI-190 | Low | Text | Email field has no placeholder on the reset page**
+- [x] **UI-190 | Low | Text | Email field has no placeholder on the reset page**
   - **Page:** /forgot-password
   - **Element:** "Email" field (`input[type=email]`)
   - **Viewport/state:** all widths
@@ -2019,8 +2040,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** placeholder "you@example.com" and a #ffffff background
   - **Reference:** the Email field on /sign-in and /sign-up
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). "you@example.com" on the card colour.
 
-- [ ] **UI-191 | Low | Spacing | Mobile side margin is 20px instead of 16px**
+- [x] **UI-191 | Low | Spacing | Mobile side margin is 20px instead of 16px**
   - **Page:** /sign-in, /sign-up, /forgot-password
   - **Element:** page padding (`main`)
   - **Viewport/state:** 390px
@@ -2028,8 +2050,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 16px
   - **Reference:** every other page at 390px
   - **Confidence:** measured
+  - **Status:** already fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). 16px since batch 2.
 
-- [ ] **UI-192 | Low | Colour | Page background differs from the rest of the app**
+- [x] **UI-192 | Low | Colour | Page background differs from the rest of the app**
   - **Page:** /sign-in, /sign-up, /forgot-password
   - **Element:** page background (`main`)
   - **Viewport/state:** 1440px; clearest in dark mode
@@ -2037,8 +2060,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** dark #09090b, light #fafafa
   - **Reference:** every other page, where cards stand out from the background
   - **Confidence:** measured
+  - **Status:** already fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). #fafafa in light and #09090b in dark since batch 2.
 
-- [ ] **UI-193 | Low | Typography | Page title keeps its mobile size on desktop**
+- [x] **UI-193 | Low | Typography | Page title keeps its mobile size on desktop**
   - **Page:** /sign-in, /sign-up, /forgot-password
   - **Element:** `h1` ("Welcome back", "Create your account", "Reset your password")
   - **Viewport/state:** 1440px and 768px
@@ -2046,10 +2070,11 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 24px, weight 600, 32px line, letter spacing -0.6px
   - **Reference:** every other page title at 1440px and 768px; all are 20px only at 390px
   - **Confidence:** measured
+  - **Status:** already fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). 24px, 32px line since batch 2.
 
 ### Signed-out pages (header, footer and sign-in prompts)
 
-- [ ] **UI-194 | Medium | Text | Two workspace pages change their name when signed out**
+- [x] **UI-194 | Medium | Text | Two workspace pages change their name when signed out**
   - **Page:** /workspace and /workspace/services
   - **Element:** page title of the sign-in prompt
   - **Viewport/state:** all widths, signed out
@@ -2057,8 +2082,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** "Bids" and "Services"
   - **Reference:** titles of the same pages when signed in; Calendar and Quotes keep their names
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). "Bids". Signed-out visitors to Services see the normal /services page (UI-150).
 
-- [ ] **UI-195 | Medium | Components | Main button of the sign-in prompt differs by page**
+- [x] **UI-195 | Medium | Components | Main button of the sign-in prompt differs by page**
   - **Page:** /workspace/calendar compared with /workspace, /workspace/quotes and /workspace/services
   - **Element:** buttons under the prompt text
   - **Viewport/state:** all widths, signed out
@@ -2066,8 +2092,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** no clear standard for the set of buttons; "Sign in" is the blue button on three of four pages
   - **Reference:** compare the four prompts
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). Blue "Sign in" and outline "Create account" on Bids, Calendar, Quotes and a service request. Bids keeps its "Discover tenders" button after them.
 
-- [ ] **UI-196 | Low | Alignment | Sign-in prompts start at different heights**
+- [x] **UI-196 | Low | Alignment | Sign-in prompts start at different heights**
   - **Page:** /workspace, /workspace/quotes, /workspace/services compared with /workspace/calendar
   - **Element:** page title of the sign-in prompt
   - **Viewport/state:** 1440px, 768px and 390px, signed out
@@ -2075,8 +2102,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** y=89 (1440px, 768px) and y=81 (390px)
   - **Reference:** /workspace/calendar, /services and /guides when signed out
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). Same start height as every other page.
 
-- [ ] **UI-197 | Low | Typography | Titles on Bids and Quotes keep their desktop size on mobile**
+- [x] **UI-197 | Low | Typography | Titles on Bids and Quotes keep their desktop size on mobile**
   - **Page:** /workspace and /workspace/quotes
   - **Element:** "Your bid workspace" and "Quotes" titles
   - **Viewport/state:** 390px, signed out
@@ -2084,8 +2112,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 20px / 28px line
   - **Reference:** "Your services" and "Calendar" prompts, and every other page title at 390px
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). 20px on phones.
 
-- [ ] **UI-198 | Low | Typography | Titles on Quotes and Services are not marked up as headings**
+- [x] **UI-198 | Low | Typography | Titles on Quotes and Services are not marked up as headings**
   - **Page:** /workspace/quotes and /workspace/services
   - **Element:** page title (`[data-slot=empty-title]`)
   - **Viewport/state:** all widths, signed out
@@ -2093,8 +2122,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** `h1`
   - **Reference:** "Your bid workspace" and "Calendar" prompts use an `h1` with the same look
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). One `h1` on each.
 
-- [ ] **UI-199 | Low | Components | Calendar prompt has an extra heading**
+- [x] **UI-199 | Low | Components | Calendar prompt has an extra heading**
   - **Page:** /workspace/calendar
   - **Element:** "See your closing dates in one place" above the prompt text (`[data-slot=empty-title]`)
   - **Viewport/state:** all widths, signed out
@@ -2102,8 +2132,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** page title followed directly by the text
   - **Reference:** /workspace, /workspace/quotes and /workspace/services prompts
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). Title, then text.
 
-- [ ] **UI-200 | Low | Spacing | Gap above the buttons is larger on Services**
+- [x] **UI-200 | Low | Spacing | Gap above the buttons is larger on Services**
   - **Page:** /workspace/services
   - **Element:** space between the prompt text and the buttons
   - **Viewport/state:** 1440px, signed out
@@ -2111,8 +2142,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 12px
   - **Reference:** /workspace, /workspace/quotes and /workspace/calendar prompts
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). 12px.
 
-- [ ] **UI-201 | Low | Typography | Prompt text on Calendar has a different line height**
+- [x] **UI-201 | Low | Typography | Prompt text on Calendar has a different line height**
   - **Page:** /workspace/calendar
   - **Element:** prompt text (`[data-slot=empty-description]`)
   - **Viewport/state:** 1440px, signed out
@@ -2120,6 +2152,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 14px / 24px line
   - **Reference:** the other three sign-in prompts and page descriptions across the app
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). 24px line.
 
 - [x] **UI-202 | Low | Icons | Footer sections use a typed "+" where the rest of the app uses icons**
   - **Page:** footer of every public page
@@ -2131,7 +2164,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Confidence:** measured
   - **Status:** fixed, [#358](https://github.com/Unilogic-SA/bids/pull/358). Tabler plus icon, 16px.
 
-- [ ] **UI-203 | Low | Components | Email field in "Save this tender" has no visible label**
+- [x] **UI-203 | Low | Components | Email field in "Save this tender" has no visible label**
   - **Page:** /tenders/[id] > Save
   - **Element:** email field in the dialog
   - **Viewport/state:** 1440px and 390px, signed out
@@ -2139,8 +2172,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** "Email" label above the field, 14px, weight 500
   - **Reference:** the same field on /sign-in, /sign-up and /forgot-password
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). "Email", 14px, weight 500.
 
-- [ ] **UI-204 | Low | Text | Email placeholder differs between the save dialog and sign-in**
+- [x] **UI-204 | Low | Text | Email placeholder differs between the save dialog and sign-in**
   - **Page:** /tenders/[id] > Save compared with /sign-in and /sign-up
   - **Element:** email field placeholder
   - **Viewport/state:** all widths, signed out
@@ -2148,6 +2182,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** "you@example.com"
   - **Reference:** /sign-in and /sign-up
   - **Confidence:** measured
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). "you@example.com".
 
 ### Error pages (404)
 
@@ -2271,6 +2306,15 @@ Batches 7 and 8, PR [#362](https://github.com/Unilogic-SA/bids/pull/362): UI-132
   - Decision (UI-156): "(optional)" looks like the rest of the label, as in most forms.
   - Decision (UI-167): "Privacy policy", because the sign-in text people agree to already says so.
   - Extra: "Reset" next to a line's markup was larger than the text beside it.
+Batches 9 and 10, PR [#363](https://github.com/Unilogic-SA/bids/pull/363): UI-168 to 179, 181 to 201, 203, 204.
+  - Decision (UI-178): "Team", because it is a section of Settings like the others.
+  - Decision (UI-186): both ask first, as every other removal in the app does.
+  - Decision (UI-187): "Change", the shorter word.
+  - Decision (UI-189): "Continue with Google", used by two of the three buttons, and right for new and existing accounts.
+  - Decision (UI-195): "Discover tenders" stays on the signed-out Bids page, because no call-to-action button may be removed.
+  - Extra: "Try again" buttons in the team list, the to-do dialog, service messages and service requests now say "Retry" (UI-048).
+  - Extra: "Closing deadlines" in Notifications is now "Closing dates" (UI-086).
+  - Extra: Bids and Quotes keep their page title when the account could not be loaded, as Calendar did.
 
 ### Unrelated bugs noticed, not changed
 - `service-space-database.test.ts` ("long conversations come in pages") fails now and then: older messages are paged by a millisecond timestamp, so a message sent in the same millisecond as the page edge can be skipped.

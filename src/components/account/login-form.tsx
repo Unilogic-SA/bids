@@ -38,7 +38,7 @@ export function LoginForm({ next, configured, error = "", reason = "" }: { next:
             <FieldGroup>
               {!configured ? <AuthNotice state={{ status: "unavailable", email: "", message: "Account access is temporarily unavailable. You can continue browsing." }} />
                 : notice && !state.message && !social.pending ? <AuthNotice state={notice} id="callback-message" /> : null}
-              <SocialSignIn social={social} next={next} mode="sign-in" disabled={busy || !configured} />
+              <SocialSignIn social={social} next={next} disabled={busy || !configured} />
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card max-sm:*:data-[slot=field-separator-content]:bg-background">or with email</FieldSeparator>
               <form {...form} action={action} aria-busy={busy} onSubmit={(event) => { if (check(event)) setEditing(false) }}>
                 <input type="hidden" name="next" value={next} />

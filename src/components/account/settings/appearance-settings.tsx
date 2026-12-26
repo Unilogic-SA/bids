@@ -11,7 +11,6 @@ export function AppearanceSettings() {
 
   return (
     <SettingsPanel title="Appearance" description="How OpenBids looks on this device.">
-      <div className="max-w-xl space-y-8">
         <SettingsSection title="Theme" labelledBy="settings-appearance-theme">
           <FieldGroup className="gap-5">
             <Field orientation="horizontal" className="gap-6">
@@ -25,7 +24,6 @@ export function AppearanceSettings() {
             </Field>
           </FieldGroup>
         </SettingsSection>
-      </div>
     </SettingsPanel>
   )
 }

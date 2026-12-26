@@ -227,7 +227,7 @@ export function PasteLines({ rules, room, open, onOpenChange, onAdd }: { rules: 
           className="font-mono text-xs"
         />
         {parsed.lines.length ? (
-          <div className="max-h-56 overflow-auto rounded-md border">
+          <div className="max-h-56 overflow-auto rounded-lg border">
             <table className="w-full text-xs">
               <caption className="sr-only">Lines that will be added</caption>
               <thead className="sticky top-0 bg-muted text-muted-foreground">

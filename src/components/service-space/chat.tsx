@@ -356,7 +356,7 @@ const MessageRun = memo(function MessageRun({
             <span className="flex gap-1">
               <Button type="button" variant="outline" size="xs" onClick={() => failed.forEach(onRetry)}>
                 <IconRefresh data-icon="inline-start" />
-                Try again
+                Retry
               </Button>
               <Button type="button" variant="ghost" size="xs" onClick={() => failed.forEach(onDiscard)}>
                 <IconX data-icon="inline-start" />
