@@ -146,7 +146,7 @@ export function TeamSettings() {
                   aria-describedby={problem ? "settings-invite-error" : undefined}
                   autoComplete="off"
                   maxLength={254}
-                  placeholder="colleague@company.co.za"
+                  placeholder="colleague@example.com"
                   // Read-only, not disabled, while sending: the cursor stays for the next address.
                   readOnly={pending}
                   disabled={!account.invitationsEnabled}

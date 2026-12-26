@@ -7,7 +7,7 @@ export function Panel({ title, action, children, className }: { title: string; a
   return (
     <section aria-label={title} className={cn("flex flex-col gap-3 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-border", className)}>
       <div className="flex min-h-6 items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold">{title}</h2>
+        <h2 className="font-heading text-base font-medium">{title}</h2>
         {action}
       </div>
       {children}

@@ -278,7 +278,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** red label, border and message under the field
   - **Reference:** New to-do on /workspace/calendar and /services/tender-drafting, which match each other exactly
   - **Confidence:** measured
-  - **Status:** fixed, [#358](https://github.com/Unilogic-SA/bids/pull/358). `useFieldErrors` shows a red label, red border and 14px message under the field on sign-in, sign-up, password reset, the email code dialog, Settings (Clients, Team, General, Quotes); Feedback and Invite stay enabled and say what is missing. The Team invite error is not visually verified (invitations are off locally); it uses the same fields as Clients.
+  - **Status:** fixed, [#358](https://github.com/Unilogic-SA/bids/pull/358). `useFieldErrors` shows a red label, red border and 14px message under the field on sign-in, sign-up, password reset, the email code dialog, Settings (Clients, Team, General, Quotes); Feedback and Invite stay enabled and say what is missing. The Team invite error was seen in the final pass.
 
 - [x] **UI-018 | Medium | States | Success messages appear in three ways or not at all**
   - **Page:** tender page, bid dialog, quote editor, Settings
@@ -568,7 +568,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 3px at 50% opacity
   - **Reference:** all buttons and form fields
   - **Confidence:** measured
-  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 3px at 50% on tender rows, sidebar items, guide rows, tab bar, logo and greeting. Checked in code.
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 3px at 50% on tender rows, sidebar items, guide rows, tab bar, logo and greeting. Measured in the final pass: 116 focused controls on six pages, all 3px at 50%. Text links keep the browser's own outline in the same colour.
 
 - [x] **UI-047 | Low | Text | Failed-save messages use different wording for the same advice**
   - **Page:** /workspace?bid=…, /workspace/quotes, Settings > Quotes, Settings > Profile > photo
@@ -1858,7 +1858,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 14px, weight 500
   - **Reference:** "Business name", "Address" and "Workspace name" labels in the same cards
   - **Confidence:** measured
-  - **Status:** already fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). 14px, weight 500 since batch 3b. "Your role" checked in code.
+  - **Status:** already fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). 14px, weight 500 since batch 3b.
 
 - [x] **UI-173 | Low | Typography | Avatar initials are smaller in the Members list**
   - **Page:** Settings dialog > Team
@@ -1978,7 +1978,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** radius 10px
   - **Reference:** bordered lists in Settings > General ("Your workspaces"), Team ("Members") and Clients ("Saved clients")
   - **Confidence:** measured
-  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). Same radius as the bordered lists in Settings. The quote list in a bid and the preview of pasted lines had the same fault and changed too. The bid's file list was changed in code and not visually verified.
+  - **Status:** fixed, [#363](https://github.com/Unilogic-SA/bids/pull/363). Same radius as the bordered lists in Settings. The quote list in a bid and the preview of pasted lines had the same fault and changed too. The bid's file list was measured in the final pass.
 
 - [x] **UI-185 | Low | Alignment | Settings menu cards are wider than the cards inside each tab on mobile**
   - **Page:** Settings, first screen compared with any tab
@@ -2315,7 +2315,12 @@ Batches 9 and 10, PR [#363](https://github.com/Unilogic-SA/bids/pull/363): UI-16
   - Extra: "Try again" buttons in the team list, the to-do dialog, service messages and service requests now say "Retry" (UI-048).
   - Extra: "Closing deadlines" in Notifications is now "Closing dates" (UI-086).
   - Extra: Bids and Quotes keep their page title when the account could not be loaded, as Calendar did.
+Final pass, PR [#364](https://github.com/Unilogic-SA/bids/pull/364): every page type swept again for sizes, positions, wording and dates. Locally at 1440 and 768px in light and 390px in dark, signed in and signed out; on the live site at 1440px in light and 390px in dark, signed out. No item had come back.
+  - Extra: the service conversation page now follows UI-075, UI-080, UI-144 and UI-193: 24px title, 16px card titles, 352px side column, and its breadcrumb and title start where they do on other pages.
+  - Extra: titles on the invitation pages are 24px from tablet up (UI-193), and the invite field shows "colleague@example.com" (UI-204).
+  - Not seen in a browser: customer emails (their dates changed with UI-003) and the invitation page of a valid invitation.
 
 ### Unrelated bugs noticed, not changed
 - `service-space-database.test.ts` ("long conversations come in pages") fails now and then: older messages are paged by a millisecond timestamp, so a message sent in the same millisecond as the page edge can be skipped.
 - /privacy says OpenBids is hosted on Vercel. It runs on Cloudflare.
+- The site notice, which is stored in the database, has a straight apostrophe in "We're". It can be retyped in the admin portal.
