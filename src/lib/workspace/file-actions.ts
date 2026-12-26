@@ -12,12 +12,15 @@ import {
   cleanFileName,
   type BidFile
 } from "./files"
+import { placeCopy } from "@/lib/fill-in/copies"
 import { removeStoredFiles, removeUnusedFiles } from "./file-storage"
 import { workspaceClient } from "./query"
 
 const idSchema = z.uuid()
+type Client = NonNullable<Awaited<ReturnType<typeof workspaceClient>>>
 type Failure = { ok: false; message: string }
 export type BidFileResult = { ok: true; file: BidFile } | Failure
+export type FilledCopyResult = { ok: true; file: BidFile; alone: boolean; moved: boolean } | Failure
 export type BidFileTicket = { ok: true; url: string; type: string } | Failure
 
 const fail = (message: string): Failure => ({ ok: false, message })
@@ -25,6 +28,7 @@ const CHANGED_ACCOUNT = "Your account changed. Sign in and try again."
 const BID_GONE = "This bid is no longer available."
 const FILE_GONE = "Someone else deleted this file."
 const UPLOAD_FAILED = "Didn’t upload. Try again."
+const COPY_UNSAVED = "Your copy could not be saved. Try again."
 const UNSAVED = "Your change could not be saved. Try again."
 /** Answers of check_bid_file_room, in the words people see. */
 const ROOM: Record<string, string> = {
@@ -66,27 +70,69 @@ export async function requestBidFileUpload(companyId: string, bidId: string, fil
 
 /** Puts an uploaded file on the bid. Adding the same one again answers with the first. */
 export async function addBidFile(companyId: string, bidId: string, id: string, name: string): Promise<BidFileResult> {
+  try {
+    const client = await workspaceClient(companyId)
+    if (!client) return fail(CHANGED_ACCOUNT)
+    return await insertFile(client, { bidId, id, name })
+  } catch {
+    return fail(UPLOAD_FAILED)
+  }
+}
+
+async function insertFile(client: Client, { bidId, id, name, filledFrom = null }: { bidId: string; id: string; name: string; filledFrom?: string | null }): Promise<BidFileResult> {
   const extension = typeof name === "string" ? bidFileExtension(name) : null
   if (!extension || !idSchema.safeParse(bidId).success || !idSchema.safeParse(id).success) return fail(UPLOAD_FAILED)
+  const table = () => client.supabase.from("workspace_bid_files")
+  const { data, error } = await table()
+    .insert({ id, company_id: client.companyId, bid_id: bidId, name: cleanFileName(name) || `File.${extension}`, extension, ...(filledFrom ? { filled_from: filledFrom } : {}) })
+    .select(BID_FILE_COLUMNS)
+    .single()
+  if (!error) return { ok: true, file: data as BidFile }
+  if (error.code === "23505") {
+    const added = await table().select(BID_FILE_COLUMNS).eq("company_id", client.companyId).eq("bid_id", bidId).eq("id", id).maybeSingle()
+    return added.data ? { ok: true, file: added.data as BidFile } : fail(UPLOAD_FAILED)
+  }
+  // The bid filled up, or was deleted, while the file was on its way.
+  const refused = error.code === "PT422" ? ROOM.bid : error.code === "23503" ? BID_GONE : null
+  if (refused) await removeStoredFiles(client.supabase, [bidFilePath(client.companyId, bidId, id, extension)])
+  return fail(refused ?? UPLOAD_FAILED)
+}
+
+/**
+ * Puts a filled-in form on the bid in place of the copy it was opened from.
+ * * When someone else saved the same form in between, both copies stay: `alone`
+ *   is false and the new one gets its own name.
+ * * The first filled form on a bid still at Saved moves it to Preparing.
+ */
+export async function addFilledCopy(companyId: string, bidId: string, copy: { id: string; name: string; filledFrom: string; replaces: string | null }): Promise<FilledCopyResult> {
+  const parsed = z.object({ bidId: idSchema, id: idSchema, name: z.string().min(1).max(1000), filledFrom: idSchema, replaces: idSchema.nullable() }).safeParse({ bidId, ...copy })
+  if (!parsed.success || bidFileExtension(copy.name) !== "pdf") return fail(COPY_UNSAVED)
+  const { id, filledFrom, replaces } = parsed.data
   try {
     const client = await workspaceClient(companyId)
     if (!client) return fail(CHANGED_ACCOUNT)
     const table = () => client.supabase.from("workspace_bid_files")
-    const { data, error } = await table()
-      .insert({ id, company_id: client.companyId, bid_id: bidId, name: cleanFileName(name) || `File.${extension}`, extension })
-      .select(BID_FILE_COLUMNS)
-      .single()
-    if (!error) return { ok: true, file: data as BidFile }
-    if (error.code === "23505") {
-      const added = await table().select(BID_FILE_COLUMNS).eq("company_id", client.companyId).eq("bid_id", bidId).eq("id", id).maybeSingle()
-      return added.data ? { ok: true, file: added.data as BidFile } : fail(UPLOAD_FAILED)
+    const [there, bid] = await Promise.all([
+      table().select("id,name,filled_from").eq("company_id", client.companyId).eq("bid_id", bidId).not("filled_from", "is", null),
+      client.supabase.from("workspace_bids").select("stage,status,outcome,version").eq("company_id", client.companyId).eq("id", bidId).maybeSingle()
+    ])
+    if (there.error || bid.error) return fail(COPY_UNSAVED)
+    if (!bid.data) return fail(BID_GONE)
+    // Asking again after a lost answer: the copy itself doesn't count as someone else's.
+    const { name, alone } = placeCopy(there.data.filter((file) => file.id !== id && file.filled_from === filledFrom), copy.name, replaces)
+    const added = await insertFile(client, { bidId, id, name, filledFrom })
+    if (!added.ok) return added
+    if (replaces && replaces !== id) {
+      const { data } = await table().delete().eq("company_id", client.companyId).eq("bid_id", bidId).eq("id", replaces).eq("filled_from", filledFrom).select("path").maybeSingle()
+      if (data) await removeStoredFiles(client.supabase, [data.path as string])
     }
-    // The bid filled up, or was deleted, while the file was on its way.
-    const refused = error.code === "PT422" ? ROOM.bid : error.code === "23503" ? BID_GONE : null
-    if (refused) await removeStoredFiles(client.supabase, [bidFilePath(client.companyId, bidId, id, extension)])
-    return fail(refused ?? UPLOAD_FAILED)
+    const first = there.data.every((file) => file.id === id)
+    const moved = first && bid.data.stage === "saved" && !bid.data.status && !bid.data.outcome
+    // Only a help: if the bid changed in this very moment, it stays where the other person put it.
+    const move = moved ? await client.supabase.rpc("update_workspace_bid", { p_company_id: client.companyId, p_id: bidId, p_version: bid.data.version, p_patch: { stage: "preparing" } }) : null
+    return { ok: true, file: added.file, alone, moved: Boolean(move && !move.error) }
   } catch {
-    return fail(UPLOAD_FAILED)
+    return fail(COPY_UNSAVED)
   }
 }
 

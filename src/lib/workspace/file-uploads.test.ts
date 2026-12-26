@@ -4,7 +4,7 @@ import { BidFileUploads, type FileUploadApi } from "./file-uploads"
 import type { BidFile } from "./files"
 
 const pdf = (name: string, size = 10) => ({ name, file: { size } as File })
-const stored = (id: string, name: string): BidFile => ({ id, name, extension: "pdf", size_bytes: 10, created_by: null, created_at: "2026-12-25T08:00:00Z" })
+const stored = (id: string, name: string): BidFile => ({ id, name, extension: "pdf", size_bytes: 10, created_by: null, filled_from: null, created_at: "2026-12-25T08:00:00Z" })
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5))
 
 function setup(api: Partial<FileUploadApi> = {}) {

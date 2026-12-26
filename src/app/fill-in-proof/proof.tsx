@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { FORMS } from "./forms"
 
-const FillInEditor = dynamic(() => import("@/components/fill-in/fill-in-editor").then((module) => module.FillInEditor), { ssr: false })
+const FillInEditor = dynamic(async () => (typeof window === "undefined" ? () => null : (await import("@/components/fill-in/fill-in-editor")).FillInEditor), { ssr: false })
 
 async function read(url: string) {
   const response = await fetch(`/api/document-preview?${new URLSearchParams({ url })}`)
@@ -23,7 +23,10 @@ export function ProofPage() {
   const [kept, setKept] = useState<Uint8Array | null>(null)
 
   async function check() {
-    const { pdfEngine, lockPdf } = await import("@/lib/fill-in/engine")
+    // The check keeps the engine out of the Worker's bundle.
+    const engine = typeof window === "undefined" ? null : await import("@/lib/fill-in/engine")
+    if (!engine) return
+    const { pdfEngine, lockPdf } = engine
     for (const [index, form] of FORMS.entries()) {
       let result: string
       try {

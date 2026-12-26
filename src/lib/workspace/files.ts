@@ -17,8 +17,10 @@ export type BidFile = {
   size_bytes: number
   created_by: string | null
   created_at: string
+  /** A filled-in form: the tender document it was made from. See docs/fill-in.md. */
+  filled_from: string | null
 }
-export const BID_FILE_COLUMNS = "id,name,extension,size_bytes,created_by,created_at"
+export const BID_FILE_COLUMNS = "id,name,extension,size_bytes,created_by,created_at,filled_from"
 
 const TYPES: Record<string, string> = {
   ...FILE_TYPES,
