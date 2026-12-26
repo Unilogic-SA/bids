@@ -159,11 +159,11 @@ export function StatusEditor({ kind, list, onClose, onSaved }: { kind: StatusKin
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-52">
-                              <DropdownMenuItem className="pointer-coarse:min-h-10" disabled={index === 0} onSelect={() => move(status, -1)}>
+                              <DropdownMenuItem disabled={index === 0} onSelect={() => move(status, -1)}>
                                 <IconArrowUp />
                                 Move up
                               </DropdownMenuItem>
-                              <DropdownMenuItem className="pointer-coarse:min-h-10" disabled={index === rows.length - 1} onSelect={() => move(status, 1)}>
+                              <DropdownMenuItem disabled={index === rows.length - 1} onSelect={() => move(status, 1)}>
                                 <IconArrowDown />
                                 Move down
                               </DropdownMenuItem>

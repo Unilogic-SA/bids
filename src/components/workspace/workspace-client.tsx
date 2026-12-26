@@ -9,6 +9,7 @@ import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { LoadFailure } from "@/components/load-failure"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   Empty,
@@ -205,18 +206,7 @@ export function WorkspaceClient() {
   if (account.status === "unavailable")
     return (
       <main className={cn(PAGE_CONTAINER, "py-8")}>
-        <Alert>
-          <AlertDescription>
-            {account.message}
-            <Button
-              className="ml-3"
-              size="sm"
-              onClick={() => refreshAccount()}
-            >
-              Retry account
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <LoadFailure onRetry={() => refreshAccount()}>{account.message}</LoadFailure>
       </main>
     )
   if (account.status === "signed-out")
@@ -358,19 +348,7 @@ export function WorkspaceClient() {
           ) : null}
         </TableToolbar>
         {error ? (
-          <Alert>
-            <AlertDescription>
-              Your workspace could not be loaded. Your saved work is kept.
-              <Button
-                size="sm"
-                variant="outline"
-                className="ml-2"
-                onClick={() => setRefresh((value) => value + 1)}
-              >
-                Retry
-              </Button>
-            </AlertDescription>
-          </Alert>
+          <LoadFailure onRetry={() => setRefresh((value) => value + 1)}>Your workspace could not be loaded. Your saved work is kept.</LoadFailure>
         ) : null}
         {!error && loadedQuery !== listQuery ? (
           <WorkspaceRowsSkeleton />

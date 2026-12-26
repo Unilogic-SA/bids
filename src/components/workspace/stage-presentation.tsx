@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 // semantic token from globals.css, so light and dark themes stay in step.
 const STYLES: Record<StatusColor, { trigger: string; dot: string }> = {
   gray: {
-    trigger: "border-transparent bg-muted text-gray-600 hover:bg-muted/80 dark:text-neutral-300",
+    trigger: "border-transparent bg-muted text-muted-foreground hover:bg-muted/80",
     dot: "bg-muted-foreground",
   },
   amber: {

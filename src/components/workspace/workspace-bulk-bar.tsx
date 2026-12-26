@@ -273,7 +273,7 @@ export function WorkspaceBulkBar({
               <DialogDescription>{dialog.text}</DialogDescription>
             </DialogHeader>
             {ask?.kind === "status" && ask.submits ? (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1.5">
                 <Label htmlFor="bulk-submitted-at">Actual submission time (SAST)</Label>
                 <DateTimeInput id="bulk-submitted-at" max={sastInput().slice(0, 10)} disabled={Boolean(working)} value={submitted} onValueChange={setSubmitted} />
               </div>

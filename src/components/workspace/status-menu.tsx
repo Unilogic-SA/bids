@@ -15,14 +15,15 @@ import { cn } from "@/lib/utils"
 import { StatusLabel, statusTriggerClass } from "./stage-presentation"
 import { useBoard } from "./workspace-board"
 
-export const STATUS_ITEM = "cursor-pointer pointer-coarse:min-h-10 data-disabled:cursor-default"
+export const STATUS_ITEM = "cursor-pointer data-disabled:cursor-default"
 
 /** The pill that shows a status and opens its menu. */
 export function StatusButton({ look, className, ...props }: { look: Look } & ComponentProps<typeof Button>) {
   return (
     <Button
       type="button"
-      variant="outline"
+      // Its colours come from the status; outline would paint over them in dark mode.
+      variant="default"
       size="sm"
       {...props}
       className={cn("max-w-44 min-w-0 cursor-pointer gap-2 disabled:cursor-not-allowed", statusTriggerClass(look.color), className)}

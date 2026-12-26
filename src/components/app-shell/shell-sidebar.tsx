@@ -264,7 +264,7 @@ function WorkspaceSwitcher({ loading }: { loading: boolean }) {
             collisionPadding={16}
             className="w-64 max-w-[calc(100vw-2rem)]"
           >
-            <DropdownMenuLabel className="text-xs text-muted-foreground">Workspaces</DropdownMenuLabel>
+            <DropdownMenuLabel className="px-2.5 text-xs text-muted-foreground">Workspaces</DropdownMenuLabel>
             <DropdownMenuGroup>
               {account.workspaces.map((item) => {
                 const current = item.id === account.workspace.id
@@ -273,7 +273,7 @@ function WorkspaceSwitcher({ loading }: { loading: boolean }) {
                     key={item.id}
                     disabled={pending}
                     onSelect={() => switchTo(item.id)}
-                    className="min-h-9 gap-2"
+                    className="gap-2 px-2.5"
                   >
                     <span className="grid min-w-0 flex-1">
                       <span className="truncate">{workspaceLabel(item.name)}</span>
@@ -285,7 +285,7 @@ function WorkspaceSwitcher({ loading }: { loading: boolean }) {
               })}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => openSettings("team", trigger.current)} className="min-h-8 gap-2">
+            <DropdownMenuItem onSelect={() => openSettings("team", trigger.current)} className="gap-2 px-2.5">
               <IconUsers />
               Manage team
             </DropdownMenuItem>

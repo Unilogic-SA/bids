@@ -12,14 +12,14 @@ export function AccountFormSkeleton({ fields = 2, short = false }: { fields?: nu
         <Skeleton className="h-4 w-60" />
       </div>
       {short ? null : <>
-        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-8 w-full" />
         <Skeleton className="mx-auto h-4 w-24" />
       </>}
       {Array.from({ length: fields }, (_, index) => <div key={index} className="flex flex-col gap-3">
         <Skeleton className="h-4 w-20" />
-        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-8 w-full" />
       </div>)}
-      <Skeleton className="h-10 w-full" />
+      <Skeleton className="h-8 w-full" />
       <Skeleton className="mx-auto h-5 w-52" />
       <Skeleton className="mx-auto h-6 w-36" />
     </div>

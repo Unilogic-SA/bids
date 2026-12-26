@@ -24,14 +24,14 @@ export function SignupForm({ next, configured, error = "", reason = "" }: { next
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col items-center gap-1 text-center">
-        <h1 className="text-xl font-semibold tracking-tight">Create your account</h1>
+        <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Create your account</h1>
         <p className="text-sm text-balance text-muted-foreground">Takes a minute. Complete your profile later.</p>
       </div>
       <FieldGroup>
         {!configured ? <AuthNotice state={{ status: "unavailable", email: "", message: "Account creation is temporarily unavailable. You can continue browsing." }} />
           : notice && !state.message && !social.pending ? <AuthNotice state={notice} id="callback-message" /> : null}
         <SocialSignIn social={social} next={next} mode="sign-up" disabled={busy || !configured} />
-        <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">or with email</FieldSeparator>
+        <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card max-sm:*:data-[slot=field-separator-content]:bg-background">or with email</FieldSeparator>
         <form action={action} onSubmit={() => setEditing(false)} aria-busy={busy}>
           <input type="hidden" name="next" value={next} />
           <FieldGroup>
@@ -45,10 +45,10 @@ export function SignupForm({ next, configured, error = "", reason = "" }: { next
               <PasswordControl id="signup-password" autoComplete="new-password" minLength={8} disabled={busy || !configured} invalid={state.status === "error"} describedBy="signup-password-note" />
               <FieldDescription id="signup-password-note">{PASSWORD_RULE}</FieldDescription>
             </Field>
-            <Field><Button type="submit" disabled={busy || !configured}>{pending ? "Creating account…" : "Create account"}</Button></Field>
+            <Field className="gap-2"><Button type="submit" disabled={busy || !configured}>{pending ? "Creating account…" : "Create account"}</Button></Field>
           </FieldGroup>
         </form>
-        <FieldDescription className="text-center">Already have an account? <Link href={authPageHref("/sign-in", next)}>Sign in</Link></FieldDescription>
+        <FieldDescription className="text-center text-sm">Already have an account? <Link href={authPageHref("/sign-in", next)}>Sign in</Link></FieldDescription>
         <ContinueBrowsing next={next} />
       </FieldGroup>
       {state.status === "unavailable" && state.email ? <WorkspaceRetry next={next} /> : null}

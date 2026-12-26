@@ -368,17 +368,16 @@ export function useBidPanel({
           onTodoCounts={todoCounts}
         />
       ) : open && selectionError ? (
-        <Alert>
-          <AlertDescription>
+        <Alert variant="destructive">
+          <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-2">
             This bid could not be opened.
             <Button
               size="sm"
-              className="ml-2"
               onClick={() => onRefresh()}
             >
               Retry
             </Button>
-            <Button size="sm" variant="ghost" onClick={closeBid}>
+            <Button size="sm" variant="outline" className="text-foreground" onClick={closeBid}>
               Close
             </Button>
           </AlertDescription>
@@ -425,20 +424,15 @@ export function useBidPanel({
             </DialogDescription>
           </DialogHeader>
           {confirmation?.kind === "submit" ? (
-            <div className="space-y-3">
-              <Label htmlFor="submitted-at">
-                Actual submission time (SAST)
-              </Label>
-              <DateTimeInput id="submitted-at" max={sastInput().slice(0, 10)} value={submitted} onValueChange={setSubmitted} />
-              <Label htmlFor="submission-reference">
-                Reference or link (optional)
-              </Label>
-              <Input
-                id="submission-reference"
-                maxLength={500}
-                value={reference}
-                onChange={(event) => setReference(event.target.value)}
-              />
+            <div className="space-y-4">
+              <div className="grid gap-1.5">
+                <Label htmlFor="submitted-at">Actual submission time (SAST)</Label>
+                <DateTimeInput id="submitted-at" max={sastInput().slice(0, 10)} value={submitted} onValueChange={setSubmitted} />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="submission-reference">Reference or link (optional)</Label>
+                <Input id="submission-reference" maxLength={500} value={reference} onChange={(event) => setReference(event.target.value)} />
+              </div>
               {confirmation.bid.todo_open > 0 ? (
                 <p className="text-xs text-muted-foreground">
                   Some to-dos are not done. You can still record a

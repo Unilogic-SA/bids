@@ -358,7 +358,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
           disabled={Boolean(busy)}
           onClick={() => void mutate({ type: "all", seenAt: data.asOf }, "all")}
         >
-          {busy === "all" ? <Spinner /> : <IconChecks />}
+          {busy === "all" ? <Spinner data-icon="inline-start" /> : <IconChecks data-icon="inline-start" />}
           Mark all as read
         </Button>
       ) : null}
@@ -484,7 +484,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
   const footer = (
     <div className="flex shrink-0 items-center justify-between gap-2 border-t px-2 py-1.5">
       <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={settings}>
-        <IconSettings />
+        <IconSettings data-icon="inline-start" />
         Notification settings
       </Button>
       {data && (page > 1 || data.total > PAGE_SIZE) ? (

@@ -203,7 +203,7 @@ function MobileFileSelector({
 }) {
   return (
     <div className="border-b px-4 py-3 lg:hidden">
-      <Field className="gap-2">
+      <Field>
         <FieldLabel htmlFor="mobile-document-select">Document</FieldLabel>
         <OptionSelect
           id="mobile-document-select"

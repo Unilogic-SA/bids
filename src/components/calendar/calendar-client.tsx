@@ -9,6 +9,7 @@ import { useAccount } from "@/components/account/account-provider"
 import { PageBody, PageHeader } from "@/components/page-header"
 import { BidQuotesProvider } from "@/components/quotes/bid-quote-chip"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -46,14 +47,7 @@ export function CalendarClient() {
   if (account.status === "unavailable")
     return (
       <Page>
-        <Alert>
-          <AlertDescription>
-            {account.message}
-            <Button className="ml-3" size="sm" onClick={() => refreshAccount()}>
-              Retry account
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <LoadFailure onRetry={() => refreshAccount()}>{account.message}</LoadFailure>
       </Page>
     )
   if (account.status === "signed-out")
@@ -169,14 +163,7 @@ function SignedInCalendar() {
             />
             <PageBody className="@container space-y-4 pt-2">
               {calendar.failed ? (
-                <Alert>
-                  <AlertDescription>
-                    {data ? "Your calendar may be out of date." : "Your calendar could not be loaded."}
-                    <Button size="sm" variant="outline" className="ml-2" onClick={calendar.retry}>
-                      Retry
-                    </Button>
-                  </AlertDescription>
-                </Alert>
+                <LoadFailure onRetry={calendar.retry}>{data ? "Your calendar may be out of date." : "Your calendar could not be loaded."}</LoadFailure>
               ) : null}
               <div className={CALENDAR_LAYOUT}>
                 <CalendarMonth day={day} today={today} items={data?.items ?? NONE} onDay={goTo} onOpen={open} />

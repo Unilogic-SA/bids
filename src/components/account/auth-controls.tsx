@@ -75,7 +75,7 @@ export function WorkspaceRetry({ next }: { next: string }) {
 export function ContinueBrowsing({ next }: { next: string }) {
   // A document navigation preserves the exact return fragment across Next's
   // auth-page transition; client navigation can append that fragment twice.
-  return <FieldDescription className="text-center"><a href={next}>Continue browsing</a></FieldDescription>
+  return <FieldDescription className="text-center text-sm"><a href={next}>Continue browsing</a></FieldDescription>
 }
 
 // A working local sign-out entry point before #51 composes the account menu.

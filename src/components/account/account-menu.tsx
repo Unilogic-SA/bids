@@ -68,17 +68,17 @@ export function AccountMenu({ open, onOpenChange }: { open: boolean; onOpenChang
       <TooltipContent>Account</TooltipContent>
     </Tooltip>
     <DropdownMenuContent aria-labelledby={undefined} aria-label="Account" align="end" sideOffset={8} collisionPadding={16} className="w-72 max-w-[calc(100vw-2rem)]">
-      <DropdownMenuLabel className="px-3 py-2.5">
+      <DropdownMenuLabel className="px-2.5 py-2.5">
         <p className="wrap-anywhere text-sm font-medium text-foreground">{displayName || "Your account"}</p>
         <p className="mt-1 wrap-anywhere text-xs font-normal text-muted-foreground">{user?.email || (account.status === "loading" ? "Loading account…" : "Sign in or create an account.")}</p>
         {account.status === "signed-in" ? <p className="mt-1 wrap-anywhere text-xs font-normal text-muted-foreground">{workspaceLabel(account.workspace.name)}</p> : null}
       </DropdownMenuLabel>
-      {account.status === "unavailable" || error ? <p role="alert" className="px-3 py-2 text-xs text-destructive">{error || (account.status === "unavailable" ? account.message : "")}</p> : null}
+      {account.status === "unavailable" || error ? <p role="alert" className="px-2.5 py-2 text-xs text-destructive">{error || (account.status === "unavailable" ? account.message : "")}</p> : null}
       <DropdownMenuSeparator />
-      <DropdownMenuGroup className="[&_[data-slot=dropdown-menu-item]]:min-h-11 [&_[data-slot=dropdown-menu-item]]:gap-2 [&_[data-slot=dropdown-menu-item]]:px-3 md:[&_[data-slot=dropdown-menu-item]]:min-h-8">
+      <DropdownMenuGroup className="[&_[data-slot=dropdown-menu-item]]:gap-2 [&_[data-slot=dropdown-menu-item]]:px-2.5">
         {account.status === "loading" ? <DropdownMenuItem disabled>Loading account…</DropdownMenuItem> : user ? <>
           {account.status === "signed-in" ? <DropdownMenuItem onSelect={() => { onOpenChange(false); setSettings(trigger.current) }}><IconSettings />Account & workspace</DropdownMenuItem> : null}
-          {account.status === "unavailable" ? <DropdownMenuItem asChild><Link prefetch={false} href={`${authPageHref("/sign-in", next)}&error=workspace`}><IconRefresh />Retry account setup</Link></DropdownMenuItem> : null}
+          {account.status === "unavailable" ? <DropdownMenuItem asChild><Link prefetch={false} href={`${authPageHref("/sign-in", next)}&error=workspace`}><IconRefresh />Retry</Link></DropdownMenuItem> : null}
           <DropdownMenuItem disabled={pending} onSelect={event => { event.preventDefault(); signOut() }}><IconLogout />{pending ? "Signing out…" : "Sign out on this device"}</DropdownMenuItem>
         </> : account.status === "unavailable" ? <DropdownMenuItem onSelect={event => { event.preventDefault(); refreshAccount() }}><IconRefresh />Retry</DropdownMenuItem> : <>
           <DropdownMenuItem asChild><Link prefetch={false} href={authPageHref("/sign-in", next)}><IconLogin />Sign in</Link></DropdownMenuItem>

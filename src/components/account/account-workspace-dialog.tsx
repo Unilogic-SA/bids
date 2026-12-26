@@ -185,7 +185,7 @@ export function AccountWorkspaceDialog({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  className="absolute top-4 right-4 z-10 text-muted-foreground"
+                  className="absolute top-2 right-2 z-10"
                   aria-label="Close settings"
                   onClick={(event) => {
                     event.preventDefault()

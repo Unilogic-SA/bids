@@ -49,6 +49,7 @@ export function DateInput({
         <Button
           type="button"
           variant="outline"
+          data-field-trigger=""
           {...preloadCalendar}
           {...props}
           className={cn(

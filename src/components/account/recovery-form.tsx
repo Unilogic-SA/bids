@@ -15,7 +15,7 @@ import { useAccount } from "./account-provider"
 export function ForgotPasswordForm({ next, configured, expired }: { next: string; configured: boolean; expired: boolean }) {
   const [state, action, pending] = useAccountAction(requestCustomerRecovery, initialCustomerActionState, unansweredCustomerAction)
   return <div className="flex flex-col gap-5">
-    <div className="flex flex-col items-center gap-1 text-center"><h1 className="text-xl font-semibold tracking-tight">Reset your password</h1><p className="text-sm text-balance text-muted-foreground">We’ll email a link so you can choose a new password.</p></div>
+    <div className="flex flex-col items-center gap-1 text-center"><h1 className="text-xl font-semibold tracking-tight md:text-2xl">Reset your password</h1><p className="text-sm text-balance text-muted-foreground">We’ll email a link so you can choose a new password.</p></div>
     <div>
       <form action={action} aria-busy={pending}>
         <input type="hidden" name="next" value={next} />
@@ -38,7 +38,7 @@ export function UpdatePasswordForm({ next }: { next: string }) {
   const { refreshAccount } = useAccount()
   useEffect(() => { if (state.status === "success") refreshAccount() }, [state.status, refreshAccount])
   return <div className="flex flex-col gap-5">
-    <div className="flex flex-col items-center gap-1 text-center"><h1 className="text-xl font-semibold tracking-tight">Choose a new password</h1><p className="text-sm text-balance text-muted-foreground">{PASSWORD_RULE}</p></div>
+    <div className="flex flex-col items-center gap-1 text-center"><h1 className="text-xl font-semibold tracking-tight md:text-2xl">Choose a new password</h1><p className="text-sm text-balance text-muted-foreground">{PASSWORD_RULE}</p></div>
     <div><form action={action} aria-busy={pending}><FieldGroup>
       <AuthNotice state={state} />
       {state.status !== "success" ? <><Field><FieldLabel htmlFor="new-password">New password</FieldLabel><PasswordControl id="new-password" autoComplete="new-password" minLength={8} disabled={pending} invalid={state.status === "error"} describedBy={state.message ? "auth-message" : undefined} /></Field><Button disabled={pending}>{pending ? "Updating password…" : "Update password"}</Button></> : null}

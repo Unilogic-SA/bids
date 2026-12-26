@@ -94,7 +94,7 @@ export function PeoplePicker({
           {alone ? <p className="px-2 py-1 text-xs text-muted-foreground">It’s just you in this workspace.</p> : null}
           <Button
             variant="ghost"
-            className="w-full justify-start gap-2 px-2 font-normal"
+            className="h-7 w-full justify-start gap-2 rounded-md px-1.5 font-normal pointer-coarse:h-10"
             onClick={() => {
               setOpen(false)
               openSettings("team", anchor.current)
@@ -111,7 +111,7 @@ export function PeoplePicker({
 
 function Row({ checked, partly = false, icon, name, onClick }: { checked: boolean; partly?: boolean; icon: ReactNode; name: string; onClick: () => void }) {
   return (
-    <Button type="button" variant="ghost" aria-pressed={partly ? "mixed" : checked} className="w-full justify-start gap-2 px-2 font-normal" onClick={onClick}>
+    <Button type="button" variant="ghost" aria-pressed={partly ? "mixed" : checked} className="h-7 w-full justify-start gap-2 rounded-md px-1.5 font-normal pointer-coarse:h-10" onClick={onClick}>
       {icon}
       <span className="min-w-0 flex-1 truncate text-left">{name}</span>
       {checked ? <IconCheck className="text-muted-foreground" /> : partly ? <IconMinus className="text-muted-foreground" /> : null}

@@ -31,7 +31,7 @@ export function NotFoundPanel({
       <PageHeader eyebrow="404" title={title} description={description}>
         <div className="pt-2">
           {action ?? (
-            <Button asChild>
+            <Button asChild size="sm">
               <Link href="/">Discover tenders</Link>
             </Button>
           )}
@@ -52,9 +52,9 @@ export function NotFoundPanel({
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="flex min-h-11 items-center justify-between gap-3 px-4 py-2.5 outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+                  className="group flex min-h-11 items-center justify-between gap-3 px-4 py-2.5 outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
                 >
-                  {link.label}
+                  <span className="underline-offset-4 group-hover:underline">{link.label}</span>
                   <IconChevronRight aria-hidden className="size-4 text-muted-foreground" />
                 </Link>
               </li>

@@ -221,7 +221,7 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
     <form ref={form} onSubmit={submit} noValidate aria-busy={pending} aria-label={service.action}>
       {/* Honeypot for simple bots; people never see or fill it. */}
       <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-      <FieldGroup className="gap-5">
+      <FieldGroup>
         {tenders.length ? (
           <TextRow field="tenderOcid" label="Which tender?" error={errors.tenderOcid}>
             <OptionSelect
@@ -243,7 +243,7 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
           </>
         )}
         <Choices legend="What do you need help with?" field="help" options={DRAFT_HELP} chosen={values.help} error={errors.help} disabled={pending} onChange={(help) => set({ help })} />
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <TextRow field="name" label="Your name" error={errors.name}>
             <Input {...text("name")} onChange={typed} autoComplete="name" required maxLength={200} />
           </TextRow>

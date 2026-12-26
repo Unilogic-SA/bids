@@ -104,7 +104,7 @@ export function SettingsSection({
   labelledBy?: string
 }) {
   return (
-    <section aria-labelledby={labelledBy} className={cn("mt-4 space-y-4 rounded-xl bg-card p-4 ring-1 ring-border first:mt-0 md:p-5", className)}>
+    <section aria-labelledby={labelledBy} className={cn("mt-4 space-y-4 rounded-xl bg-card p-4 ring-1 ring-border first:mt-0", className)}>
       <div className="space-y-1">
         <h3 id={labelledBy} className="font-heading text-base font-medium">
           {title}
