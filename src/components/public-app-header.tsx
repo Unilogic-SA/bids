@@ -144,7 +144,7 @@ function AppHeader({
           <div className="ml-auto flex shrink-0 items-center gap-1">
             {loading ? (
               <div role="status" aria-label="Loading account" className="flex items-center gap-2">
-                <Skeleton className="h-9 w-20" />
+                <Skeleton className="h-(--control) w-20" />
                 <Skeleton className="size-7 rounded-full" />
               </div>
             ) : signedIn ? (
@@ -198,7 +198,7 @@ function AppHeader({
                   aria-label={navigationOpen ? "Close navigation" : "Open navigation"}
                   variant="ghost"
                   size="icon"
-                  className="-mr-1.5 rounded-full data-[state=open]:bg-muted md:hidden"
+                  className="-mr-2 rounded-md data-[state=open]:bg-muted md:hidden"
                 >
                   {navigationOpen ? <IconX /> : <IconMenu2 />}
                 </Button>

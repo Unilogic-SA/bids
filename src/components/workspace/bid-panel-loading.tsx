@@ -68,7 +68,7 @@ export function BidPanelLoading() {
     <div aria-busy="true" className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:px-6">
       <div className="flex items-center justify-between" aria-hidden="true">
         <Skeleton className="h-9 w-32 max-md:h-10" />
-        <Skeleton className="hidden h-7 w-28 md:block" />
+        <Skeleton className="hidden h-(--control-sm) w-28 md:block" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2" aria-hidden="true">
         <Skeleton className="h-9 w-full" />
@@ -77,7 +77,7 @@ export function BidPanelLoading() {
       {[0, 1, 2].map((key) => (
         <div key={key} className="space-y-3 border-t pt-5" aria-hidden="true">
           <Skeleton className="h-4 w-16" />
-          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-(--control) w-full" />
         </div>
       ))}
     </div>

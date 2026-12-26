@@ -9,6 +9,7 @@ import { redirect } from "next/navigation"
 import { ListingFilterIsland, MobileListingControls } from "@/components/listing-filter-island"
 import { ListingResultCount } from "@/components/listing-result-count"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
+import { ListEmpty } from "@/components/empty-state"
 import { renderTime } from "@/lib/render-time"
 import { Button } from "@/components/ui/button"
 import {
@@ -176,13 +177,10 @@ async function TenderResults({
           ))}
         </TenderResultList>
       ) : (
-          <div className="flex flex-col items-start gap-3 rounded-xl bg-card px-4 py-6 ring-1 ring-border">
-            <div className="flex flex-col gap-1">
-              <h2 className="text-sm font-medium">No open tenders match these filters</h2>
-              <p className="text-sm text-muted-foreground">
-                Try another search, or clear the filters to see every open tender.
-              </p>
-            </div>
+          <ListEmpty
+            title={<h2>No open tenders match these filters</h2>}
+            description="Try another search, or clear the filters to see every open tender."
+          >
             <Button asChild size="sm" variant="outline">
               <Link
                 data-umami-event="tender_filter_reset"
@@ -192,7 +190,7 @@ async function TenderResults({
                 Clear filters
               </Link>
             </Button>
-          </div>
+          </ListEmpty>
       )}
 
       {listing.pageCount > 1 ? (

@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Slider } from "@/components/ui/slider"
 import { Spinner } from "@/components/ui/spinner"
 import { AVATAR_MAX_BYTES, AVATAR_SIZE } from "@/lib/profile/avatar"
-import { InlineStatus } from "./settings-layout"
+import { FieldError } from "@/components/ui/field"
 
 /** Edge of the square crop area on screen, in CSS pixels. */
 const FRAME = 272
@@ -178,7 +178,7 @@ export function AvatarCropDialog({
               <IconPlus />
             </Button>
           </div>
-          {error ? <InlineStatus status={{ kind: "error", message: error }} className="w-full" /> : null}
+          {error ? <FieldError className="w-full">{error}</FieldError> : null}
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" disabled={saving} onClick={onCancel}>

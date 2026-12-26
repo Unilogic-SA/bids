@@ -1,6 +1,7 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { switchCustomerWorkspace } from "@/lib/auth/settings-actions";
 import { useWorkspace } from "@/components/workspace/workspace-provider";
 import { useAccount } from "./account-provider";
@@ -10,14 +11,12 @@ export function useWorkspaceSwitch(onSwitched?: (id: string) => void) {
   const workspace = useWorkspace();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [error, setError] = useState("");
   const current = account.status === "signed-in" ? account.workspace.id : null;
   function switchTo(id: string) {
     if (!current || id === current) return;
-    setError("");
     startTransition(async () => {
       if (!(await workspace.prepareToLeave())) {
-        setError(
+        toast.error(
           "A to-do could not be saved. Review your to-dos before switching workspace.",
         );
         return;
@@ -25,7 +24,7 @@ export function useWorkspaceSwitch(onSwitched?: (id: string) => void) {
       try {
         const result = await switchCustomerWorkspace(id);
         if (!result.ok) {
-          setError(result.message);
+          toast.error(result.message);
           return;
         }
         // An open bid belongs to the workspace being left.
@@ -36,11 +35,11 @@ export function useWorkspaceSwitch(onSwitched?: (id: string) => void) {
         router.refresh();
         onSwitched?.(id);
       } catch {
-        setError("Workspace could not be switched. Try again.");
+        toast.error("Workspace could not be switched. Try again.");
       } finally {
         workspace.releaseSwitch();
       }
     });
   }
-  return { switchTo, pending, error };
+  return { switchTo, pending };
 }

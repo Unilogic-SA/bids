@@ -144,7 +144,7 @@ export function BidLink({
             {bids === null ? (
               <p className="flex items-center gap-2 px-2 py-3 text-xs text-muted-foreground"><Spinner /> Loading bids…</p>
             ) : bids === "error" ? (
-              <p className="px-2 py-3 text-xs text-destructive">Bids could not be loaded.</p>
+              <p role="alert" className="px-2 py-3 text-sm text-destructive">Bids could not be loaded.</p>
             ) : shown.length ? (
               shown.map((item) => (
                 <Button

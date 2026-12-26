@@ -1,8 +1,8 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
-import { IconAlertCircle, IconCircleCheck } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
+import { FieldError } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import type { SettingsTab } from "@/components/app-shell/settings-context"
@@ -116,8 +116,6 @@ export function SettingsSection({
   )
 }
 
-export type SaveStatus = { kind: "saved"; message: string } | { kind: "error"; message: string } | null
-
 /**
  * The one place a group's changes are saved. Save stays disabled until
  * something changes; Discard appears only when there is something to undo.
@@ -126,36 +124,23 @@ export function SaveBar({
   form,
   dirty,
   saving,
-  status,
+  error,
   onDiscard,
-  label = "Save changes",
-  blocked,
 }: {
   form: string
   dirty: boolean
   saving: boolean
-  status: SaveStatus
+  /** Why the last save failed. A save that worked shows a toast. */
+  error: string
   onDiscard: () => void
-  label?: string
-  /** A reason saving is not possible yet, shown in place of the status. */
-  blocked?: string
 }) {
-  const message = blocked && dirty ? { kind: "error" as const, message: blocked } : dirty && status?.kind !== "error" ? null : status
   return (
     <footer className="flex shrink-0 items-center gap-3 border-t bg-card px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
-      <div className="min-w-0 flex-1 text-xs" aria-live="polite">
-        {message?.kind === "error" ? (
-          <p role="alert" className="flex items-start gap-1.5 text-destructive">
-            <IconAlertCircle className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-            <span className="wrap-anywhere">{message.message}</span>
-          </p>
-        ) : message?.kind === "saved" ? (
-          <p className="flex items-center gap-1.5 text-muted-foreground">
-            <IconCircleCheck className="size-3.5 shrink-0 text-success" aria-hidden="true" />
-            {message.message}
-          </p>
+      <div className="min-w-0 flex-1" aria-live="polite">
+        {error ? (
+          <FieldError className="wrap-anywhere">{error}</FieldError>
         ) : dirty ? (
-          <p className="text-muted-foreground">Unsaved changes</p>
+          <p className="text-xs text-muted-foreground">Unsaved changes</p>
         ) : null}
       </div>
       {dirty ? (
@@ -163,26 +148,10 @@ export function SaveBar({
           Discard
         </Button>
       ) : null}
-      <Button type="submit" form={form} disabled={!dirty || saving || Boolean(blocked)}>
+      <Button type="submit" form={form} disabled={!dirty || saving}>
         {saving ? <Spinner /> : null}
-        {saving ? "Saving…" : label}
+        {saving ? "Saving…" : "Save changes"}
       </Button>
     </footer>
-  )
-}
-
-/** Feedback for an action that takes effect at once, shown beside it. */
-export function InlineStatus({ status, className }: { status: SaveStatus; className?: string }) {
-  if (!status) return null
-  return status.kind === "error" ? (
-    <p role="alert" className={cn("flex items-start gap-1.5 text-xs text-destructive", className)}>
-      <IconAlertCircle className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-      <span className="wrap-anywhere">{status.message}</span>
-    </p>
-  ) : (
-    <p role="status" className={cn("flex items-start gap-1.5 text-xs text-muted-foreground", className)}>
-      <IconCircleCheck className="mt-px size-3.5 shrink-0 text-success" aria-hidden="true" />
-      <span className="wrap-anywhere">{status.message}</span>
-    </p>
   )
 }

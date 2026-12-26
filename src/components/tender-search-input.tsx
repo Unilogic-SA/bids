@@ -5,14 +5,12 @@ import { Spinner } from "@/components/ui/spinner"
 import type { Ref } from "react"
 import { IconSearch } from "@tabler/icons-react"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
-import { Shortcut } from "@/components/shortcut"
 
-export function TenderSearchInput({ id, defaultValue, label, inputRef, shortcut = false }: {
+export function TenderSearchInput({ id, defaultValue, label, inputRef }: {
   id: string
   defaultValue?: string
   label?: string
   inputRef?: Ref<HTMLInputElement>
-  shortcut?: boolean
 }) {
   const { pending } = useFormStatus()
   return <InputGroup>
@@ -28,15 +26,14 @@ export function TenderSearchInput({ id, defaultValue, label, inputRef, shortcut 
       autoComplete="off"
       enterKeyHint="search"
     />
-    <InputGroupAddon align="inline-end">
-      {shortcut ? <Shortcut letter="/" /> : null}
+    <InputGroupAddon className="has-[>button]:-ml-1">
       <InputGroupButton
         aria-label="Search tenders"
         size="icon-xs"
         type="submit"
         disabled={pending}
       >
-        {pending ? <Spinner aria-label="Searching tenders" /> : <IconSearch data-icon="inline-start" />}
+        {pending ? <Spinner aria-label="Searching tenders" /> : <IconSearch />}
       </InputGroupButton>
     </InputGroupAddon>
   </InputGroup>

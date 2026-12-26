@@ -90,7 +90,7 @@ export function FeedbackDialog({ open, opener, onClose }: { open: boolean; opene
               {error ? <FieldError id="feedback-error">{error}</FieldError> : null}
             </Field>
             <DialogFooter>
-              <Button type="submit" disabled={sending || !message.trim()}>
+              <Button type="submit" disabled={sending}>
                 {sending ? "Sending…" : "Send feedback"}
               </Button>
             </DialogFooter>

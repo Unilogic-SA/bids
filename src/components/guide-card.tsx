@@ -67,7 +67,7 @@ export function GuideCard({
       href={guidePath(guide.slug)}
       className={cn(
         "group block rounded-lg outline-none transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50",
-        compact ? "-mx-2 px-2 py-1" : "rounded-none px-4 py-3.5 focus-visible:ring-inset"
+        compact ? "-mx-2 px-2 py-1" : "rounded-none px-4 py-3 focus-visible:ring-inset"
       )}
     >
       <article className="min-w-0">

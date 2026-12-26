@@ -12,10 +12,10 @@ export default function TenderLoading() {
       <div>
         <div className={cn(PAGE_CONTAINER, PAGE_HEADER)}>
           <div className="flex items-center justify-between gap-2">
-            <Skeleton className="h-8 w-20" />
+            <Skeleton className="h-(--control-sm) w-20" />
             <div className="flex gap-2">
-              <Skeleton className="h-8 w-20 sm:w-28" />
-              <Skeleton className="h-8 w-24 sm:w-36" />
+              <Skeleton className="h-(--control-sm) w-20 sm:w-28" />
+              <Skeleton className="h-(--control-sm) w-24 sm:w-36" />
             </div>
           </div>
           <div className="flex flex-col gap-3">
@@ -32,7 +32,7 @@ export default function TenderLoading() {
         </div>
       </div>
       <div className={cn(PAGE_CONTAINER, PAGE_MAIN, "grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10")}>
-        <Skeleton className="h-8 w-32 lg:hidden" />
+        <Skeleton className="h-(--control) w-32 lg:hidden" />
         <div className="flex flex-col gap-5 lg:col-start-1 lg:row-start-1">
           {Array.from({ length: 4 }, (_, index) => (
             <div className="flex flex-col gap-2" key={index}>
@@ -43,7 +43,7 @@ export default function TenderLoading() {
               </div>
             </div>
           ))}
-          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-(--control) w-40" />
         </div>
         <Card className="gap-0 self-start lg:col-start-2 lg:row-start-1">
           <CardHeader>

@@ -51,8 +51,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
           title: "font-medium leading-5",
           description: "text-muted-foreground! leading-5",
           actionButton:
-            "h-7! rounded-[min(var(--radius-md),12px)]! bg-primary! px-2.5! text-[0.8rem]! font-medium! text-primary-foreground! hover:bg-primary-hover!",
-          cancelButton: "h-7! rounded-[min(var(--radius-md),12px)]! border! border-border! bg-card! px-2.5! text-[0.8rem]! text-foreground! hover:bg-muted!",
+            "h-(--control-sm)! rounded-[min(var(--radius-md),12px)]! bg-primary! px-2! text-[0.8rem]! font-medium! text-primary-foreground! hover:bg-primary-hover!",
+          cancelButton: "h-(--control-sm)! rounded-[min(var(--radius-md),12px)]! border! border-border! bg-card! px-2! text-[0.8rem]! text-foreground! hover:bg-muted!",
         },
       }}
       {...props}

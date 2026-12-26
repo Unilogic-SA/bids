@@ -1,14 +1,14 @@
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 import { notFound } from "next/navigation"
-import { IconArrowRight, IconChecklist, IconFileSearch } from "@tabler/icons-react"
+import { IconArrowRight, IconChecklist } from "@tabler/icons-react"
 import { ListingFilterIsland, MobileListingControls } from "@/components/listing-filter-island"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { CollectionMark } from "@/components/tender-collection-mark"
 import { PublicFooter } from "@/components/public-footer"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
 import { renderTime } from "@/lib/render-time"
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@/components/ui/empty"
+import { ListEmpty } from "@/components/empty-state"
 import { Separator } from "@/components/ui/separator"
 import {
   Pagination,
@@ -166,18 +166,10 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
               ))}
             </TenderResultList>
           ) : (
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <IconFileSearch />
-                </EmptyMedia>
-                <EmptyTitle>No open tenders here right now</EmptyTitle>
-                <EmptyDescription>
-                  New notices show up here as the feed updates. You can browse other collections or
-                  search all open tenders.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
+            <ListEmpty
+              title={<h2>No open tenders here right now</h2>}
+              description="New notices show up here as the feed updates. You can browse other collections or search all open tenders."
+            />
           )}
           {listing.pageCount > 1 ? (
             <Pagination>

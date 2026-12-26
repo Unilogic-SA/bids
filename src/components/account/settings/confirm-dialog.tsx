@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { FieldError } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 
 /** Asks before a destructive change, matching the delete-quote confirmation. */
@@ -34,11 +35,7 @@ export function ConfirmDialog({
           <DialogTitle className="font-heading text-base font-medium wrap-anywhere">{title}</DialogTitle>
           <DialogDescription className="text-sm leading-6 wrap-anywhere">{description}</DialogDescription>
         </DialogHeader>
-        {error ? (
-          <p role="alert" className="text-xs text-destructive">
-            {error}
-          </p>
-        ) : null}
+        {error ? <FieldError>{error}</FieldError> : null}
         <DialogFooter>
           <Button variant="outline" disabled={pending} onClick={onCancel}>
             {cancel}

@@ -13,11 +13,11 @@ import { resendCustomerConfirmation, retryCustomerWorkspace, signOutCustomer } f
 import { authPageHref } from "@/lib/auth/redirects"
 import { useAccount } from "./account-provider"
 
-export function PasswordControl({ id, name = "password", autoComplete, disabled, invalid, minLength, describedBy }: { id: string; name?: string; autoComplete: "current-password" | "new-password"; disabled?: boolean; invalid?: boolean; minLength?: number; describedBy?: string }) {
+export function PasswordControl({ id, name = "password", autoComplete, disabled, invalid, pattern, describedBy }: { id: string; name?: string; autoComplete: "current-password" | "new-password"; disabled?: boolean; invalid?: boolean; pattern?: string; describedBy?: string }) {
   const [visible, setVisible] = useState(false)
   return (
     <InputGroup className="bg-card">
-      <InputGroupInput id={id} name={name} type={visible ? "text" : "password"} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete={autoComplete} required minLength={minLength} disabled={disabled} aria-invalid={invalid} aria-describedby={describedBy} />
+      <InputGroupInput id={id} name={name} type={visible ? "text" : "password"} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete={autoComplete} required pattern={pattern} disabled={disabled} aria-invalid={invalid} aria-describedby={describedBy} />
       <InputGroupAddon align="inline-end">
         <InputGroupButton aria-label={`${visible ? "Hide" : "Show"} password`} aria-pressed={visible} size="icon-xs" disabled={disabled} onClick={() => setVisible(!visible)}>
           {visible ? <IconEyeOff aria-hidden="true" /> : <IconEye aria-hidden="true" />}
@@ -69,7 +69,7 @@ export function ConfirmationNotice({ state, next, onEdit }: { state: CustomerAct
 
 export function WorkspaceRetry({ next }: { next: string }) {
   const [state, action, pending] = useAccountAction(retryCustomerWorkspace, initialCustomerActionState, unansweredCustomerAction)
-  return <form action={action} className="flex flex-col gap-2"><input type="hidden" name="next" value={next} /><AuthNotice state={state} id="workspace-message" /><Button variant="outline" disabled={pending}>{pending ? "Preparing workspace…" : "Retry account setup"}</Button></form>
+  return <form action={action} className="flex flex-col gap-2"><input type="hidden" name="next" value={next} /><AuthNotice state={state} id="workspace-message" /><Button disabled={pending}>{pending ? "Preparing workspace…" : "Retry"}</Button></form>
 }
 
 export function ContinueBrowsing({ next }: { next: string }) {

@@ -43,7 +43,7 @@ export function ListingResultCount({
               <li key={filter.key} className="flex min-w-0">
                 <Badge
                   asChild
-                  className="h-6 max-w-60 gap-1 px-2.5 text-xs font-normal has-data-[icon=inline-end]:pr-1.5 [&>svg]:size-3! [&>svg]:text-muted-foreground"
+                  className="h-(--control-xs) max-w-60 gap-1 px-2.5 text-xs font-normal has-data-[icon=inline-end]:pr-1.5 [&>svg]:size-3! [&>svg]:text-muted-foreground"
                   variant="outline"
                 >
                   <Link

@@ -132,7 +132,7 @@ export function ListRow({ selected, onOpen, className, ...props }: { selected: b
     <TableRow
       data-state={selected ? "selected" : undefined}
       className={cn(
-        "group/row grid cursor-pointer px-4 py-3.5 data-[state=selected]:bg-primary/5 data-[state=selected]:hover:bg-primary/5 data-[state=selected]:has-aria-expanded:bg-primary/5 md:table-row md:p-0",
+        "group/row grid cursor-pointer px-4 py-3 data-[state=selected]:bg-primary/5 data-[state=selected]:hover:bg-primary/5 data-[state=selected]:has-aria-expanded:bg-primary/5 md:table-row md:p-0",
         className
       )}
       onClick={(event) => {
@@ -314,7 +314,7 @@ export function SelectionBar({
         </Button>
       </div>
       {failure ? (
-        <p className="max-w-lg px-2 pt-1 pb-0.5 text-xs text-destructive" role="alert">
+        <p className="max-w-lg px-2 pt-1 pb-0.5 text-sm text-destructive" role="alert">
           {failure} {count === 1 ? "It’s" : "They’re"} still selected.
         </p>
       ) : null}

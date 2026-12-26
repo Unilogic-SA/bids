@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import { PageTrail } from "@/components/navigation/page-trail"
-import { PageBody, PageHeader, PAGE_CONTAINER, PAGE_HEADER } from "@/components/page-header"
+import { PageBody, PageHeader } from "@/components/page-header"
 import { unstable_isUnrecognizedActionError, useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
@@ -30,6 +30,7 @@ import { toast } from "sonner"
 import { useOpenSettings } from "@/components/app-shell/settings-context"
 import { useQuoteSettingsEvent } from "./quote-settings-events"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { BusinessDetailsPrompt } from "@/components/quotes/business-details-prompt"
 import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -56,7 +57,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { createQuote, deleteQuote, reviseQuote, updateQuote } from "@/lib/quotes/actions"
@@ -88,7 +88,7 @@ import { QuoteLines, READ_ONLY } from "./quote-lines"
 import { QuotePreview } from "./quote-preview"
 import { ReadinessDialog, type ReadinessIntent } from "./quote-readiness"
 import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
-import { QuotesShell } from "./quotes-shell"
+import { QuotesShell, QuoteSkeleton } from "./quotes-shell"
 import { keepSentCopies } from "./sent-copies"
 
 const EDITABLE = ["status", "issue_date", "valid_until", "subject", "client_name", "client_email", "client_address", "notes", "vat_rate", "lines", "workspace_bid_id"] as const
@@ -116,10 +116,10 @@ const sentToast = (quote: Pick<Quote, "id">) => `quote-sent-${quote.id}`
 type Loaded = { quote: Quote; profile: QuoteProfile; clients: QuoteClient[]; revisions: QuoteRevision[]; bid: QuoteBidLink | null }
 
 export function QuoteEditorPage({ id }: { id: string }) {
-  return <QuotesShell next={`/workspace/quotes/${id}`}>{(context) => <QuoteLoader key={`${context.companyId}:${id}`} id={id} {...context} />}</QuotesShell>
+  return <QuotesShell next={`/workspace/quotes/${id}`} skeleton={<main className="w-full min-w-0"><QuoteSkeleton /></main>}>{(context) => <QuoteLoader key={`${context.companyId}:${id}`} id={id} {...context} />}</QuotesShell>
 }
 
-function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspaceName: string; owner: boolean }) {
+function QuoteLoader({ id, companyId, owner }: { id: string; companyId: string; workspaceName: string; owner: boolean }) {
   const [state, setState] = useState<Loaded | "missing" | "error" | null>(null)
   const [retry, setRetry] = useState(0)
   // Quote settings are edited in the settings dialog; apply saved changes to the open quote.
@@ -140,24 +140,7 @@ function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspa
     return () => controller.abort()
   }, [companyId, id, retry])
 
-  if (state === null)
-    return (
-      <div aria-busy="true">
-        <span className="sr-only" role="status">Loading quote…</span>
-        <div>
-          <div className={cn(PAGE_CONTAINER, PAGE_HEADER)}>
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-8 w-64 md:h-9" />
-          </div>
-        </div>
-        <PageBody>
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-            <Skeleton className="h-96 w-full" />
-            <Skeleton className="h-64 w-full" />
-          </div>
-        </PageBody>
-      </div>
-    )
+  if (state === null) return <QuoteSkeleton />
   if (state === "missing" || state === "error")
     return (
       <PageBody className="py-8">
@@ -175,11 +158,12 @@ function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspa
         )}
       </PageBody>
     )
-  return <QuoteEditor companyId={companyId} initial={state.quote} profile={state.profile} initialClients={state.clients} revisions={state.revisions} initialBid={state.bid} />
+  return <QuoteEditor companyId={companyId} owner={owner} initial={state.quote} profile={state.profile} initialClients={state.clients} revisions={state.revisions} initialBid={state.bid} />
 }
 
 function QuoteEditor({
   companyId,
+  owner,
   initial,
   profile,
   initialClients,
@@ -187,6 +171,7 @@ function QuoteEditor({
   initialBid
 }: {
   companyId: string
+  owner: boolean
   initial: Quote
   profile: QuoteProfile
   initialClients: QuoteClient[]
@@ -195,7 +180,6 @@ function QuoteEditor({
 }) {
   const router = useRouter()
   const [clients, setClients] = useState(initialClients)
-  const openSettings = useOpenSettings()
   useQuoteSettingsEvent("openbids:quote-clients-changed", companyId, (detail) => setClients(detail.clients))
   const [bid, setBid] = useState(initialBid)
   const [saved, setSaved] = useState(initial)
@@ -396,7 +380,7 @@ function QuoteEditor({
   /** Leave for another page only after pending edits are saved. */
   const leave = async () => {
     if (await flush()) return true
-    toast.error("Your changes are not saved yet. Retry the save before leaving.")
+    toast.error("Your changes could not be saved. Try again before leaving.")
     return false
   }
   const go = async (href: string) => {
@@ -674,16 +658,7 @@ function QuoteEditor({
           </AlertDescription>
         </Alert>
       ) : null}
-      {missingDetails ? (
-        <Alert>
-          <AlertDescription>
-            Your business details and logo are not set, so the From block will be empty.
-            <Button size="sm" className="ml-3" onClick={(event) => openSettings("quotes", event.currentTarget)}>
-              Quote settings
-            </Button>
-          </AlertDescription>
-        </Alert>
-      ) : null}
+      {missingDetails ? <BusinessDetailsPrompt companyId={companyId} owner={owner} /> : null}
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-4">
@@ -830,7 +805,7 @@ function QuoteEditor({
       </div>
 
       {/* Sticky inside the content column, so it never covers the sidebar. */}
-      <div data-bottom-bar className="sticky bottom-0 short:static z-20 -mx-4 -mb-6 md:-mb-8 flex items-center justify-between gap-3 border-t bg-card/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:hidden">
+      <div data-bottom-bar className="sticky bottom-0 short:static z-20 -mx-4 -mb-6 flex items-center justify-between gap-3 border-t bg-card/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:hidden">
         <div className="min-w-0 text-xs">
           <p className="font-semibold tabular-nums text-sm">{formatRands(totals.totalCents)}</p>
           <p className="text-muted-foreground">{preview ? "Customer view" : `Margin ${formatPercent(totals.marginPercent)}`}</p>
@@ -955,7 +930,7 @@ function Row({ label, value, muted = false, tone }: { label: string; value: stri
 function SaveIndicator({ state, onRetry }: { state: SaveState; onRetry: () => void }) {
   if (state === "error")
     return (
-      <span role="status" className="flex items-center gap-2 text-xs text-destructive">
+      <span role="status" className="flex items-center gap-2 text-sm text-destructive">
         Not saved
         <Button size="sm" onClick={onRetry}>Retry</Button>
       </span>

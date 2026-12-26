@@ -94,7 +94,7 @@ export function SpaceSkeleton() {
       </span>
       <div className={cn(PAGE_CONTAINER, "flex flex-col gap-3 py-4")}>
         <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-7 w-56" />
+        <Skeleton className="h-(--control-sm) w-56" />
       </div>
       <div className="mx-auto grid min-h-0 w-full max-w-7xl flex-1 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-5 lg:px-6 lg:pb-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="flex flex-col justify-end gap-4 border-t bg-card p-4 lg:rounded-xl lg:border-t-0 lg:ring-1 lg:ring-border">

@@ -144,7 +144,7 @@ export function WorkspaceList(props: Props) {
                     </Badge>
                   ) : null}
                 </TableCell>
-                <TableCell className="col-span-3 col-start-2 row-start-2 flex min-w-0 items-center whitespace-normal px-0 py-0 text-xs md:table-cell md:px-3 md:py-2.5">
+                <TableCell className="col-span-3 col-start-2 row-start-2 flex min-w-0 items-center whitespace-normal px-0 py-0 text-xs md:table-cell md:px-3 md:whitespace-nowrap md:py-2.5">
                   <BidDeadline bid={bid} mobile={mobile} />
                 </TableCell>
                 {props.assignees ? (
