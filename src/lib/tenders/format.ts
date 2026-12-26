@@ -26,10 +26,8 @@ export function formatTenderStatus(
 }
 
 export function statusLabel(status: string) {
-  return status
-    .split("_")
-    .map((part) => part.slice(0, 1).toUpperCase() + part.slice(1))
-    .join(" ")
+  const words = status.replaceAll("_", " ")
+  return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
 export function summarizeTender(tender: TenderListingItem | TenderDetail) {

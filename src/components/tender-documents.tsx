@@ -166,7 +166,7 @@ function DocumentSummary({
   return (
     <Button
       aria-label={`Preview ${getDocumentTitle(document)}`}
-      className="group h-auto max-md:h-auto w-full min-w-0 cursor-pointer justify-start gap-2.5 px-2 py-3 text-left whitespace-normal"
+      className="group h-auto max-md:h-auto w-full min-w-0 cursor-pointer justify-start gap-2.5 border-0 px-2 py-3 text-left whitespace-normal"
       onClick={onOpen}
       type="button"
       variant="ghost"

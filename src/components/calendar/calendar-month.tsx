@@ -39,8 +39,6 @@ const CLASSES = {
   today: "",
   outside: ""
 }
-const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short" })
-const FORMATTERS = { formatWeekdayName: (date: Date) => weekday.format(date) }
 
 /**
  * A month to look over and pick a day from: names in the days where they fit,
@@ -93,7 +91,6 @@ export function CalendarMonth({ day, today, items, onDay, onOpen }: { day: strin
           today={parseDay(today)!}
           onSelect={(date) => onDay(dayString(date))}
           components={COMPONENTS}
-          formatters={FORMATTERS}
           className="w-full bg-transparent p-0 max-md:px-1 max-md:pb-1"
           classNames={CLASSES}
         />
@@ -144,7 +141,7 @@ function MonthDay({ day, modifiers, className, children, ...props }: ComponentPr
           >
             {children}
           </span>
-          {holiday ? <span className="hidden min-w-0 text-left text-[0.625rem]/3 hyphens-auto text-muted-foreground @xl/month:line-clamp-2">{holiday}</span> : null}
+          {holiday ? <span className="hidden min-w-0 text-left text-[0.625rem]/3 wrap-anywhere hyphens-auto text-muted-foreground @xl/month:line-clamp-2">{holiday}</span> : null}
         </span>
         {items.length ? (
           <span aria-hidden="true" className={cn("flex h-2 items-center gap-0.5 @xl/month:hidden", modifiers.outside && "opacity-50")}>

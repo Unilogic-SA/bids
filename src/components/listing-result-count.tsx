@@ -26,7 +26,7 @@ export function ListingResultCount({
   const noun = totalCount === 1 ? "open tender" : "open tenders"
 
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+    <div className="flex min-h-(--control-xs) flex-wrap items-center gap-x-2 gap-y-1.5">
         <p className={cn("text-sm font-medium text-muted-foreground", activeFilters.length > 0 && "max-sm:basis-full")}>
           {totalCount === 0 ? (
             "No open tenders match"
@@ -65,7 +65,7 @@ export function ListingResultCount({
           <Button
             asChild
             className="px-1 text-sm text-muted-foreground hover:text-foreground"
-            size="sm"
+            size="xs"
             variant="link"
           >
             <Link
@@ -73,7 +73,7 @@ export function ListingResultCount({
               data-umami-event-surface="result_chips"
               href={clearHref}
             >
-              Clear all
+              Clear filters
             </Link>
           </Button>
         ) : null}

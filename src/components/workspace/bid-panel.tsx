@@ -1,4 +1,5 @@
 "use client"
+import { buyerDisplayName } from "@/lib/tenders/presentation"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
@@ -6,7 +7,7 @@ import { loadingDrawerElapsed } from "./bid-panel-loading"
 import { prefersReducedMotion } from "@/lib/reduced-motion"
 import {
   IconCheck,
-  IconExternalLink,
+  IconArrowRight,
   IconTrash,
   IconArchive,
   IconDots,
@@ -190,10 +191,10 @@ export function BidPanel(props: Props) {
   const description = (
     <>
       <span className="block">
-        {props.bid.tender.buyer_name || "Buyer not supplied"}
+        {buyerDisplayName(props.bid.tender.buyer_name) || "Buyer not supplied"}
       </span>
       {showReference ? (
-        <span className="block text-xs">{reference}</span>
+        <span className="block">{reference}</span>
       ) : null}
     </>
   )
@@ -226,7 +227,7 @@ export function BidPanel(props: Props) {
         }}
       >
         Open tender
-        <IconExternalLink data-icon="inline-end" />
+        <IconArrowRight data-icon="inline-end" />
       </Link>
     </Button>
   )
@@ -264,7 +265,7 @@ export function BidPanel(props: Props) {
             title={title}
             className={cn(
               !expanded && "line-clamp-3",
-              "break-words text-left text-lg font-semibold leading-snug"
+              "break-words text-left"
             )}
           >
             {title}
@@ -274,7 +275,7 @@ export function BidPanel(props: Props) {
             title={title}
             className={cn(
               !expanded && "line-clamp-3",
-              "break-words text-lg font-semibold leading-snug"
+              "break-words leading-6"
             )}
           >
             {title}
@@ -284,7 +285,7 @@ export function BidPanel(props: Props) {
           <Button
             size="sm"
             variant="ghost"
-            className="mt-1 px-0 text-sm"
+            className="mt-1 border-0 px-0"
             aria-expanded={expanded}
             onClick={() => setExpanded((value) => !value)}
           >
@@ -414,7 +415,7 @@ function Preparation({
                 signalClass(signal.kind)
               )}
             >
-              <SignalIcon kind={signal.kind} />
+              <SignalIcon kind={signal.kind} className="mt-0 translate-y-px!" />
               <AlertDescription className={cn("text-xs", signalClass(signal.kind))}>
                 {signal.text}
                 {signal.passed ? (
@@ -450,7 +451,7 @@ function Preparation({
       ) : null}
       <dl className="grid gap-4 text-xs sm:grid-cols-2">
         <div>
-          <dt className="text-muted-foreground">Official closing time</dt>
+          <dt className="text-muted-foreground">Closing date</dt>
           <dd className="mt-1 leading-relaxed">
             {workspaceDate(bid.tender.closing_at)}
           </dd>
@@ -475,7 +476,7 @@ function Preparation({
                     <Button
                       size="sm"
                       variant="link"
-                      className="px-1 text-sm"
+                      className="px-1"
                       disabled={pending || leaving}
                       aria-label="Undo briefing attended"
                       onClick={() =>
@@ -488,7 +489,6 @@ function Preparation({
                 ) : (
                   <Button
                     size="sm"
-                    className="text-sm"
                     disabled={pending || leaving}
                     onClick={() =>
                       void onPatch(bid, {

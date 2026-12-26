@@ -9,6 +9,7 @@ import {
   readQuote,
   readQuoteClients,
   readQuoteContext,
+  readQuoteCounts,
   readQuoteListSettings,
   readQuoteProfile,
   readQuotes,
@@ -23,6 +24,7 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
 /**
  * Quotes for the selected workspace.
  * - `?company=<id>`: the list (`q`, `status`, `page`).
+ * - `?company=<id>&counts=1`: how many quotes each status has, for the same `q`.
  * - `?company=<id>&quote=<id>`: one quote with the profile used to price and
  *   print it, its other revisions, its bid and the saved clients.
  * - `?company=<id>&ids=<id>,<id>`: up to 50 whole quotes with the profile and
@@ -63,6 +65,7 @@ export async function GET(request: NextRequest) {
       status: params.get("status") || "all",
       page: params.get("page") || "1"
     })
+    if (params.get("counts") === "1") return json({ counts: await readQuoteCounts(client, list.q) })
     const [page, settings] = await Promise.all([readQuotes(client, list), readQuoteListSettings(client)])
     return json({ ...page, ...settings, owner: client.owner })
   } catch {

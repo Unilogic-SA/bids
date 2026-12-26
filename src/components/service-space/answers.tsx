@@ -1,3 +1,4 @@
+import { buyerDisplayName } from "@/lib/tenders/presentation"
 import Link from "next/link"
 
 import { describeAnswers } from "@/lib/services/questions"
@@ -19,7 +20,7 @@ export function RequestAnswers({ request, tenderHref, className }: { request: Se
               {tender.title || tender.reference || "Open the tender"}
             </Link>
             <span className="text-xs text-muted-foreground">
-              {[tender.reference, tender.buyer, tender.closingAt ? `Closes ${dateOf(tender.closingAt)}` : null].filter(Boolean).join(" · ")}
+              {[tender.reference, buyerDisplayName(tender.buyer), tender.closingAt ? `Closes ${dateOf(tender.closingAt)}` : null].filter(Boolean).join(" · ")}
             </span>
           </dd>
         </div>

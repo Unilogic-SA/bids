@@ -210,6 +210,11 @@ export function getTenderTypeRawValues(value?: TenderTypeFilter) {
   return TENDER_TYPE_FILTERS.find((option) => option.value === value)?.rawValues
 }
 
+/** The app's own name for a feed tender type, or the feed's text when there is none. */
+export function tenderTypeLabel(raw: string) {
+  return TENDER_TYPE_FILTERS.find((option) => option.rawValues.includes(raw))?.label ?? raw
+}
+
 export function isRegion(value?: string) {
   return REGION_OPTIONS.some((option) => option.value === value)
 }

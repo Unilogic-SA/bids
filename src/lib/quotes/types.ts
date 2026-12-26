@@ -115,6 +115,7 @@ export type QuoteSummary = Pick<
   | "version"
   | "updated_at"
 >
+export type QuoteCounts = Record<(typeof QUOTE_LIST_FILTERS)[number], number>
 export type QuoteListPage = { items: QuoteSummary[]; total: number }
 
 export type QuoteResult =

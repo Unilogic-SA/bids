@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { IconArrowRight, IconExternalLink } from "@tabler/icons-react"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { PublicFooter } from "@/components/public-footer"
+import { openTendersSentence } from "@/lib/tenders/presentation"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
 import { renderTime } from "@/lib/render-time"
 import {
@@ -57,14 +58,6 @@ export async function buyerMetadata(props: BuyerPageProps) {
   )
 }
 
-/** One sentence with the only number on the page. */
-function summary(buyer: BuyerEntry, total: number) {
-  if (total === 0) return `${buyer.name} has no open tenders right now.`
-  return `${buyer.name} has ${total.toLocaleString("en-ZA")} open ${
-    total === 1 ? "tender" : "tenders"
-  }, closing soonest first.`
-}
-
 export async function BuyerPage(props: BuyerPageProps) {
   const { buyer, page, listing } = await load(props)
   const recentlyClosed = page === 1 ? await getBuyerRecentlyClosed(buyer.slug) : []
@@ -108,7 +101,7 @@ export async function BuyerPage(props: BuyerPageProps) {
           <div className="flex max-w-2xl flex-col gap-2">
             <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{title}</h1>
             <p className="text-sm leading-6 text-muted-foreground">
-              {summary(buyer, listing.totalCount)}
+              {openTendersSentence(listing.totalCount)}
             </p>
           </div>
         </div>

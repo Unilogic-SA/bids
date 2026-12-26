@@ -239,7 +239,7 @@ export function WorkspaceClient() {
       <BidQuotesProvider refreshKey={`${identity}:${revision}:${refresh}:${bids.quoteRefresh}`}>
       <main inert={workspace.switching} className="w-full min-w-0 [&_button:not([data-workspace-control]):not([data-workspace-open]):not(:disabled)]:cursor-pointer [&_button:disabled]:cursor-not-allowed">
         <PageHeader
-          title={tab === "todos" ? (solo ? "To-dos" : "My to-dos") : "Bids"}
+          title={tab === "todos" ? "To-dos" : "Bids"}
           actions={
             tab === "todos" ? (
               <Button size="sm" onClick={() => setAddingTodo(true)}>
@@ -262,7 +262,7 @@ export function WorkspaceClient() {
               Bids
             </TabsTrigger>
             <TabsTrigger value="todos" className="flex-none gap-1.5">
-              {solo ? "To-dos" : "My to-dos"}
+              To-dos
               {myTodos.mine ? (
                 <Badge variant="secondary" className="h-5 min-w-5 px-1.5 tabular-nums">
                   {myTodos.mine}
@@ -394,7 +394,7 @@ export function WorkspaceClient() {
             onStage={stage}
             onOutcome={outcome}
             onRecordSubmission={recordSubmission}
-            onArchive={(bid) => void patch(bid, { archive: true })}
+            onArchive={(bid) => void patch(bid, { archive: !bid.archived_at })}
             onAssign={assign}
             assignees={view.assignee}
           />

@@ -9,7 +9,7 @@ import { StatusLabel } from "@/components/workspace/stage-presentation"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { trackUmamiEvent } from "@/lib/analytics"
 import { parseTenderTimestamp } from "@/lib/tenders/timestamp"
-import { formatClosingUrgency, normalizeTenderTitle } from "@/lib/tenders/presentation"
+import { buyerDisplayName, capitalise, formatClosingUrgency, normalizeTenderTitle } from "@/lib/tenders/presentation"
 import { formatSastDateTime } from "@/lib/sast-date"
 import { cn } from "@/lib/utils"
 
@@ -21,7 +21,7 @@ const LOADED_AT = Date.now()
 /**
  * The time to count down from. Pages are cached, so the HTML can be hours old by
  * the time a browser gets it. The first render repeats the server's time, or React
- * finds "Closing in 5 hours" where it expects 4 and draws the whole page again.
+ * finds "Closes in 5 hours" where it expects 4 and draws the whole page again.
  * The real time follows straight after.
  */
 function useRenderTime(renderedAt: number) {
@@ -114,7 +114,7 @@ export function TenderListItem({
   const displayTitle =
     normalizeTenderTitle(cleanText(title)) ||
     (displayTenderNumber ? `Untitled notice (${displayTenderNumber})` : "Untitled notice")
-  const displayBuyer = cleanText(buyer) || "Buyer not supplied"
+  const displayBuyer = buyerDisplayName(buyer) || "Buyer not supplied"
   const displayProvince = cleanText(province)
   const displayIndustry = cleanText(industry)
   const closing = formatClosingUrgency(closingDate, now)
@@ -173,7 +173,7 @@ export function TenderListItem({
             {displayIndustry ? (
               <span className="inline-flex min-w-0 items-center gap-1">
                 <IconBuildingFactory2 aria-hidden="true" className="size-3.5 shrink-0" />
-                <span className="truncate">{displayIndustry}</span>
+                <span className="truncate">{capitalise(displayIndustry)}</span>
               </span>
             ) : null}
           </div>

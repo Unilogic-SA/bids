@@ -12,7 +12,7 @@ export type SelectOption = { value: string; label: string }
 
 /**
  * A dropdown made from a list of choices, where "" is a normal choice ("All
- * regions"). Give it a `name` to send the choice with a plain form.
+ * provinces"). Give it a `name` to send the choice with a plain form.
  */
 export function OptionSelect({
   options,

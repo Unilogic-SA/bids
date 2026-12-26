@@ -1,6 +1,6 @@
 import { publicHoliday } from "@/lib/sa-holidays"
 import { SAST_TIME_ZONE, getSastDateKey } from "@/lib/sast-date"
-import { getMeaningfulText } from "@/lib/tenders/presentation"
+import { buyerDisplayName, getMeaningfulText } from "@/lib/tenders/presentation"
 import type { BidStage } from "@/lib/workspace/types"
 import { dayHeading } from "./range"
 
@@ -58,7 +58,7 @@ export function bidItems(bids: CalendarBid[], ranges: DayRange[]): CalendarItem[
           at: new Date(at).toISOString(),
           time: clock.format(new Date(at)),
           title: bid.title,
-          about: (kind === "briefing" && getMeaningfulText(bid.briefing_venue)) || bid.buyer,
+          about: (kind === "briefing" && getMeaningfulText(bid.briefing_venue)) || buyerDisplayName(bid.buyer),
           bidId: bid.id,
           saved: bid.stage === "saved",
           compulsory: kind === "briefing" && Boolean(bid.compulsory_briefing)

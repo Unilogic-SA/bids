@@ -123,7 +123,7 @@ function SignedInCalendar() {
                 </>
               }
               controls={
-                <div className="flex items-center gap-1">
+                <div className="-my-px flex items-center gap-1">
                   {day === today ? null : (
                     <Button
                       type="button"
@@ -137,10 +137,10 @@ function SignedInCalendar() {
                       Today
                     </Button>
                   )}
-                  <Button type="button" variant="ghost" size="icon-lg" aria-label="Previous month" onClick={() => goTo(stepMonth(day, -1, today))}>
+                  <Button type="button" variant="ghost" size="icon" aria-label="Previous month" onClick={() => goTo(stepMonth(day, -1, today))}>
                     <IconChevronLeft />
                   </Button>
-                  <Button ref={later} type="button" variant="ghost" size="icon-lg" aria-label="Next month" onClick={() => goTo(stepMonth(day, 1, today))}>
+                  <Button ref={later} type="button" variant="ghost" size="icon" aria-label="Next month" onClick={() => goTo(stepMonth(day, 1, today))}>
                     <IconChevronRight />
                   </Button>
                 </div>

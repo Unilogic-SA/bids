@@ -8,23 +8,14 @@ import { BusinessDetailsPrompt } from "@/components/quotes/business-details-prom
 import { ListEmpty } from "@/components/empty-state"
 import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger
-} from "@/components/ui/dropdown-menu"
 import { Spinner } from "@/components/ui/spinner"
 import { createQuote } from "@/lib/quotes/actions"
-import { QUOTE_LIST_FILTERS } from "@/lib/quotes/types"
 import { isSettingsTab, useOpenSettings } from "@/components/app-shell/settings-context"
-import { QuoteStatusLabel } from "./quote-status"
 import { useQuoteSettingsEvent } from "./quote-settings-events"
 import { PageBody } from "@/components/page-header"
-import { FilterButton, ListFooter, TableSearch, TableToolbar, useTableView, ViewMenu } from "@/components/workspace/table-view"
+import { ListFooter, TableSearch, TableToolbar, useTableView, ViewMenu } from "@/components/workspace/table-view"
 import { WorkspaceRowsSkeleton } from "@/components/workspace/workspace-skeleton"
+import { QuotesFilterMenu } from "./quotes-filter-menu"
 import { QuotesHeading, QuotesShell } from "./quotes-shell"
 import { QuotesTable, type QuoteColumns } from "./quotes-table"
 import { useQuoteList } from "./use-quote-list"
@@ -128,22 +119,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
             value={searchValue}
             onChange={(event) => setDraft({ q, value: event.target.value })}
           />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <FilterButton active={status === "all" ? 0 : 1} />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-48">
-              <DropdownMenuLabel>Status</DropdownMenuLabel>
-              <DropdownMenuRadioGroup value={status} onValueChange={(value) => navigate({ status: value === "all" ? "" : value })}>
-                <DropdownMenuRadioItem value="all" className="pointer-coarse:min-h-10">All statuses</DropdownMenuRadioItem>
-                {QUOTE_LIST_FILTERS.map((value) => (
-                  <DropdownMenuRadioItem key={value} value={value} className="pointer-coarse:min-h-10">
-                    {value === "expired" ? <QuoteStatusLabel status="sent" expired /> : <QuoteStatusLabel status={value} />}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <QuotesFilterMenu companyId={companyId} q={q} status={status} onSelect={(value) => navigate({ status: value === "all" ? "" : value })} />
           <ViewMenu
             columns={[
               // Narrower screens have no room for the issue date.

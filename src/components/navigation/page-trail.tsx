@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Fragment, Suspense, type ComponentProps, type MouseEvent, type ReactNode } from "react"
 import { IconArrowLeft } from "@tabler/icons-react"
 
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { TenderListingBackLink } from "@/components/tender-listing-return-link"
+import { parseListingReturnHref } from "@/lib/tenders/navigation"
 import { cn } from "@/lib/utils"
 import { usePreviousPage, type PreviousPage } from "./navigation-history"
 
@@ -52,7 +53,7 @@ export function PageTrail({ items, listingRoot, beforeLeave, actions, className 
       {parent ? (
         <div className="flex min-w-0 sm:hidden">
           <Suspense fallback={<BackControl target={{ href: parent.path, label: parent.name }} history={false} />}>
-            <ResolvedBackControl parent={parent} beforeLeave={beforeLeave} />
+            <ResolvedBackControl parent={parent} listingRoot={listingRoot} beforeLeave={beforeLeave} />
           </Suspense>
         </div>
       ) : null}
@@ -101,11 +102,18 @@ export function PageTrail({ items, listingRoot, beforeLeave, actions, className 
   )
 }
 
-function ResolvedBackControl({ parent, beforeLeave }: { parent: TrailItem; beforeLeave?: () => Promise<boolean> }) {
+function ResolvedBackControl({
+  parent,
+  listingRoot,
+  beforeLeave,
+}: Pick<PageTrailProps, "listingRoot" | "beforeLeave"> & { parent: TrailItem }) {
   const previous = usePreviousPage()
+  const from = useSearchParams().getAll("from")
+  // A tender opened from Discover in a new tab has no history, but its address says where it came from.
+  const listing = listingRoot && from.length ? { href: parseListingReturnHref(from), label: "Discover tenders" } : null
   return (
     <BackControl
-      target={previous ?? { href: parent.path, label: parent.name }}
+      target={previous ?? listing ?? { href: parent.path, label: parent.name }}
       history={Boolean(previous)}
       beforeLeave={beforeLeave}
     />
