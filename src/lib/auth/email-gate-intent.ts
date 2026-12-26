@@ -7,7 +7,8 @@ import { getSafePublicNextPath } from "./redirects"
  * in another tab (the emailed link) or after a Google round trip.
  */
 export type EmailGateIntent =
-  | { kind: "save"; ocid: string }
+  /** With `document`, that form opens to be filled in once the tender is saved. */
+  | { kind: "save"; ocid: string; document?: string }
   | { kind: "sign-in"; next: string }
   /** Requesting a service: only the slug is stored. What the visitor typed stays in memory. */
   | { kind: "service"; slug: string }
@@ -17,6 +18,7 @@ export const EMAIL_GATE_INTENT_KEY = "openbids:email-gate-intent:v1"
 /** Matches the hosted email-code lifetime closely enough; older intents are stale. */
 export const EMAIL_GATE_INTENT_TTL = 60 * 60_000
 const OCID = /^[A-Za-z0-9_-]{1,200}$/
+const DOCUMENT = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 type IntentStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">
 
@@ -31,7 +33,12 @@ export function parseEmailGateIntent(value: unknown, now = Date.now()): StoredEm
   const candidate = value as Record<string, unknown>
   if (typeof candidate.at !== "number" || candidate.at > now + 60_000 || now - candidate.at > EMAIL_GATE_INTENT_TTL) return null
   if (candidate.kind === "save" && typeof candidate.ocid === "string" && OCID.test(candidate.ocid))
-    return { kind: candidate.kind, ocid: candidate.ocid, at: candidate.at }
+    return {
+      kind: candidate.kind,
+      ocid: candidate.ocid,
+      ...(typeof candidate.document === "string" && DOCUMENT.test(candidate.document) ? { document: candidate.document } : {}),
+      at: candidate.at
+    }
   if (candidate.kind === "sign-in" && typeof candidate.next === "string")
     return { kind: "sign-in", next: getSafePublicNextPath(candidate.next), at: candidate.at }
   if (candidate.kind === "service" && typeof candidate.slug === "string" && findService(candidate.slug))

@@ -506,8 +506,7 @@ function Paper({ tool, signature, typing, onSigned }: { tool: Tool | null; signa
       onKeyDown={keys}
     >
       <Stage
-        className="absolute inset-0"
-        style={tool && !hovering ? { cursor: tool === "text" ? "text" : "crosshair" } : undefined}
+        style={{ height: "100%", ...(tool && !hovering ? { cursor: tool === "text" ? "text" : "crosshair" } : {}) }}
         overlay={
           <AnnotationMenu>
             <SelectedMenu onEdit={edit} />

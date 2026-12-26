@@ -1,4 +1,4 @@
-import type { FilledCopyResult } from "@/lib/workspace/file-actions"
+import type { FilledCopyResult } from "@/lib/workspace/file-rows"
 import type { FileUploadApi } from "@/lib/workspace/file-uploads"
 
 export type FilledCopyApi = Pick<FileUploadApi, "request" | "put"> & { add: (id: string, name: string) => Promise<FilledCopyResult> }

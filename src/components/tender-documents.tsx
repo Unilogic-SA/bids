@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState, type ReactNode } from "react"
 import {
   IconChevronRight,
   IconExternalLink,
@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react"
 
 import { DocumentPreview, type PreviewFile, type PreviewMode } from "@/components/document-preview"
+import { FillInButton, useFillIn } from "@/components/fill-in/fill-in-button"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
@@ -20,8 +21,9 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { canFillIn } from "@/lib/fill-in/copies"
 import { formatDate } from "@/lib/tenders/format"
-import type { TenderDetail, TenderDocument } from "@/lib/tenders/types"
+import type { ListedDocument, TenderDetail, TenderDocument } from "@/lib/tenders/types"
 import { cn } from "@/lib/utils"
 
 const IMAGE_EXTENSIONS = new Set(["gif", "jpeg", "jpg", "png", "webp"])
@@ -68,9 +70,9 @@ export function TenderDocuments({
   const [selectedDocumentId, setSelectedDocumentId] = useState(
     documents[0]?.id || ""
   )
-  const files = useMemo(
-    () => documents.map((document) => previewFile(document, tender)),
-    [documents, tender]
+  const fillIn = useFillIn(tender.ocid, open && !closed)
+  const files = documents.map((document) =>
+    previewFile(document, tender.ocid, !closed && canFillIn(document) ? <FillInButton document={document} fillIn={fillIn} /> : undefined)
   )
 
   function openDocument(documentId: string) {
@@ -205,7 +207,7 @@ function DocumentSummary({
 }
 
 /** A tender document as the preview window shows it. */
-function previewFile(document: TenderDocument, tender: TenderDetail): PreviewFile {
+export function previewFile(document: ListedDocument, ocid: string, action?: ReactNode): PreviewFile {
   return {
     id: document.id,
     title: getDocumentTitle(document),
@@ -215,17 +217,18 @@ function previewFile(document: TenderDocument, tender: TenderDetail): PreviewFil
       "data-umami-event": "tender_document_download",
       "data-umami-event-extension": document.file_extension || "unknown",
       "data-umami-event-index": String(document.document_index),
-      "data-umami-event-ocid": tender.ocid,
+      "data-umami-event-ocid": ocid,
       "data-umami-event-source": document.document_source || "unknown",
       download: document.file_name || undefined,
       href: document.document_url,
       rel: "noreferrer",
       target: "_blank",
     },
+    action,
   }
 }
 
-function getPreviewMode(document: TenderDocument): PreviewMode {
+function getPreviewMode(document: ListedDocument): PreviewMode {
   const extension = getDocumentExtension(document)
 
   if (IMAGE_EXTENSIONS.has(extension)) {
@@ -257,7 +260,7 @@ function getPreviewMode(document: TenderDocument): PreviewMode {
   return { kind: "unsupported" }
 }
 
-function getDocumentTitle(document: TenderDocument) {
+export function getDocumentTitle(document: ListedDocument) {
   return (
     cleanText(document.document_title) ||
     cleanText(document.file_name) ||
@@ -265,7 +268,7 @@ function getDocumentTitle(document: TenderDocument) {
   )
 }
 
-function formatDocumentMeta(document: TenderDocument) {
+export function formatDocumentMeta(document: ListedDocument) {
   const metadata = [
     cleanText(document.file_extension).toLocaleUpperCase("en-ZA"),
     cleanText(document.file_size_text),
@@ -277,7 +280,7 @@ function formatDocumentMeta(document: TenderDocument) {
   return metadata.length ? metadata.join(" / ") : "Details not supplied"
 }
 
-function getDocumentExtension(document: TenderDocument) {
+function getDocumentExtension(document: ListedDocument) {
   const extension = normalizeExtension(document.file_extension)
   if (extension) return extension
 
