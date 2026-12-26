@@ -10,6 +10,9 @@ import {
   isShareableResponse,
   needsRefresh,
   signedOutSessionResponse,
+  isTenderNotFoundPage,
+  tenderNotFoundKey,
+  tenderNotFoundRequest,
   tenderNotFoundResponse,
   withBrowserCacheControl,
   withoutStrayRscParam,
@@ -93,6 +96,21 @@ test("tender URLs whose OCID cannot exist are answered without Next.js", async (
   const response = tenderNotFoundResponse()
   assert.equal(response.status, 404)
   assert.match(await response.text(), /noindex/)
+})
+
+test("impossible tender links share one styled 404 page per deployment", () => {
+  const visit = (path: string) => new Request(origin + path, { headers: { cookie: "sb-x-auth-token=abc" } })
+  const render = tenderNotFoundRequest(visit("/tenders/abc?q=1"))
+  // The page rendered for them must not itself be an impossible path, or carry the visitor's session.
+  assert.equal(isImpossibleTenderPath(render), false)
+  assert.equal(render.headers.has("cookie"), false)
+  assert.equal(tenderNotFoundKey(visit("/tenders/abc"), "v1"), tenderNotFoundKey(visit("/tenders/x%20y?q=1"), "v1"))
+  assert.notEqual(tenderNotFoundKey(visit("/tenders/abc"), "v1"), tenderNotFoundKey(visit("/tenders/abc"), "v2"))
+
+  const page = (status: number, headers: Record<string, string> = {}) => new Response("x", { status, headers: { "Content-Type": "text/html; charset=utf-8", ...headers } })
+  assert.equal(isTenderNotFoundPage(page(404)), true)
+  assert.equal(isTenderNotFoundPage(page(500)), false)
+  assert.equal(isTenderNotFoundPage(page(404, { "Set-Cookie": "a=b" })), false)
 })
 
 test("prefetch URLs fetched without the RSC header are served as the page itself", () => {

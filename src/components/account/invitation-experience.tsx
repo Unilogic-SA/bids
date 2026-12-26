@@ -67,7 +67,7 @@ export function InvitationExperience({ id, invitation, userEmail, wrongEmail }: 
         <h1 className="text-xl font-semibold tracking-tight">Let’s find your invitation</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">Reopen the original invitation from your email. If it has expired or been cancelled, ask the owner for a new invitation.</p>
       </div>
-      <Button asChild variant="outline"><Link href="/">Browse tenders</Link></Button>
+      <Button asChild variant="outline"><Link href="/">Discover tenders</Link></Button>
     </InvitationSurface>
   );
   return (

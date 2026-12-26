@@ -110,7 +110,7 @@ These are the most common values in the app. "All pages" means every page in the
 
 ## 3. App-wide issues
 
-- [ ] **UI-001 | High | Text | "Browse tenders" opens two different pages, and the main tender list has seven names**
+- [x] **UI-001 | High | Text | "Browse tenders" opens two different pages, and the main tender list has seven names**
   - **Page:** /workspace, /tenders, /about, guides, 404 pages, sidebar, mobile bottom bar
   - **Element:** links and buttons to the tender list (`a[href="/"]`) and to the browse page (`a[href="/tenders"]`)
   - **Viewport/state:** all widths
@@ -118,6 +118,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** one name for / ("Discover tenders", as in the sidebar) and "Browse tenders" used only for /tenders
   - **Reference:** Bids, Calendar and Quotes each use one label in every navigation
   - **Confidence:** measured
+  - **Status:** fixed, [#353](https://github.com/Unilogic-SA/bids/pull/353). Every link to `/` now says "Discover tenders" and every link to `/tenders` says "Browse tenders", including breadcrumbs, Back labels, 404 pages, the error page and the invitation page. The phone tab bar still shows the short "Discover", because the full name does not fit a quarter of a 360px screen; its accessible name is "Discover tenders".
 
 - [ ] **UI-002 | Medium | Icons | Search field shows its icon on the left in the header but on the right in page filters**
   - **Page:** header search on every page except /, and the Search field on / and the collection pages
@@ -564,7 +565,7 @@ These are the most common values in the app. "All pages" means every page in the
 
 ### Header, sidebar and mobile navigation (all pages)
 
-- [ ] **UI-051 | High | Colour | Selected tab is the hardest one to see in dark mode**
+- [x] **UI-051 | High | Colour | Selected tab is the hardest one to see in dark mode**
   - **Page:** every page with the mobile bottom bar
   - **Element:** selected item in the bottom bar (`nav[aria-label="Main sections"] a[aria-current]`)
   - **Viewport/state:** 390px, dark mode, selected state
@@ -572,6 +573,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** selected item more prominent than the others, for example #50a2ff
   - **Reference:** the account avatar in the same view uses #50a2ff for blue text; in light mode the selected item is the most prominent (#1447e6)
   - **Confidence:** measured
+  - **Status:** fixed, [#353](https://github.com/Unilogic-SA/bids/pull/353). Blue text now has one token (`--primary-text`), so it also applies to the active tab. Measured #50a2ff in dark mode and #1447e6 in light.
 
 - [ ] **UI-052 | Medium | Alignment | Logo is off-centre in the collapsed sidebar**
   - **Page:** every signed-in page with the sidebar collapsed
@@ -1289,7 +1291,7 @@ These are the most common values in the app. "All pages" means every page in the
 
 ### Quote editor (/workspace/quotes/[id])
 
-- [ ] **UI-130 | High | Components | Line editor opens as a full-width mobile drawer on desktop**
+- [x] **UI-130 | High | Components | Line editor opens as a full-width mobile drawer on desktop**
   - **Page:** /workspace/quotes/[id] > Add line, or click a line
   - **Element:** "Line 1" drawer (`[data-slot=drawer-content]`)
   - **Viewport/state:** 1440px, open
@@ -1297,8 +1299,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** a centred dialog or popover on desktop
   - **Reference:** every other desktop editor in the app opens as a centred dialog (New to-do 448px, bid 672px, submission 384px); drawers are used only below 768px (or 1024px for filters)
   - **Confidence:** measured
+  - **Status:** fixed, [#353](https://github.com/Unilogic-SA/bids/pull/353). From 768px the line editor is a centred 448px dialog; below 768px it stays a drawer.
 
-- [ ] **UI-131 | High | Size | Buttons are cut off in the "Move back to draft" dialog**
+- [x] **UI-131 | High | Size | Buttons are cut off in the "Move back to draft" dialog**
   - **Page:** /workspace/quotes/[id] with status Sent or Accepted > "Move back to draft"
   - **Element:** dialog "Move quote … back to draft?" (`[data-slot=dialog-content]`, `[data-slot=dialog-footer]`)
   - **Viewport/state:** 1440px and 768px. At 390px the buttons are stacked and fit
@@ -1306,6 +1309,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** all buttons inside the dialog with 16px padding on the right
   - **Reference:** "Mark quote … as sent?" and "Delete quote …?" dialogs, same 384px width, buttons end 16px from the edge
   - **Confidence:** measured
+  - **Status:** fixed, [#353](https://github.com/Unilogic-SA/bids/pull/353). The dialog is 448px wide and dialog footers can wrap. All three buttons fit and end 16px from the edge.
 
 - [ ] **UI-132 | Medium | Typography | Field labels in the line editor are smaller and grey**
   - **Page:** /workspace/quotes/[id] > line editor
@@ -1343,7 +1347,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Reference:** at 1440px it reads "For bid: Q 2026/069 – Service desk update"; "Closes 15 Dec 2026" and "Change" keep their full width
   - **Confidence:** measured
 
-- [ ] **UI-136 | Medium | Components | "Move back to draft" dialog has two blue buttons**
+- [x] **UI-136 | Medium | Components | "Move back to draft" dialog has two blue buttons**
   - **Page:** /workspace/quotes/[id] > "Move back to draft"
   - **Element:** "New revision instead" and "Move to draft" (`[data-slot=dialog-footer] button`)
   - **Viewport/state:** 1440px, 768px and 390px
@@ -1351,6 +1355,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** one filled button without an icon; other choices outline
   - **Reference:** "Mark as sent" and "Delete quote" dialogs, and every other confirmation
   - **Confidence:** measured
+  - **Status:** fixed, [#353](https://github.com/Unilogic-SA/bids/pull/353). Icons removed. Both buttons stay blue, per the owner's decision on primary buttons.
 
 - [ ] **UI-137 | Low | Text | Amounts in line inputs have no thousands separator**
   - **Page:** /workspace/quotes/[id] > line editor
@@ -1982,7 +1987,7 @@ These are the most common values in the app. "All pages" means every page in the
 
 ### Error pages (404)
 
-- [ ] **UI-205 | High | Components | Invalid tender links open an unstyled page**
+- [x] **UI-205 | High | Components | Invalid tender links open an unstyled page**
   - **Page:** any malformed tender address, for example /tenders/abc
   - **Element:** whole page ("Tender not found", "This tender link is not valid.", "Browse open tenders")
   - **Viewport/state:** all widths
@@ -1990,6 +1995,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** the styled "Tender not found" page: Inter 24px/600 title, header, sidebar, search and "Popular pages"
   - **Reference:** /tenders/ocds-9t57fa-000001 (valid format, no such tender)
   - **Confidence:** measured
+  - **Status:** fixed, [#353](https://github.com/Unilogic-SA/bids/pull/353). The Worker now answers malformed tender links with the app's own "Tender not found" page, rendered once per deployment and shared. Checked in a local Worker build.
 
 - [ ] **UI-206 | Low | Text | Missing tenders and quotes keep the wrong browser tab title**
   - **Page:** /tenders/ocds-9t57fa-000001 and /workspace/quotes/nope
@@ -2056,3 +2062,11 @@ D = 1440px with a mouse. T = 768px with touch emulation. M = 390px with touch em
 - [x] Dark theme: contrast scan of the main pages at D, T and M, plus dialogs and menus
 - [x] Second pass: items from the earlier rounds were measured again, and later items were measured in the final round. One item that could not be reproduced was removed ("More actions" spacing in the bid dialog), and two visual estimates were replaced with measurements
 - [x] Seen once and not repeatable in the second pass: the "Closing in 34 minutes" label on Discover, because it only shows in the last hour before a tender closes
+
+## Progress log
+- **Batch 1** ([#353](https://github.com/Unilogic-SA/bids/pull/353)): UI-001, 051, 130, 131, 136, 205.
+  - Decision: "Discover" stays as the visible label in the phone tab bar only (UI-001).
+  - Extra: the error page and the workspace invitation page also linked to `/` as "Browse tenders"; both renamed.
+  - Extra: missing tenders now have the browser tab title "Tender not found" (the tender half of UI-206).
+### Unrelated bugs noticed, not changed
+- `service-space-database.test.ts` ("long conversations come in pages") fails now and then: older messages are paged by a millisecond timestamp, so a message sent in the same millisecond as the page edge can be skipped.

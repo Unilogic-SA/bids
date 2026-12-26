@@ -16,8 +16,11 @@ import {
   getEdgeCacheEntry,
   isImpossibleTenderPath,
   isShareableResponse,
+  isTenderNotFoundPage,
   needsRefresh,
   signedOutSessionResponse,
+  tenderNotFoundKey,
+  tenderNotFoundRequest,
   tenderNotFoundResponse,
   withBrowserCacheControl,
   withoutStrayRscParam,
@@ -43,9 +46,35 @@ export default {
   },
 }
 
+const NOT_FOUND_SECONDS = 24 * 60 * 60
+
+/**
+ * Scanners ask for many addresses that can't be tenders. They all get one shared
+ * copy of the "Tender not found" page, so only the first costs a render.
+ */
+async function tenderNotFound(request: Request, env: WorkerEnv, ctx: WorkerContext): Promise<Response> {
+  try {
+    const cache = (caches as unknown as { default: Cache }).default
+    const cacheKey = new Request(tenderNotFoundKey(request, env.CF_VERSION_METADATA?.id), { method: "GET" })
+    let page = await cache.match(cacheKey)
+    if (!page) {
+      page = await worker.fetch(tenderNotFoundRequest(request), env, ctx)
+      if (!isTenderNotFoundPage(page)) return tenderNotFoundResponse()
+      const stored = new Response(page.clone().body, page)
+      stored.headers.set("Cache-Control", `public, max-age=0, s-maxage=${NOT_FOUND_SECONDS}`)
+      ctx.waitUntil(cache.put(cacheKey, stored))
+    }
+    const answer = new Response(page.body, page)
+    answer.headers.set("Cache-Control", "public, max-age=0, must-revalidate")
+    return answer
+  } catch {
+    return tenderNotFoundResponse()
+  }
+}
+
 async function serve(incoming: Request, env: WorkerEnv, ctx: WorkerContext): Promise<Response> {
   const request = withoutStrayRscParam(incoming)
-  if (isImpossibleTenderPath(request)) return tenderNotFoundResponse()
+  if (isImpossibleTenderPath(request)) return tenderNotFound(request, env, ctx)
   const signedOut = signedOutSessionResponse(request)
   if (signedOut) return signedOut
 

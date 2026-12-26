@@ -32,7 +32,7 @@ export function hidesHeader(pathname: string) {
 type NavItem = { href: string; label: string; icon: typeof IconCompass; signedInOnly?: boolean }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Discover", icon: IconCompass },
+  { href: "/", label: "Discover tenders", icon: IconCompass },
   { href: "/workspace", label: "Workspace", icon: IconBookmark, signedInOnly: true },
   { href: "/services", label: "Services", icon: IconBuildingStore },
   { href: "/guides", label: "Guides", icon: IconBook2 },

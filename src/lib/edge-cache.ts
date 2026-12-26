@@ -144,9 +144,34 @@ export function isImpossibleTenderPath(request: Request) {
   return !TENDER_OCID.test(ocid)
 }
 
+/**
+ * The tender every impossible address is answered with: a valid OCID that no
+ * tender can have, so Next.js renders the app's own "Tender not found" page.
+ * The Worker renders it once per deployment and shares that copy.
+ */
+const TENDER_NOT_FOUND_PATH = "/tenders/ocds-9t57fa-not-found"
+
+/** Without the visitor's cookies or headers: everyone gets this page. */
+export function tenderNotFoundRequest(request: Request) {
+  return new Request(new URL(TENDER_NOT_FOUND_PATH, request.url).toString(), { headers: { Accept: "text/html" } })
+}
+
+export function tenderNotFoundKey(request: Request, deployment?: string) {
+  const url = new URL("/tenders/__not-found", request.url)
+  if (deployment) url.searchParams.set("__deployment", deployment)
+  return url.toString()
+}
+
+/** Only a complete 404 page may be shared, never an error or a page with a session. */
+export function isTenderNotFoundPage(response: Response) {
+  const contentType = response.headers.get("content-type") ?? ""
+  return response.status === 404 && !response.headers.has("set-cookie") && contentType.includes("text/html")
+}
+
+/** The plain answer for when the styled page can't be rendered. */
 export function tenderNotFoundResponse() {
   return new Response(
-    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tender not found | OpenBids</title></head><body><main><h1>Tender not found</h1><p>This tender link is not valid.</p><p><a href="/">Browse open tenders</a></p></main></body></html>',
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tender not found | OpenBids</title></head><body><main><h1>Tender not found</h1><p>This tender link is not valid.</p><p><a href="/">Discover tenders</a></p></main></body></html>',
     {
       status: 404,
       headers: {

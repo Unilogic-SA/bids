@@ -65,6 +65,8 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
+  /* Blue as text, whatever the variant (hover, active tab): see --primary-text. */
+  --text-color-primary: var(--primary-text);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-popover-foreground: var(--popover-foreground);
@@ -95,6 +97,7 @@
   --popover-foreground: oklch(0.141 0.005 285.823);
   --primary: oklch(0.488 0.243 264.376);
   --primary-hover: oklch(0.424 0.199 265.638);
+  --primary-text: var(--primary);
   --primary-foreground: oklch(0.97 0.014 254.604);
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.21 0.006 285.885);
@@ -149,6 +152,8 @@
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.424 0.199 265.638);
   --primary-hover: oklch(0.379 0.146 265.522);
+  /* The button blue reads below 4.5:1 as text on dark cards, so text steps up to blue-400. */
+  --primary-text: var(--color-blue-400);
   --primary-foreground: oklch(0.97 0.014 254.604);
   --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: oklch(0.985 0 0);
@@ -226,19 +231,6 @@
   /* No single word left alone on the last line. */
   p {
     text-wrap: pretty;
-  }
-}
-@layer utilities {
-  /*
-   * Dark mode text. Blue-600 and red-500 stay right for solid buttons, but as
-   * text on neutral-800 cards they read below 4.5:1, so text steps up to the
-   * 400 shades (5.7:1 and 5.2:1).
-   */
-  .dark .text-primary {
-    color: var(--color-blue-400);
-  }
-  .dark .text-destructive {
-    color: var(--color-red-400);
   }
 }
 

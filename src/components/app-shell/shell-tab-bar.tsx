@@ -11,9 +11,10 @@ import { requestTabTransition } from "./tab-transition"
 
 // In the order the work happens, as in the sidebar: find a tender, track the
 // bid, keep its dates, price it. Quotes is last because a workspace can have it
-// off, so the others never move.
+// off, so the others never move. "Discover" is short for the sidebar's "Discover
+// tenders", which doesn't fit a quarter of a small phone.
 const TABS = [
-  { href: "/", label: "Discover", icon: IconCompass, match: (path: string) => path === "/" || path === "/tenders" || path.startsWith("/tenders/") },
+  { href: "/", label: "Discover", name: "Discover tenders", icon: IconCompass, match: (path: string) => path === "/" || path === "/tenders" || path.startsWith("/tenders/") },
   { href: "/workspace", label: "Bids", icon: IconBookmark, match: (path: string) => path === "/workspace" },
   { href: "/workspace/calendar", label: "Calendar", icon: IconCalendarEvent, match: (path: string) => path === "/workspace/calendar" },
   { href: "/workspace/quotes", label: "Quotes", icon: IconFileInvoice, match: (path: string) => path === "/workspace/quotes" || path.startsWith("/workspace/quotes/") },
@@ -41,6 +42,7 @@ export function ShellTabBar() {
         <li key={tab.href} className="relative flex flex-1">
           <Link
             href={tab.href}
+            aria-label={tab.name}
             aria-current={index === current ? "page" : undefined}
             data-active={index === active || undefined}
             onClick={() => {

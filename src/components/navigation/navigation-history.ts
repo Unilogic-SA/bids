@@ -20,7 +20,7 @@ export type PreviousPage = { href: string; label: string }
 const SKIP = /^\/(sign-in|sign-up|forgot-password|auth|join|invitations|account)(\/|$)/
 
 const STATIC_LABELS: Record<string, string> = {
-  "/": "Discover",
+  "/": "Discover tenders",
   "/tenders": "Browse tenders",
   "/guides": "Guides",
   "/services": "Services",

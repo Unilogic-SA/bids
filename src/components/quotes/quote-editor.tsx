@@ -862,7 +862,7 @@ function QuoteEditor({
       />
 
       <Dialog open={confirmDraft} onOpenChange={(open) => !busy && setConfirmDraft(open)}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Move quote {quoteLabel(draft)} back to draft?</DialogTitle>
             <DialogDescription>
@@ -877,7 +877,6 @@ function QuoteEditor({
                 void revise()
               }}
             >
-              <IconVersions />
               New revision instead
             </Button>
             <Button
@@ -886,7 +885,6 @@ function QuoteEditor({
                 if (await commitStatus("draft")) toast.success(`Quote ${quoteLabel(draft)} is a draft again`)
               }}
             >
-              <IconLockOpen />
               Move to draft
             </Button>
           </DialogFooter>

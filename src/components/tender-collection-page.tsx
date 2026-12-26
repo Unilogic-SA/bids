@@ -102,7 +102,7 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
           <SeoBreadcrumbs
             items={[
-              { name: "Discover", path: "/" },
+              { name: "Discover tenders", path: "/" },
               { name: "Browse tenders", path: "/tenders" },
               { name: collection.name, path },
             ]}
