@@ -6,6 +6,7 @@ import { posthog } from "@/lib/posthog"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { UserAvatar } from "../user-avatar"
 import { Badge } from "@/components/ui/badge"
+import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -179,21 +180,14 @@ export function TeamSettings() {
             ))}
           </div>
         ) : !members ? (
-          <Alert>
-            <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-              <span>Members could not be loaded. Check your connection and retry.</span>
-              <Button
-                size="sm"
-                onClick={() => {
-                  setLoaded(false)
-                  setRevision((value) => value + 1)
-                }}
-              >
-                <IconRefresh />
-                Retry
-              </Button>
-            </AlertDescription>
-          </Alert>
+          <LoadFailure
+            onRetry={() => {
+              setLoaded(false)
+              setRevision((value) => value + 1)
+            }}
+          >
+            Members could not be loaded. Check your connection and retry.
+          </LoadFailure>
         ) : (
           <>
             <ul className="divide-y rounded-lg border">

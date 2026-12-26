@@ -172,7 +172,7 @@ function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: 
         <input type="hidden" name="next" value={intentNext(intent)} />
         {/* Honeypot for simple bots; people never see or fill it. */}
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-        <FieldGroup className="gap-3">
+        <FieldGroup>
           <Field data-invalid={invalid}>
             <FieldLabel htmlFor="email-gate-email" className="sr-only">Email</FieldLabel>
             <Input id="email-gate-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@company.co.za" defaultValue={state.email} required ref={focusOnOpen} disabled={busy} aria-invalid={invalid} aria-describedby={invalid ? "email-gate-message" : undefined} />
@@ -183,7 +183,7 @@ function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: 
           </Button>
         </FieldGroup>
       </form>
-      <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">or</FieldSeparator>
+      <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card max-sm:*:data-[slot=field-separator-content]:bg-background">or</FieldSeparator>
       <div onSubmitCapture={() => {
         storeEmailGateIntent(storage(), intent)
         track("social", { surface: intent.kind, provider: "google" })
@@ -222,7 +222,7 @@ function CodeStep({ intent, email, resendAfter, onVerified, onChangeEmail }: { i
       <form action={action} aria-busy={pending}>
         <input type="hidden" name="email" value={email} />
         <input type="hidden" name="next" value={intentNext(intent)} />
-        <FieldGroup className="gap-3">
+        <FieldGroup>
           <Field data-invalid={invalid}>
             <FieldLabel htmlFor="email-gate-code">Code</FieldLabel>
             <Input id="email-gate-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,12}" maxLength={12} placeholder="123456" required autoFocus disabled={pending} aria-invalid={invalid} aria-describedby={invalid ? "email-gate-code-message" : "email-gate-code-note"} className="font-mono tracking-[0.3em] tabular-nums" />

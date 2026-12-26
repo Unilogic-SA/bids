@@ -54,7 +54,42 @@ function DialogOverlay({
 // vaul drawers, so every phone sheet moves alike.
 const SHEET_MOTION = "max-sm:duration-500 max-sm:ease-[cubic-bezier(0.32,0.72,0,1)]"
 const PHONE_SHEET =
-  "max-sm:top-auto max-sm:bottom-[var(--keyboard-inset,0px)] max-sm:left-0 max-sm:max-h-[calc(100dvh-var(--keyboard-height,0px)-2rem)] max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-none max-sm:rounded-t-2xl max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] max-sm:data-open:fade-in-100 max-sm:data-open:zoom-in-100 max-sm:data-open:slide-in-from-bottom max-sm:data-closed:fade-out-100 max-sm:data-closed:zoom-out-100 max-sm:data-closed:slide-out-to-bottom"
+  "max-sm:top-auto max-sm:bottom-[var(--keyboard-inset,0px)] max-sm:left-0 max-sm:max-h-[calc(100dvh-var(--keyboard-height,0px)-2rem)] max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-none max-sm:rounded-t-xl max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] max-sm:data-open:fade-in-100 max-sm:data-open:zoom-in-100 max-sm:data-open:slide-in-from-bottom max-sm:data-closed:fade-out-100 max-sm:data-closed:zoom-out-100 max-sm:data-closed:slide-out-to-bottom"
+
+/**
+ * The phone sheet's drag handle, as on the vaul drawers: pull it down to close.
+ * It closes through Radix's own Close, so a dialog that guards closing (while
+ * saving, say) still decides; then the sheet slides back.
+ */
+function SheetHandle() {
+  const start = React.useRef<number | null>(null)
+  const close = React.useRef<HTMLButtonElement>(null)
+  const move = (event: React.PointerEvent<HTMLDivElement>, end: boolean) => {
+    const sheet = event.currentTarget.parentElement
+    if (start.current === null || !sheet) return
+    const pulled = Math.max(0, event.clientY - start.current)
+    sheet.style.translate = end || !pulled ? "" : `0 ${pulled}px`
+    if (!end) return
+    start.current = null
+    if (event.type === "pointerup" && pulled > 60) close.current?.click()
+  }
+  return (
+    <div
+      aria-hidden="true"
+      data-slot="dialog-handle"
+      className="relative mx-auto h-1 w-[100px] touch-none rounded-full bg-muted after:absolute after:-inset-x-8 after:-inset-y-3 after:content-[''] sm:hidden"
+      onPointerDown={(event) => {
+        start.current = event.clientY
+        event.currentTarget.setPointerCapture(event.pointerId)
+      }}
+      onPointerMove={(event) => move(event, false)}
+      onPointerUp={(event) => move(event, true)}
+      onPointerCancel={(event) => move(event, true)}
+    >
+      <DialogPrimitive.Close ref={close} tabIndex={-1} className="hidden" />
+    </div>
+  )
+}
 
 function DialogContent({
   className,
@@ -92,12 +127,13 @@ function DialogContent({
         }}
         {...props}
       >
+        {phoneSheet ? <SheetHandle /> : null}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
               variant="ghost"
-              className="absolute top-2 right-2"
+              className={cn("absolute top-2 right-2", phoneSheet && "max-sm:top-7")}
               size="icon-sm"
             >
               <IconX

@@ -97,14 +97,14 @@ function QuoteRow({
         <Link
           data-workspace-open
           href={`/workspace/quotes/${quote.id}`}
-          className="rounded-sm font-medium outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="rounded-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           {quoteLabel(quote)}
         </Link>
       </TableCell>
       <TableCell className="col-span-3 col-start-2 row-start-2 min-w-0 whitespace-normal px-0 py-0 md:px-3 md:py-2.5">
         <p className="text-sm font-medium leading-snug wrap-anywhere">
-          {quote.client_name || "No client yet"}
+          <span className="underline-offset-4 group-hover/row:underline">{quote.client_name || "No client yet"}</span>
           {quote.workspace_bid_id ? (
             <Badge variant="outline" className="ml-2 align-middle text-[10px] font-normal">Bid</Badge>
           ) : null}

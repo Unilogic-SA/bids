@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { IconRefresh } from "@tabler/icons-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -111,15 +112,7 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
     >
       {!draft ? (
         failed ? (
-          <Alert>
-            <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-              <span>Notification settings could not be loaded. Check your connection and retry.</span>
-              <Button size="sm" onClick={() => void load()}>
-                <IconRefresh />
-                Retry
-              </Button>
-            </AlertDescription>
-          </Alert>
+          <LoadFailure onRetry={() => void load()}>Notification settings could not be loaded. Check your connection and retry.</LoadFailure>
         ) : (
           <div className="max-w-xl space-y-6" aria-busy="true">
             <span className="sr-only" role="status">

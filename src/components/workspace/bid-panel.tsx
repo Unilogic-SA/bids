@@ -248,7 +248,7 @@ export function BidPanel(props: Props) {
             <Button
               size="icon-sm"
               variant="ghost"
-              className="float-right -mt-1 -mr-2 ml-2 text-muted-foreground"
+              className="float-right -mt-1 -mr-2 ml-2"
               aria-label="Close"
               onClick={(event) => {
                 event.preventDefault()
@@ -410,7 +410,7 @@ function Preparation({
               key={signal.kind}
               className={cn(
                 "py-2",
-                signal.kind === "source" && "rounded-none border-0 bg-transparent px-0",
+                signal.kind === "source" && "rounded-none bg-transparent px-0 ring-0",
                 signalClass(signal.kind)
               )}
             >

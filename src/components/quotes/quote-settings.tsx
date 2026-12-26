@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react"
 import { IconAlertTriangle, IconPlus, IconRefresh, IconTrash, IconUpload, IconUserPlus } from "@tabler/icons-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -186,15 +187,7 @@ function useQuoteSettingsData(companyId: string) {
 function LoadState({ error, what, onRetry }: { error: boolean; what: string; onRetry: () => void }) {
   if (error)
     return (
-      <Alert>
-        <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-          <span>{what} could not be loaded. Check your connection and retry.</span>
-          <Button size="sm" onClick={onRetry}>
-            <IconRefresh />
-            Retry
-          </Button>
-        </AlertDescription>
-      </Alert>
+      <LoadFailure onRetry={onRetry}>{what} could not be loaded. Check your connection and retry.</LoadFailure>
     )
   return (
     <div className="space-y-6" aria-busy="true">

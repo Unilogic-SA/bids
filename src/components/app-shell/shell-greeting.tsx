@@ -144,7 +144,7 @@ export function ShellGreeting() {
         onAnimationEnd={() => leaving && setShown(null)}
         className={cn(
           "pointer-events-auto flex h-9 max-w-full touch-none items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-card-foreground shadow-md select-none",
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          "outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
           leaving
             ? "animate-out fade-out-0 fill-mode-forwards duration-200 motion-safe:slide-out-to-top-2"
             : "animate-in fade-in-0 duration-300 motion-safe:slide-in-from-top-2"

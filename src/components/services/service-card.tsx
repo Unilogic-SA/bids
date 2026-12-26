@@ -31,7 +31,7 @@ export function ServiceCard({ service, compact = false, heading: Heading = "h3" 
       </Link>
     )
   return (
-    <Link href={servicePath(service.slug)} className={`${SURFACE} flex-col gap-4 p-5 md:p-6`}>
+    <Link href={servicePath(service.slug)} className={`${SURFACE} flex-col gap-4 p-4`}>
       {icon}
       <span className="grid gap-1.5">
         <Heading className="text-base font-semibold tracking-tight">{service.name}</Heading>

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import { IconCalendarEvent, IconPlus, IconTrash, IconUser } from "@tabler/icons-react"
 import { preloadCalendar } from "@/components/date-input"
+import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -333,12 +334,7 @@ export function MyTodosView({ todos, ready, now, onOpenBid, onNew }: { todos: My
       </TableToolbar>
 
       {todos.status === "error" ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm text-muted-foreground">Your to-dos couldn’t be loaded.</p>
-          <Button size="sm" onClick={() => void todos.reload()}>
-            Retry
-          </Button>
-        </div>
+        <LoadFailure onRetry={() => void todos.reload()}>Your to-dos couldn’t be loaded.</LoadFailure>
       ) : todos.status === "loading" || !ready ? (
         <WorkspaceRowsSkeleton label="Loading to-dos" />
       ) : !rows.length ? (
@@ -470,7 +466,7 @@ function TodoRow({
             data-workspace-open
             variant="link"
             className={cn(
-              "h-auto w-full cursor-pointer justify-start p-0 text-left text-sm leading-snug font-medium whitespace-normal text-foreground hover:text-primary dark:hover:text-chart-1",
+              "h-auto w-full cursor-pointer justify-start p-0 text-left text-sm leading-snug font-medium whitespace-normal text-foreground underline-offset-4 group-hover/row:underline",
               done && "text-muted-foreground line-through"
             )}
             onClick={(event) => {

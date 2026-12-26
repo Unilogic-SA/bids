@@ -32,9 +32,8 @@ unless the rule says why.
 - **Choices and dates.** No browser-drawn dropdowns or date pickers. Use
   `OptionSelect` for a list of choices, `DateInput` or `DateTimeInput` for dates, and
   `Shortcut` to show a keyboard shortcut. The calendar loads when a date is opened.
-- **Canvas.** Public reading pages sit on `background` (white). The signed-in
-  shell and admin sit on a zinc wash (`data-shell="app"` and `bg-muted/50`) so
-  white cards read as objects, as in the references.
+- **Canvas.** Every page sits on `background`, a zinc wash, so white cards read
+  as objects, as in the references. Admin does the same.
 
 ## Type
 
@@ -81,9 +80,13 @@ text stays in "About this tender".
 
 ## Buttons
 
-- One primary (`default` variant) action per view. Everything else is
-  `outline` (secondary actions), `ghost` (toolbar and icon actions) or `link`.
-  The header's Create account counts as chrome, not as the page's primary.
+- Calls to action are primary (`default` variant). A view, drawer or dialog can
+  have more than one. `outline` is for secondary actions such as Cancel, `ghost`
+  for toolbar and icon actions, `link` for links in text.
+- A button in the page header is `sm`. A leading or trailing icon in a small
+  button carries `data-icon`, which sets its side padding to 6px.
+- "Retry" is always primary and small, inside a red message (`LoadFailure`).
+- Stacked in a phone sheet, the primary button is on top.
 - Destructive actions use `destructive` and always confirm in a dialog.
 - Sizes: `default` for page and form actions, `sm` inside cards, filters and
   toolbars, `icon`/`icon-sm` for icon-only buttons with an `aria-label`.
@@ -93,12 +96,14 @@ text stays in "About this tender".
   around it (`pointer-coarse:after:-inset-1`), so 32px buttons tap like 40px
   ones without making the desktop layout heavier.
 - Sign-in, sign-up, password reset and admin sign-in share `AuthShell` /
-  `AUTH_CONTROLS`: 40px inputs and full-width 40px buttons.
+  `AUTH_CONTROLS`: standard 32px controls, with full-width buttons.
 
 ## Forms
 
 - `Field`, `FieldLabel`, `FieldDescription`, `FieldError` around shadcn inputs.
   Optional fields say "(optional)"; required ones are not starred.
+- Labels are 14px on a 14px line, 6px above their field; helper text is 12px.
+  Fields are 16px apart. `Field` and `FieldGroup` set all of this.
 - Validate on submit, show the message under the field, keep what was typed.
 - The submit button shows a spinner and is disabled while pending, so a double
   click sends once.
@@ -115,7 +120,7 @@ text stays in "About this tender".
 - Lists people work in (bids, to-dos, quotes) are built from one set of parts in
   `table-view.tsx`, after shadcn's data table, so they look and behave the same:
   - `TableToolbar` with `TableSearch`, then `FilterButton` and `ViewMenu`.
-  - `ListTable` with `ListRow`: edge to edge and stacked on phones, a card with
+  - `ListTable` with `ListRow`: a card, with stacked rows on phones and
     columns from `md`. A click on a row opens it; its controls don't.
   - `SelectAllHead`, `SelectCell` and `useRowSelection` to tick rows, and the
     `SelectionBar` with `BarButton`s for what can be done to them. A ticked row is
@@ -136,7 +141,9 @@ text stays in "About this tender".
 - `Drawer` (vaul) for phone-first panels such as the bid panel.
 - `Sheet` for side navigation and filters.
 - `DocumentPreview` to open any file: a tender's documents and the files on a bid.
-- `DropdownMenu` for overflow actions; `Popover` for small pickers. A popover with
+- Every bottom sheet has 12px top corners and the 100 x 4px handle, which closes
+  it when pulled down.
+- Menu items are 28px, 40px on touch. `DropdownMenu` for overflow actions; `Popover` for small pickers. A popover with
   a scrolling list needs `modal`, or the list can't be scrolled inside a dialog.
 - Phone sheets and drawers sit above the keyboard through `KeyboardInset`; don't
   add per-field scrolling or turn on vaul's `repositionInputs`. Put the fields in

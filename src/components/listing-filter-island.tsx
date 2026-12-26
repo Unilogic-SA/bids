@@ -169,6 +169,7 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
               <SearchFilterFields filters={filters} idPrefix="mobile-filter" includeSearch={!search} />
             </div>
             <DrawerFooter className="shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <ListingSubmitButton />
               <Button asChild variant="outline">
                 <Link
                   href={resetHref}
@@ -182,7 +183,6 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
                   Reset
                 </Link>
               </Button>
-              <ListingSubmitButton />
             </DrawerFooter>
           </Form>
         </DrawerContent>
@@ -238,6 +238,7 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
               </FieldSet>
             </div>
             <DrawerFooter className="shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <ListingSubmitButton />
               <Button asChild variant="outline">
                 <Link
                   href={buildListingHref(filters, {
@@ -254,7 +255,6 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
                   Reset
                 </Link>
               </Button>
-              <ListingSubmitButton />
             </DrawerFooter>
           </Form>
         </DrawerContent>
@@ -291,7 +291,7 @@ function SearchFilterFields({
   return (
     <FieldSet>
       <FieldLegend className="sr-only">Tender filters</FieldLegend>
-      <FieldGroup className="gap-3">
+      <FieldGroup>
         {includeSearch ? (
           <Field>
             <FieldLabel htmlFor={`${idPrefix}-q`}>Search</FieldLabel>

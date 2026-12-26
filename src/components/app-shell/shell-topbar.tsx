@@ -262,7 +262,7 @@ function UserMenu({
   if (account.status !== "signed-in") return null;
   const name = account.profile.displayName?.trim() || account.user.email;
   const quotes = Boolean(account.workspace.quotesEnabled);
-  const item = "min-h-10 gap-2.5 px-2.5 md:min-h-8";
+  const item = "gap-2 px-2.5";
 
   return (
     <DropdownMenu
@@ -309,7 +309,7 @@ function UserMenu({
         <DropdownMenuSeparator />
         {account.workspaces.length > 1 ? (
           <div className="md:hidden">
-            <DropdownMenuLabel className="px-2.5 text-xs font-normal text-muted-foreground">
+            <DropdownMenuLabel className="px-2.5 text-xs text-muted-foreground">
               Workspaces
             </DropdownMenuLabel>
             <DropdownMenuGroup>

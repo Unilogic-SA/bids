@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 /** One tab: an icon over its label, as tall as the highlight behind it. */
 export const TAB = cn(
   "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] leading-none font-medium whitespace-nowrap text-muted-foreground outline-none select-none",
-  "transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-active:text-primary",
+  "transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset data-active:text-primary",
   // The icon's lines thicken with the colour rather than jumping to it.
   "[&>svg]:size-5.5 [&>svg]:[stroke-width:1.5] [&>svg]:transition-[scale,stroke-width] [&>svg]:duration-200 active:[&>svg]:scale-90 data-active:[&>svg]:[stroke-width:2] motion-reduce:[&>svg]:transition-none"
 )

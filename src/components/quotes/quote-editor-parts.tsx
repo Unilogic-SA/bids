@@ -76,7 +76,7 @@ export function ClientPicker({
       ))}
       {name && (!match || changed) ? (
         <Button type="button" size="sm" variant="ghost" className="text-muted-foreground" onClick={save} disabled={saving}>
-          {saving ? <Spinner /> : <IconUserPlus />}
+          {saving ? <Spinner data-icon="inline-start" /> : <IconUserPlus data-icon="inline-start" />}
           {match ? "Update saved client" : "Save client"}
         </Button>
       ) : match ? (
@@ -133,7 +133,7 @@ export function BidLink({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button type="button" size="sm" variant="ghost" className="shrink-0">
-            <IconLink />
+            <IconLink data-icon="inline-start" />
             {bid ? "Change" : "Link to a bid"}
           </Button>
         </PopoverTrigger>
@@ -178,7 +178,7 @@ export function BidLink({
                 setOpen(false)
               }}
             >
-              <IconUnlink />
+              <IconUnlink data-icon="inline-start" />
               Unlink from this bid
             </Button>
           ) : null}
@@ -287,7 +287,7 @@ export function TargetTotal({ lines, rules, open, onOpenChange, onApply }: { lin
             <DialogTitle>Price to a target total</DialogTitle>
             <DialogDescription>Every line with a cost gets the same markup. Lines without a cost keep their price.</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-2">
+          <div className="grid gap-1.5">
             <Label htmlFor="target-total">Selling price the client will accept (ex VAT)</Label>
             <Input id="target-total" inputMode="decimal" value={value} onChange={(event) => setValue(event.target.value)} placeholder="R 0,00" className="text-right tabular-nums" ref={focusOnOpen} />
             <p className="text-xs text-muted-foreground" role="status">

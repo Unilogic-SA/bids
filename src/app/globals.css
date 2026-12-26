@@ -90,7 +90,7 @@
  * are OpenBids additions. See DESIGN.md.
  */
 :root {
-  /* The page. White on public reading pages; the signed-in shell sets a zinc wash below. */
+  /* The page: a zinc wash, so white cards stand out on it. */
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.141 0.005 285.823);
   --popover: oklch(1 0 0);
@@ -133,13 +133,8 @@
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: oklch(0.885 0.006 286.32);
   --sidebar-ring: oklch(0.705 0.015 286.067);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-}
-
-/* Inside the signed-in shell the page is a light gray wash with white cards on it. */
-:root[data-shell="app"]:not(.dark) {
   --background: oklch(0.985 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
 }
 
 /* Dark theme from the same preset. */
@@ -242,11 +237,14 @@
   /*
    * iOS Safari zooms into any field whose text is under 16px when it gets
    * focus, and leaves the page zoomed after. Fields stay at 16px on touch
-   * screens; desktops keep the compact 14px.
+   * screens; desktops keep the compact 14px. Dropdowns and date fields match
+   * the inputs beside them.
    */
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
   textarea,
   select,
+  [data-slot="select-trigger"][data-size="default"],
+  [data-field-trigger],
   [contenteditable="true"] {
     font-size: 16px;
   }

@@ -147,7 +147,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Reference:** the results list on / at 390px, and these same lists at 1440px (12px radius)
   - **Confidence:** measured
 
-- [ ] **UI-005 | Medium | Size | Menu items have three heights**
+- [x] **UI-005 | Medium | Size | Menu items have three heights**
   - **Page:** /workspace (Filter, View, status and row menus), header menus, assign picker
   - **Element:** menu items (`[data-slot=dropdown-menu-item]` and the picker buttons)
   - **Viewport/state:** 1440px, menus open
@@ -155,8 +155,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** no clear standard between 28px and 32px; radius 8px is the majority
   - **Reference:** "Manage team" (32px) compared with "Open bid" and "All statuses" (28px)
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). Menu items, picker rows and status menus are 28px with an 8px radius. On touch screens they are 40px, as they already were on Bids, so they stay easy to tap.
 
-- [ ] **UI-006 | Medium | Components | Bottom sheets on mobile come in two styles**
+- [x] **UI-006 | Medium | Components | Bottom sheets on mobile come in two styles**
   - **Page:** / (Filters, Sort), Notifications, bid drawer, compared with /workspace/calendar > New to-do, Account menu > Give us feedback, and the "Save this tender" dialog shown to signed-out visitors
   - **Element:** sheets that slide up from the bottom
   - **Viewport/state:** 390px, open
@@ -164,8 +165,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 12px top radius with a 100 x 4px drag handle
   - **Reference:** Filters, Sort by, Notifications and bid drawers
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). Every bottom sheet has a 12px top radius and the 100 x 4px handle, which closes the sheet when pulled down.
 
-- [ ] **UI-007 | Medium | Behaviour | Main and secondary buttons swap order between mobile sheets**
+- [x] **UI-007 | Medium | Behaviour | Main and secondary buttons swap order between mobile sheets**
   - **Page:** / (Filters and Sort drawers) compared with /workspace/calendar > New to-do
   - **Element:** stacked buttons at the bottom of the sheet
   - **Viewport/state:** 390px, open
@@ -173,8 +175,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** no clear standard; the blue button should hold the same position in both
   - **Reference:** compare the two sheets listed
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). Apply is on top and Reset below in the Filters and Sort drawers.
 
-- [ ] **UI-008 | Medium | Spacing | Form labels use three different spacings**
+- [x] **UI-008 | Medium | Spacing | Form labels use three different spacings**
   - **Page:** / filter card, /workspace/calendar > New to-do, Settings dialog, /workspace > Record submission
   - **Element:** field labels above inputs
   - **Viewport/state:** 1440px
@@ -182,6 +185,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** no clear standard; one label pattern for all forms
   - **Reference:** all labels are 14px, weight 500, above identical 32px inputs
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 14px label line and 6px gap, set in the shared `Field`; hand-built label and field pairs follow it.
 
 - [ ] **UI-009 | Medium | Components | Setup prompts have three different layouts**
   - **Page:** /workspace, /workspace/quotes, /workspace/quotes/[id]
@@ -219,7 +223,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Reference:** compare the five locations listed
   - **Confidence:** measured
 
-- [ ] **UI-013 | Medium | Size | Form fields on sign-in pages are 40px high, 32px elsewhere**
+- [x] **UI-013 | Medium | Size | Form fields on sign-in pages are 40px high, 32px elsewhere**
   - **Page:** /sign-in, /sign-up, /forgot-password
   - **Element:** inputs and buttons (`main input`, `main button`)
   - **Viewport/state:** 1440px, 768px and 390px
@@ -227,8 +231,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 32px high
   - **Reference:** inputs and default buttons in Settings, Discover filters, New to-do and the request form on /services/tender-drafting
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 32px inputs and buttons on all sign-in pages.
 
-- [ ] **UI-014 | Medium | Shape and depth | Message boxes have a different shape from cards**
+- [x] **UI-014 | Medium | Shape and depth | Message boxes have a different shape from cards**
   - **Page:** /workspace and /workspace/quotes ("Add your name", "Add your business details"), /workspace/quotes/[id] (sent and business-details messages), /tenders/[id] (compulsory briefing)
   - **Element:** message boxes (`[data-slot=alert]`)
   - **Viewport/state:** 1440px, 768px and 390px
@@ -236,6 +241,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** radius 12px, padding 16px, 1px outline
   - **Reference:** white cards directly next to them on the same pages (`[data-slot=card]`, list cards, section cards)
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). Radius 12px, padding 16px and a 1px outline, set in the shared `Alert`.
 
 - [ ] **UI-015 | Medium | Text | Rand amounts are written two ways**
   - **Page:** /workspace and /workspace/quotes, /workspace/quotes/[id]
@@ -282,7 +288,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Reference:** compare /tenders/buyers with /about
   - **Confidence:** measured
 
-- [ ] **UI-020 | Medium | States | List rows react to hover in some lists and not in others**
+- [x] **UI-020 | Medium | States | List rows react to hover in some lists and not in others**
   - **Page:** /, collection pages, /guides, /guides/[slug], 404 page, /workspace, /workspace/quotes
   - **Element:** clickable rows in lists
   - **Viewport/state:** 1440px, mouse hover
@@ -290,8 +296,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** tint and underlined title
   - **Reference:** tender rows on / and guide rows on /guides
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). Tint and underlined title on Bids, Quotes, To-dos, "Popular pages" and "Related guides".
 
-- [ ] **UI-021 | Medium | Colour | Status labels lose their colour tint in dark mode**
+- [x] **UI-021 | Medium | Colour | Status labels lose their colour tint in dark mode**
   - **Page:** /workspace, /workspace/quotes
   - **Element:** status buttons in table rows (`tbody [data-slot=dropdown-menu-trigger]`)
   - **Viewport/state:** 1440px and 390px, dark mode
@@ -299,8 +306,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** a tinted background per status and no visible border, as in light mode (#e5fcee for "Submitted", #f4f4f5 for "Saved")
   - **Reference:** the "Closed" badge on /tenders/ocds-9t57fa-179030 keeps its red tint in dark mode
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). Status labels keep their tint and have no border in dark mode.
 
-- [ ] **UI-022 | Medium | Colour | Page background is white when signed out and light grey when signed in**
+- [x] **UI-022 | Medium | Colour | Page background is white when signed out and light grey when signed in**
   - **Page:** every public page, for example /, /tenders, /tenders/[id], /services, /guides, /about
   - **Element:** page background (`body`)
   - **Viewport/state:** 1440px, 768px and 390px, light theme
@@ -308,6 +316,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** #fafafa
   - **Reference:** the same pages when signed in, where white cards stand out from the grey background
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). One #fafafa page background, signed in or out. The signed-out header is white, like the signed-in one.
 
 - [ ] **UI-023 | Medium | States | Failed saves are shown in five ways**
   - **Page:** /workspace?bid=… , /workspace/quotes, /workspace/quotes/[id], Settings > Quotes, Settings > Profile > photo
@@ -318,7 +327,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Reference:** compare the five places; block all requests in the browser developer tools and repeat each action
   - **Confidence:** measured
 
-- [ ] **UI-024 | Low | Size | Toast action button differs from every other small button**
+- [x] **UI-024 | Low | Size | Toast action button differs from every other small button**
   - **Page:** any page after saving a tender (measured on /tenders/ocds-9t57fa-182761)
   - **Element:** "View" button in the "Saved to Your workspace" toast (`[data-sonner-toast] button`)
   - **Viewport/state:** 1440px, toast visible
@@ -326,8 +335,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 28px high, 12.8px text, 10px side padding, 8px radius
   - **Reference:** small buttons such as Apply on / and "View in workspace" and Download on tender pages
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 28px, 12.8px text, 10px side padding, 8px radius.
 
-- [ ] **UI-025 | Low | Alignment | Drawer titles are centred in some drawers and left-aligned in others**
+- [x] **UI-025 | Low | Alignment | Drawer titles are centred in some drawers and left-aligned in others**
   - **Page:** / (Filters and Sort drawers) and every page (Notifications drawer)
   - **Element:** drawer title (`[data-slot=drawer-title]`)
   - **Viewport/state:** 390px, drawer open
@@ -335,8 +345,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** left-aligned at x=16
   - **Reference:** the Notifications drawer title starts at x=16, and all desktop dialog titles are left-aligned
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). Left-aligned at x=16.
 
-- [ ] **UI-026 | Low | Colour | Close icon is black in some dialogs and grey in others**
+- [x] **UI-026 | Low | Colour | Close icon is black in some dialogs and grey in others**
   - **Page:** Settings dialog, bid dialog, feedback, submission, statuses and preview dialogs
   - **Element:** X button at the top right (`[data-slot=dialog-close]`, `[data-slot=drawer-close]`)
   - **Viewport/state:** 1440px and 390px
@@ -344,8 +355,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** black (#09090b)
   - **Reference:** every other dialog, the bid dialog at 1440px and Settings at 390px
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). Black everywhere.
 
-- [ ] **UI-027 | Low | Spacing | Close button is 16px from the edge in Settings and 8px elsewhere**
+- [x] **UI-027 | Low | Spacing | Close button is 16px from the edge in Settings and 8px elsewhere**
   - **Page:** Settings dialog compared with all other dialogs
   - **Element:** X button at the top right
   - **Viewport/state:** 1440px
@@ -353,8 +365,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 8px from the top and right edges
   - **Reference:** feedback, bid, submission, statuses and document preview dialogs
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 8px from the top and right edges.
 
-- [ ] **UI-028 | Low | Colour | Two greys are used for secondary status text**
+- [x] **UI-028 | Low | Colour | Two greys are used for secondary status text**
   - **Page:** /workspace (status buttons) and / ("Saved" marker on tender rows)
   - **Element:** text and chevron of the "Saved" status button (`button[aria-label^="Change status"]`)
   - **Viewport/state:** all widths
@@ -362,6 +375,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** #71717b
   - **Reference:** the dot in the same button and all other secondary text in the app use #71717b
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). #71717b text and chevron.
 
 - [ ] **UI-029 | Low | Text | Delete confirmations are worded in three ways**
   - **Page:** /workspace?bid=… > More actions > Delete; /workspace?bid=… > Files > Delete; /workspace/quotes/[id] > Delete quote
@@ -417,7 +431,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Reference:** every other signed-in page, including /, /tenders, /services and /guides
   - **Confidence:** measured
 
-- [ ] **UI-035 | Low | Alignment | Mobile back arrow sits 1px right of the page content**
+- [x] **UI-035 | Low | Alignment | Mobile back arrow sits 1px right of the page content**
   - **Page:** every page with a mobile back link: /tenders and its sub-pages, /tenders/[id], /services/tender-drafting, /guides/[slug], /about, /privacy, /terms, quote editor
   - **Element:** back link arrow at the top of the page (`a[aria-label^="Back to"] svg`)
   - **Viewport/state:** 390px, default
@@ -425,6 +439,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** x=16
   - **Reference:** the page title and text below it start at x=16
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). The arrow starts at x=16.
 
 - [ ] **UI-036 | Low | Text | Apostrophes are straight in some places and curly in others**
   - **Page:** straight: /services, /workspace/services, /services/tender-drafting, feedback dialog, "Add the client's name" in the quote editor. Curly: guides, /about, /privacy, /terms, Settings, collection pages, /forgot-password
@@ -444,7 +459,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Reference:** "Organisation name" placeholder in the quote editor, and the South African tender text across the site
   - **Confidence:** measured
 
-- [ ] **UI-038 | Low | Spacing | Card padding is 16px, 20px or 24px**
+- [x] **UI-038 | Low | Spacing | Card padding is 16px, 20px or 24px**
   - **Page:** /tenders/[id] (16px), Settings, quote editor and /services/tender-drafting (20px), /services and /workspace/services (24px)
   - **Element:** white cards (12px radius, 1px outline)
   - **Viewport/state:** 1440px
@@ -452,6 +467,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** no clear standard; one padding for one card style
   - **Reference:** all listed cards share the same background, radius and outline
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 16px in Settings, quote editor, Services, tender drafting, collections and guide rows.
 
 - [ ] **UI-039 | Low | Text | Search fields describe the same action in different ways**
   - **Page:** header, /, 404 page, /workspace, /workspace/quotes, To-dos tab
@@ -471,7 +487,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Reference:** every other signed-in page has it. / has its own search in the filter card, but /tenders has no search at all
   - **Confidence:** measured
 
-- [ ] **UI-041 | Low | Typography | Helper text under fields is larger on sign-in pages**
+- [x] **UI-041 | Low | Typography | Helper text under fields is larger on sign-in pages**
   - **Page:** /sign-up, /sign-in
   - **Element:** `[data-slot=field-description]`, for example "Use at least 8 characters, with uppercase and lowercase letters…"
   - **Viewport/state:** all widths
@@ -479,8 +495,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 12px / 16px line
   - **Reference:** helper text on /services/tender-drafting ("From your saved bids.") and in Settings
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 12px on a 16px line.
 
-- [ ] **UI-042 | Low | Size | Main button in the page header has two sizes**
+- [x] **UI-042 | Low | Size | Main button in the page header has two sizes**
   - **Page:** /tenders, 404 page, /services/tender-drafting (mobile) compared with /workspace, /workspace/quotes, /tenders/[id]
   - **Element:** blue button in the page header
   - **Viewport/state:** 1440px; 390px for tender drafting
@@ -488,8 +505,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 28px high, 12.8px text, 8px radius
   - **Reference:** "Browse tenders" on /workspace, "New quote" on /workspace/quotes, "Save" and "View in workspace" on tender pages
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 28px small buttons in those headers.
 
-- [ ] **UI-043 | Low | Typography | Dropdowns and date fields keep small text on touch tablets**
+- [x] **UI-043 | Low | Typography | Dropdowns and date fields keep small text on touch tablets**
   - **Page:** / (Filters drawer), /services/tender-drafting, /workspace/quotes/[id]
   - **Element:** dropdowns (`[data-slot=select-trigger]`) and date fields (`button[data-slot=popover-trigger]` with a calendar icon) next to text inputs
   - **Viewport/state:** 768px on a touch device
@@ -497,8 +515,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 16px
   - **Reference:** text inputs in the same forms are 16px at 768px, and at 390px all of them are 16px
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 16px on touch screens, like the inputs beside them.
 
-- [ ] **UI-044 | Low | Spacing | Small buttons with an icon have 6px or 10px on the icon side**
+- [x] **UI-044 | Low | Spacing | Small buttons with an icon have 6px or 10px on the icon side**
   - **Page:** 10px: "Create quote" (bid dialog), "Quote settings" and "New quote" (/workspace/quotes), "Customer view", "Download PDF", "Mark as sent", "New revision", "Move back to draft", "Link to a bid" (quote editor), "Refresh" (lists). 6px: "Save" (tender page), "Copy link" and "Share" (guides), "Reset" (filters), "Add files" (bid dialog)
   - **Element:** 28px buttons with a leading 14px icon (`[data-slot=button]`)
   - **Viewport/state:** all widths
@@ -506,8 +525,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 6px on the icon side, 10px on the text side
   - **Reference:** "Save" on tender pages and "Copy link" on guides
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 6px on the icon side.
 
-- [ ] **UI-045 | Low | States | Breadcrumb links react to hover on tender pages only**
+- [x] **UI-045 | Low | States | Breadcrumb links react to hover on tender pages only**
   - **Page:** /tenders, collection pages, /tenders/[id], guides, /about, /services/tender-drafting
   - **Element:** grey links in the breadcrumb (`nav[aria-label=breadcrumb] a`)
   - **Viewport/state:** 1440px, mouse hover
@@ -515,8 +535,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** the same hover on every breadcrumb link: text turns #09090b
   - **Reference:** the first breadcrumb link on /tenders/[id]; footer links also turn #09090b
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). Every breadcrumb link turns #09090b on hover.
 
-- [ ] **UI-046 | Low | States | Focus ring has three strengths**
+- [x] **UI-046 | Low | States | Focus ring has three strengths**
   - **Page:** 2px: tender rows, sidebar items. 3px at 30%: guide rows, "Related guides". 3px at 50%: buttons, fields, cards on /tenders, related collections
   - **Element:** ring shown on keyboard focus (`:focus-visible`)
   - **Viewport/state:** 1440px, keyboard focus
@@ -524,6 +545,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 3px at 50% opacity
   - **Reference:** all buttons and form fields
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 3px at 50% on tender rows, sidebar items, guide rows, tab bar, logo and greeting. Checked in code.
 
 - [ ] **UI-047 | Low | Text | Failed-save messages use different wording for the same advice**
   - **Page:** /workspace?bid=…, /workspace/quotes, Settings > Quotes, Settings > Profile > photo
@@ -534,7 +556,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Reference:** compare the five messages
   - **Confidence:** measured
 
-- [ ] **UI-048 | Low | States | "Retry" is a grey outline button in two places and a blue button in two others**
+- [x] **UI-048 | Low | States | "Retry" is a grey outline button in two places and a blue button in two others**
   - **Page:** /workspace and /workspace/quotes compared with /workspace/calendar and /workspace/quotes/[id]
   - **Element:** retry button after a failed load or save
   - **Viewport/state:** 1440px, request failed
@@ -542,8 +564,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** no clear standard; one style for the same action
   - **Reference:** all four buttons are 28px high and repeat the failed request
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). All primary.
 
-- [ ] **UI-049 | Low | Colour | Failed-load messages are grey while failed-save messages are red**
+- [x] **UI-049 | Low | Colour | Failed-load messages are grey while failed-save messages are red**
   - **Page:** /workspace, /workspace/quotes, /workspace/calendar
   - **Element:** message box text (`[data-slot=alert-description]`), for example "Your quotes could not be loaded."
   - **Viewport/state:** 1440px, request failed
@@ -551,6 +574,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** #e7000b
   - **Reference:** failed saves in the bid dialog, quote editor and Settings are #e7000b
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). Failed loads use one red message with a primary "Retry" (`LoadFailure`).
 
 - [ ] **UI-050 | Low | Text | The About page has two names in the two footers**
   - **Page:** footer when signed in and footer when signed out
@@ -611,7 +635,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Reference:** the logo starts at x=16 on the left, and page content on / runs from x=16 to x=374
   - **Confidence:** measured
 
-- [ ] **UI-056 | Low | Spacing | Workspace menu items have less side padding than Account menu items**
+- [x] **UI-056 | Low | Spacing | Workspace menu items have less side padding than Account menu items**
   - **Page:** every signed-in page (measured on /)
   - **Element:** items in the workspace switcher menu (`[data-slot=dropdown-menu-item]`, for example "Manage team")
   - **Viewport/state:** 1440px, workspace menu open
@@ -619,8 +643,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** padding 4px 10px
   - **Reference:** the same "Manage team" item in the Account menu uses 4px 10px
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 4px 10px.
 
-- [ ] **UI-057 | Low | Typography | "Workspaces" menu heading has a different weight on mobile**
+- [x] **UI-057 | Low | Typography | "Workspaces" menu heading has a different weight on mobile**
   - **Page:** every signed-in page (measured on /)
   - **Element:** "Workspaces" label (`[data-slot=dropdown-menu-label]`)
   - **Viewport/state:** 390px Account menu compared with 1440px workspace switcher
@@ -628,6 +653,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** weight 500 as in the desktop workspace switcher (no clear standard for the padding: 4px 6px there)
   - **Reference:** "Workspaces" label at the top of the desktop workspace switcher menu is 12px, weight 500
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). Weight 500 and padding 4px 10px in both menus.
 
 - [ ] **UI-058 | Low | Spacing | Open mobile search field sits 8px outside the page margin**
   - **Page:** every page except / and /tenders
@@ -788,7 +814,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Reference:** the two labels above them start at the same y=260; the gap is 4px in one column and 2px in the other
   - **Confidence:** measured
 
-- [ ] **UI-075 | Low | Alignment | "Documents" heading sits 1px lower than "About this tender"**
+- [x] **UI-075 | Low | Alignment | "Documents" heading sits 1px lower than "About this tender"**
   - **Page:** all tender pages (measured on /tenders/ocds-9t57fa-179563)
   - **Element:** "Documents" card title compared with the left column's first card title
   - **Viewport/state:** 1440px, default
@@ -796,6 +822,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 16px title with 22px line height
   - **Reference:** "About this tender", "Tender details", "Delivery location" and "Contact" card titles on the same page
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). Card titles are 16px on a 24px line everywhere.
 
 - [ ] **UI-076 | Low | Alignment | Second column in Contact is 4px off from Tender details**
   - **Page:** all tender pages (measured on /tenders/ocds-9t57fa-179563)
@@ -970,7 +997,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Reference:** all three show the same date for the same tender
   - **Confidence:** measured
 
-- [ ] **UI-095 | Medium | Spacing | Gap between label and field is doubled in the submission dialog**
+- [x] **UI-095 | Medium | Spacing | Gap between label and field is doubled in the submission dialog**
   - **Page:** /workspace?bid=… > Record submission
   - **Element:** "Actual submission time (SAST)" and "Reference or link (optional)" labels
   - **Viewport/state:** 1440px, dialog open
@@ -978,6 +1005,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 6px
   - **Reference:** all forms in the Settings dialog (Display name, Workspace name, Business name, Client name)
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 6px, with 16px between the fields.
 
 - [ ] **UI-096 | Medium | Typography | Long to-dos are cut off with no ellipsis in the bid dialog**
   - **Page:** /workspace?bid=…
@@ -1756,7 +1784,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Reference:** helper text under "Display name", "Email", "Workspace name" and "Days a quote stays valid"
   - **Confidence:** measured
 
-- [ ] **UI-180 | Low | Typography | Setting descriptions use a 21px line height next to 20px card intros**
+- [x] **UI-180 | Low | Typography | Setting descriptions use a 21px line height next to 20px card intros**
   - **Page:** Settings dialog > Notifications and > Appearance
   - **Element:** description under each switch (`[data-slot=field-description]`)
   - **Viewport/state:** 1440px, default
@@ -1764,6 +1792,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** 14px text with 20px line height
   - **Reference:** the card intro text directly above it ("When the official source changes a tender you've saved.")
   - **Confidence:** measured
+  - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). 14px text on a 20px line.
 
 - [ ] **UI-181 | Low | Icons | Back icon is larger than the close icon in the mobile header**
   - **Page:** Settings dialog, any tab
@@ -2068,5 +2097,11 @@ D = 1440px with a mouse. T = 768px with touch emulation. M = 390px with touch em
   - Decision: "Discover" stays as the visible label in the phone tab bar only (UI-001).
   - Extra: the error page and the workspace invitation page also linked to `/` as "Browse tenders"; both renamed.
   - Extra: missing tenders now have the browser tab title "Tender not found" (the tender half of UI-206).
+- **Batch 2** ([#354](https://github.com/Unilogic-SA/bids/pull/354)): UI-005, 006, 007, 008, 013, 014, 020, 021, 022, 024, 025, 026, 027, 028, 035, 038, 041, 042, 043, 044, 045, 046, 048, 049, 056, 057, 075, 095, 180.
+  - Decision: menu items are 28px, the height used by most menus, and 40px on touch screens (UI-005).
+  - Decision: "Retry account", "Retry save status" and "Retry account setup" are all just "Retry" (UI-048).
+  - Extra: To-dos rows, the bid file and to-do lists, and Settings had the same hover, retry and message differences; fixed with them.
+  - Extra: Bids, Quotes and To-dos lists are cards on phones too, like every other list.
+
 ### Unrelated bugs noticed, not changed
 - `service-space-database.test.ts` ("long conversations come in pages") fails now and then: older messages are paged by a millisecond timestamp, so a message sent in the same millisecond as the page edge can be skipped.

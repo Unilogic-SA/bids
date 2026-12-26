@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Fragment, Suspense, type MouseEvent, type ReactNode } from "react"
+import { Fragment, Suspense, type ComponentProps, type MouseEvent, type ReactNode } from "react"
 import { IconArrowLeft } from "@tabler/icons-react"
 
 import {
@@ -19,6 +19,9 @@ import { cn } from "@/lib/utils"
 import { usePreviousPage, type PreviousPage } from "./navigation-history"
 
 export type TrailItem = { name: string; path: string }
+
+/** What BreadcrumbLink hands its link, such as the hover colour. */
+type LinkProps = Omit<ComponentProps<typeof Link>, "href" | "onClick" | "children">
 
 type PageTrailProps = {
   /** From the top of the hierarchy down to this page, which is last. */
@@ -64,25 +67,28 @@ export function PageTrail({ items, listingRoot, beforeLeave, actions, className 
                   {last ? (
                     <BreadcrumbPage className="truncate">{item.name}</BreadcrumbPage>
                   ) : (
-                    <BreadcrumbLink asChild>
-                      {index === 0 && listingRoot ? (
-                        <TenderListingBackLink>{item.name}</TenderListingBackLink>
-                      ) : index === items.length - 2 ? (
-                        <Suspense
-                          fallback={
-                            <CrumbLink href={item.path} beforeLeave={beforeLeave}>
-                              {item.name}
-                            </CrumbLink>
-                          }
-                        >
+                    // Suspense stays outside, so the link itself gets the breadcrumb's hover.
+                    <Suspense
+                      fallback={
+                        <BreadcrumbLink asChild>
+                          <CrumbLink href={item.path} beforeLeave={beforeLeave}>
+                            {item.name}
+                          </CrumbLink>
+                        </BreadcrumbLink>
+                      }
+                    >
+                      <BreadcrumbLink asChild>
+                        {index === 0 && listingRoot ? (
+                          <TenderListingBackLink>{item.name}</TenderListingBackLink>
+                        ) : index === items.length - 2 ? (
                           <ParentCrumbLink parent={item} beforeLeave={beforeLeave} />
-                        </Suspense>
-                      ) : (
-                        <CrumbLink href={item.path} beforeLeave={beforeLeave}>
-                          {item.name}
-                        </CrumbLink>
-                      )}
-                    </BreadcrumbLink>
+                        ) : (
+                          <CrumbLink href={item.path} beforeLeave={beforeLeave}>
+                            {item.name}
+                          </CrumbLink>
+                        )}
+                      </BreadcrumbLink>
+                    </Suspense>
                   )}
                 </BreadcrumbItem>
               </Fragment>
@@ -133,7 +139,7 @@ function BackControl({
     <Button
       asChild
       variant="ghost"
-      className="-ml-2 min-w-0 shrink gap-1.5 px-2 text-muted-foreground hover:text-foreground"
+      className="-ml-[9px] min-w-0 shrink gap-1.5 px-2 text-muted-foreground hover:text-foreground"
     >
       <Link href={target.href} onClick={onClick} aria-label={`Back to ${target.label}`}>
         <IconArrowLeft aria-hidden="true" />
@@ -147,18 +153,19 @@ function BackControl({
  * The parent crumb returns to the page the visitor came from when that page is the
  * parent, so a filtered or paged list comes back as it was (filters, page and scroll).
  */
-function ParentCrumbLink({ parent, beforeLeave }: { parent: TrailItem; beforeLeave?: () => Promise<boolean> }) {
+function ParentCrumbLink({ parent, beforeLeave, ...props }: { parent: TrailItem; beforeLeave?: () => Promise<boolean> } & LinkProps) {
   const previous = usePreviousPage()
   const router = useRouter()
   if (!previous || previous.href.split(/[?#]/)[0] !== parent.path) {
     return (
-      <CrumbLink href={parent.path} beforeLeave={beforeLeave}>
+      <CrumbLink {...props} href={parent.path} beforeLeave={beforeLeave}>
         {parent.name}
       </CrumbLink>
     )
   }
   return (
     <Link
+      {...props}
       href={previous.href}
       onClick={(event) => {
         if (isModified(event)) return
@@ -178,14 +185,16 @@ function CrumbLink({
   href,
   beforeLeave,
   children,
+  ...props
 }: {
   href: string
   beforeLeave?: () => Promise<boolean>
   children: ReactNode
-}) {
+} & LinkProps) {
   const router = useRouter()
   return (
     <Link
+      {...props}
       href={href}
       onClick={(event) => {
         if (!beforeLeave || isModified(event)) return

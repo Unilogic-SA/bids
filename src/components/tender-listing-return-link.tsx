@@ -12,7 +12,7 @@ export function TenderListingReturnButton() {
   const listingHref = parseListingReturnHref(searchParams.getAll("from"))
 
   return (
-    <Button asChild>
+    <Button asChild size="sm">
       <Link href={listingHref}>Discover tenders</Link>
     </Button>
   )
@@ -27,7 +27,7 @@ export function TenderListingReturnButton() {
  */
 type BackLinkProps = Omit<ComponentProps<typeof Link>, "href"> & { children: ReactNode }
 
-// Props are forwarded so the link works inside `<Button asChild>`.
+// Props are forwarded so the link works inside `<Button asChild size="sm">`.
 export function TenderListingBackLink(props: BackLinkProps) {
   return (
     <Suspense fallback={<Link {...props} href="/" />}>

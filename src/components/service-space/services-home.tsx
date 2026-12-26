@@ -8,6 +8,7 @@ import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
 import { ServiceCard } from "@/components/services/service-card"
 import { ServiceIcon } from "@/components/services/service-icon"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -112,14 +113,7 @@ export function ServicesHome() {
       <PageHeader title={TITLE} description={LEAD} />
       <PageBody className="flex flex-col gap-6 space-y-0">
         {error ? (
-          <Alert variant="destructive">
-            <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
-              {error}
-              <Button type="button" size="sm" variant="outline" onClick={() => void load()}>
-                Try again
-              </Button>
-            </AlertDescription>
-          </Alert>
+          <LoadFailure onRetry={() => void load()}>{error}</LoadFailure>
         ) : null}
         <div className={cn("grid items-start gap-x-6 gap-y-8", any && "lg:grid-cols-[minmax(0,1fr)_22rem]")}>
           {any ? (

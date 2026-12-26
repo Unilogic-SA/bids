@@ -5,6 +5,7 @@ import { IconPlus, IconSettings } from "@tabler/icons-react"
 import { posthog } from "@/lib/posthog"
 import { toast } from "sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -99,13 +100,13 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
         actions={
           <>
             <Button size="sm" variant="outline" onClick={(event) => openSettings("quotes", event.currentTarget)}>
-              <IconSettings />
+              <IconSettings data-icon="inline-start" />
               Quote settings
             </Button>
             {/* With no quotes yet, New quote sits in the empty state instead. */}
             {data && !data.total && !filtered ? null : (
               <Button size="sm" onClick={newQuote} disabled={creating}>
-                {creating ? <Spinner /> : <IconPlus />}
+                {creating ? <Spinner data-icon="inline-start" /> : <IconPlus data-icon="inline-start" />}
                 New quote
               </Button>
             )}
@@ -176,14 +177,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
         </TableToolbar>
       ) : null}
       {failed ? (
-        <Alert>
-          <AlertDescription>
-            Your quotes could not be loaded.
-            <Button size="sm" variant="outline" className="ml-2" onClick={refresh}>
-              Retry
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <LoadFailure onRetry={refresh}>Your quotes could not be loaded.</LoadFailure>
       ) : null}
       {!data || page > lastPage || (!data.items.length && loading) ? (
         failed ? null : <WorkspaceRowsSkeleton label="Loading quotes" />
@@ -201,7 +195,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
             </Button>
           ) : (
             <Button size="sm" onClick={newQuote} disabled={creating}>
-              {creating ? <Spinner /> : <IconPlus />}
+              {creating ? <Spinner data-icon="inline-start" /> : <IconPlus data-icon="inline-start" />}
               New quote
             </Button>
           )}

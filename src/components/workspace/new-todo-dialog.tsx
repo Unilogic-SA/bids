@@ -84,7 +84,7 @@ export function NewTodoDialog({ bids, due: startDue = "", onClose, onDone }: { b
             <DialogTitle>{many > 1 ? `Add a to-do to ${many} bids` : "New to-do"}</DialogTitle>
             <DialogDescription>{many > 1 ? "Each bid gets its own copy to finish." : "Something to get done for a bid."}</DialogDescription>
           </DialogHeader>
-          <FieldGroup className="gap-4">
+          <FieldGroup>
             <Field data-invalid={(tried && !label.trim()) || undefined}>
               <FieldLabel htmlFor="new-todo-label">To-do</FieldLabel>
               <Input
@@ -183,6 +183,7 @@ function BidPicker({ id, value, invalid, disabled, onChange }: { id: string; val
           id={id}
           type="button"
           variant="outline"
+          data-field-trigger=""
           disabled={disabled}
           aria-invalid={invalid || undefined}
           className="w-full min-w-0 justify-between border-input bg-transparent text-base font-normal md:text-sm"

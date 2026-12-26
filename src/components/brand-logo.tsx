@@ -28,7 +28,7 @@ export function BrandLogo({
       aria-label="OpenBids home"
       onClick={onClick}
       className={cn(
-        "group/brand inline-flex shrink-0 items-center gap-2 rounded-md text-sm font-semibold tracking-tight text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+        "group/brand inline-flex shrink-0 items-center gap-2 rounded-md text-sm font-semibold tracking-tight text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         className
       )}
     >

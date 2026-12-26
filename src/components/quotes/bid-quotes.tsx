@@ -69,7 +69,7 @@ export function BidQuotes({
       <div className="flex items-center justify-between gap-2">
         <h3 id="bid-pricing-heading" className="text-sm font-medium">Pricing</h3>
         <Button size="sm" onClick={create} disabled={disabled || creating}>
-          {creating ? <Spinner /> : <IconPlus />}
+          {creating ? <Spinner data-icon="inline-start" /> : <IconPlus data-icon="inline-start" />}
           Create quote
         </Button>
       </div>

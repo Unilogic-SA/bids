@@ -4,6 +4,7 @@ import type { ComponentProps, ReactNode } from "react"
 import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
 import { cn } from "@/lib/utils"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -51,14 +52,7 @@ export function QuotesShell({
   if (account.status === "unavailable")
     return (
       <main className={cn(PAGE_CONTAINER, "py-8")}>
-        <Alert>
-          <AlertDescription>
-            {account.message}
-            <Button className="ml-3" size="sm" onClick={() => refreshAccount()}>
-              Retry account
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <LoadFailure onRetry={() => refreshAccount()}>{account.message}</LoadFailure>
       </main>
     )
   if (account.status === "signed-out")

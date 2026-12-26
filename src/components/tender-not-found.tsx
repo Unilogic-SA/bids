@@ -13,7 +13,7 @@ export function TenderNotFound() {
       action={
         <Suspense
           fallback={
-            <Button asChild>
+            <Button asChild size="sm">
               <Link href="/">Discover tenders</Link>
             </Button>
           }

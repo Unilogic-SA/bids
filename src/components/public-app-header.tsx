@@ -117,9 +117,9 @@ function AppHeader({
     <TooltipProvider delayDuration={300}>
       <header
         aria-label="OpenBids app header"
-        className="sticky top-0 z-40 w-full shrink-0 border-b bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75"
+        className="sticky top-0 z-40 h-14 w-full shrink-0 border-b bg-card"
       >
-        <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-4 md:gap-6 md:px-6">
+        <div className="mx-auto flex h-full w-full max-w-7xl items-center gap-2 px-4 md:gap-6 md:px-6">
           <BrandLogo onClick={() => setOpenMenu(null)} />
 
           <nav aria-label="App navigation" className="relative hidden items-center gap-0.5 md:flex">

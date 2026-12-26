@@ -207,7 +207,7 @@ export function BidFiles({ companyId, bidId, now, disabled }: { companyId: strin
       </div>
       {!ready && failed ? (
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs text-muted-foreground">Files couldn’t be loaded.</p>
+          <p className="text-xs text-destructive">Files couldn’t be loaded.</p>
           <Button
             size="sm"
             onClick={() => {

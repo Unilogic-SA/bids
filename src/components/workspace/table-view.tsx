@@ -99,10 +99,10 @@ export function ViewMenu({ columns, onColumn, children }: { columns: { id: strin
   )
 }
 
-/** The table on its surface: edge to edge on a phone, a card from `md` up. */
+/** The table on its card. */
 export function ListTable({ head, children }: { head: ReactNode; children: ReactNode }) {
   return (
-    <div className="overflow-hidden border-y bg-card md:rounded-xl md:border-0 md:ring-1 md:ring-border">
+    <div className="overflow-hidden rounded-xl bg-card ring-1 ring-border">
       <Table>
         <TableHeader className="hidden md:table-header-group [&_th]:px-3">
           <TableRow className="hover:bg-transparent">{head}</TableRow>
@@ -132,7 +132,7 @@ export function ListRow({ selected, onOpen, className, ...props }: { selected: b
     <TableRow
       data-state={selected ? "selected" : undefined}
       className={cn(
-        "grid cursor-pointer px-1 py-3.5 hover:bg-transparent has-aria-expanded:bg-transparent data-[state=selected]:bg-primary/5 data-[state=selected]:hover:bg-primary/5 data-[state=selected]:has-aria-expanded:bg-primary/5 md:table-row md:p-0",
+        "group/row grid cursor-pointer px-4 py-3.5 data-[state=selected]:bg-primary/5 data-[state=selected]:hover:bg-primary/5 data-[state=selected]:has-aria-expanded:bg-primary/5 md:table-row md:p-0",
         className
       )}
       onClick={(event) => {
@@ -212,7 +212,7 @@ export function ListFooter({
           {total} {total === 1 ? one : many}
         </span>
         <Button type="button" size="sm" variant="ghost" disabled={loading} onClick={onRefresh}>
-          <IconRefresh className={loading ? "animate-spin" : undefined} />
+          <IconRefresh data-icon="inline-start" className={loading ? "animate-spin" : undefined} />
           {loading ? "Updating…" : "Refresh"}
         </Button>
       </span>

@@ -47,7 +47,7 @@ export default function BrowseTenders() {
                 Use Discover tenders for keyword search and more filters.
               </p>
             </div>
-            <Button asChild className="w-fit">
+            <Button asChild size="sm" className="w-fit">
               <Link href="/">Discover tenders</Link>
             </Button>
           </div>
@@ -60,7 +60,7 @@ export default function BrowseTenders() {
             aria-labelledby={`browse-${group.id}`}
             className="flex flex-col overflow-hidden rounded-xl bg-card ring-1 ring-border"
           >
-            <div className="flex items-center gap-2.5 border-b px-4 py-3 md:px-5">
+            <div className="flex items-center gap-2.5 border-b px-4 py-3">
               <span className="flex size-7 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                 <group.icon aria-hidden="true" className="size-3.5" />
               </span>
@@ -97,7 +97,7 @@ export default function BrowseTenders() {
               ))}
             </ul>
             {group.id === "buyer" ? (
-              <p className="border-t px-4 py-3 text-sm md:px-5">
+              <p className="border-t px-4 py-3 text-sm">
                 <Link
                   href={BUYERS_INDEX_PATH}
                   className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"

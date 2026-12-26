@@ -118,7 +118,7 @@ export function TenderBookmarkButton({ ocid, secondary = false }: { ocid: string
       {remote.pending || queued
         ? "Saving…"
         : signedIn && remote.error
-          ? "Retry save status"
+          ? "Retry"
           : remote.bid?.archived_at
             ? "Restore"
             : "Save"}

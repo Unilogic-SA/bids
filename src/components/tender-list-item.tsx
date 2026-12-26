@@ -135,7 +135,7 @@ export function TenderListItem({
   return (
     <Link
       aria-label={`${displayTitle}. ${closing.label}.${look ? ` In your workspace: ${look.label}.` : ""}`}
-      className="group grid min-w-0 scroll-mt-32 gap-x-6 gap-y-2 px-4 py-3.5 text-card-foreground outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset sm:grid-cols-[minmax(0,1fr)_9.5rem] lg:scroll-mt-20"
+      className="group grid min-w-0 scroll-mt-32 gap-x-6 gap-y-2 px-4 py-3.5 text-card-foreground outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset sm:grid-cols-[minmax(0,1fr)_9.5rem] lg:scroll-mt-20"
       href={detailUrl}
       id={resultId}
       onClick={() =>
