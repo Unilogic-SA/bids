@@ -305,7 +305,7 @@ export function WorkspaceClient() {
             value={filters.state}
             onValueChange={changeState}
             aria-label="Show bids"
-            className="w-full rounded-lg bg-muted p-1 sm:w-auto"
+            className="h-(--control) w-full rounded-lg bg-muted p-0.5 sm:w-auto"
           >
             {(
               [
@@ -317,7 +317,7 @@ export function WorkspaceClient() {
               <ToggleGroupItem
                 key={value}
                 value={value}
-                className="h-8 flex-1 rounded-md! px-3 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-2xs max-md:h-9 sm:flex-none"
+                className="h-full flex-1 rounded-md! px-2.5 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-2xs sm:flex-none"
               >
                 {label}
               </ToggleGroupItem>

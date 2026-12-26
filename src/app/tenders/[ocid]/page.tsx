@@ -297,7 +297,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
       {related.length ? (
         <section
           aria-label="Related open tenders"
-          className={cn(PAGE_CONTAINER, "flex flex-col gap-3 pb-6 md:pb-8")}
+          className={cn(PAGE_CONTAINER, "flex flex-col gap-3 pb-6")}
         >
           <h2 className="section-heading">More from {buyerEntry?.name ?? tender.buyer_name}</h2>
           <TenderResultList>
@@ -328,7 +328,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
           ) : null}
         </section>
       ) : buyerCollection ? (
-        <p className={cn(PAGE_CONTAINER, "pb-6 text-sm md:pb-8")}>
+        <p className={cn(PAGE_CONTAINER, "pb-6 text-sm")}>
           <Link
             className="link-alone"
             href={buyerCollection.path}

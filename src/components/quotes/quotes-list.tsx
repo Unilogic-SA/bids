@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { IconPlus, IconSettings } from "@tabler/icons-react"
 import { posthog } from "@/lib/posthog"
 import { toast } from "sonner"
+import { BusinessDetailsPrompt } from "@/components/quotes/business-details-prompt"
 import { ListEmpty } from "@/components/empty-state"
 import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
@@ -22,7 +23,6 @@ import { isSettingsTab, useOpenSettings } from "@/components/app-shell/settings-
 import { QuoteStatusLabel } from "./quote-status"
 import { useQuoteSettingsEvent } from "./quote-settings-events"
 import { PageBody } from "@/components/page-header"
-import { ActionPrompt } from "@/components/action-prompt"
 import { FilterButton, ListFooter, TableSearch, TableToolbar, useTableView, ViewMenu } from "@/components/workspace/table-view"
 import { WorkspaceRowsSkeleton } from "@/components/workspace/workspace-skeleton"
 import { QuotesHeading, QuotesShell } from "./quotes-shell"
@@ -113,23 +113,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
         }
       />
       <PageBody>
-      {data && !data.configured ? (
-        <ActionPrompt
-          title="Add your business details"
-          description={
-            owner
-              ? "Add your details and logo once, so every quote shows them."
-              : "The workspace owner has not added the business details that appear on quotes yet."
-          }
-          action={
-            owner ? (
-              <Button size="sm" onClick={(event) => openSettings("quotes", event.currentTarget)}>
-                Add details
-              </Button>
-            ) : null
-          }
-        />
-      ) : null}
+      {data && !data.configured ? <BusinessDetailsPrompt companyId={companyId} owner={owner} /> : null}
       {!data || data.total > 0 || filtered ? (
         <TableToolbar
           onSubmit={(event) => {

@@ -212,7 +212,7 @@ function WorkspaceSwitcher({ loading }: { loading: boolean }) {
               size="lg"
               disabled
               aria-label={`Workspace: ${workspaceLabel(memory.workspace)}. Loading`}
-              className="h-9 gap-2.5 px-1.5 disabled:opacity-100 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-1!"
+              className="h-9 gap-2.5 px-1.5 disabled:opacity-100 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2!"
             >
               <BrandMark className="size-6" />
               <span className="grid min-w-0 flex-1 leading-tight">
@@ -245,7 +245,7 @@ function WorkspaceSwitcher({ loading }: { loading: boolean }) {
               size="lg"
               aria-label={`Workspace: ${name}. Switch or manage workspace`}
               disabled={pending}
-              className="h-9 gap-2.5 px-1.5 data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-1!"
+              className="h-9 gap-2.5 px-1.5 data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2!"
             >
               <BrandMark className="size-6" />
               <span className="grid min-w-0 flex-1 leading-tight">

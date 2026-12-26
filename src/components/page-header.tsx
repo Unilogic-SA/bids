@@ -23,7 +23,6 @@ export function PageHeader({
   actions,
   controls,
   children,
-  eyebrow,
   className,
   titleId,
 }: {
@@ -33,7 +32,6 @@ export function PageHeader({
   actions?: ReactNode
   controls?: ReactNode
   children?: ReactNode
-  eyebrow?: ReactNode
   className?: string
   titleId?: string
 }) {
@@ -43,7 +41,6 @@ export function PageHeader({
         {trail}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div className="flex min-w-0 flex-col gap-2">
-            {eyebrow ? <p className="text-xs font-medium text-muted-foreground">{eyebrow}</p> : null}
             <div className={controls ? "flex items-center justify-between gap-3 sm:justify-start" : "contents"}>
               <h1 id={titleId} className="text-xl font-semibold tracking-tight md:text-2xl">
                 {title}
@@ -66,10 +63,10 @@ export function PageHeader({
 export const PAGE_CONTAINER = "mx-auto w-full max-w-7xl px-4 md:px-6"
 
 /** The spacing of the header band, for headers that lay out their own content. */
-export const PAGE_HEADER = "flex flex-col gap-4 pt-6 pb-2 md:pt-8"
+export const PAGE_HEADER = "flex flex-col gap-4 pt-6"
 
 /** The space above and below the content of every public page. */
-export const PAGE_MAIN = "py-6 md:py-8"
+export const PAGE_MAIN = "py-6"
 
 /** The content under a PageHeader on app pages, on the same edge as the header. */
 export function PageBody({ className, children }: { className?: string; children: ReactNode }) {

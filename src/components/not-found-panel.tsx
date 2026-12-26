@@ -28,7 +28,7 @@ export function NotFoundPanel({
 }) {
   return (
     <>
-      <PageHeader eyebrow="404" title={title} description={description}>
+      <PageHeader title={title} description={description}>
         <div className="pt-2">
           {action ?? (
             <Button asChild size="sm">

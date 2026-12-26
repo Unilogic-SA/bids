@@ -132,7 +132,7 @@ export function ListRow({ selected, onOpen, className, ...props }: { selected: b
     <TableRow
       data-state={selected ? "selected" : undefined}
       className={cn(
-        "group/row grid cursor-pointer px-4 py-3.5 data-[state=selected]:bg-primary/5 data-[state=selected]:hover:bg-primary/5 data-[state=selected]:has-aria-expanded:bg-primary/5 md:table-row md:p-0",
+        "group/row grid cursor-pointer px-4 py-3 data-[state=selected]:bg-primary/5 data-[state=selected]:hover:bg-primary/5 data-[state=selected]:has-aria-expanded:bg-primary/5 md:table-row md:p-0",
         className
       )}
       onClick={(event) => {

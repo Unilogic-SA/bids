@@ -120,8 +120,8 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
             {[1, 2].map((value) => (
               <div key={value} className="space-y-4" aria-hidden="true">
                 <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-9 w-full" />
-                <Skeleton className="h-9 w-full" />
+                <Skeleton className="h-(--control) w-full" />
+                <Skeleton className="h-(--control) w-full" />
               </div>
             ))}
           </div>

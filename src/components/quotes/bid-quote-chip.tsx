@@ -78,7 +78,7 @@ export function BidQuoteChip({ bidId, className }: { bidId: string; className?: 
       onPointerDown={(event) => event.stopPropagation()}
       title={`Quote ${quoteLabel(quote)} · ${state}`}
       className={cn(
-        "inline-flex h-6 min-w-0 items-center gap-1.5 rounded-md border px-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "inline-flex h-(--control-xs) min-w-0 items-center gap-1.5 rounded-md border px-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className
       )}
     >

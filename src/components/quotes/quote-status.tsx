@@ -34,8 +34,8 @@ export function QuoteStatusLabel({ status, expired = false, className }: { statu
 export function QuoteStatusBadge({ status, expired = false, className }: { status: QuoteStatus; expired?: boolean; className?: string }) {
   const key = expired ? "expired" : status
   return (
-    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium", STYLES[key].pill, className)}>
-      <span aria-hidden="true" className={cn("size-1.5 rounded-full", STYLES[key].dot)} />
+    <span className={cn("inline-flex h-(--control-xs) shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium", STYLES[key].pill, className)}>
+      <span aria-hidden="true" className={cn("size-2 rounded-full", STYLES[key].dot)} />
       {label(status, expired)}
     </span>
   )

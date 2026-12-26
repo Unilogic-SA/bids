@@ -164,7 +164,7 @@ function RequestRow({ request }: { request: MyServiceRequest }) {
   return (
     <Link
       href={serviceSpacePath(request.id)}
-      className="flex gap-3 px-4 py-3.5 outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+      className="flex gap-3 px-4 py-3 outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
     >
       <span aria-hidden="true" className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
         <ServiceIcon name={findService(request.slug)?.icon ?? "IconShieldCheck"} className="size-5" />

@@ -214,8 +214,8 @@ function LoadState({ error, what, onRetry }: { error: boolean; what: string; onR
       {[1, 2].map((value) => (
         <div key={value} className="max-w-md space-y-3" aria-hidden="true">
           <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-(--control) w-full" />
+          <Skeleton className="h-(--control) w-full" />
         </div>
       ))}
     </div>

@@ -12,8 +12,8 @@ const TONES: Record<StatusTone, { pill: string; dot: string }> = {
 export function ServiceStatusBadge({ status, side, className }: { status: string; side: ServiceSide; className?: string }) {
   const tone = TONES[statusTone(status)]
   return (
-    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap", tone.pill, className)}>
-      <span aria-hidden="true" className={cn("size-1.5 rounded-full", tone.dot)} />
+    <span className={cn("inline-flex h-(--control-xs) shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap", tone.pill, className)}>
+      <span aria-hidden="true" className={cn("size-2 rounded-full", tone.dot)} />
       {statusLabel(status, side)}
     </span>
   )

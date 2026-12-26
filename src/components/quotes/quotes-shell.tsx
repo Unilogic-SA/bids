@@ -20,9 +20,9 @@ export function QuotesSkeleton() {
       <PageHeaderSkeleton title="w-19" actions={["w-31", "w-25"]} />
       <PageBody>
         <div className="flex flex-wrap items-center gap-2" aria-hidden="true">
-          <Skeleton className="h-8 w-full sm:w-80" />
-          <Skeleton className="h-8 w-19" />
-          <Skeleton className="h-8 w-19 max-md:hidden" />
+          <Skeleton className="h-(--control) w-full sm:w-80" />
+          <Skeleton className="h-(--control) w-19" />
+          <Skeleton className="h-(--control) w-19 max-md:hidden" />
         </div>
         <WorkspaceRowsSkeleton label="Loading quotes" />
       </PageBody>
@@ -42,10 +42,10 @@ export function QuoteSkeleton() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <Skeleton className="h-7 w-24 md:h-8" />
           <div className="flex gap-2">
-            <Skeleton className="h-7 w-32" />
-            <Skeleton className="h-7 w-31 max-lg:hidden" />
-            <Skeleton className="h-7 w-29 max-lg:hidden" />
-            <Skeleton className="size-7" />
+            <Skeleton className="h-(--control-sm) w-32" />
+            <Skeleton className="h-(--control-sm) w-31 max-lg:hidden" />
+            <Skeleton className="h-(--control-sm) w-29 max-lg:hidden" />
+            <Skeleton className="size-(--control-sm)" />
           </div>
         </div>
       </div>
@@ -53,9 +53,9 @@ export function QuoteSkeleton() {
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]" aria-hidden="true">
           <div className="min-w-0 space-y-4">
             <div className={cn(card, "divide-y")}>
-              <div className="px-4 py-3"><Skeleton className="h-7 w-40" /></div>
+              <div className="px-4 py-3"><Skeleton className="h-(--control-sm) w-40" /></div>
               <div className="grid gap-4 p-4 md:grid-cols-2">
-                {["h-8", "h-8", "h-24", "h-24"].map((height, index) => (
+                {["h-(--control)", "h-(--control)", "h-24", "h-24"].map((height, index) => (
                   <div key={index} className="space-y-1.5">
                     <Skeleton className="h-3.5 w-24" />
                     <Skeleton className={cn("w-full", height)} />
@@ -67,7 +67,7 @@ export function QuoteSkeleton() {
               <div className="px-4 py-3"><Skeleton className="h-10 w-64 max-w-full" /></div>
               <div className="space-y-3 p-4">
                 <Skeleton className="h-32 w-full" />
-                <Skeleton className="h-8 w-24" />
+                <Skeleton className="h-(--control) w-24" />
               </div>
             </div>
           </div>

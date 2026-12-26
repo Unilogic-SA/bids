@@ -11,7 +11,7 @@ export function DiscoverResultsSkeleton() {
       <Skeleton className="h-5 w-40" />
       <div className="flex flex-col divide-y overflow-hidden rounded-xl bg-card ring-1 ring-border" aria-hidden="true">
         {Array.from({ length: LISTING_PAGE_SIZE }, (_, index) => (
-          <div key={index} className="grid gap-x-6 gap-y-2 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_9.5rem]">
+          <div key={index} className="grid gap-x-6 gap-y-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_9.5rem]">
             <div className="flex flex-col gap-2">
               <Skeleton className="h-3 w-2/5" />
               <Skeleton className="h-4 w-full" />
@@ -31,16 +31,16 @@ export function DiscoverResultsSkeleton() {
 export function DiscoverSkeleton() {
   return (
     <main className={cn(PAGE_CONTAINER, PAGE_MAIN, "grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-8")}>
-      <Skeleton className="h-8 w-full lg:hidden" />
+      <Skeleton className="h-(--control) w-full lg:hidden" />
       <Card size="sm" className="hidden lg:block" aria-hidden="true">
         <CardContent className="flex flex-col gap-5">
           {Array.from({ length: 6 }, (_, index) => (
             <div key={index} className="flex flex-col gap-2">
               <Skeleton className="h-3 w-16" />
-              <Skeleton className="h-9 w-full" />
+              <Skeleton className="h-(--control) w-full" />
             </div>
           ))}
-          <Skeleton className="h-9 w-full" />
+          <Skeleton className="h-(--control) w-full" />
         </CardContent>
       </Card>
       <DiscoverResultsSkeleton />

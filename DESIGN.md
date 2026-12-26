@@ -18,8 +18,8 @@ unless the rule says why.
   quote preview, which draws a printed page and stays white in dark mode.
 - **Accent is bold.** `accent` is the primary blue, so it is only for highlighted
   menu and select items. For a neutral hover or an open trigger use `bg-muted`.
-- **Radius.** `--radius` 0.625rem. Controls use the component radius; cards,
-  tables and dialogs use `rounded-xl`. No `rounded-[..]` one-offs.
+- **Radius.** `--radius` 0.45rem, the preset one step tighter: 7px on controls,
+  6px on small ones. Cards, tables and dialogs use `rounded-xl` (10px). No `rounded-[..]` one-offs.
 - **Surfaces.** A card is `bg-card` with `ring-1 ring-border` and no
   shadow, as the shadcn `Card` draws it. Prefer `<Card>` itself; when a list or
   a section needs the same surface without Card's padding, use exactly
@@ -75,8 +75,8 @@ text stays in "About this tender".
   `max-w-4xl`); they never centre a narrower container.
 - One page header: `PageHeader` (trail, title, description, actions on the
   right from `sm` up). Do not hand-build page titles.
-- The space above and below a page's content is `PAGE_MAIN` (24px on phones,
-  32px from `md` up). Page headers have no line under them.
+- The space above and below a page's content is `PAGE_MAIN` (24px at
+  every width). Page headers have no line under them.
 - Every page ends with `PublicFooter`, except a service conversation, which
   fills the screen.
 - Gaps on the 4px scale: `gap-2` inside controls, `gap-3`/`gap-4` inside cards,
@@ -110,15 +110,20 @@ text stays in "About this tender".
 - "Retry" is always primary and small, inside a red message (`LoadFailure`).
 - Stacked in a phone sheet, the primary button is on top.
 - Destructive actions use `destructive` and always confirm in a dialog.
+- Control heights are tokens in `globals.css`: `--control-lg` 34px, `--control`
+  30px, `--control-sm` 26px, `--control-xs` 22px. Buttons, fields, dropdowns,
+  tabs, status labels and their loading placeholders use `h-(--control)` and so
+  on, never a fixed `h-8`. To make the app tighter or looser, change them there.
+- Status labels are 22px with 12px text, as a button or as plain text.
 - Sizes: `default` for page and form actions, `sm` inside cards, filters and
   toolbars, `icon`/`icon-sm` for icon-only buttons with an `aria-label`.
 - Tabler icons only, sized by the component (`size-4` in buttons, `size-3.5`
   in small text).
-- Touch: on coarse pointers every `Button` carries an invisible 4px hit area
-  around it (`pointer-coarse:after:-inset-1`), so 32px buttons tap like 40px
+- Touch: on coarse pointers every `Button` carries an invisible hit area
+  (4px at the sides, 8px above and below), so small buttons tap like 40px
   ones without making the desktop layout heavier.
 - Sign-in, sign-up, password reset and admin sign-in share `AuthShell` /
-  `AUTH_CONTROLS`: standard 32px controls, with full-width buttons.
+  `AUTH_CONTROLS`: standard controls, with full-width buttons.
 
 ## Forms
 
@@ -163,7 +168,7 @@ text stays in "About this tender".
 - `Drawer` (vaul) for phone-first panels such as the bid panel.
 - `Sheet` for side navigation and filters.
 - `DocumentPreview` to open any file: a tender's documents and the files on a bid.
-- Every bottom sheet has 12px top corners and the 100 x 4px handle, which closes
+- Every bottom sheet has 10px top corners and the 100 x 4px handle, which closes
   it when pulled down.
 - Menu items are 28px, 40px on touch. `DropdownMenu` for overflow actions; `Popover` for small pickers. A popover with
   a scrolling list needs `modal`, or the list can't be scrolled inside a dialog.

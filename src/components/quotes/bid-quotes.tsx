@@ -81,7 +81,7 @@ export function BidQuotes({
         </Button>
       </div>
       {quotes === null ? (
-        <Skeleton className="h-8 w-full" />
+        <Skeleton className="h-(--control) w-full" />
       ) : quotes === "error" ? (
         <LoadFailure onRetry={retry}>Quotes for this bid could not be loaded.</LoadFailure>
       ) : quotes.length ? (

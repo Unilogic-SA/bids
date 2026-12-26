@@ -444,7 +444,7 @@ function LineFields({
         {!readOnly && line.unit_cost_cents === 0 && line.unit_price_cents > 0 ? <p className="text-right text-xs text-muted-foreground">No cost entered</p> : null}
       </LineField>
       <LineField hiddenLabel={row} label="Amount">
-        <p className="flex h-9 items-center justify-end whitespace-nowrap text-sm font-medium tabular-nums max-md:h-10">{formatRands(lineAmount(line.quantity, line.unit_price_cents))}</p>
+        <p className="flex h-(--control) items-center justify-end whitespace-nowrap text-sm font-medium tabular-nums">{formatRands(lineAmount(line.quantity, line.unit_price_cents))}</p>
       </LineField>
     </>
   )
@@ -479,7 +479,7 @@ function ItemCell({ line, label, readOnly, onChange }: { line: QuoteLine; label:
           rows={1}
           autoFocus={showDescription && !line.description}
           onChange={(event) => onChange({ description: event.target.value })}
-          className="min-h-8 text-xs"
+          className="min-h-(--control) text-xs"
         />
       ) : null}
       {supplier ? (

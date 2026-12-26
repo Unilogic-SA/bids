@@ -221,7 +221,7 @@ export function BidFiles({ companyId, bidId, now, disabled }: { companyId: strin
           Files could not be loaded.
         </LoadFailure>
       ) : !ready ? (
-        <Skeleton className="h-8 w-full" />
+        <Skeleton className="h-(--control) w-full" />
       ) : files.length || sending.length ? (
         <ul className="divide-y rounded-md border bg-popover">
           {sending.map((upload) => (
