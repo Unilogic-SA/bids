@@ -139,7 +139,7 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
               {owner ? "Everyone in the workspace sees this name." : "Only the workspace owner can rename it."}
               {account.workspace.quotesEnabled ? (
                 <>
-                  {" "}The business name and logo on quotes are set in <SettingsLink to="quotes">Quotes settings</SettingsLink>.
+                  {" "}The business name and logo on quotes are set in <SettingsLink to="quotes">Quote settings</SettingsLink>.
                 </>
               ) : null}
             </p>

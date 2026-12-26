@@ -6,5 +6,5 @@ const ICONS: Record<ServiceIconName, Icon> = { IconFilePencil, IconShieldCheck }
 
 export function ServiceIcon({ name, className }: { name: ServiceIconName; className?: string }) {
   const Glyph = ICONS[name]
-  return <Glyph aria-hidden="true" stroke={1.5} className={className} />
+  return <Glyph aria-hidden="true" className={className} />
 }

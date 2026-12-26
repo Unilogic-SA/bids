@@ -72,10 +72,10 @@ const WORK: NavItem[] = [
     match: (path) => path === "/workspace/quotes" || path.startsWith("/workspace/quotes/"),
   },
   {
-    href: "/workspace/services",
+    href: "/services",
     label: "Services",
     icon: IconBuildingStore,
-    match: (path) => path === "/workspace/services" || /^\/(?:workspace\/)?services(?:\/|$)/.test(path),
+    match: (path) => /^\/(?:workspace\/)?services(?:\/|$)/.test(path),
     updates: true,
   },
 ]

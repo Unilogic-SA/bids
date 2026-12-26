@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import { PageTrail } from "@/components/navigation/page-trail"
-import { PageBody, PageHeader } from "@/components/page-header"
+import { PageBody, PageHeader, TWO_COLUMNS } from "@/components/page-header"
 import { unstable_isUnrecognizedActionError, useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
@@ -516,7 +516,7 @@ function QuoteEditor({
               onClick={() => setPreview((value) => !value)}
             >
               {preview ? <IconPencil data-icon="inline-start" /> : <IconEye data-icon="inline-start" />}
-              {preview ? (locked ? "Back to the quote" : "Back to editing") : "Customer view"}
+              {preview ? (locked ? "Back to the quote" : "Back to editing") : "Client view"}
             </Button>
             <Button type="button" size="sm" className="hidden lg:inline-flex" onClick={requestPdf} disabled={busy === "pdf"}>
               {busy === "pdf" ? <Spinner data-icon="inline-start" /> : <IconDownload data-icon="inline-start" />}
@@ -536,7 +536,7 @@ function QuoteEditor({
                   <IconDots />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuItem onSelect={revise} disabled={busy !== null}>
                   <IconVersions />
                   New revision
@@ -628,9 +628,10 @@ function QuoteEditor({
         </Alert>
       ) : locked ? (
         <Alert>
-          <IconLock />
+          {/* Level with the first line of text, which is as tall as the buttons beside it. */}
+          <IconLock className="mt-0.75" />
           <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span>
+            <span className="py-0.75">
               {draft.status === "sent" ? "Sent" : `${QUOTE_STATUS_LABELS[draft.status]}, sent`}
               {saved.sent_at ? ` on ${formatQuoteDate(saved.sent_at)}` : ""}. Prices and lines are locked so they match what the client has.
             </span>
@@ -660,7 +661,7 @@ function QuoteEditor({
       ) : null}
       {missingDetails ? <BusinessDetailsPrompt companyId={companyId} owner={owner} /> : null}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className={TWO_COLUMNS}>
         <div className="min-w-0 space-y-4">
           {preview ? (
             <QuotePreview data={customer} />
@@ -700,7 +701,7 @@ function QuoteEditor({
                   </div>
                   <div className="grid content-start gap-1.5">
                     <Label htmlFor="client-address">Client address</Label>
-                    <Textarea id="client-address" rows={4} value={draft.client_address} maxLength={1000} onChange={(event) => change("client_address", event.target.value)} placeholder="One line per row" />
+                    <Textarea id="client-address" rows={4} value={draft.client_address} maxLength={1000} onChange={(event) => change("client_address", event.target.value)} placeholder="One line per row, as it should print" />
                   </div>
                   <div className="@container grid content-start gap-4">
                     <div className="grid gap-1.5">
@@ -749,9 +750,9 @@ function QuoteEditor({
                 {/* QuoteLines disables its own inputs when locked: a phone row must still open read-only. */}
                 <QuoteLines lines={draft.lines} rules={rules} lowMarginPercent={profile.low_margin_percent} readOnly={locked} onChange={(lines) => change("lines", lines)} />
 
-              <div className="space-y-2">
-                <h3 id="quote-notes" className="text-sm font-medium">Notes</h3>
-                <Textarea aria-labelledby="quote-notes" disabled={locked} rows={3} value={draft.notes} maxLength={2000} onChange={(event) => change("notes", event.target.value)} placeholder="Optional. Printed under the total, for example delivery lead time." className="disabled:cursor-default disabled:opacity-100" />
+              <div className="grid gap-1.5">
+                <Label htmlFor="quote-notes">Notes</Label>
+                <Textarea id="quote-notes" disabled={locked} rows={3} value={draft.notes} maxLength={2000} onChange={(event) => change("notes", event.target.value)} placeholder="Optional. Printed under the total, for example delivery lead time." className="disabled:cursor-default disabled:opacity-100" />
               </div>
                 </div>
               </section>
@@ -781,7 +782,7 @@ function QuoteEditor({
                     checked={draft.vat_rate !== null}
                     onCheckedChange={(checked) => change("vat_rate", checked === true ? profile.vat_rate : null)}
                   />
-                  <Label htmlFor="add-vat" className="text-xs">Add VAT ({formatPercent(draft.vat_rate ?? profile.vat_rate)})</Label>
+                  <Label htmlFor="add-vat">Add VAT ({formatPercent(draft.vat_rate ?? profile.vat_rate)})</Label>
                 </div>
               </>
             )}
@@ -794,7 +795,7 @@ function QuoteEditor({
               </div>
             </dl>
             {preview ? (
-              <p className="text-xs text-muted-foreground">Cost, profit and margin are hidden while you show the customer view.</p>
+              <p className="text-xs text-muted-foreground">Cost, profit and margin are hidden while you show the client view.</p>
             ) : lowLines ? (
               <p className="rounded-md bg-warning-subtle px-3 py-2 text-xs text-warning">
                 {lowLines === 1 ? "1 line is" : `${lowLines} lines are`} below your {formatPercent(profile.low_margin_percent)} margin warning.
@@ -808,7 +809,7 @@ function QuoteEditor({
       <div data-bottom-bar className="sticky bottom-0 short:static z-20 -mx-4 -mb-6 flex items-center justify-between gap-3 border-t bg-card/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:hidden">
         <div className="min-w-0 text-xs">
           <p className="font-semibold tabular-nums text-sm">{formatRands(totals.totalCents)}</p>
-          <p className="text-muted-foreground">{preview ? "Customer view" : `Margin ${formatPercent(totals.marginPercent)}`}</p>
+          <p className="text-muted-foreground">{preview ? "Client view" : `Margin ${formatPercent(totals.marginPercent)}`}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button size="sm" onClick={requestPdf} disabled={busy === "pdf"}>
@@ -838,7 +839,7 @@ function QuoteEditor({
       <Dialog open={confirmDraft} onOpenChange={(open) => !busy && setConfirmDraft(open)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Move quote {quoteLabel(draft)} back to draft?</DialogTitle>
+            <DialogTitle>Move Quote {quoteLabel(draft)} back to draft?</DialogTitle>
             <DialogDescription>
               Prices and lines unlock. Do this only if the client never received this version. If they did, create a revision so the original stays as sent.
             </DialogDescription>
@@ -868,7 +869,7 @@ function QuoteEditor({
       <Dialog open={confirmDelete} onOpenChange={(open) => !busy && setConfirmDelete(open)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete quote {quoteLabel(saved)}?</DialogTitle>
+            <DialogTitle>Delete Quote {quoteLabel(saved)}?</DialogTitle>
             <DialogDescription>
               {saved.revision > 1 || revisions.length > 1
                 ? "This version and its lines are removed for everyone in this workspace. Other revisions stay."

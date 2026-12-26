@@ -11,7 +11,7 @@ import { PAGE_CONTAINER } from "@/components/page-header"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { authPageHref } from "@/lib/auth/redirects"
-import { MY_SERVICES_PATH, serviceName, serviceSpacePath } from "@/lib/services/catalogue"
+import { SERVICES_PATH, serviceName, serviceSpacePath } from "@/lib/services/catalogue"
 import { statusNext } from "@/lib/services/status"
 import type { ServiceThread } from "@/lib/services/thread"
 import { cn } from "@/lib/utils"
@@ -102,7 +102,7 @@ function Space({ requestId, userId }: { requestId: string; userId: string | null
     <SpaceLayout
       tab={tab}
       onTabChange={setTab}
-      trail={<PageTrail items={[{ name: "Services", path: MY_SERVICES_PATH }, { name, path: serviceSpacePath(requestId) }]} />}
+      trail={<PageTrail items={[{ name: "Services", path: SERVICES_PATH }, { name, path: serviceSpacePath(requestId) }]} />}
       title={name}
       badge={<ServiceStatusBadge status={request.status} side="customer" />}
       chat={<ServiceChat state={state} thread={thread} transport={transport} other={person} onAnswerQuote={answerQuote} />}
@@ -171,7 +171,7 @@ function SpaceMessage({ kind, message, requestId, onRetry }: { kind: "signed-out
             </Button>
           ) : (
             <Button asChild>
-              <Link href={MY_SERVICES_PATH}>Go to your services</Link>
+              <Link href={SERVICES_PATH}>Go to your services</Link>
             </Button>
           )}
         </EmptyContent>

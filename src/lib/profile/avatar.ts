@@ -1,6 +1,6 @@
 /**
  * Profile photos: a person's own picture, shown wherever their initials would
- * be. Separate from a workspace's quote logo, which lives in Quotes settings.
+ * be. Separate from a workspace's quote logo, which lives in Quote settings.
  *
  * Files sit in the public "avatars" Supabase Storage bucket as
  * `<user id>/<random uuid>.(webp|jpg)`. A new photo is always a new file, so a

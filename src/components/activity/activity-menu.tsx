@@ -47,7 +47,7 @@ import {
 import { workspaceDate } from "@/lib/workspace/presentation"
 import type { WorkspacePage } from "@/lib/workspace/types"
 import { fetchAgain } from "@/lib/read-again"
-import { MY_SERVICES_PATH } from "@/lib/services/catalogue"
+import { SERVICES_PATH } from "@/lib/services/catalogue"
 import { setServiceUpdates, useServiceUpdates } from "@/components/service-space/updates"
 
 /** The bell only asks for a number; the list loads when it is opened. */
@@ -394,7 +394,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
           type="button"
           variant="ghost"
           disabled={Boolean(busy) || workspace.switching}
-          onClick={() => void openBid(MY_SERVICES_PATH)}
+          onClick={() => void openBid(SERVICES_PATH)}
           className="h-auto w-full items-start justify-start gap-3 rounded-none border-b px-4 py-3 text-left font-normal whitespace-normal hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-inset max-md:h-auto"
         >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">

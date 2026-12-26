@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import type { ComponentProps, ReactNode } from "react"
-import { PageBody, PageHeader, PAGE_CONTAINER, PAGE_HEADER } from "@/components/page-header"
+import { PageBody, PageHeader, PAGE_CONTAINER, PAGE_HEADER, TWO_COLUMNS } from "@/components/page-header"
 import { cn } from "@/lib/utils"
 import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
@@ -50,7 +50,7 @@ export function QuoteSkeleton() {
         </div>
       </div>
       <PageBody>
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]" aria-hidden="true">
+        <div className={TWO_COLUMNS} aria-hidden="true">
           <div className="min-w-0 space-y-4">
             <div className={cn(card, "divide-y")}>
               <div className="px-4 py-3"><Skeleton className="h-(--control-sm) w-40" /></div>

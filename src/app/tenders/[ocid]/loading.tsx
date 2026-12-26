@@ -1,4 +1,4 @@
-import { PAGE_CONTAINER, PAGE_HEADER, PAGE_MAIN } from "@/components/page-header"
+import { PAGE_CONTAINER, PAGE_HEADER, PAGE_MAIN, TWO_COLUMNS } from "@/components/page-header"
 import { cn } from "@/lib/utils"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -31,7 +31,7 @@ export default function TenderLoading() {
           </div>
         </div>
       </div>
-      <div className={cn(PAGE_CONTAINER, PAGE_MAIN, "grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10")}>
+      <div className={cn(PAGE_CONTAINER, PAGE_MAIN, TWO_COLUMNS)}>
         <Skeleton className="h-(--control) w-32 lg:hidden" />
         <div className="flex flex-col gap-5 lg:col-start-1 lg:row-start-1">
           {Array.from({ length: 4 }, (_, index) => (

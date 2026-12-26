@@ -51,7 +51,7 @@ import { ActivityMenu } from "@/components/activity/activity-menu";
 import { useWorkspaceSwitch } from "@/components/account/workspace-selector";
 import { useServiceUpdates } from "@/components/service-space/updates";
 import { workspaceLabel } from "@/lib/auth/account-state";
-import { MY_SERVICES_PATH } from "@/lib/services/catalogue";
+import { SERVICES_PATH } from "@/lib/services/catalogue";
 import { toast } from "sonner";
 import { useOpenSettings } from "./settings-context";
 import { useShellMemory } from "./shell-memory";
@@ -356,7 +356,7 @@ function UserMenu({
           ) : null}
           {/* On larger screens these three are in the sidebar. */}
           <DropdownMenuItem asChild className={cn(item, "md:hidden")}>
-            <Link href={MY_SERVICES_PATH}>
+            <Link href={SERVICES_PATH}>
               <IconBuildingStore />
               Services
               {serviceUpdates > 0 ? (

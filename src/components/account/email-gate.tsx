@@ -194,7 +194,7 @@ function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: 
         <SocialSignIn social={social} next={intentNext(intent)} mode="sign-up" disabled={busy} />
       </div>
       <FieldDescription className="text-center text-xs">
-        We’ll use your email for your account and sign-in only. By continuing you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.
+        We’ll use your email for your account and sign-in only. By continuing you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy policy</Link>.
       </FieldDescription>
     </FieldGroup>
   )

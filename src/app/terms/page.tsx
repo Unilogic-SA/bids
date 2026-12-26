@@ -1,6 +1,6 @@
 import { PublicArticle } from "@/components/public-article"
 import { pageMetadata } from "@/lib/seo"
-const title = "Using OpenBids"
+const title = "Terms"
 const description =
   "Important service information for discovering public tenders and preparing responses with OpenBids."
 export const metadata = pageMetadata(title, description, "/terms")

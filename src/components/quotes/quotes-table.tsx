@@ -84,7 +84,7 @@ function QuoteRow({
   changes: QuoteChangesState
   onOpen: () => void
 }) {
-  const name = `quote ${quoteLabel(quote)}`
+  const name = `Quote ${quoteLabel(quote)}`
   const busy = changes.working !== null
   const profit = quote.subtotal_cents - quote.cost_cents
   const margin = quote.subtotal_cents > 0 ? (profit / quote.subtotal_cents) * 100 : null

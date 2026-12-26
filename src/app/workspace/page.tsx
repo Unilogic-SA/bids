@@ -5,7 +5,7 @@ import { WorkspaceClient } from "@/components/workspace/workspace-client"
 import { WorkspaceSkeleton } from "@/components/workspace/workspace-skeleton"
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
-  title: "Workspace",
+  title: "Bids",
   robots: { index: false, follow: false },
   alternates: { canonical: "/workspace" }
 }
