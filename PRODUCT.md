@@ -48,13 +48,14 @@ where unassigned to-dos count as yours), lists every open to-do assigned to you
 on active bids, grouped Overdue, Today, This week (to Sunday), Later and No date
 in SAST, at most 200. Ticking one fades it out with an Undo toast, and the bid
 title opens the same bid modal. The tab lives in the URL as `?tab=todos`.
-The Calendar tab shows what is due and when, so a busy day is spotted before it
-arrives: closing dates, briefings and dated to-dos of active bids, and public
-holidays, all in SAST. It is one month and, beside or under it, what is due from
-the chosen day on; there are no other views and no filters. Phones show dots in
-the days, wider screens the names. Overdue to-dos lead today's list, and one
-ticked off stays crossed out until the end of the day. The calendar keeps no
-dates of its own, and tender dates are the buyer's, so nothing on it is dragged.
+The Calendar tab answers one question: which of my tenders have something on this
+day? It shows the closing and briefing dates of the active bids in the workspace,
+and public holidays, all in SAST. It is one month and, beside or under it, the
+chosen day and no other; there are no other views and no filters. Phones show dots
+in the days, wider screens the names. An empty day says so, links to Bids and
+points to the next date still to come. To-dos live in Bids, not here. The calendar
+keeps no dates of its own, and tender dates are the buyer's, so nothing on it is
+dragged.
 Bids does not repeat the week ahead.
 The bell tells you when someone else assigns you a to-do (with their name),
 and from the day one of your to-dos is due until you tick it off. Tapping a due

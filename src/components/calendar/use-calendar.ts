@@ -1,29 +1,27 @@
 "use client"
-import { useCallback, useEffect, useRef, useState } from "react"
-import { toast } from "sonner"
+import { useCallback, useEffect, useState } from "react"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
-import { withTodoDone, type CalendarItem, type DayRange } from "@/lib/calendar/items"
+import { readRanges } from "@/lib/calendar/range"
 import { readCalendar, type CalendarData } from "@/lib/calendar/read"
 import { onReturn } from "@/lib/on-return"
 import { readAgain } from "@/lib/read-again"
-import { setTodoDone } from "@/lib/workspace/todo-actions"
 
 /** What was last shown, so coming back to the calendar from another tab shows it at once. Never outlives the page or its owner. */
 let last: { owner: string; seen: Record<string, CalendarData> } | null = null
 
 /**
- * What the calendar shows between two days. Days already seen show at once and
- * are read again behind the scenes, as they are on coming back to the tab and
+ * What the calendar shows around a day. Days already seen show at once and are
+ * read again behind the scenes, as they are on coming back to the tab and
  * after any change in this workspace.
  */
-export function useCalendar({ from, to }: DayRange, today: string, refresh: number) {
-  const { companyId, identity, revision, trackOperation } = useWorkspace()
+export function useCalendar(day: string, today: string, refresh: number) {
+  const { companyId, identity, revision } = useWorkspace()
   const owner = identity && companyId ? `${identity}:${companyId}` : null
-  const key = `${owner}:${from}:${to}`
+  const asked = JSON.stringify(readRanges(day, today))
+  const key = `${owner}:${asked}`
   const [seen, setSeen] = useState<Record<string, CalendarData>>(() => (last && last.owner === owner ? last.seen : {}))
   const [failed, setFailed] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const latest = useRef(0)
   useEffect(() => {
     last = owner ? { owner, seen: Object.fromEntries(Object.entries(seen).filter(([range]) => range.startsWith(`${owner}:`))) } : null
   }, [owner, seen])
@@ -34,15 +32,14 @@ export function useCalendar({ from, to }: DayRange, today: string, refresh: numb
       controller.abort()
       controller = new AbortController()
       const { signal } = controller
-      const request = ++latest.current
-      readAgain(() => readCalendar(companyId, { from, to }, today, signal), signal).then(
+      readAgain(() => readCalendar(companyId, JSON.parse(asked), signal), signal).then(
         (data) => {
-          if (signal.aborted || request !== latest.current) return
+          if (signal.aborted) return
           setFailed(null)
           setSeen((previous) => ({ ...previous, [key]: data }))
         },
         () => {
-          if (!signal.aborted && request === latest.current) setFailed(key)
+          if (!signal.aborted) setFailed(key)
         }
       )
     }
@@ -52,19 +49,7 @@ export function useCalendar({ from, to }: DayRange, today: string, refresh: numb
       controller.abort()
       stop()
     }
-  }, [owner, companyId, from, to, key, today, revision, refresh, attempt])
+  }, [owner, companyId, asked, key, revision, refresh, attempt])
   const retry = useCallback(() => setAttempt((value) => value + 1), [])
-  /** Shows at once, and goes back with a message if it can't be saved. */
-  async function setDone({ todo }: CalendarItem, done: boolean) {
-    if (!todo || !companyId) return
-    const show = (value: boolean) => setSeen((previous) => Object.fromEntries(Object.entries(previous).map(([range, data]) => [range, { ...data, items: withTodoDone(data.items, todo.id, value) }])))
-    show(done)
-    const result = await trackOperation(setTodoDone(companyId, todo.id, done)).catch(() => null)
-    // A read that began before this was saved would put the old value back.
-    latest.current++
-    show(result?.ok ? done : !done)
-    if (!result?.ok) toast.error(result?.message ?? "Your change could not be saved. Try again.")
-    retry()
-  }
-  return { setDone, data: seen[key] ?? null, failed: failed === key, retry }
+  return { data: seen[key] ?? null, failed: failed === key, retry }
 }
