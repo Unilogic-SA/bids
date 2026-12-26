@@ -22,6 +22,11 @@ export function ProofPage() {
   const [rows, setRows] = useState<Row[]>(FORMS.map((form) => ({ ...form, result: "" })))
   const [kept, setKept] = useState<Uint8Array | null>(null)
 
+  async function openLocked() {
+    const engine = typeof window === "undefined" ? null : await import("@/lib/fill-in/engine")
+    if (engine && kept) setOpen({ name: "Locked copy", load: () => engine.lockPdf(kept.slice()) })
+  }
+
   async function check() {
     // The check keeps the engine out of the Worker's bundle.
     const engine = typeof window === "undefined" ? null : await import("@/lib/fill-in/engine")
@@ -67,8 +72,9 @@ export function ProofPage() {
           }}
         />
         {kept ? <Button size="sm" variant="outline" onClick={() => setOpen({ name: "Saved copy", load: async () => kept.slice() })}>Open the saved copy</Button> : null}
+        {kept ? <Button size="sm" variant="outline" onClick={() => void openLocked()}>Open the locked copy</Button> : null}
       </div>
-      <Table>
+      {open ? null : <Table>
         <TableHeader>
           <TableRow><TableHead>Form</TableHead><TableHead>Result</TableHead></TableRow>
         </TableHeader>
@@ -80,7 +86,7 @@ export function ProofPage() {
             </TableRow>
           ))}
         </TableBody>
-      </Table>
+      </Table>}
       {open ? (
         <FillInEditor
           key={open.name}

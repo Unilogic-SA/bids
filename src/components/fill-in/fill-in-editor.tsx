@@ -52,12 +52,15 @@ import { pngBytes, readSignature, storeSignature } from "@/lib/fill-in/signature
 import { saveFile } from "@/lib/quotes/download"
 import { SignatureDialog } from "./signature-dialog"
 
+const HANDLES = { size: 8, hitSize: 24, stroke: null }
+const NO_HANDLES = { size: 0, hitSize: 0, stroke: "transparent" }
+
 const plugins = [
   stagePlugin({ zoom: { mode: "automatic" }, minZoom: 0.25, maxZoom: 5 }),
   interactionPlugin(),
   renderPlugin(),
   formPlugin(),
-  annotationPlugin({ chrome: { rotationHandle: { enabled: false } } }),
+  annotationPlugin({ chrome: { rotationHandle: { enabled: false }, handles: HANDLES } }),
   historyPlugin(),
 ]
 
@@ -189,6 +192,8 @@ function Editor({ title, downloadName, signer, back, onSave }: FillInEditorProps
     )
 
   function chooseTool(value: string) {
+    // Let go of whatever was picked, so the next press on the page adds something.
+    annotation.selection.clear()
     if (value === "signature" && !signature) return setDrawing(true)
     setTool((value || null) as Tool | null)
   }
@@ -432,6 +437,10 @@ function Paper({ tool, signature, typing, onSigned }: { tool: Tool | null; signa
     typing.begin({ page: target.page, start: textStart(target.box, turn), turn, text, placed: { ref: target.ref, text } })
   }
 
+  // Text keeps its size, so it moves but has nothing to pull.
+  const picksText = useAnnotationState((state) => state.selected.some((item) => item.subtype === "free-text"))
+  useEffect(() => annotation.updateSettings({ chrome: { handles: picksText ? NO_HANDLES : HANDLES } }), [annotation, picksText])
+
   // The built-in editor doesn't grow with the text, so ours takes over.
   useAnnotationEvent(
     (capability) => capability.onEditingChanged,
@@ -550,6 +559,11 @@ function SelectedMenu({ onEdit }: { onEdit: (annotation: Annotation) => void }) 
 /** iPhones zoom the whole page into any field with smaller print than this, so it is drawn at this size and scaled down. */
 const FIELD_SIZE = 16
 
+function focusAtEnd(field: HTMLTextAreaElement | null) {
+  field?.focus({ preventScroll: true })
+  field?.setSelectionRange(field.value.length, field.value.length)
+}
+
 /** The field typed in, exactly where the text will be. */
 function TypingBox({ typing, onWrite, onDone, onCancel, surface }: { typing: Typing; onWrite: (text: string) => void; onDone: () => Promise<void>; onCancel: () => void; surface: RefObject<HTMLDivElement | null> }) {
   const stage = useStage()
@@ -563,7 +577,7 @@ function TypingBox({ typing, onWrite, onDone, onCancel, surface }: { typing: Typ
   const size = textSize(typing.text)
   return (
     <textarea
-      ref={(element) => element?.focus({ preventScroll: true })}
+      ref={focusAtEnd}
       data-fill-in-ui=""
       aria-label="Text to put on the page"
       value={typing.text}
