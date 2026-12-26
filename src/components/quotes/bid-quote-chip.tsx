@@ -3,7 +3,7 @@ import Link from "next/link"
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import { IconFileInvoice } from "@tabler/icons-react"
 import { useAccount } from "@/components/account/account-provider"
-import { formatWholeRands } from "@/lib/quotes/pricing"
+import { formatRands } from "@/lib/quotes/pricing"
 import { isExpired, quoteLabel } from "@/lib/quotes/presentation"
 import { QUOTE_STATUS_LABELS, type BidQuote } from "@/lib/quotes/types"
 import { cn } from "@/lib/utils"
@@ -64,12 +64,6 @@ export function useBidQuotesState(): BidQuotesState {
 // Same hues as the quote status pill (quote-status.tsx).
 const DOT = { draft: "bg-muted-foreground", sent: "bg-info", accepted: "bg-success", declined: "bg-destructive", expired: "bg-destructive" } as const
 
-/** "R12 500", or "R1,25m" once it no longer fits a card footer. */
-function shortRands(cents: number) {
-  if (Math.abs(cents) < 100_000_000) return formatWholeRands(cents)
-  return `R${(cents / 100_000_000).toFixed(2).replace(/\.?0+$/, "").replace(".", ",")}m`
-}
-
 /** The bid's latest quote: status dot and total, linking to the quote. */
 export function BidQuoteChip({ bidId, className }: { bidId: string; className?: string }) {
   const quote = useContext(BidQuotesContext).quotes[bidId]
@@ -90,7 +84,7 @@ export function BidQuoteChip({ bidId, className }: { bidId: string; className?: 
     >
       <IconFileInvoice aria-hidden="true" className="size-3.5 shrink-0" />
       <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", DOT[expired ? "expired" : quote.status])} />
-      <span className="font-medium tabular-nums text-foreground">{shortRands(quote.total_cents)}</span>
+      <span className="font-medium tabular-nums text-foreground">{formatRands(quote.total_cents)}</span>
       <span className="sr-only">
         , quote {quoteLabel(quote)}, {state}
       </span>

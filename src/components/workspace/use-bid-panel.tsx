@@ -198,7 +198,7 @@ export function useBidPanel({
       result = {
         ok: false,
         code: "unavailable",
-        message: "Your change could not be saved. Please retry."
+        message: "Your change could not be saved. Try again."
       }
     } finally {
       patchLocks.current.delete(bid.id)
@@ -284,7 +284,7 @@ export function useBidPanel({
           selectedRef.current = withPeople(selectedRef.current, [op])
           setSelected(selectedRef.current)
         }
-      } else toast.error(result?.message ?? "That couldn’t be saved. Try again.")
+      } else toast.error(result?.message ?? "That could not be saved. Try again.")
       setAssigning((previous) => previous.filter((entry) => entry !== op))
       onRefresh()
     })
@@ -314,7 +314,7 @@ export function useBidPanel({
         }
         setConfirmation(null)
         closeBid()
-        toast.success("Bid permanently deleted")
+        toast.success("Bid deleted")
         return
       }
       const changes: BidPatch =
@@ -408,7 +408,7 @@ export function useBidPanel({
                 : confirmation?.kind === "backward"
                   ? "Move this bid back?"
                   : confirmation?.kind === "delete"
-                    ? "Permanently delete this bid?"
+                    ? "Delete this bid?"
                     : confirmation?.outcome
                       ? `Record ${OUTCOME_LABELS[confirmation.outcome].toLowerCase()}?`
                       : "Reopen this bid?"}
@@ -472,7 +472,7 @@ export function useBidPanel({
               {confirmation?.kind === "submit"
                 ? "Mark submitted"
                 : confirmation?.kind === "delete"
-                  ? "Delete permanently"
+                  ? "Delete bid"
                   : "Confirm"}
             </Button>
           </DialogFooter>

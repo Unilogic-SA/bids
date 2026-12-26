@@ -4,7 +4,7 @@ import { BrandMark } from "@/components/brand-logo";
 import { GuideCard, GuideMeta } from "@/components/guide-card";
 import { GuideShareBar } from "@/components/guide-share-bar";
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs";
-import { PageHeader, PAGE_CONTAINER } from "@/components/page-header";
+import { PageHeader, PAGE_CONTAINER, PAGE_MAIN } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { findService, servicePath } from "@/lib/services/catalogue";
@@ -64,12 +64,12 @@ export function GuideArticle({
           {preview ? null : <GuideShareBar title={guide.title} url={url} />}
         </div>
       </PageHeader>
-      <main className={cn(PAGE_CONTAINER, "pt-8 pb-12")}>
+      <main className={cn(PAGE_CONTAINER, PAGE_MAIN)}>
         <article className="max-w-2xl">
-          <div className="space-y-8 text-base leading-7">
+          <div className="space-y-8 article-text">
             {guide.sections.map((section, index) => (
               <section key={index} className="space-y-3">
-                <h2 className="text-xl font-semibold tracking-tight">
+                <h2 className="article-heading">
                   {section.title}
                 </h2>
                 {section.image ? (
@@ -103,11 +103,11 @@ export function GuideArticle({
               <section aria-labelledby="sources-heading" className="space-y-3">
                 <h2
                   id="sources-heading"
-                  className="text-xl font-semibold tracking-tight"
+                  className="article-heading"
                 >
                   Official sources
                 </h2>
-                <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground [&_a]:underline [&_a]:underline-offset-4">
+                <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground [&_a]:link-text">
                   {guide.sources.map((source) => (
                     <li key={source.url} className="pl-1">
                       <a
@@ -129,7 +129,7 @@ export function GuideArticle({
             ) : null}
           </div>
 
-          <footer className="mt-10 space-y-3 text-sm leading-6 text-muted-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">
+          <footer className="mt-10 space-y-3 text-sm leading-6 text-muted-foreground [&_a]:link-text">
             <Separator className="mb-6" />
             <p>
               General preparation guidance from OpenBids. The official tender
@@ -157,7 +157,7 @@ export function GuideArticle({
         <div className="max-w-2xl">
           {related.length ? (
             <nav aria-labelledby="related-guides" className="mt-12">
-              <h2 id="related-guides" className="text-sm font-semibold">
+              <h2 id="related-guides" className="section-heading">
                 Related guides
               </h2>
               <ul className="mt-4 space-y-5">

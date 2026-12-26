@@ -66,6 +66,6 @@ export async function GET(request: NextRequest) {
     const [page, settings] = await Promise.all([readQuotes(client, list), readQuoteListSettings(client)])
     return json({ ...page, ...settings, owner: client.owner })
   } catch {
-    return json({ message: "Quotes could not be loaded. Please retry." }, 503)
+    return json({ message: "Quotes could not be loaded. Try again." }, 503)
   }
 }

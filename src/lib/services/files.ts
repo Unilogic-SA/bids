@@ -27,7 +27,7 @@ export const fileType = (name: string): string | null => FILE_TYPES[extensionOf(
 
 /** Why a file can't be sent, or null when it can. */
 export function fileProblem(file: { name: string; size: number }) {
-  if (!fileType(file.name)) return `${file.name} can't be sent. Use ${FILE_TYPES_TEXT}.`
+  if (!fileType(file.name)) return `${file.name} can’t be sent. Use ${FILE_TYPES_TEXT}.`
   if (file.size > MAX_FILE_BYTES) return `${file.name} is larger than 10 MB.`
   if (file.size === 0) return `${file.name} is empty.`
   return null

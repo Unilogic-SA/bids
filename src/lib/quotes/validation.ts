@@ -107,7 +107,7 @@ export const quoteListParamsSchema = z.object({
 
 export const quoteClientSchema = z
   .object({
-    name: z.string().trim().min(1, "Enter the client's name").max(200),
+    name: z.string().trim().min(1, "Enter the client’s name").max(200),
     email: z.string().trim().max(254),
     address: z.string().max(1000)
   })

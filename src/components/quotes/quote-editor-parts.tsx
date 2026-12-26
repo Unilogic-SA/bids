@@ -58,7 +58,7 @@ export function ClientPicker({
     setSaving(true)
     const result = await saveQuoteClient(companyId, { name, email: value.email.trim(), address: value.address }).catch(() => ({
       ok: false as const,
-      message: "The client could not be saved. Please retry."
+      message: "The client could not be saved. Try again."
     }))
     setSaving(false)
     if (!result.ok) return void toast.error(result.message)

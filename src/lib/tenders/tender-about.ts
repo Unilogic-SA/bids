@@ -1,4 +1,4 @@
-import { SAST_TIME_ZONE } from "@/lib/sast-date"
+import { formatSastDate, formatSastDateTime } from "@/lib/sast-date"
 
 /**
  * "About this tender": two or three plain sentences assembled from the
@@ -17,28 +17,11 @@ export type TenderAboutInput = {
   now?: Date
 }
 
-const partsFormatter = new Intl.DateTimeFormat("en-ZA", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-  timeZone: SAST_TIME_ZONE,
-})
-
-/** "Friday 19 December 2026 at 11:00", or without the time at midnight. */
-export function formatLongSastDate(value?: string | null) {
-  if (!value) return null
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return null
-  const part = Object.fromEntries(
-    partsFormatter.formatToParts(date).map((item) => [item.type, item.value])
-  ) as Record<string, string>
-  const day = `${part.weekday} ${part.day} ${part.month} ${part.year}`
-  const time = `${part.hour === "24" ? "00" : part.hour}:${part.minute}`
-  return time === "00:00" ? day : `${day} at ${time}`
+/** "19 Dec 2026, 11:00 SAST", or without the time at midnight. */
+export function formatNoticeDate(value?: string | null) {
+  const text = formatSastDateTime(value)
+  if (!text) return null
+  return text.endsWith(", 00:00 SAST") ? formatSastDate(value) : text
 }
 
 /** Lower-case the first letter only when the first word is an ordinary word. */
@@ -78,8 +61,8 @@ export function buildTenderAbout(input: TenderAboutInput): string[] {
       `This notice ${input.closed ? "asked" : "asks"} for bids for ${inSentence(subject)}${place}.`
     )
 
-  const closing = formatLongSastDate(input.closingAt)
-  const briefing = formatLongSastDate(input.briefingAt)
+  const closing = formatNoticeDate(input.closingAt)
+  const briefing = formatNoticeDate(input.briefingAt)
   const briefingPast =
     input.briefingAt && new Date(input.briefingAt).getTime() < now.getTime()
   let deadline = closing ? `Bids ${input.closed ? "closed" : "close"} on ${closing}` : ""

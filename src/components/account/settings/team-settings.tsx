@@ -98,7 +98,7 @@ export function TeamSettings() {
         setOffset(0)
         setRevision((value) => value + 1)
       } catch {
-        if (current()) report({ kind: "error", message: "This change could not be completed. Refresh and retry." })
+        if (current()) report({ kind: "error", message: "This change could not be completed. Refresh and try again." })
       } finally {
         setBusy(null)
       }
@@ -186,7 +186,7 @@ export function TeamSettings() {
               setRevision((value) => value + 1)
             }}
           >
-            Members could not be loaded. Check your connection and retry.
+            Members could not be loaded. Check your connection and try again.
           </LoadFailure>
         ) : (
           <>

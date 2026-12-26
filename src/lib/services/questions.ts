@@ -1,3 +1,4 @@
+import { formatSastDate } from "@/lib/sast-date"
 import { z } from "zod"
 
 /**
@@ -15,7 +16,7 @@ export const DRAFT_HELP: Option[] = [
   { value: "proposal", label: "The technical proposal or method statement" },
   { value: "forms", label: "The bid forms (SBD or MBD)" },
   { value: "pricing", label: "The pricing schedule" },
-  { value: "review", label: "A check of what I've already written" },
+  { value: "review", label: "A check of what I’ve already written" },
 ]
 
 /** Compliance house is no longer offered; these read back the requests already made for it. */
@@ -26,7 +27,7 @@ const BUSINESS_STAGES: Option[] = [
 ]
 
 const COMPLIANCE_CHECKS: Option[] = [
-  { value: ALL, label: "Everything. Tell me what's missing" },
+  { value: ALL, label: "Everything. Tell me what’s missing" },
   { value: "cipc", label: "Company registration (CIPC)" },
   { value: "csd", label: "Supplier database (CSD)" },
   { value: "tax", label: "Tax status (SARS)" },
@@ -52,13 +53,12 @@ export function toggleChoice(current: string[], value: string, on: boolean) {
   return value === ALL ? [ALL] : [...current.filter((item) => item !== ALL && item !== value), value]
 }
 
-const day = new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", day: "numeric", month: "long", year: "numeric" })
 const labels = (options: Option[], chosen: unknown) =>
   Array.isArray(chosen) ? options.filter((option) => chosen.includes(option.value)).map((option) => option.label) : []
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "")
 const dateText = (value: unknown) => {
   const parsed = Date.parse(text(value))
-  return Number.isNaN(parsed) ? "" : day.format(parsed)
+  return formatSastDate(parsed)
 }
 
 /** What was asked for, as rows to read. Empty answers are left out; unknown services just have none. */

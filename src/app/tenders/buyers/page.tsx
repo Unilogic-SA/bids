@@ -1,9 +1,11 @@
 import Link from "next/link"
+import { cn } from "@/lib/utils"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { PublicFooter } from "@/components/public-footer"
 import { BUYERS_INDEX_PATH, buyerLetter, buyerPath } from "@/lib/tenders/directory"
 import { getBuyerDirectory } from "@/lib/tenders/buyer-query"
 import { pageMetadata } from "@/lib/seo"
+import { PAGE_CONTAINER, PAGE_MAIN, PAGE_HEADER } from "@/components/page-header"
 
 export const dynamic = "force-dynamic"
 
@@ -24,8 +26,8 @@ export default async function BuyersIndex() {
 
   return (
     <>
-      <header className="border-b">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
+      <header>
+        <div className={cn(PAGE_CONTAINER, PAGE_HEADER)}>
           <SeoBreadcrumbs
             items={[
               { name: "Discover tenders", path: "/" },
@@ -48,7 +50,7 @@ export default async function BuyersIndex() {
                 <li key={letter}>
                   <a
                     href={`#letter-${letter === "#" ? "0" : letter}`}
-                    className="font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"
+                    className="link-alone"
                   >
                     {letter}
                   </a>
@@ -58,7 +60,7 @@ export default async function BuyersIndex() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-7xl px-4 py-6 md:px-6 md:py-8">
+      <main className={cn(PAGE_CONTAINER, PAGE_MAIN)}>
         {/* One card for the whole directory; letters are rows divided by hairlines,
             not 26 separate cards. */}
         <div className="divide-y overflow-hidden rounded-xl bg-card ring-1 ring-border">
@@ -80,7 +82,7 @@ export default async function BuyersIndex() {
                 <li key={buyer.slug}>
                   <Link
                     href={buyerPath(buyer.slug)}
-                    className="inline-flex min-h-8 items-center underline-offset-4 hover:text-primary hover:underline sm:min-h-0 dark:hover:text-chart-1"
+                    className="inline-flex min-h-8 items-center link-alone sm:min-h-0"
                   >
                     {buyer.name}
                   </Link>

@@ -38,3 +38,25 @@ export function differenceInSastCalendarDays(
   return (Date.parse(`${laterKey}T00:00:00Z`) - Date.parse(`${earlierKey}T00:00:00Z`)) /
     86_400_000
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+// South Africa is UTC+2 all year, so its clock is a plain shift. No time zone
+// data is needed, and the server and the browser always write the same text.
+function sastClock(value: Date | string | number | null | undefined) {
+  if (value === null || value === undefined || value === "") return null
+  const time = value instanceof Date ? value.getTime() : new Date(value).getTime()
+  return Number.isNaN(time) ? null : new Date(time + 2 * 60 * 60 * 1000)
+}
+
+/** The app's one date format: "28 Dec 2026", in South African time. Empty when there is no date. */
+export function formatSastDate(value: Date | string | number | null | undefined) {
+  const date = sastClock(value)
+  return date ? `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}` : ""
+}
+
+/** The app's one format for a date with its time: "28 Dec 2026, 12:00 SAST". */
+export function formatSastDateTime(value: Date | string | number | null | undefined) {
+  const date = sastClock(value)
+  return date ? `${formatSastDate(value)}, ${date.toISOString().slice(11, 16)} SAST` : ""
+}

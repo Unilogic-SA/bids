@@ -134,7 +134,7 @@ export function GoogleAnalytics() {
               href="https://policies.google.com/technologies/partner-sites"
               target="_blank"
               rel="noreferrer"
-              className="text-foreground underline underline-offset-4 hover:text-primary"
+              className="link-text"
             >
               how Google uses data
             </a>

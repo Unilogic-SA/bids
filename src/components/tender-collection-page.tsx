@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { cn } from "@/lib/utils"
 import { notFound } from "next/navigation"
 import { IconArrowRight, IconChecklist, IconFileSearch } from "@tabler/icons-react"
 import { ListingFilterIsland, MobileListingControls } from "@/components/listing-filter-island"
@@ -33,6 +34,7 @@ import { buildTenderPath } from "@/lib/tenders/format"
 import { parseListingSearchParams } from "@/lib/tenders/navigation"
 import type { ListingSearchParams } from "@/lib/tenders/types"
 import { absoluteUrl, pageMetadata, stringifyJsonLd } from "@/lib/seo"
+import { PAGE_CONTAINER, PAGE_MAIN, PAGE_HEADER } from "@/components/page-header"
 
 export type CollectionProps = {
   params: Promise<{ slug: string }>
@@ -98,8 +100,8 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
-      <header className="border-b">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
+      <header>
+        <div className={cn(PAGE_CONTAINER, PAGE_HEADER)}>
           <SeoBreadcrumbs
             items={[
               { name: "Discover tenders", path: "/" },
@@ -121,7 +123,7 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
                       {index ? ", " : null}
                       <Link
                         href={buyerPath(buyer.slug)}
-                        className="text-foreground underline-offset-4 hover:text-primary hover:underline dark:hover:text-chart-1"
+                        className="link-text"
                       >
                         {buyer.name}
                       </Link>
@@ -133,7 +135,7 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
           </div>
         </div>
       </header>
-      <main className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-5 md:px-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-8 lg:py-6">
+      <main className={cn(PAGE_CONTAINER, PAGE_MAIN, "grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-8")}>
         <div className="sticky top-14 z-20 bg-background/95 py-1.5 backdrop-blur lg:hidden">
           <MobileListingControls filters={filters} resetHref={path} />
         </div>
@@ -209,14 +211,14 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
           <Separator />
           <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_17rem]">
             <section aria-labelledby="collection-guidance" className="flex max-w-prose flex-col gap-2 text-sm leading-6">
-              <h2 id="collection-guidance" className="flex items-center gap-2.5 font-semibold">
+              <h2 id="collection-guidance" className="flex items-center gap-2.5 section-heading">
                 <IconChecklist aria-hidden="true" className="size-4 text-muted-foreground" />
                 Before you respond
               </h2>
               <p className="text-muted-foreground">
                 The buyer’s tender documents and any amendments set the requirements. OpenBids is
                 independent of the buyer.{" "}
-                <Link className="underline underline-offset-4 hover:text-primary dark:hover:text-chart-1" href="/about">
+                <Link className="link-text" href="/about">
                   Read about our sources and coverage
                 </Link>
                 .
@@ -224,7 +226,7 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
               <ul className="flex flex-col gap-1.5 pt-1">
                 <li>
                   <Link
-                    className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"
+                    className="inline-flex items-center gap-1.5 link-alone"
                     href="/guides/tender-response-checklist"
                   >
                     Use the tender response checklist
@@ -234,7 +236,7 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
               </ul>
             </section>
             <nav aria-labelledby="related-collections" className="flex flex-col gap-2">
-              <h2 id="related-collections" className="text-xs font-medium text-muted-foreground">
+              <h2 id="related-collections" className="section-heading">
                 Related collections
               </h2>
               <ul className="flex flex-col">

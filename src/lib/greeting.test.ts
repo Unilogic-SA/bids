@@ -48,8 +48,8 @@ test("keeps time-specific hellos in their part of the day", () => {
 
 test("writes the line with and without a name", () => {
   const molo = ALL_GREETING_LINES.find((line) => line.id === "early-molo")!
-  assert.equal(greetingText(molo, "Mbasa", at(MONDAY, 5)), "Molo, Mbasa. You're up early")
-  assert.equal(greetingText(molo, null, at(MONDAY, 5)), "Molo, you're up early")
+  assert.equal(greetingText(molo, "Mbasa", at(MONDAY, 5)), "Molo, Mbasa. You’re up early")
+  assert.equal(greetingText(molo, null, at(MONDAY, 5)), "Molo, you’re up early")
   const howzit = ALL_GREETING_LINES.find((line) => line.id === "weekend-howzit")!
   assert.equal(greetingText(howzit, "Thandi", at(SATURDAY, 10)), "Howzit, Thandi. Working on a Saturday?")
   const plain = ALL_GREETING_LINES.find((line) => line.id === "morning-sawubona")!

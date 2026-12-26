@@ -27,10 +27,10 @@ export async function updateCustomerName(
       .select("user_id")
       .single();
     return error || !data
-      ? { ok: false, message: "Your name could not be saved. Retry." }
+      ? { ok: false, message: "Your name could not be saved. Try again." }
       : { ok: true, message: "Name saved." };
   } catch {
-    return { ok: false, message: "Your name could not be saved. Retry." };
+    return { ok: false, message: "Your name could not be saved. Try again." };
   }
 }
 export async function renameWorkspace(
@@ -56,7 +56,7 @@ export async function renameWorkspace(
       ? { ok: false, message: "Only the owner can rename this workspace." }
       : { ok: true, message: "Workspace renamed." };
   } catch {
-    return { ok: false, message: "Workspace could not be renamed. Retry." };
+    return { ok: false, message: "Workspace could not be renamed. Try again." };
   }
 }
 export async function switchCustomerWorkspace(
@@ -73,7 +73,7 @@ export async function switchCustomerWorkspace(
     await selectWorkspaceCookie(companyId);
     return { ok: true, message: "Workspace selected." };
   } catch {
-    return { ok: false, message: "Workspace could not be switched. Retry." };
+    return { ok: false, message: "Workspace could not be switched. Try again." };
   }
 }
 
@@ -91,7 +91,7 @@ export async function updateProfilePhoto(
   expectedUserId: string,
   form: FormData,
 ): Promise<PhotoResult> {
-  const failed = { ok: false as const, message: "Your photo could not be saved. Retry." };
+  const failed = { ok: false as const, message: "Your photo could not be saved. Try again." };
   const file = form.get("photo");
   if (!(file instanceof Blob) || file.size === 0)
     return { ok: false, message: "Choose a photo to upload." };
@@ -134,7 +134,7 @@ export async function updateProfilePhoto(
 
 /** Removes the profile photo; initials show again everywhere. */
 export async function removeProfilePhoto(expectedUserId: string): Promise<PhotoResult> {
-  const failed = { ok: false as const, message: "Your photo could not be removed. Retry." };
+  const failed = { ok: false as const, message: "Your photo could not be removed. Try again." };
   try {
     const { user, supabase } = await verifiedWorkspaceActor();
     if (user.id !== expectedUserId)

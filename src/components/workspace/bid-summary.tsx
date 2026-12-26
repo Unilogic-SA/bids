@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/tooltip"
 import {
   attentionSignals,
-  compactWorkspaceDate,
   workspaceDate,
   type AttentionSignal
 } from "@/lib/workspace/presentation"
@@ -167,21 +166,10 @@ export function BidDeadline({
   // plain: urgency is shown once per row.
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed tabular-nums">
-      <Tooltip open={mobile ? false : undefined}>
-        <TooltipTrigger asChild>
-          <span
-            tabIndex={0}
-            className="cursor-help"
-            aria-label={`Closing time: ${workspaceDate(bid.tender.closing_at)}`}
-          >
-            <span className="md:hidden">Closes </span>
-            {compactWorkspaceDate(bid.tender.closing_at)}
-          </span>
-        </TooltipTrigger>
-        <TooltipContent sideOffset={6} className="pointer-events-none">
-          {workspaceDate(bid.tender.closing_at)}
-        </TooltipContent>
-      </Tooltip>
+      <span>
+        <span className="md:hidden">Closes </span>
+        {workspaceDate(bid.tender.closing_at)}
+      </span>
     </div>
   )
 }

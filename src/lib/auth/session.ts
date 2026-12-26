@@ -35,14 +35,14 @@ export async function getCustomerAccount(): Promise<AccountSnapshot> {
       readQuoteWorkspaceIds(supabase),
     ])
     if (profile.error || memberships.error || !profile.data || !memberships.data?.length) {
-      return { status: "unavailable", user: identity, message: "Your workspace could not be loaded. Retry account setup or continue browsing." }
+      return { status: "unavailable", user: identity, message: "Your workspace could not be loaded. Try again or continue browsing." }
     }
     const workspaces: AccountWorkspace[] = memberships.data.flatMap(membership => {
       const company = membership.companies as unknown as { id: string; name: string | null } | null
       return company && ["owner", "member"].includes(membership.role) ? [{ ...company, role: membership.role as "owner" | "member", quotesEnabled: quoteWorkspaces.has(company.id) }] : []
     })
     const workspace = resolveWorkspace(workspaces, (await cookies()).get(SELECTED_WORKSPACE_COOKIE)?.value)
-    if (!workspace) return { status: "unavailable", user: identity, message: "Your workspace could not be loaded. Please retry." }
+    if (!workspace) return { status: "unavailable", user: identity, message: "Your workspace could not be loaded. Try again." }
     return { status: "signed-in", user: identity, profile: { displayName: profile.data.display_name, avatarUrl: avatarUrl(profile.data.avatar_path) }, workspace, workspaces, invitationsEnabled: invitationsEnabled() }
 
   } catch {

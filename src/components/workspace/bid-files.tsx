@@ -24,7 +24,7 @@ import { dueLabel } from "@/lib/workspace/todo-dates"
 import { cn } from "@/lib/utils"
 import { useBoard } from "./workspace-board"
 
-const NO_ANSWER = { ok: false as const, message: "Your change couldn’t be saved. Try again." }
+const NO_ANSWER = { ok: false as const, message: "Your change could not be saved. Try again." }
 const hasFiles = (event: DragEvent) => Boolean(event.dataTransfer?.types.includes("Files"))
 const ROW = "flex min-h-13 items-center gap-2 py-1.5 pr-1.5 pl-3"
 
@@ -207,7 +207,7 @@ export function BidFiles({ companyId, bidId, now, disabled }: { companyId: strin
       </div>
       {!ready && failed ? (
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs text-destructive">Files couldn’t be loaded.</p>
+          <p className="text-xs text-destructive">Files could not be loaded.</p>
           <Button
             size="sm"
             onClick={() => {
@@ -398,7 +398,7 @@ function DeleteDialog({ file, companyId, onClose, onDeleted }: { file: BidFile; 
       open
       title={`Delete ${file.name}?`}
       description="It is deleted for everyone in this workspace. This cannot be undone."
-      confirm="Delete"
+      confirm="Delete file"
       pending={pending}
       error={error}
       onCancel={onClose}

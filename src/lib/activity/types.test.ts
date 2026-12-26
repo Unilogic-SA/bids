@@ -13,7 +13,7 @@ test("each notification says exactly what changed, in SAST, with one clear next 
   assert.equal(activityMessage(reason("deadline", { previous: "2026-10-20T09:00:00Z", current: "2026-10-23T09:00:00Z" }), NOW).title, "Closing date extended")
   assert.match(activityMessage(reason("closing", { closingAt: "2026-10-20T09:00:00Z", passed: true }), NOW).detail, /Record your submission/)
   assert.equal(activityMessage(reason("closing", { closingAt: "2026-10-20T09:00:00Z", passed: false }), NOW).title, "Closes in 3 hours")
-  assert.equal(activityMessage(reason("closing", { closingAt: "2026-10-20T09:00:00Z", passed: false }), NOW).detail, "Submissions close Tue, 20 Oct, 11:00 SAST.")
+  assert.equal(activityMessage(reason("closing", { closingAt: "2026-10-20T09:00:00Z", passed: false }), NOW).detail, "Submissions close 20 Oct 2026, 11:00 SAST.")
   assert.match(activityMessage(reason("closing", { closingAt: "2026-10-20T09:00:00Z", passed: false, draftQuote: "110958" }), NOW).detail, / Quote 110958 is still a draft\.$/)
   assert.match(activityMessage(reason("closing", { closingAt: "2026-10-20T09:00:00Z", passed: true, draftQuote: "110958 Rev 2" }), NOW).detail, /archive the bid\. Quote 110958 Rev 2 is still a draft\.$/)
   assert.equal(activityMessage(reason("briefing", { briefingAt: "2026-10-23T08:00:00Z" }), NOW).title, "Compulsory briefing in 3 days")
@@ -31,7 +31,7 @@ test("relative times stay coarse", () => {
 test("to-do reasons name the to-do, who assigned it and when it is due (#147)", () => {
   const assigned = activityMessage(reason("todo_assigned", { label: "Price the BOQ", by: "Thandi", dueOn: "2026-12-14" }), NOW)
   assert.equal(assigned.title, "Thandi assigned you: Price the BOQ")
-  assert.equal(assigned.detail, "Due Mon, 14 Dec.")
+  assert.equal(assigned.detail, "Due 14 Dec 2026.")
   assert.equal(activityMessage(reason("todo_assigned", { label: "Site visit", by: null, dueOn: null }), NOW).title, "Someone assigned you: Site visit")
   assert.equal(activityMessage(reason("todo_assigned", { label: "Site visit", by: null, dueOn: null }), NOW).detail, "No due date yet.")
   const due = activityMessage(reason("todo_due", { label: "Site visit", dueOn: "2026-10-20", overdue: false }), NOW)

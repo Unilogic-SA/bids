@@ -45,7 +45,7 @@ export function ServiceCard({ service, compact = false, heading: Heading = "h3" 
           </li>
         ))}
       </ul>
-      <span className="inline-flex items-center gap-1 text-sm font-medium text-primary dark:text-chart-1">
+      <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
         {service.action}
         <IconArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
       </span>

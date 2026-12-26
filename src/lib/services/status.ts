@@ -19,15 +19,15 @@ const WORDS: Record<ServiceStatus, Wording> = {
   new: {
     tone: "info",
     customer: "Received",
-    next: "We'll reply here within one working day.",
+    next: "We’ll reply here within one working day.",
     event: "Request received",
     team: "New",
   },
   contacted: {
     tone: "info",
     customer: "In review",
-    next: "We're looking at what you need. Send us anything that will help.",
-    event: "We're reviewing your request",
+    next: "We’re looking at what you need. Send us anything that will help.",
+    event: "We’re reviewing your request",
     team: "In review",
   },
   quoted: {
@@ -40,7 +40,7 @@ const WORDS: Record<ServiceStatus, Wording> = {
   in_progress: {
     tone: "info",
     customer: "In progress",
-    next: "We're working on it. Updates show up in the chat.",
+    next: "We’re working on it. Updates show up in the chat.",
     event: "Work started",
     team: "In progress",
   },

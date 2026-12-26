@@ -132,7 +132,7 @@ export function useMyTodos(companyId: string | null, identity: string | null, re
   async function run(op: Op, save: () => Promise<{ ok: true } | { ok: false; code: string; message: string }>) {
     const before = items.filter((item) => op.ids.includes(item.id))
     setOps((previous) => [...previous, op])
-    const result = await trackOperation(save()).catch(() => ({ ok: false as const, code: "unavailable", message: "Your change couldn’t be saved. Try again." }))
+    const result = await trackOperation(save()).catch(() => ({ ok: false as const, code: "unavailable", message: "Your change could not be saved. Try again." }))
     // A read that began before this was saved would put the old values back.
     latest.current++
     setOps((previous) => previous.filter((entry) => entry !== op))
@@ -194,7 +194,7 @@ export function useMyTodos(companyId: string | null, identity: string | null, re
         }
       })()
     )
-    if (missed) toast.error(`${count(missed)} couldn’t be put back.`)
+    if (missed) toast.error(`${count(missed)} could not be put back.`)
     else if (bare) toast.error(`${bare === 1 ? "It’s" : "They’re"} back, but without the date, person and status.`)
     changed.current()
     void load()
@@ -265,7 +265,7 @@ export function MyTodosView({ todos, ready, now, onOpenBid, onNew }: { todos: My
     <div className={cn("flex flex-col gap-4", selected.length && "pb-24")}>
       {/* The search filters as it is typed, so there is nothing to submit. */}
       <TableToolbar onSubmit={(event) => event.preventDefault()}>
-        <TableSearch label="Find a to-do" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <TableSearch label="Search your to-dos" value={query} onChange={(event) => setQuery(event.target.value)} />
         <ToggleGroup
           type="single"
           spacing={0}
@@ -334,7 +334,7 @@ export function MyTodosView({ todos, ready, now, onOpenBid, onNew }: { todos: My
       </TableToolbar>
 
       {todos.status === "error" ? (
-        <LoadFailure onRetry={() => void todos.reload()}>Your to-dos couldn’t be loaded.</LoadFailure>
+        <LoadFailure onRetry={() => void todos.reload()}>Your to-dos could not be loaded.</LoadFailure>
       ) : todos.status === "loading" || !ready ? (
         <WorkspaceRowsSkeleton label="Loading to-dos" />
       ) : !rows.length ? (

@@ -1,4 +1,4 @@
-import { differenceInSastCalendarDays } from "@/lib/sast-date"
+import { differenceInSastCalendarDays, formatSastDateTime } from "@/lib/sast-date"
 import {
   OUTCOME_LABELS,
   type BidPatch,
@@ -6,18 +6,7 @@ import {
   type WorkspaceTender
 } from "./types"
 export function workspaceDate(value: string | null) {
-  if (!value || !Number.isFinite(Date.parse(value))) return "Not supplied"
-  return (
-    new Intl.DateTimeFormat("en-ZA", {
-      timeZone: "Africa/Johannesburg",
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23"
-    }).format(new Date(value)) + " SAST"
-  )
+  return formatSastDateTime(value) || "Not supplied"
 }
 export function sastInput(value: string | null = new Date().toISOString()) {
   return value
@@ -141,17 +130,6 @@ function validTimestamp(value: string | null) {
 }
 function signalPriority(kind: string) {
   return ["close", "briefing", "deadline", "source"].indexOf(kind)
-}
-export function compactWorkspaceDate(value: string | null) {
-  if (validTimestamp(value) === null) return "Not supplied"
-  return new Intl.DateTimeFormat("en-ZA", {
-    timeZone: "Africa/Johannesburg",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23"
-  }).format(new Date(value!))
 }
 export function closingUrgency(bid: WorkspaceEntry, now: number) {
   const timestamp = validTimestamp(bid.tender.closing_at)

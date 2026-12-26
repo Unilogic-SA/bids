@@ -5,7 +5,7 @@
 export type QuickReply = { label: string; text: string }
 
 const EVERY: QuickReply[] = [
-  { label: "We're looking at it", text: "Thanks for your request. We're going through it now and will come back to you here with next steps." },
+  { label: "We’re looking at it", text: "Thanks for your request. We’re going through it now and will come back to you here with next steps." },
   { label: "Ask for a missing document", text: "Please upload this document here so we can carry on:\n\n- " },
   { label: "Work is finished", text: "Everything is finished and attached here. Please look through it and tell us if anything needs changing." },
 ]
@@ -22,9 +22,9 @@ const BY_SERVICE: Record<string, QuickReply[]> = {
   "compliance-house": [
     {
       label: "Ask for compliance documents",
-      text: "To check your compliance, please send us what you have:\n\n- CIPC registration documents\n- CSD report\n- SARS tax compliance PIN\n- B-BBEE certificate or sworn affidavit\n- COID letter of good standing\n- CIDB registration, if you do construction work\n\nIf you don't have one of these, just say so and we'll include it.",
+      text: "To check your compliance, please send us what you have:\n\n- CIPC registration documents\n- CSD report\n- SARS tax compliance PIN\n- B-BBEE certificate or sworn affidavit\n- COID letter of good standing\n- CIDB registration, if you do construction work\n\nIf you don’t have one of these, just say so and we’ll include it.",
     },
-    { label: "Share what we found", text: "We've checked your documents.\n\nIn order:\n- \n\nNeeds attention:\n- \n\nWe'll send a quote for the parts you'd like us to sort out." },
+    { label: "Share what we found", text: "We’ve checked your documents.\n\nIn order:\n- \n\nNeeds attention:\n- \n\nWe’ll send a quote for the parts you’d like us to sort out." },
   ],
 }
 

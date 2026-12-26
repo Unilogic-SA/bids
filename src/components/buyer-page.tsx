@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { cn } from "@/lib/utils"
 import { notFound } from "next/navigation"
 import { IconArrowRight, IconExternalLink } from "@tabler/icons-react"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
@@ -17,6 +18,7 @@ import { BUYERS_INDEX_PATH, buyerPath, type BuyerEntry } from "@/lib/tenders/dir
 import { findBuyer, getBuyerListing, getBuyerRecentlyClosed } from "@/lib/tenders/buyer-query"
 import { buildTenderPath } from "@/lib/tenders/format"
 import { absoluteUrl, pageMetadata, stringifyJsonLd } from "@/lib/seo"
+import { PAGE_CONTAINER, PAGE_MAIN, PAGE_HEADER } from "@/components/page-header"
 
 export type BuyerPageProps = {
   params: Promise<{ slug: string }>
@@ -85,7 +87,7 @@ export async function BuyerPage(props: BuyerPageProps) {
     },
   }
   const linkClass =
-    "inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"
+    "inline-flex items-center gap-1.5 link-alone"
 
   return (
     <>
@@ -93,8 +95,8 @@ export async function BuyerPage(props: BuyerPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
-      <header className="border-b">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
+      <header>
+        <div className={cn(PAGE_CONTAINER, PAGE_HEADER)}>
           <SeoBreadcrumbs
             items={[
               { name: "Discover tenders", path: "/" },
@@ -111,7 +113,7 @@ export async function BuyerPage(props: BuyerPageProps) {
           </div>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-6 md:px-6 md:py-8">
+      <main className={cn(PAGE_CONTAINER, PAGE_MAIN, "flex flex-col gap-8")}>
         {listing.items.length ? (
           <TenderResultList label={`Open ${buyer.name} tenders`}>
             {listing.items.map((tender, index) => (
@@ -160,7 +162,7 @@ export async function BuyerPage(props: BuyerPageProps) {
         ) : null}
         {recentlyClosed.length ? (
           <section aria-labelledby="recently-closed" className="flex flex-col gap-3">
-            <h2 id="recently-closed" className="font-heading text-base font-medium">
+            <h2 id="recently-closed" className="section-heading">
               Recently closed
             </h2>
             <TenderResultList>

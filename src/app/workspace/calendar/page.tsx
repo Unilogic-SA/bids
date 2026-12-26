@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { PublicFooter } from "@/components/public-footer"
 import { Suspense } from "react"
 import { CalendarClient } from "@/components/calendar/calendar-client"
 import { CalendarSkeleton } from "@/components/calendar/calendar-skeleton"
@@ -10,8 +11,11 @@ export const metadata: Metadata = {
 }
 export default function CalendarPage() {
   return (
-    <Suspense fallback={<CalendarSkeleton />}>
-      <CalendarClient />
-    </Suspense>
+    <>
+      <Suspense fallback={<CalendarSkeleton />}>
+        <CalendarClient />
+      </Suspense>
+      <PublicFooter />
+    </>
   )
 }

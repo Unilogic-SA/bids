@@ -16,7 +16,7 @@ const STYLES: Record<StatusColor, { trigger: string; dot: string }> = {
     dot: "bg-warning",
   },
   blue: {
-    trigger: "border-transparent bg-primary/10 text-primary hover:bg-primary/15 dark:text-chart-1",
+    trigger: "border-transparent bg-primary/10 text-primary hover:bg-primary/15",
     dot: "bg-primary dark:bg-chart-1",
   },
   teal: {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { PublicFooter } from "@/components/public-footer"
 import { Suspense } from "react"
 import { QuotesListPage } from "@/components/quotes/quotes-list"
 import { QuotesSkeleton } from "@/components/quotes/quotes-shell"
@@ -9,8 +10,11 @@ export const metadata: Metadata = {
 }
 export default function QuotesPage() {
   return (
-    <Suspense fallback={<QuotesSkeleton />}>
-      <QuotesListPage />
-    </Suspense>
+    <>
+      <Suspense fallback={<QuotesSkeleton />}>
+        <QuotesListPage />
+      </Suspense>
+      <PublicFooter />
+    </>
   )
 }

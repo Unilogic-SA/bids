@@ -1,3 +1,4 @@
+import { formatSastDateTime } from "@/lib/sast-date"
 import { emailParagraph, escapeHtml, transactionalEmail } from "@/lib/email/transactional-layout"
 import { inSentence } from "./catalogue"
 
@@ -14,7 +15,7 @@ export function servicesFrom() {
 }
 
 /** The conversation lives in the app, so every email points there and none asks for a reply. */
-const IN_APP = "Please answer in OpenBids, so everything about this request stays in one place. Replies to this email aren't read."
+const IN_APP = "Please answer in OpenBids, so everything about this request stays in one place. Replies to this email aren’t read."
 
 type About = { serviceName: string; contactName: string; url: string }
 
@@ -31,12 +32,7 @@ export type ServiceRequestEmailInput = {
   spaceUrl: string
 }
 
-const time = (date: Date) =>
-  new Intl.DateTimeFormat("en-ZA", {
-    timeZone: "Africa/Johannesburg",
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date)
+const time = (date: Date) => formatSastDateTime(date)
 
 function detailRows(rows: [string, string][]) {
   return rows
@@ -65,7 +61,7 @@ export function teamRequestEmail(input: ServiceRequestEmailInput) {
       body: `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;border-collapse:collapse;">${detailRows(rows)}</table>`,
       action: "Open and reply",
       href: escapeHtml(input.adminUrl),
-      reassurance: "We promised a reply within one working day. Reply from the request in admin; replies to this email don't reach the customer.",
+      reassurance: "We promised a reply within one working day. Reply from the request in admin; replies to this email don’t reach the customer.",
     }),
   }
 }
@@ -78,12 +74,12 @@ export function customerRequestEmail(input: Pick<ServiceRequestEmailInput, "serv
   ]
   const name = inSentence(input.serviceName)
   return {
-    subject: `We've got your ${name} request`,
+    subject: `We’ve got your ${name} request`,
     text: `Hi ${input.contactName},\n\nThanks for your ${name} request.\n\n${steps.map((step, index) => `${index + 1}. ${step}`).join("\n")}\n\nNo payment has been taken.\n\nOpen your request: ${input.spaceUrl}\n\n${IN_APP}`,
     html: transactionalEmail({
-      title: `We've got your ${escapeHtml(name)} request`,
+      title: `We’ve got your ${escapeHtml(name)} request`,
       body:
-        emailParagraph(`Hi ${escapeHtml(input.contactName)}, thanks for your request. Here's what happens next:`) +
+        emailParagraph(`Hi ${escapeHtml(input.contactName)}, thanks for your request. Here’s what happens next:`) +
         `<ol style="margin:0 0 20px;padding-left:22px;color:#404040;font-size:16px;line-height:1.6;">${steps.map((step) => `<li style="margin:0 0 8px;">${escapeHtml(step)}</li>`).join("")}</ol>`,
       action: "Open your request",
       href: escapeHtml(input.spaceUrl),
@@ -113,7 +109,7 @@ export const customerMessageEmail = (input: About) =>
   nudge(input, {
     subject: `New message about your ${inSentence(input.serviceName)} request`,
     title: "You have a new message",
-    line: (service) => `There's a new message about your ${service} request.`,
+    line: (service) => `There’s a new message about your ${service} request.`,
     action: "Read and reply",
   })
 
@@ -143,7 +139,7 @@ export function teamMessageEmail(input: About & { companyName: string }) {
       body: emailParagraph(`${strong(who)} wrote about their ${strong(inSentence(input.serviceName))} request.`),
       action: "Open and reply",
       href: escapeHtml(input.url),
-      reassurance: "You get one email until you've read the conversation.",
+      reassurance: "You get one email until you’ve read the conversation.",
     }),
   }
 }

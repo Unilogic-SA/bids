@@ -48,7 +48,7 @@ export async function sendInvitationAs(
             ? "Wait one minute before sending another invitation to this email."
             : error.code === "42501"
               ? "Only the workspace owner can invite people."
-              : "Invitation could not be created. Refresh and retry.";
+              : "Invitation could not be created. Refresh and try again.";
     return { ok: false, message };
   }
   const invite = data as {

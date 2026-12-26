@@ -38,14 +38,14 @@ export const SERVICES: Service[] = [
     invitation: "Get your tender drafted",
     included: [
       "A list of everything the tender asks for",
-      "Your response drafted against the tender's own criteria",
+      "Your response drafted against the tender’s own criteria",
       "The bid forms filled in, ready for you to sign",
-      "Changes until you're happy to submit",
+      "Changes until you’re happy to submit",
     ],
     youNeed: [
       "The tender you want to bid on",
       "Your company details and registration documents",
-      "Examples of similar work you've done",
+      "Examples of similar work you’ve done",
       "Your prices, or the costs to work them out from",
     ],
     steps: [

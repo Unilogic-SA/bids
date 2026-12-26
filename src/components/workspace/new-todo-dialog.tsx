@@ -197,7 +197,7 @@ function BidPicker({ id, value, invalid, disabled, onChange }: { id: string; val
           <InputGroupAddon>
             <IconSearch />
           </InputGroupAddon>
-          <InputGroupInput type="search" value={query} maxLength={200} placeholder="Find a bid" aria-label="Find a bid" autoComplete="off" onChange={(event) => setQuery(event.target.value)} />
+          <InputGroupInput type="search" value={query} maxLength={200} placeholder="Search your bids" aria-label="Search your bids" autoComplete="off" onChange={(event) => setQuery(event.target.value)} />
         </InputGroup>
         {loading ? (
           <p role="status" className="px-2 py-1.5 text-xs text-muted-foreground">
@@ -205,7 +205,7 @@ function BidPicker({ id, value, invalid, disabled, onChange }: { id: string; val
           </p>
         ) : !found.bids ? (
           <div className="flex items-center justify-between gap-2 px-2 py-1 text-xs text-muted-foreground">
-            Your bids couldn’t be loaded.
+            Your bids could not be loaded.
             <Button type="button" variant="link" size="sm" className="h-auto px-0" onClick={() => { setFound(null); setAttempt((current) => current + 1) }}>
               Try again
             </Button>

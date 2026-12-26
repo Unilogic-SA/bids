@@ -26,7 +26,7 @@ export function InvitationJoined({ workspaceName }: { workspaceName: string }) {
   useEffect(() => { heading.current?.focus(); }, []);
   return (
     <InvitationSurface>
-      <div className="relative mx-auto flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary dark:text-chart-1">
+      <div className="relative mx-auto flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary">
         <IconCheck className="size-8" stroke={1.5} aria-hidden="true" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           {Array.from({ length: 8 }, (_, index) => (
@@ -72,7 +72,7 @@ export function InvitationExperience({ id, invitation, userEmail, wrongEmail }: 
   );
   return (
     <InvitationSurface>
-      <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary dark:text-chart-1">
+      <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary">
         <IconUsersGroup className="size-8" stroke={1.5} aria-hidden="true" />
       </div>
       <div className="space-y-3">

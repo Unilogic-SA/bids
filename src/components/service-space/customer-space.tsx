@@ -47,11 +47,11 @@ const customerTransport = (requestId: string): SpaceTransport => ({
   send: async (message) => {
     const { status, body } = await post<{ message: unknown }>(requestId, { type: "message", ...message })
     if (status === 200 && body) return { ok: true, message: body.message } as SendResult
-    return { ok: false, message: typeof body?.message === "string" ? body.message : "Your message could not be sent. Please try again." }
+    return { ok: false, message: typeof body?.message === "string" ? body.message : "Your message could not be sent. Try again." }
   },
   upload: async (file) => {
     const { body } = await post<UploadTicket>(requestId, { type: "upload", ...file })
-    return body && (body.ok || typeof body.message === "string") ? body : { ok: false, message: "The file could not be uploaded. Please try again." }
+    return body && (body.ok || typeof body.message === "string") ? body : { ok: false, message: "The file could not be uploaded. Try again." }
   },
   markRead: () => post(requestId, { type: "read" }),
   nudge: () => post(requestId, { type: "nudge" }),
@@ -79,7 +79,7 @@ function Space({ requestId, userId }: { requestId: string; userId: string | null
 
   const answerQuote = useMemo<AnswerQuote>(
     () => async (quoteId, accept) => {
-      const failed = "Your answer could not be saved. Please try again."
+      const failed = "Your answer could not be saved. Try again."
       const { status, body } = await post<{ message?: string }>(requestId, { type: "answer", quoteId, accept }).catch(() => ({ status: 0, body: null }))
       if (status === 200 || status === 409) await refresh()
       return status === 200 ? null : (body?.message ?? failed)
@@ -150,8 +150,8 @@ function Space({ requestId, userId }: { requestId: string; userId: string | null
 function SpaceMessage({ kind, message, requestId, onRetry }: { kind: "signed-out" | "missing" | "failed"; message?: string; requestId: string; onRetry?: () => void }) {
   const words = {
     "signed-out": { title: "Sign in to open your request", text: "Your messages, quotes and files are kept in your account." },
-    missing: { title: "This request isn't on your account", text: "It may have been made with a different email. Check which account you're signed in to." },
-    failed: { title: "Your request didn't load", text: message ?? "Please try again." },
+    missing: { title: "This request isn’t on your account", text: "It may have been made with a different email. Check which account you’re signed in to." },
+    failed: { title: "Your request didn’t load", text: message ?? "Try again." },
   }[kind]
   return (
     <main className={cn(PAGE_CONTAINER, "py-8")}>

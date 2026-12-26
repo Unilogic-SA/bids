@@ -7,7 +7,7 @@ import { normalizeProfile, normalizeQuote, quotesClient, type QuotesClient } fro
 import { quoteClientSchema, quotePatchSchema, quoteProfileSchema, quoteRefsSchema } from "./validation"
 import { QUOTE_STATUSES, type ProfileResult, type QuoteChange, type QuoteChanges, type QuoteClient, type QuotePatch, type QuoteProfileInput, type QuoteResult, type QuoteStatus } from "./types"
 
-const unavailable = (message = "Your quote could not be saved. Please retry."): QuoteResult => ({
+const unavailable = (message = "Your quote could not be saved. Try again."): QuoteResult => ({
   ok: false,
   code: "unavailable",
   message
@@ -30,7 +30,7 @@ export async function createQuote(companyId: string, sourceId: string | null = n
       p_source: sourceId,
       p_bid: bidId
     })
-    if (error) return unavailable("The quote could not be created. Please retry.")
+    if (error) return unavailable("The quote could not be created. Try again.")
     const quote = normalizeQuote(data)
     // Tenders often arrive in capitals; the board shows them in sentence case.
     const subject = bidId && !sourceId ? tidyBidSubject(quote.subject) : quote.subject
@@ -45,7 +45,7 @@ export async function createQuote(companyId: string, sourceId: string | null = n
     }
     return { ok: true, quote }
   } catch {
-    return unavailable("The quote could not be created. Please retry.")
+    return unavailable("The quote could not be created. Try again.")
   }
 }
 
@@ -58,10 +58,10 @@ export async function reviseQuote(companyId: string, sourceId: string): Promise<
     const { data, error } = await client.supabase.rpc("revise_workspace_quote", { p_company_id: client.companyId, p_source: sourceId })
     if (error?.code === VERSION_CONFLICT)
       return { ok: false, code: "conflict", message: "Someone else just revised this quote. Reload it and try again." }
-    if (error) return unavailable("The revision could not be created. Please retry.")
+    if (error) return unavailable("The revision could not be created. Try again.")
     return { ok: true, quote: normalizeQuote(data) }
   } catch {
-    return unavailable("The revision could not be created. Please retry.")
+    return unavailable("The revision could not be created. Try again.")
   }
 }
 
@@ -84,7 +84,7 @@ async function savePatch(client: QuotesClient, id: string, version: number, patc
       ok: false,
       code: "conflict",
       message: current
-        ? "Someone else changed this quote. Your edits are kept; review the latest version and retry."
+        ? "Someone else changed this quote. Your edits are kept; review the latest version and try again."
         : "This quote was deleted.",
       quote: current ? normalizeQuote(current) : undefined
     }
@@ -126,7 +126,7 @@ async function drop(client: QuotesClient, id: string, version: number): Promise<
     return { ok: false, code: "conflict", message: "This quote changed. Reload it before deleting." }
   if (error && /locked/i.test(error.message))
     return { ok: false, code: "invalid", message: "Move this quote back to draft before deleting it." }
-  return error ? unavailable("The quote could not be deleted. Please retry.") : { ok: true, quote: null }
+  return error ? unavailable("The quote could not be deleted. Try again.") : { ok: true, quote: null }
 }
 
 export async function deleteQuote(companyId: string, id: string, version: number): Promise<DeleteResult> {
@@ -137,7 +137,7 @@ export async function deleteQuote(companyId: string, id: string, version: number
     if (!client) return signedOut()
     return await drop(client, id, version)
   } catch {
-    return unavailable("The quote could not be deleted. Please retry.")
+    return unavailable("The quote could not be deleted. Try again.")
   }
 }
 
@@ -185,10 +185,10 @@ export async function saveQuoteProfile(companyId: string, profile: QuoteProfileI
       p_company_id: client.companyId,
       p_profile: parsed.data
     })
-    if (error) return { ok: false, code: "unavailable", message: "Quote settings could not be saved. Please retry." }
+    if (error) return { ok: false, code: "unavailable", message: "Quote settings could not be saved. Try again." }
     return { ok: true, profile: normalizeProfile(data) }
   } catch {
-    return { ok: false, code: "unavailable", message: "Quote settings could not be saved. Please retry." }
+    return { ok: false, code: "unavailable", message: "Quote settings could not be saved. Try again." }
   }
 }
 
@@ -207,11 +207,11 @@ export async function saveQuoteClient(companyId: string, input: Omit<QuoteClient
       p_email: parsed.data.email,
       p_address: parsed.data.address
     })
-    if (error) return { ok: false, message: /limit/i.test(error.message) ? "This workspace has 1 000 saved clients. Remove some first." : "The client could not be saved. Please retry." }
+    if (error) return { ok: false, message: /limit/i.test(error.message) ? "This workspace has 1 000 saved clients. Remove some first." : "The client could not be saved. Try again." }
     const row = data as QuoteClient
     return { ok: true, client: { id: row.id, name: row.name, email: row.email, address: row.address } }
   } catch {
-    return { ok: false, message: "The client could not be saved. Please retry." }
+    return { ok: false, message: "The client could not be saved. Try again." }
   }
 }
 
@@ -221,8 +221,8 @@ export async function deleteQuoteClient(companyId: string, id: string): Promise<
     const client = await quotesClient(companyId)
     if (!client) return { ok: false, message: "Sign in again to remove clients." }
     const { error } = await client.supabase.from("workspace_quote_clients").delete().eq("company_id", client.companyId).eq("id", id)
-    return error ? { ok: false, message: "The client could not be removed. Please retry." } : { ok: true }
+    return error ? { ok: false, message: "The client could not be removed. Try again." } : { ok: true }
   } catch {
-    return { ok: false, message: "The client could not be removed. Please retry." }
+    return { ok: false, message: "The client could not be removed. Try again." }
   }
 }

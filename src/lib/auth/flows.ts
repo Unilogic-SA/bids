@@ -7,7 +7,7 @@ import { isVerifiedCustomer } from "./workspace"
 type CustomerAuth = Pick<SupabaseClient["auth"], "signUp" | "signInWithPassword" | "getUser" | "resend" | "resetPasswordForEmail" | "signInWithOAuth" | "exchangeCodeForSession" | "verifyOtp" | "signOut" | "signInWithOtp">
 export type FlowDependencies = { auth: CustomerAuth; bootstrap: (user: User) => Promise<boolean>; callbackUrl?: typeof customerCallbackUrl }
 export type FlowResult = { state: CustomerActionState; redirect?: string }
-export const workspaceFailure = "Your account is signed in, but your workspace could not be prepared. Retry account setup or continue browsing."
+export const workspaceFailure = "Your account is signed in, but your workspace could not be prepared. Try again or continue browsing."
 const unavailable = (): FlowResult => ({ state: { status: "unavailable", message: "Account access is temporarily unavailable. Try again or continue browsing.", email: "" } })
 const failure = (message: string, email = ""): FlowResult => ({ state: { status: "error", message, email } })
 const checkEmail = (email: string): FlowResult => ({ state: { status: "confirmation", message: "Check your email. If confirmation is needed, a link will arrive shortly. You can continue browsing while you wait.", email, resendAfter: Date.now() + 60_000 } })
@@ -45,20 +45,20 @@ export async function runCustomerFlow(kind: "signup" | "signin" | "resend" | "fo
     if (kind === "forgot") {
       const { error } = await deps.auth.resetPasswordForEmail(email, { redirectTo: callback("recovery", next) })
       if (error && error.status === 429) return failure("Too many requests. Wait a minute before trying again.", email)
-      if (error && error.code !== "user_not_found") return failure("We could not send a recovery email. Please try again later.", email)
+      if (error && error.code !== "user_not_found") return failure("We could not send a recovery email. Try again later.", email)
       return { state: { status: "sent", message: "If an account uses this email, a password reset link will arrive shortly.", email, resendAfter: Date.now() + 60_000 } }
     }
     if (kind === "resend") {
       const { error } = await deps.auth.resend({ type: "signup", email, options: { emailRedirectTo: callback("signup", next) } })
       if (error && error.status === 429) return failure("Too many requests. Wait a minute before trying again.", email)
-      if (error && !["user_not_found", "email_already_confirmed"].includes(error.code || "")) return failure("We could not send a confirmation email. Please try again later.", email)
+      if (error && !["user_not_found", "email_already_confirmed"].includes(error.code || "")) return failure("We could not send a confirmation email. Try again later.", email)
       return checkEmail(email)
     }
     if (kind === "signup") {
       const { data, error } = await deps.auth.signUp({ email, password: input.password!, options: { emailRedirectTo: callback("signup", next) } })
       if (error && error.status === 429) return failure("Too many requests. Wait a minute before trying again.", email)
       if (error?.code === "weak_password") return failure(PASSWORD_RULE, email)
-      if (error && !["user_already_exists", "email_exists"].includes(error.code || "")) return failure("We could not create an account. Please try again later.", email)
+      if (error && !["user_already_exists", "email_exists"].includes(error.code || "")) return failure("We could not create an account. Try again later.", email)
       // Email confirmation must remain enabled; never treat immediate signup as verified login.
       if (data.session) {
         await deps.auth.signOut({ scope: "local" })
@@ -130,10 +130,10 @@ export function oauthFailureReason(url: URL): "email" | "cancelled" | null {
 
 export async function completeCustomerCallback(url: URL, deps: FlowDependencies): Promise<FlowResult> {
   const next = getSafePublicNextPath(url.searchParams.get("next"))
-  if (url.searchParams.has("error") || !url.searchParams.get("code")) return failure("Sign-in was cancelled or the link expired. Please try again.")
+  if (url.searchParams.has("error") || !url.searchParams.get("code")) return failure("Sign-in was cancelled or the link expired. Try again.")
   try {
     const { error } = await deps.auth.exchangeCodeForSession(url.searchParams.get("code")!)
-    if (error) return failure("This sign-in link has expired. Please try again.")
+    if (error) return failure("This sign-in link has expired. Try again.")
     return await finishCustomerLogin(deps, next)
   } catch { return unavailable() }
 }

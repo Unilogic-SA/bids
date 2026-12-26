@@ -15,6 +15,7 @@ import {
 } from "@/lib/tenders/directory"
 import { pageMetadata } from "@/lib/seo"
 import { cn } from "@/lib/utils"
+import { PAGE_CONTAINER, PAGE_MAIN, PAGE_HEADER } from "@/components/page-header"
 
 export const metadata = pageMetadata(
   "Browse South African government tenders",
@@ -31,8 +32,8 @@ const GROUPS = [
 export default function BrowseTenders() {
   return (
     <>
-      <header className="border-b">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
+      <header>
+        <div className={cn(PAGE_CONTAINER, PAGE_HEADER)}>
           <SeoBreadcrumbs
             items={[
               { name: "Discover tenders", path: "/" },
@@ -53,7 +54,7 @@ export default function BrowseTenders() {
           </div>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 md:px-6 md:py-8">
+      <main className={cn(PAGE_CONTAINER, PAGE_MAIN, "flex flex-col gap-6")}>
         {GROUPS.map((group) => (
           <section
             key={group.id}
@@ -88,7 +89,7 @@ export default function BrowseTenders() {
                       <ItemActions className={cn(group.compact && "max-sm:hidden")}>
                         <IconArrowRight
                           aria-hidden="true"
-                          className="size-4 text-muted-foreground transition-colors group-hover:text-primary dark:group-hover:text-chart-1"
+                          className="size-4 text-muted-foreground transition-colors group-hover:text-primary"
                         />
                       </ItemActions>
                     </Link>
@@ -100,7 +101,7 @@ export default function BrowseTenders() {
               <p className="border-t px-4 py-3 text-sm">
                 <Link
                   href={BUYERS_INDEX_PATH}
-                  className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"
+                  className="inline-flex items-center gap-1.5 link-alone"
                 >
                   All buyers A to Z
                   <IconArrowRight aria-hidden="true" className="size-3.5" />

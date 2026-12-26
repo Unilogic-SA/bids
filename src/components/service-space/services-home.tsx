@@ -48,13 +48,13 @@ export function ServicesHome() {
       const body = (await response.json().catch(() => null)) as { requests?: MyServiceRequest[]; message?: string } | null
       if (id !== sequence.current) return
       if (response.status === 401) refreshAccount()
-      if (!response.ok || !body?.requests) return setError(body?.message ?? "Your requests could not be loaded. Please retry.")
+      if (!response.ok || !body?.requests) return setError(body?.message ?? "Your requests could not be loaded. Try again.")
       kept = { userId, requests: body.requests }
       setRequests(body.requests)
       setServiceUpdates(body.requests.filter((request) => request.unread).length)
       setError(null)
     } catch {
-      if (id === sequence.current) setError("Your requests could not be loaded. Check your connection and retry.")
+      if (id === sequence.current) setError("Your requests could not be loaded. Check your connection and try again.")
     }
   }, [userId, refreshAccount])
 
@@ -88,7 +88,7 @@ export function ServicesHome() {
           <EmptyContent className="flex-row flex-wrap items-start">
             {account.status === "unavailable" ? (
               <Button type="button" onClick={() => refreshAccount()}>
-                Try again
+                Retry
               </Button>
             ) : (
               <Button asChild>
@@ -123,7 +123,7 @@ export function ServicesHome() {
             </div>
           ) : null}
           <section aria-labelledby="offers" className="flex min-w-0 flex-col gap-3">
-            <h2 id="offers" className="text-sm font-semibold">
+            <h2 id="offers" className="section-heading">
               {any ? "Ask for something new" : "What do you need help with?"}
             </h2>
             <ul className={cn("grid gap-3", !any && "max-w-xl")}>
@@ -133,7 +133,7 @@ export function ServicesHome() {
                 </li>
               ))}
             </ul>
-            <p className="text-xs leading-5 text-muted-foreground">We quote before any work starts, and you only pay for work you&apos;ve accepted.</p>
+            <p className="text-xs leading-5 text-muted-foreground">We quote before any work starts, and you only pay for work you’ve accepted.</p>
           </section>
         </div>
       </PageBody>
@@ -145,7 +145,7 @@ function RequestList({ title, requests }: { title: string; requests: MyServiceRe
   const id = title.toLowerCase().replace(/\s/g, "-")
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2 id={id} className="text-sm font-semibold">
+      <h2 id={id} className="section-heading">
         {title}
       </h2>
       <ul className="divide-y overflow-hidden rounded-xl bg-card ring-1 ring-border">

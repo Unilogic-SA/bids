@@ -22,12 +22,12 @@ import { teamRecipients } from "./space"
 const unavailable: ServiceRequestResult = {
   ok: false,
   code: "unavailable",
-  message: "Your request could not be sent. Please try again.",
+  message: "Your request could not be sent. Try again.",
 }
 const rateLimited: ServiceRequestResult = {
   ok: false,
   code: "rate_limited",
-  message: "You've sent several requests in the last hour. We'll reply to those first; try again later.",
+  message: "You’ve sent several requests in the last hour. We’ll reply to those first; try again later.",
 }
 const signedOut: ServiceRequestResult = {
   ok: false,
@@ -120,7 +120,7 @@ export async function submitServiceRequest(input: ServiceRequestInput): Promise<
       .single()
     if (error?.message?.includes("service_request_rate_limited")) return rateLimited
     if (error?.code === "23503")
-      return { ok: false, code: "invalid", message: "Choose the tender again.", fields: { tenderOcid: "That tender isn't available any more. Choose another, or describe it." } }
+      return { ok: false, code: "invalid", message: "Choose the tender again.", fields: { tenderOcid: "That tender isn’t available any more. Choose another, or describe it." } }
     if (error || !data) {
       console.error("service_request_insert_failed", { code: error?.code ?? "no_row" })
       return unavailable

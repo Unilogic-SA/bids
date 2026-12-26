@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { PublicFooter } from "@/components/public-footer"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { ServiceRequestForm } from "@/components/services/service-request-form"
-import { PageHeader, PAGE_CONTAINER } from "@/components/page-header"
+import { PageHeader, PAGE_CONTAINER, PAGE_MAIN } from "@/components/page-header"
 import { cn } from "@/lib/utils"
 import { findService, servicePath, SERVICES } from "@/lib/services/catalogue"
 import { absoluteUrl, pageMetadata, stringifyJsonLd, SITE_NAME } from "@/lib/seo"
@@ -59,10 +59,10 @@ export default async function Page({ params }: Props) {
           <a href="#request">{service.action}</a>
         </Button>
       </PageHeader>
-      <main className={cn(PAGE_CONTAINER, "grid gap-10 pt-6 pb-12 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start lg:gap-12")}>
+      <main className={cn(PAGE_CONTAINER, PAGE_MAIN, "grid gap-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start lg:gap-12")}>
         <article className="flex max-w-3xl flex-col gap-10">
           <section aria-labelledby="how-it-works" className="flex flex-col gap-4">
-            <h2 id="how-it-works" className="text-base font-semibold tracking-tight">
+            <h2 id="how-it-works" className="section-heading">
               How it works
             </h2>
             <ol className="flex flex-col">
@@ -83,7 +83,7 @@ export default async function Page({ params }: Props) {
           </div>
         </article>
         <section id="request" aria-labelledby="request-heading" className="scroll-mt-20 rounded-xl bg-card p-4 ring-1 ring-border">
-          <h2 id="request-heading" className="text-base font-semibold tracking-tight">
+          <h2 id="request-heading" className="font-heading text-base font-medium">
             {service.action}
           </h2>
           <p className="mt-1 mb-5 text-sm leading-6 text-muted-foreground">A few questions so we can quote properly. Nothing to pay now.</p>
@@ -98,7 +98,7 @@ export default async function Page({ params }: Props) {
 function ServiceList({ title, items }: { title: string; items: string[] }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-base font-semibold tracking-tight">{title}</h2>
+      <h2 className="section-heading">{title}</h2>
       <ul className="flex flex-col gap-2 text-sm leading-6">
         {items.map((item) => (
           <li key={item} className="flex gap-2">

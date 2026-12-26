@@ -50,7 +50,7 @@ export function ProfileSettings() {
           router.refresh()
         }
       } catch {
-        if (current()) setStatus({ kind: "error", message: "Your name could not be saved. Retry." })
+        if (current()) setStatus({ kind: "error", message: "Your name could not be saved. Try again." })
       }
     })
   }
@@ -65,10 +65,10 @@ export function ProfileSettings() {
         setReset(
           result.status === "sent"
             ? { kind: "saved", message: `Reset link sent to ${account.user.email}.` }
-            : { kind: "error", message: result.message || "The reset email could not be sent. Retry." },
+            : { kind: "error", message: result.message || "The reset email could not be sent. Try again." },
         )
       } catch {
-        setReset({ kind: "error", message: "The reset email could not be sent. Retry." })
+        setReset({ kind: "error", message: "The reset email could not be sent. Try again." })
       }
     })
 
@@ -200,7 +200,7 @@ function ProfilePhoto() {
       router.refresh()
       return null
     } catch {
-      return "Your photo could not be saved. Retry."
+      return "Your photo could not be saved. Try again."
     }
   }
 
@@ -218,7 +218,7 @@ function ProfilePhoto() {
         }
         setStatus({ kind: result.ok ? "saved" : "error", message: result.message })
       } catch {
-        if (current()) setStatus({ kind: "error", message: "Your photo could not be removed. Retry." })
+        if (current()) setStatus({ kind: "error", message: "Your photo could not be removed. Try again." })
       }
     })
   }

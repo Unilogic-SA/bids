@@ -1,5 +1,5 @@
 import { GuideCard } from "@/components/guide-card";
-import { PageHeader, PAGE_CONTAINER } from "@/components/page-header";
+import { PageHeader, PAGE_CONTAINER, PAGE_MAIN } from "@/components/page-header";
 import { cn } from "@/lib/utils";
 import { PublicFooter } from "@/components/public-footer";
 import { GUIDES } from "@/lib/content/guides";
@@ -48,7 +48,8 @@ export default function Page() {
       <main
         className={cn(
           PAGE_CONTAINER,
-          "flex flex-col gap-8 py-6 md:py-8 lg:pb-14",
+          PAGE_MAIN,
+          "flex flex-col gap-8",
         )}
       >
         <script

@@ -13,7 +13,7 @@ import { FEEDBACK_LIMIT } from "@/lib/feedback/feedback"
 import { focusOnOpen } from "@/lib/focus"
 import styles from "./feedback-dialog.module.css"
 
-const TRY_AGAIN = "That didn't send. Check your connection and try again."
+const TRY_AGAIN = "That didn’t send. Check your connection and try again."
 
 /**
  * "Give us feedback": one box, then a thank you. What was typed stays here until
@@ -67,7 +67,7 @@ export function FeedbackDialog({ open, opener, onClose }: { open: boolean; opene
           <form onSubmit={send} className="contents">
             <DialogHeader className="pr-8">
               <DialogTitle>Give us feedback</DialogTitle>
-              <DialogDescription>Tell us what works, what doesn&apos;t, or what you wish OpenBids could do.</DialogDescription>
+              <DialogDescription>Tell us what works, what doesn’t, or what you wish OpenBids could do.</DialogDescription>
             </DialogHeader>
             <Field data-invalid={Boolean(error) || undefined}>
               <Textarea
@@ -77,7 +77,7 @@ export function FeedbackDialog({ open, opener, onClose }: { open: boolean; opene
                 aria-describedby={error ? "feedback-error" : undefined}
                 value={message}
                 maxLength={FEEDBACK_LIMIT}
-                placeholder="I'd love it if…"
+                placeholder="I’d love it if…"
                 className="max-h-72 min-h-28 resize-none"
                 onChange={(event) => {
                   setMessage(event.target.value)
@@ -119,14 +119,14 @@ function ThankYou({ onClose }: { onClose: () => void }) {
           <span key={index} className={`${styles.piece} ${COLORS[index % COLORS.length]}`} style={{ "--x": piece.x, "--y": piece.y, "--turn": piece.turn, "--delay": piece.delay } as CSSProperties} />
         ))}
       </div>
-      <div className={`relative flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary dark:text-chart-1 ${styles.heart}`}>
+      <div className={`relative flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary ${styles.heart}`}>
         <IconHeartFilled className="size-7" aria-hidden="true" />
       </div>
       <div className="flex flex-col gap-1.5">
         <DialogTitle ref={title} tabIndex={-1} className="text-lg font-semibold outline-none">
           Lekker, thank you!
         </DialogTitle>
-        <DialogDescription>We value your feedback, and we&apos;ll have a look at this.</DialogDescription>
+        <DialogDescription>We value your feedback, and we’ll have a look at this.</DialogDescription>
       </div>
       <Button variant="outline" onClick={onClose}>
         Back to work

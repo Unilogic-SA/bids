@@ -5,7 +5,7 @@ import type { CustomerActionState } from "@/lib/auth/account-state"
 const messages: Record<string, string> = {
   expired: "This confirmation link has expired. Sign in or request another confirmation.",
   configuration: "Account access is temporarily unavailable. You can continue browsing.",
-  workspace: "Your account is signed in, but your workspace could not be prepared. Retry account setup or continue browsing.",
+  workspace: "Your account is signed in, but your workspace could not be prepared. Try again or continue browsing.",
   callback: "Sign-in didn’t finish. Try again, or choose another option.",
 }
 

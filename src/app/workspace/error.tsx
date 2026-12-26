@@ -15,7 +15,7 @@ export default function WorkspaceError({ error, reset }: { error: Error; reset: 
   }, [error])
   return (
     <main className={cn(PAGE_CONTAINER, "py-8")}>
-      <LoadFailure onRetry={reset}>Your workspace could not be opened. Please retry.</LoadFailure>
+      <LoadFailure onRetry={reset}>Your workspace could not be opened. Try again.</LoadFailure>
     </main>
   )
 }
