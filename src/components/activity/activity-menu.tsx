@@ -368,7 +368,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
   const body = (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-busy={Boolean(busy) || (!data && !error)}>
       {error ? (
-        <div role="alert" className="flex items-center justify-between gap-3 border-b bg-destructive/5 px-4 py-2.5 text-xs text-destructive">
+        <div role="alert" className="flex items-center justify-between gap-3 border-b bg-destructive/5 px-4 py-2.5 text-sm text-destructive">
           <p>{error}</p>
           <Button size="sm" className="shrink-0" onClick={() => void loadList()}>
             Retry

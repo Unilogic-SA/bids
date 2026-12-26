@@ -3,7 +3,6 @@ import Link from "next/link"
 import type { ComponentProps, ReactNode } from "react"
 import { PageBody, PageHeader, PAGE_CONTAINER, PAGE_HEADER } from "@/components/page-header"
 import { cn } from "@/lib/utils"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
@@ -11,27 +10,79 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
-import { WorkspaceRowsSkeleton } from "@/components/workspace/workspace-skeleton"
+import { PageHeaderSkeleton, WorkspaceRowsSkeleton } from "@/components/workspace/workspace-skeleton"
 import { workspaceLabel } from "@/lib/auth/account-state"
 
 export function QuotesSkeleton() {
   return (
     <main className="w-full min-w-0" aria-busy="true">
       <span className="sr-only" role="status">Loading quotes…</span>
-      <div>
-        <div className={cn(PAGE_CONTAINER, PAGE_HEADER, "gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6")}>
-          <Skeleton className="h-8 w-40 md:h-9" />
+      <PageHeaderSkeleton title="w-19" actions={["w-31", "w-25"]} />
+      <PageBody>
+        <div className="flex flex-wrap items-center gap-2" aria-hidden="true">
+          <Skeleton className="h-8 w-full sm:w-80" />
+          <Skeleton className="h-8 w-19" />
+          <Skeleton className="h-8 w-19 max-md:hidden" />
+        </div>
+        <WorkspaceRowsSkeleton label="Loading quotes" />
+      </PageBody>
+    </main>
+  )
+}
+
+const card = "rounded-xl bg-card ring-1 ring-border"
+
+/** Laid out like the loaded quote: header, the client and lines cards, and the summary beside them. */
+export function QuoteSkeleton() {
+  return (
+    <div aria-busy="true">
+      <span className="sr-only" role="status">Loading quote…</span>
+      <div className={cn(PAGE_CONTAINER, PAGE_HEADER)} aria-hidden="true">
+        <Skeleton className="h-5 w-31" />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+          <Skeleton className="h-7 w-24 md:h-8" />
           <div className="flex gap-2">
-            <Skeleton className="h-9 w-32 max-md:h-10" />
-            <Skeleton className="h-9 w-28 max-md:h-10" />
+            <Skeleton className="h-7 w-32" />
+            <Skeleton className="h-7 w-31 max-lg:hidden" />
+            <Skeleton className="h-7 w-29 max-lg:hidden" />
+            <Skeleton className="size-7" />
           </div>
         </div>
       </div>
       <PageBody>
-      <Skeleton className="h-9 w-full max-w-md max-md:h-10" />
-      <WorkspaceRowsSkeleton label="Loading quotes" />
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]" aria-hidden="true">
+          <div className="min-w-0 space-y-4">
+            <div className={cn(card, "divide-y")}>
+              <div className="px-4 py-3"><Skeleton className="h-7 w-40" /></div>
+              <div className="grid gap-4 p-4 md:grid-cols-2">
+                {["h-8", "h-8", "h-24", "h-24"].map((height, index) => (
+                  <div key={index} className="space-y-1.5">
+                    <Skeleton className="h-3.5 w-24" />
+                    <Skeleton className={cn("w-full", height)} />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className={cn(card, "divide-y")}>
+              <div className="px-4 py-3"><Skeleton className="h-10 w-64 max-w-full" /></div>
+              <div className="space-y-3 p-4">
+                <Skeleton className="h-32 w-full" />
+                <Skeleton className="h-8 w-24" />
+              </div>
+            </div>
+          </div>
+          <div className={cn(card, "space-y-4 p-4")}>
+            <Skeleton className="h-6 w-24" />
+            {[1, 2, 3, 4, 5].map((value) => (
+              <div key={value} className="flex justify-between">
+                <Skeleton className="h-5 w-24" />
+                <Skeleton className="h-5 w-20" />
+              </div>
+            ))}
+          </div>
+        </div>
       </PageBody>
-    </main>
+    </div>
   )
 }
 
@@ -41,14 +92,17 @@ export function QuotesSkeleton() {
  */
 export function QuotesShell({
   next,
+  skeleton = <QuotesSkeleton />,
   children
 }: {
   next: string
+  /** Shown while the account loads. */
+  skeleton?: ReactNode
   children: (context: { companyId: string; workspaceName: string; owner: boolean }) => ReactNode
 }) {
   const { account, refreshAccount } = useAccount()
   const workspace = useWorkspace()
-  if (account.status === "loading") return <QuotesSkeleton />
+  if (account.status === "loading") return skeleton
   if (account.status === "unavailable")
     return (
       <main className={cn(PAGE_CONTAINER, "py-8")}>

@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import { PageTrail } from "@/components/navigation/page-trail"
-import { PageBody, PageHeader, PAGE_CONTAINER, PAGE_HEADER } from "@/components/page-header"
+import { PageBody, PageHeader } from "@/components/page-header"
 import { unstable_isUnrecognizedActionError, useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
@@ -56,7 +56,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { createQuote, deleteQuote, reviseQuote, updateQuote } from "@/lib/quotes/actions"
@@ -88,7 +87,7 @@ import { QuoteLines, READ_ONLY } from "./quote-lines"
 import { QuotePreview } from "./quote-preview"
 import { ReadinessDialog, type ReadinessIntent } from "./quote-readiness"
 import { QuoteStatusBadge, QuoteStatusLabel } from "./quote-status"
-import { QuotesShell } from "./quotes-shell"
+import { QuotesShell, QuoteSkeleton } from "./quotes-shell"
 import { keepSentCopies } from "./sent-copies"
 
 const EDITABLE = ["status", "issue_date", "valid_until", "subject", "client_name", "client_email", "client_address", "notes", "vat_rate", "lines", "workspace_bid_id"] as const
@@ -116,7 +115,7 @@ const sentToast = (quote: Pick<Quote, "id">) => `quote-sent-${quote.id}`
 type Loaded = { quote: Quote; profile: QuoteProfile; clients: QuoteClient[]; revisions: QuoteRevision[]; bid: QuoteBidLink | null }
 
 export function QuoteEditorPage({ id }: { id: string }) {
-  return <QuotesShell next={`/workspace/quotes/${id}`}>{(context) => <QuoteLoader key={`${context.companyId}:${id}`} id={id} {...context} />}</QuotesShell>
+  return <QuotesShell next={`/workspace/quotes/${id}`} skeleton={<main className="w-full min-w-0"><QuoteSkeleton /></main>}>{(context) => <QuoteLoader key={`${context.companyId}:${id}`} id={id} {...context} />}</QuotesShell>
 }
 
 function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspaceName: string; owner: boolean }) {
@@ -140,24 +139,7 @@ function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspa
     return () => controller.abort()
   }, [companyId, id, retry])
 
-  if (state === null)
-    return (
-      <div aria-busy="true">
-        <span className="sr-only" role="status">Loading quote…</span>
-        <div>
-          <div className={cn(PAGE_CONTAINER, PAGE_HEADER)}>
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-8 w-64 md:h-9" />
-          </div>
-        </div>
-        <PageBody>
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-            <Skeleton className="h-96 w-full" />
-            <Skeleton className="h-64 w-full" />
-          </div>
-        </PageBody>
-      </div>
-    )
+  if (state === null) return <QuoteSkeleton />
   if (state === "missing" || state === "error")
     return (
       <PageBody className="py-8">
@@ -396,7 +378,7 @@ function QuoteEditor({
   /** Leave for another page only after pending edits are saved. */
   const leave = async () => {
     if (await flush()) return true
-    toast.error("Your changes are not saved yet. Retry the save before leaving.")
+    toast.error("Your changes could not be saved. Try again before leaving.")
     return false
   }
   const go = async (href: string) => {
@@ -955,7 +937,7 @@ function Row({ label, value, muted = false, tone }: { label: string; value: stri
 function SaveIndicator({ state, onRetry }: { state: SaveState; onRetry: () => void }) {
   if (state === "error")
     return (
-      <span role="status" className="flex items-center gap-2 text-xs text-destructive">
+      <span role="status" className="flex items-center gap-2 text-sm text-destructive">
         Not saved
         <Button size="sm" onClick={onRetry}>Retry</Button>
       </span>

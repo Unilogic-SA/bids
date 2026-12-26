@@ -117,11 +117,11 @@ export async function removeBidFile(companyId: string, id: string): Promise<{ ok
     const client = await workspaceClient(companyId)
     if (!client) return fail(CHANGED_ACCOUNT)
     const { data, error } = await client.supabase.from("workspace_bid_files").delete().eq("company_id", client.companyId).eq("id", id).select("path").maybeSingle()
-    if (error) return fail("Couldn’t delete the file. Try again.")
+    if (error) return fail("The file could not be deleted. Try again.")
     // The row decides whether the file exists, so it goes first.
     if (data) await removeStoredFiles(client.supabase, [data.path as string])
     return { ok: true }
   } catch {
-    return fail("Couldn’t delete the file. Try again.")
+    return fail("The file could not be deleted. Try again.")
   }
 }

@@ -242,7 +242,7 @@ function UserMenu({
   const openSettings = useOpenSettings();
   const serviceUpdates = useServiceUpdates();
   const trigger = useRef<HTMLButtonElement>(null);
-  const { signOut, pending, error, captureNext } = useCustomerSignOut();
+  const { signOut, pending, captureNext } = useCustomerSignOut();
   // Phones have no sidebar, so its workspace switcher moves into this menu there.
   const workspaceSwitch = useWorkspaceSwitch((id) => {
     const next =
@@ -251,11 +251,6 @@ function UserMenu({
         : null;
     if (next) toast.success(`Switched to ${workspaceLabel(next.name)}`);
   });
-  // The menu closes on select, so a failed switch is reported in a toast.
-  const switchError = workspaceSwitch.error;
-  useEffect(() => {
-    if (switchError) toast.error(switchError);
-  }, [switchError]);
   if (account.status !== "signed-in") return null;
   const name = account.profile.displayName?.trim() || account.user.email;
   const quotes = Boolean(account.workspace.quotesEnabled);
@@ -392,11 +387,6 @@ function UserMenu({
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        {error ? (
-          <p role="alert" className="px-2.5 py-1.5 text-xs text-destructive">
-            {error}
-          </p>
-        ) : null}
         <DropdownMenuItem
           className={item}
           disabled={pending}

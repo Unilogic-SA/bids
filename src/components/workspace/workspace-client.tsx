@@ -9,8 +9,8 @@ import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { ListEmpty } from "@/components/empty-state"
 import { LoadFailure } from "@/components/load-failure"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import {
   Empty,
   EmptyHeader,
@@ -354,35 +354,34 @@ export function WorkspaceClient() {
           <WorkspaceRowsSkeleton />
         ) : error && loadedQuery !== listQuery ? null : !error &&
           !items.length ? (
-          <Empty className="items-start justify-start gap-3 px-0 py-8 text-left">
-            <EmptyHeader className="max-w-md items-start">
-              <EmptyTitle>
-                {filtered
-                  ? "No matching bids"
-                  : filters.state === "active"
-                    ? "Save a tender to get started"
-                    : filters.state === "completed"
-                      ? "No done bids yet"
-                      : "No archived bids"}
-              </EmptyTitle>
-              {filtered || filters.state === "active" ? (
-                <EmptyDescription>
-                  {filtered
-                    ? "Adjust your search or clear the filters."
-                    : "Save a tender to prepare your response here."}
-                </EmptyDescription>
-              ) : null}
-            </EmptyHeader>
+          <ListEmpty
+            title={
+              filtered
+                ? "No matching bids"
+                : filters.state === "active"
+                  ? "Save a tender to get started"
+                  : filters.state === "completed"
+                    ? "No done bids yet"
+                    : "No archived bids"
+            }
+            description={
+              filtered
+                ? "Adjust your search or clear the filters."
+                : filters.state === "active"
+                  ? "Save a tender to prepare your response here."
+                  : undefined
+            }
+          >
             {filtered ? (
               <Button size="sm" variant="outline" onClick={clearFilters}>
                 Clear filters
               </Button>
             ) : filters.state === "active" ? (
-              <Button asChild size="sm" variant="outline">
+              <Button asChild size="sm">
                 <Link href="/">Discover tenders</Link>
               </Button>
             ) : null}
-          </Empty>
+          </ListEmpty>
         ) : (
           <WorkspaceList
             key={`${identity}:${listQuery}`}

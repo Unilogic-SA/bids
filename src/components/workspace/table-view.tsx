@@ -314,7 +314,7 @@ export function SelectionBar({
         </Button>
       </div>
       {failure ? (
-        <p className="max-w-lg px-2 pt-1 pb-0.5 text-xs text-destructive" role="alert">
+        <p className="max-w-lg px-2 pt-1 pb-0.5 text-sm text-destructive" role="alert">
           {failure} {count === 1 ? "It’s" : "They’re"} still selected.
         </p>
       ) : null}

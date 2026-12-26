@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { ListEmpty } from "@/components/empty-state"
 import { Input } from "@/components/ui/input"
 import { TableCell, TableRow } from "@/components/ui/table"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -338,32 +338,29 @@ export function MyTodosView({ todos, ready, now, onOpenBid, onNew }: { todos: My
       ) : todos.status === "loading" || !ready ? (
         <WorkspaceRowsSkeleton label="Loading to-dos" />
       ) : !rows.length ? (
-        <Empty className="items-start justify-start gap-3 px-0 py-8 text-left">
-          <EmptyHeader className="max-w-md items-start">
-            <EmptyTitle>{narrowed ? "No matching to-dos" : state === "done" ? "Nothing finished yet" : todos.solo || scope === "all" ? "No open to-dos" : "Nothing on your plate"}</EmptyTitle>
-            <EmptyDescription>
-              {narrowed
-                ? "Adjust your search or clear the filters."
-                : state === "done"
-                  ? "Finished to-dos are kept here."
-                  : todos.solo || scope === "all"
-                    ? "Add what needs doing for a bid and track it here."
-                    : "To-dos given to you, and unassigned ones on your bids, show up here."}
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent className="flex-row items-start">
-            {narrowed ? (
-              <Button size="sm" variant="outline" onClick={clear}>
-                Clear filters
-              </Button>
-            ) : state === "open" ? (
-              <Button size="sm" variant="outline" onClick={onNew}>
-                <IconPlus data-icon="inline-start" />
-                New to-do
-              </Button>
-            ) : null}
-          </EmptyContent>
-        </Empty>
+        <ListEmpty
+          title={narrowed ? "No matching to-dos" : state === "done" ? "Nothing finished yet" : todos.solo || scope === "all" ? "No open to-dos" : "Nothing on your plate"}
+          description={
+            narrowed
+              ? "Adjust your search or clear the filters."
+              : state === "done"
+                ? "Finished to-dos are kept here."
+                : todos.solo || scope === "all"
+                  ? "Add what needs doing for a bid and track it here."
+                  : "To-dos given to you, and unassigned ones on your bids, show up here."
+          }
+        >
+          {narrowed ? (
+            <Button size="sm" variant="outline" onClick={clear}>
+              Clear filters
+            </Button>
+          ) : state === "open" ? (
+            <Button size="sm" onClick={onNew}>
+              <IconPlus data-icon="inline-start" />
+              New to-do
+            </Button>
+          ) : null}
+        </ListEmpty>
       ) : (
         <ListTable
           head={

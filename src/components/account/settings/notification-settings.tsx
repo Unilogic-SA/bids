@@ -1,10 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { IconRefresh } from "@tabler/icons-react"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { toast } from "sonner"
 import { LoadFailure } from "@/components/load-failure"
-import { Button } from "@/components/ui/button"
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -12,7 +10,7 @@ import { Switch } from "@/components/ui/switch"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { ACTIVITY_CHANGED_EVENT, LEAD_HOURS, leadLabel, type ActivityPreferences, type LeadHours } from "@/lib/activity/types"
 import { fetchAgain } from "@/lib/read-again"
-import { SaveBar, SettingsPanel, SettingsSection, useReportDirty, type SaveStatus } from "./settings-layout"
+import { SaveBar, SettingsPanel, SettingsSection, useReportDirty } from "./settings-layout"
 
 const FORM = "settings-notifications-form"
 type Toggle = Exclude<keyof ActivityPreferences, "leadHours">
@@ -30,7 +28,7 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
   const [draft, setDraft] = useState<ActivityPreferences | null>(null)
   const [failed, setFailed] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [status, setStatus] = useState<SaveStatus>(null)
+  const [error, setError] = useState("")
   const dirty = Boolean(saved && draft && !same(saved, draft))
   useReportDirty("notifications", dirty)
 
@@ -55,6 +53,7 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
     if (!draft || saving) return
     const current = workspace.accountGuard()
     setSaving(true)
+    setError("")
     try {
       const response = await fetch("/api/activity", {
         method: "POST",
@@ -65,10 +64,10 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
       if (!current()) return
       if (!response.ok) throw new Error()
       setSaved(draft)
-      setStatus({ kind: "saved", message: "Notification settings saved" })
+      toast.success("Notification settings saved")
       window.dispatchEvent(new Event(ACTIVITY_CHANGED_EVENT))
     } catch {
-      if (current()) setStatus({ kind: "error", message: "Notification settings could not be saved. Try again." })
+      if (current()) setError("Notification settings could not be saved. Try again.")
     } finally {
       setSaving(false)
     }
@@ -76,7 +75,7 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
 
   const set = (patch: Partial<ActivityPreferences>) => {
     setDraft((value) => (value ? { ...value, ...patch } : value))
-    setStatus(null)
+    setError("")
   }
   const row = (key: Toggle, title: string, description: string) =>
     draft ? (
@@ -101,10 +100,10 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
             form={FORM}
             dirty={dirty}
             saving={saving}
-            status={status}
+            error={error}
             onDiscard={() => {
               setDraft(saved)
-              setStatus(null)
+              setError("")
             }}
           />
         ) : null

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { IconArrowDown, IconArrowUp, IconCopy, IconDots, IconLock, IconPlus, IconTrash } from "@tabler/icons-react"
+import { SectionEmpty } from "@/components/empty-state"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -122,7 +123,7 @@ export function QuoteLines({
   if (openLine && (shown?.line !== openLine || shown.index !== openIndex)) setShown({ line: openLine, index: openIndex })
   const editorLine = openLine ?? shown?.line ?? null
   const editorIndex = openLine ? openIndex : (shown?.index ?? 0)
-  const empty = <p className="px-3 py-6 text-sm text-muted-foreground">Add the first line: what you are quoting, the supplier’s unit cost and the quantity.</p>
+  const empty = <SectionEmpty className="px-3 py-3">No lines yet. Add what you are quoting, the supplier’s unit cost and the quantity.</SectionEmpty>
 
   const onEditorOpenChange = (open: boolean) => {
     if (!open) setOpenId(null)
@@ -468,7 +469,7 @@ function ItemCell({ line, label, readOnly, onChange }: { line: QuoteLine; label:
         onChange={(event) => onChange({ item: event.target.value })}
         className="font-medium"
       />
-      {unnamed ? <p className="text-xs text-destructive">Name this line. It prints on the quote.</p> : null}
+      {unnamed ? <p className="text-sm text-destructive">Name this line. It prints on the quote.</p> : null}
       {description ? (
         <Textarea
           aria-label={`Description for ${label}`}

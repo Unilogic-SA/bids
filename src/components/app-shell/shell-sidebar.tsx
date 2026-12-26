@@ -196,7 +196,7 @@ function WorkspaceSwitcher({ loading }: { loading: boolean }) {
   const { account } = useAccount()
   const memory = useShellMemory()
   const { isMobile } = useSidebar()
-  const { switchTo, pending, error } = useWorkspaceSwitch((id) => {
+  const { switchTo, pending } = useWorkspaceSwitch((id) => {
     const next = account.status === "signed-in" ? account.workspaces.find((item) => item.id === id) : null
     if (next) toast.success(`Switched to ${workspaceLabel(next.name)}`)
   })
@@ -291,11 +291,6 @@ function WorkspaceSwitcher({ loading }: { loading: boolean }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        {error ? (
-          <p role="alert" className="px-2 pt-1 text-xs text-destructive group-data-[collapsible=icon]:hidden">
-            {error}
-          </p>
-        ) : null}
       </SidebarMenuItem>
     </SidebarMenu>
   )

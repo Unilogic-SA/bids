@@ -1,10 +1,13 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
-import { IconAlertTriangle, IconPlus, IconRefresh, IconTrash, IconUpload, IconUserPlus } from "@tabler/icons-react"
+import { toast } from "sonner"
+import { IconPlus, IconTrash, IconUpload, IconUserPlus } from "@tabler/icons-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { LoadFailure } from "@/components/load-failure"
+import { SectionEmpty } from "@/components/empty-state"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -13,16 +16,16 @@ import { Textarea } from "@/components/ui/textarea"
 import { deleteQuoteClient, saveQuoteClient, saveQuoteProfile } from "@/lib/quotes/actions"
 import { formatWholeRands, parsePercent, parseRandsToCents } from "@/lib/quotes/pricing"
 import type { QuoteClient, QuoteProfile, QuoteProfileInput } from "@/lib/quotes/types"
+import { looksLikeEmail } from "@/lib/quotes/readiness"
+import { useFieldErrors } from "@/hooks/use-field-errors"
 import { fetchAgain } from "@/lib/read-again"
 import { ConfirmDialog } from "@/components/account/settings/confirm-dialog"
 import {
-  InlineStatus,
   SaveBar,
   SettingsLink,
   SettingsPanel,
   SettingsSection,
-  useReportDirty,
-  type SaveStatus
+  useReportDirty
 } from "@/components/account/settings/settings-layout"
 import { emitQuoteSettings } from "./quote-settings-events"
 
@@ -74,24 +77,30 @@ function toDraft(profile: QuoteProfile): Draft {
   }
 }
 
-function fromDraft(draft: Draft): QuoteProfileInput | string {
+/** What is wrong with one field, by the id of its input. */
+type Problem = { field: string; message: string }
+const VAT_NUMBER_MISSING = "Add your VAT number, or untick VAT registered."
+const problem = (field: string, message: string): Problem => ({ field, message })
+
+function fromDraft(draft: Draft): QuoteProfileInput | Problem {
+  if (draft.email.trim() && !looksLikeEmail(draft.email)) return problem("business-email", "Enter a valid email address.")
   const nextNumber = Number(draft.next_number.replace(/\s/g, ""))
-  if (!Number.isInteger(nextNumber) || nextNumber < 1 || nextNumber > 999_999_998) return "Enter a whole next quote number."
+  if (!Number.isInteger(nextNumber) || nextNumber < 1 || nextNumber > 999_999_998) return problem("next-number", "Enter a whole number.")
   const validity = Number(draft.validity_days)
-  if (!Number.isInteger(validity) || validity < 0 || validity > 365) return "Days valid must be between 0 and 365."
-  if (draft.vat_registered && !draft.vat_number.trim()) return "Add your VAT number, or untick VAT registered. Quotes that add VAT must show it."
+  if (!Number.isInteger(validity) || validity < 0 || validity > 365) return problem("validity-days", "Enter a number of days from 0 to 365.")
+  if (draft.vat_registered && !draft.vat_number.trim()) return problem("vat-number", VAT_NUMBER_MISSING)
   const vatRate = parsePercent(draft.vat_rate)
-  if (vatRate === null || vatRate < 0 || vatRate > 100) return "Enter a VAT rate between 0 and 100."
+  if (vatRate === null || vatRate < 0 || vatRate > 100) return problem("vat-rate", "Enter a rate from 0 to 100.")
   const lowMargin = parsePercent(draft.low_margin_percent)
-  if (lowMargin === null || lowMargin < 0 || lowMargin > 100) return "Enter a margin warning between 0 and 100%."
+  if (lowMargin === null || lowMargin < 0 || lowMargin > 100) return problem("low-margin", "Enter a percentage from 0 to 100.")
   const tiers = []
   for (const [index, tier] of draft.tiers.entries()) {
     const percent = parsePercent(tier.percent)
-    if (percent === null || percent < 0 || percent > 1000) return `Enter a markup for tier ${index + 1}.`
+    if (percent === null || percent < 0 || percent > 1000) return problem(`tier-${tier.key}-percent`, `Enter a markup for tier ${index + 1}.`)
     const last = index === draft.tiers.length - 1
     const upTo = last ? null : parseRandsToCents(tier.upTo)
-    if (!last && (upTo === null || upTo <= 0)) return `Enter the upper limit for tier ${index + 1}.`
-    if (!last && index > 0 && upTo !== null && upTo <= (tiers[index - 1].up_to ?? 0)) return "Each tier limit must be higher than the one before."
+    if (!last && (upTo === null || upTo <= 0)) return problem(`tier-${tier.key}-limit`, `Enter the upper limit for tier ${index + 1}.`)
+    if (!last && index > 0 && upTo !== null && upTo <= (tiers[index - 1].up_to ?? 0)) return problem(`tier-${tier.key}-limit`, "Each tier limit must be higher than the one before.")
     tiers.push({ up_to: upTo, percent })
   }
   return {
@@ -144,13 +153,21 @@ function readLogo(file: File) {
   })
 }
 
-function TextField({ id, label, value, onChange, description, ...props }: { id: string; label: string; value: string; onChange: (value: string) => void; description?: string } & Omit<React.ComponentProps<"input">, "onChange" | "value" | "id">) {
+function TextField({ id, label, value, onChange, description, error, ...props }: { id: string; label: string; value: string; onChange: (value: string) => void; description?: string; error?: string } & Omit<React.ComponentProps<"input">, "onChange" | "value" | "id">) {
   return (
-    <div className="grid content-start gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} value={value} onChange={(event) => onChange(event.target.value)} aria-describedby={description ? `${id}-description` : undefined} {...props} />
+    <Field data-invalid={Boolean(error) || undefined}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={error ? `${id}-error` : description ? `${id}-description` : undefined}
+        {...props}
+      />
+      {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
       {description ? <p id={`${id}-description`} className="text-xs text-muted-foreground">{description}</p> : null}
-    </div>
+    </Field>
   )
 }
 
@@ -214,7 +231,8 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
   const [draft, setDraft] = useState<Draft | null>(null)
   const [saving, setSaving] = useState(false)
   const [dirty, setDirty] = useState(false)
-  const [status, setStatus] = useState<SaveStatus>(null)
+  const [error, setError] = useState("")
+  const [wrong, setWrong] = useState<Problem | null>(null)
   const [logoError, setLogoError] = useState("")
   const fileInput = useRef<HTMLInputElement>(null)
   useReportDirty("quotes", owner && dirty)
@@ -230,7 +248,8 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDirty(true)
-    setStatus(null)
+    setError("")
+    setWrong(null)
     setDraft((current) => (current ? { ...current, [key]: value } : current))
   }
   const setTier = (key: number, patch: Partial<TierDraft>) =>
@@ -239,25 +258,26 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
   const save = async () => {
     if (!draft || saving) return
     const input = fromDraft(draft)
-    if (typeof input === "string") {
-      setStatus({ kind: "error", message: input })
+    if ("field" in input) {
+      setWrong(input)
+      document.getElementById(input.field)?.focus()
       return
     }
+    setError("")
     setSaving(true)
     const result = await saveQuoteProfile(companyId, input).catch(() => ({ ok: false as const, message: "Quote settings could not be saved. Try again." }))
     setSaving(false)
-    if (!result.ok) {
-      setStatus({ kind: "error", message: result.message })
-      return
-    }
+    if (!result.ok) return setError(result.message)
     setSaved(result.profile)
     setDraft(toDraft(result.profile))
     setDirty(false)
-    setStatus({ kind: "saved", message: "Quote settings saved" })
+    toast.success("Quote settings saved")
     emitQuoteSettings("openbids:quote-profile-saved", { companyId, profile: result.profile })
   }
 
   const vatMissing = Boolean(draft?.vat_registered && !draft.vat_number.trim())
+  const errorOf = (field: string) => (wrong?.field === field ? wrong.message : undefined)
+  const tierError = wrong?.field.startsWith("tier-") ? wrong.message : ""
 
   return (
     <SettingsPanel
@@ -269,12 +289,12 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
             form={FORM}
             dirty={dirty}
             saving={saving}
-            status={status}
-            blocked={vatMissing ? "Add your VAT number, or untick VAT registered." : undefined}
+            error={error}
             onDiscard={() => {
               if (saved) setDraft(toDraft(saved))
               setDirty(false)
-              setStatus(null)
+              setError("")
+              setWrong(null)
               setLogoError("")
             }}
           />
@@ -286,6 +306,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
       ) : (
         <form
           id={FORM}
+          noValidate
           onSubmit={(event) => {
             event.preventDefault()
             void save()
@@ -302,8 +323,8 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                 <TextField id="business-name" label="Business name" value={draft.business_name} onChange={(value) => set("business_name", value)} maxLength={200} autoComplete="organization" />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <TextField id="registration-number" label="Registration number" value={draft.registration_number} onChange={(value) => set("registration_number", value)} maxLength={100} />
-                  <TextField id="vat-number" label="VAT number" value={draft.vat_number} onChange={(value) => set("vat_number", value)} maxLength={50} placeholder="Leave blank if not registered" aria-invalid={vatMissing ? true : undefined} />
-                  <TextField id="business-email" label="Email" type="email" value={draft.email} onChange={(value) => set("email", value)} maxLength={254} autoComplete="email" />
+                  <TextField id="vat-number" label="VAT number" value={draft.vat_number} onChange={(value) => set("vat_number", value)} maxLength={50} placeholder="Leave blank if not registered" error={vatMissing ? VAT_NUMBER_MISSING : undefined} />
+                  <TextField id="business-email" label="Email" type="email" value={draft.email} onChange={(value) => set("email", value)} maxLength={254} autoComplete="email" error={errorOf("business-email")} />
                   <TextField id="business-phone" label="Phone" type="tel" value={draft.phone} onChange={(value) => set("phone", value)} maxLength={50} autoComplete="tel" />
                 </div>
                 <div className="grid gap-1.5">
@@ -311,7 +332,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                   <Textarea id="business-address" value={draft.address} onChange={(event) => set("address", event.target.value)} maxLength={1000} rows={3} placeholder="One line per row, as it should print" />
                 </div>
                 <div className="grid gap-2">
-                  <span className="text-xs font-medium">Logo</span>
+                  <span className="text-sm leading-none font-medium">Logo</span>
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="flex size-16 items-center justify-center overflow-hidden rounded-md border bg-card">
                       {draft.logo_data_url ? (
@@ -350,7 +371,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                       </Button>
                     ) : null}
                   </div>
-                  {logoError ? <InlineStatus status={{ kind: "error", message: logoError }} /> : (
+                  {logoError ? <FieldError>{logoError}</FieldError> : (
                     <p className="text-xs text-muted-foreground">
                       PNG or JPEG. Square logos print best. This is the workspace’s logo on quotes; your own photo is set in{" "}
                       <SettingsLink to="profile">Profile</SettingsLink>.
@@ -362,8 +383,8 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
 
             <SettingsSection title="Numbering" description="New quotes take the next free number. Numbers already used are skipped." labelledBy="settings-quotes-numbering">
               <div className="grid max-w-xl gap-4 sm:grid-cols-2">
-                <TextField id="next-number" label="Next quote number" inputMode="numeric" value={draft.next_number} onChange={(value) => set("next_number", value)} />
-                <TextField id="validity-days" label="Days a quote stays valid" inputMode="numeric" value={draft.validity_days} onChange={(value) => set("validity_days", value)} description="Quotes for a bid count from its closing date." />
+                <TextField id="next-number" label="Next quote number" inputMode="numeric" value={draft.next_number} onChange={(value) => set("next_number", value)} error={errorOf("next-number")} />
+                <TextField id="validity-days" label="Days a quote stays valid" inputMode="numeric" value={draft.validity_days} onChange={(value) => set("validity_days", value)} description="Quotes for a bid count from its closing date." error={errorOf("validity-days")} />
               </div>
             </SettingsSection>
 
@@ -384,11 +405,11 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                       ) : (
                         <div className="flex items-center gap-2">
                           <span className="text-sm text-muted-foreground">R</span>
-                          <Input aria-label={`Tier ${index + 1} upper limit in rands`} inputMode="decimal" value={tier.upTo} onChange={(event) => setTier(tier.key, { upTo: event.target.value })} className="tabular-nums" />
+                          <Input id={`tier-${tier.key}-limit`} aria-label={`Tier ${index + 1} upper limit in rands`} aria-invalid={Boolean(errorOf(`tier-${tier.key}-limit`)) || undefined} aria-describedby={errorOf(`tier-${tier.key}-limit`) ? "tier-error" : undefined} inputMode="decimal" value={tier.upTo} onChange={(event) => setTier(tier.key, { upTo: event.target.value })} className="tabular-nums" />
                         </div>
                       )}
                       <div className="flex items-center gap-1">
-                        <Input aria-label={`Tier ${index + 1} markup percent`} inputMode="decimal" value={tier.percent} onChange={(event) => setTier(tier.key, { percent: event.target.value })} className="tabular-nums" />
+                        <Input id={`tier-${tier.key}-percent`} aria-label={`Tier ${index + 1} markup percent`} aria-invalid={Boolean(errorOf(`tier-${tier.key}-percent`)) || undefined} aria-describedby={errorOf(`tier-${tier.key}-percent`) ? "tier-error" : undefined} inputMode="decimal" value={tier.percent} onChange={(event) => setTier(tier.key, { percent: event.target.value })} className="tabular-nums" />
                         <span className="text-sm text-muted-foreground">%</span>
                       </div>
                       {draft.tiers.length > 1 ? (
@@ -402,6 +423,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                   )
                 })}
               </div>
+              {tierError ? <FieldError id="tier-error">{tierError}</FieldError> : null}
               {draft.tiers.length < 8 ? (
                 <Button
                   type="button"
@@ -417,7 +439,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                 <div className="grid gap-1">
                   <Label htmlFor="tier-floor">No step-down at tier limits</Label>
                   <p className="text-xs leading-5 text-muted-foreground">
-                    Just above a limit, an item never sells for less than the dearest item in the tier below. Without this, a R10 000 item at 20% sells for less than a R9 999 item at 25%.
+                    Just above a limit, an item never sells for less than the dearest item in the tier below. Without this, a R 10 000 item at 20% sells for less than a R 9 999 item at 25%.
                   </p>
                 </div>
               </div>
@@ -426,7 +448,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                 <Label htmlFor="round-to-rand">Round selling prices to the nearest rand</Label>
               </div>
               <div className="max-w-56">
-                <TextField id="low-margin" label="Warn when margin is below (%)" inputMode="decimal" value={draft.low_margin_percent} onChange={(value) => set("low_margin_percent", value)} />
+                <TextField id="low-margin" label="Warn when margin is below (%)" inputMode="decimal" value={draft.low_margin_percent} onChange={(value) => set("low_margin_percent", value)} error={errorOf("low-margin")} />
               </div>
             </SettingsSection>
 
@@ -437,27 +459,24 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
               </div>
               {draft.vat_registered ? (
                 <div className="max-w-40">
-                  <TextField id="vat-rate" label="VAT rate (%)" inputMode="decimal" value={draft.vat_rate} onChange={(value) => set("vat_rate", value)} />
+                  <TextField id="vat-rate" label="VAT rate (%)" inputMode="decimal" value={draft.vat_rate} onChange={(value) => set("vat_rate", value)} error={errorOf("vat-rate")} />
                 </div>
               ) : null}
               {vatMissing ? (
-                <p role="alert" className="flex items-start gap-1.5 text-xs text-destructive">
-                  <IconAlertTriangle className="mt-px size-3.5 shrink-0" aria-hidden />
-                  <span>
-                    Add your VAT number under{" "}
-                    <a
-                      href="#vat-number"
-                      className="link-text"
-                      onClick={(event) => {
-                        event.preventDefault()
-                        document.getElementById("vat-number")?.focus()
-                      }}
-                    >
-                      Your business
-                    </a>
-                    , or untick this. A quote that adds VAT must show your VAT number.
-                  </span>
-                </p>
+                <FieldError>
+                  Add your VAT number under{" "}
+                  <a
+                    href="#vat-number"
+                    className="link-text"
+                    onClick={(event) => {
+                      event.preventDefault()
+                      document.getElementById("vat-number")?.focus()
+                    }}
+                  >
+                    Your business
+                  </a>
+                  , or untick this. A quote that adds VAT must show your VAT number.
+                </FieldError>
               ) : null}
             </SettingsSection>
 
@@ -487,7 +506,8 @@ export function ClientsSettings({ companyId }: { companyId: string }) {
   const { state, setState, reload } = useQuoteSettingsData(companyId)
   const [draft, setDraft] = useState({ name: "", email: "", address: "" })
   const [busy, setBusy] = useState<string | null>(null)
-  const [status, setStatus] = useState<SaveStatus>(null)
+  const [error, setError] = useState("")
+  const fields = useFieldErrors({ "new-client-name": "Enter a client name.", "new-client-email": "Enter a valid email address." })
   const [confirm, setConfirm] = useState<QuoteClient | null>(null)
   const [confirmError, setConfirmError] = useState("")
   const started = Boolean(draft.name.trim() || draft.email.trim() || draft.address.trim())
@@ -500,15 +520,15 @@ export function ClientsSettings({ companyId }: { companyId: string }) {
   }
 
   const add = async () => {
-    if (!clients || !draft.name.trim() || busy) return
+    if (!clients || busy) return
     setBusy("add")
-    setStatus(null)
+    setError("")
     const result = await saveQuoteClient(companyId, draft).catch(() => ({ ok: false as const, message: "The client could not be saved. Try again." }))
     setBusy(null)
-    if (!result.ok) return setStatus({ kind: "error", message: result.message })
+    if (!result.ok) return setError(result.message)
     update(sortClients([...clients.filter((item) => item.id !== result.client.id), result.client]))
     setDraft({ name: "", email: "", address: "" })
-    setStatus({ kind: "saved", message: `${result.client.name} added` })
+    toast.success(`${result.client.name} added`)
   }
 
   const remove = async (client: QuoteClient) => {
@@ -520,7 +540,7 @@ export function ClientsSettings({ companyId }: { companyId: string }) {
     if (!result.ok) return setConfirmError(result.message || "The client could not be removed. Try again.")
     update(clients.filter((item) => item.id !== client.id))
     setConfirm(null)
-    setStatus({ kind: "saved", message: `${client.name} removed` })
+    toast.success(`${client.name} removed`)
   }
 
   return (
@@ -532,23 +552,25 @@ export function ClientsSettings({ companyId }: { companyId: string }) {
           <SettingsSection title="Add a client" labelledBy="settings-clients-add">
             <form
               className="grid max-w-xl gap-4 sm:grid-cols-2"
+              {...fields.form}
               onSubmit={(event) => {
+                if (!fields.check(event)) return
                 event.preventDefault()
                 void add()
               }}
             >
-              <TextField id="new-client-name" label="Client name" value={draft.name} maxLength={200} onChange={(name) => setDraft({ ...draft, name })} />
-              <TextField id="new-client-email" label="Email" type="email" value={draft.email} maxLength={254} onChange={(email) => setDraft({ ...draft, email })} />
+              <TextField id="new-client-name" label="Client name" required pattern=".*\S.*" value={draft.name} maxLength={200} onChange={(name) => setDraft({ ...draft, name })} error={fields.errors["new-client-name"]} />
+              <TextField id="new-client-email" label="Email" type="email" value={draft.email} maxLength={254} onChange={(email) => setDraft({ ...draft, email })} error={fields.errors["new-client-email"]} />
               <div className="grid gap-1.5 sm:col-span-2">
                 <Label htmlFor="new-client-address">Address</Label>
                 <Textarea id="new-client-address" rows={3} value={draft.address} maxLength={1000} onChange={(event) => setDraft({ ...draft, address: event.target.value })} placeholder="One line per row, as it should print" />
               </div>
               <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-                <Button type="submit" disabled={!draft.name.trim() || busy !== null}>
+                <Button type="submit" disabled={busy !== null}>
                   {busy === "add" ? <Spinner /> : <IconUserPlus />}
                   Add client
                 </Button>
-                <InlineStatus status={status} />
+                {error ? <FieldError>{error}</FieldError> : null}
               </div>
             </form>
           </SettingsSection>
@@ -580,9 +602,7 @@ export function ClientsSettings({ companyId }: { companyId: string }) {
                 ))}
               </ul>
             ) : (
-              <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-                No saved clients yet. Add one above, or save a client from any quote.
-              </p>
+              <SectionEmpty>No saved clients yet. Add one above, or save a client from any quote.</SectionEmpty>
             )}
           </SettingsSection>
         </>

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react"
 import { IconPlus } from "@tabler/icons-react"
 import { posthog } from "@/lib/posthog"
 import { toast } from "sonner"
+import { SectionEmpty } from "@/components/empty-state"
+import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
@@ -34,6 +36,7 @@ export function BidQuotes({
   navigate: (href: string) => void
 }) {
   const [quotes, setQuotes] = useState<BidQuote[] | "error" | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const [creating, setCreating] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
@@ -46,7 +49,11 @@ export function BidQuotes({
         if (!controller.signal.aborted) setQuotes("error")
       })
     return () => controller.abort()
-  }, [companyId, bidId])
+  }, [companyId, bidId, attempt])
+  const retry = () => {
+    setQuotes(null)
+    setAttempt((value) => value + 1)
+  }
 
   const create = async () => {
     if (creating) return
@@ -76,7 +83,7 @@ export function BidQuotes({
       {quotes === null ? (
         <Skeleton className="h-8 w-full" />
       ) : quotes === "error" ? (
-        <p className="flex min-h-8 items-center text-xs text-muted-foreground">Quotes for this bid could not be loaded.</p>
+        <LoadFailure onRetry={retry}>Quotes for this bid could not be loaded.</LoadFailure>
       ) : quotes.length ? (
         <ul className="divide-y rounded-md border">
           {quotes.map((quote) => (
@@ -102,7 +109,7 @@ export function BidQuotes({
           ))}
         </ul>
       ) : (
-        <p className="flex min-h-8 items-center text-xs text-muted-foreground">No quote yet. Create one with the buyer and tender already filled in.</p>
+        <SectionEmpty>No quote yet. Create one with the buyer and tender already filled in.</SectionEmpty>
       )}
     </section>
   )

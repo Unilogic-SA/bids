@@ -217,7 +217,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Confidence:** measured
   - **Status:** fixed, [#355](https://github.com/Unilogic-SA/bids/pull/355). Two shared styles: `link-text` (weight 500, underlined) and `link-alone` (weight 500, primary). Checked in light and dark.
 
-- [ ] **UI-012 | Medium | Components | Empty states come in five layouts**
+- [x] **UI-012 | Medium | Components | Empty states come in five layouts**
   - **Page:** / (no results), /workspace > Done, Settings > Clients, quote editor with no lines, bid dialog with no files or to-dos
   - **Element:** message shown when a list has no items
   - **Viewport/state:** 1440px, empty
@@ -225,6 +225,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** no clear standard; one empty-state pattern for full lists and one for sections inside a card
   - **Reference:** compare the five locations listed
   - **Confidence:** measured
+  - **Status:** fixed, [#358](https://github.com/Unilogic-SA/bids/pull/358). `ListEmpty` for whole lists (the pattern Bids, To-dos and Quotes already used: left-aligned, no card) and `SectionEmpty` for sections in a card or dialog (one 14px grey line). All five places, plus the calendar, the collection pages and the tender Documents card, use them.
 
 - [x] **UI-013 | Medium | Size | Form fields on sign-in pages are 40px high, 32px elsewhere**
   - **Page:** /sign-in, /sign-up, /forgot-password
@@ -256,7 +257,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Confidence:** measured
   - **Status:** fixed, [#355](https://github.com/Unilogic-SA/bids/pull/355). The quote chip in a bid row shows "R 378 450,00". Price bands in Quote settings also have the space after R, and stay without cents.
 
-- [ ] **UI-016 | Medium | States | Loading placeholders do not match the loaded page**
+- [x] **UI-016 | Medium | States | Loading placeholders do not match the loaded page**
   - **Page:** /workspace, /workspace/quotes, /workspace/quotes/[id], /workspace/services
   - **Element:** grey placeholders shown while loading (`main [data-slot=skeleton]`)
   - **Viewport/state:** 1440px, loading
@@ -264,8 +265,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** the shape of the loaded page: no line under the header, 28px and 32px controls, the quote form for a quote, one 576px card on Services
   - **Reference:** the placeholder on /workspace/calendar has the same title, 32px high at y=88, and the same two columns as the loaded page
   - **Confidence:** measured
+  - **Status:** fixed, [#358](https://github.com/Unilogic-SA/bids/pull/358). No line; 28px buttons and 32px controls; quotes and the quote editor have their own loading shapes (header, client and lines cards, summary); Services loads one 576px card.
 
-- [ ] **UI-017 | Medium | States | Form errors are shown in three ways**
+- [x] **UI-017 | Medium | States | Form errors are shown in three ways**
   - **Page:** /workspace/calendar > New to-do, /services/tender-drafting, Settings > Clients, /sign-in, Settings > Team, feedback dialog
   - **Element:** forms submitted with missing or wrong values
   - **Viewport/state:** 1440px, error state
@@ -273,8 +275,9 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** red label, border and message under the field
   - **Reference:** New to-do on /workspace/calendar and /services/tender-drafting, which match each other exactly
   - **Confidence:** measured
+  - **Status:** fixed, [#358](https://github.com/Unilogic-SA/bids/pull/358). `useFieldErrors` shows a red label, red border and 14px message under the field on sign-in, sign-up, password reset, the email code dialog, Settings (Clients, Team, General, Quotes); Feedback and Invite stay enabled and say what is missing. The Team invite error is not visually verified (invitations are off locally); it uses the same fields as Clients.
 
-- [ ] **UI-018 | Medium | States | Success messages appear in three ways or not at all**
+- [x] **UI-018 | Medium | States | Success messages appear in three ways or not at all**
   - **Page:** tender page, bid dialog, quote editor, Settings
   - **Element:** feedback after an action succeeds
   - **Viewport/state:** 1440px, success state
@@ -282,6 +285,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** a toast
   - **Reference:** `[data-sonner-toast]` shown for tenders and quotes
   - **Confidence:** measured
+  - **Status:** fixed, [#358](https://github.com/Unilogic-SA/bids/pull/358). Every success is a toast: all Settings saves, photo, reset link, clients, invitations, to-do added, files added, renamed and deleted.
 
 - [x] **UI-019 | Medium | States | Text links have five different hover effects**
   - **Page:** /tenders/buyers, /tenders/province/*, /tenders/[id], /about, guides, /sign-in
@@ -323,7 +327,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Confidence:** measured
   - **Status:** fixed, [#354](https://github.com/Unilogic-SA/bids/pull/354). One #fafafa page background, signed in or out. The signed-out header is white, like the signed-in one.
 
-- [ ] **UI-023 | Medium | States | Failed saves are shown in five ways**
+- [x] **UI-023 | Medium | States | Failed saves are shown in five ways**
   - **Page:** /workspace?bid=… , /workspace/quotes, /workspace/quotes/[id], Settings > Quotes, Settings > Profile > photo
   - **Element:** message shown when the server cannot be reached
   - **Viewport/state:** 1440px, request failed
@@ -331,6 +335,7 @@ These are the most common values in the app. "All pages" means every page in the
   - **Expected:** no clear standard; one pattern for actions and one for forms
   - **Reference:** compare the five places; block all requests in the browser developer tools and repeat each action
   - **Confidence:** measured
+  - **Status:** fixed, [#358](https://github.com/Unilogic-SA/bids/pull/358). Two patterns. Actions: an error toast (to-dos, photo, signing out, switching workspace, invitations). Forms and confirmations: a 14px red message beside the button. The quote editor saves by itself, so it keeps "Not saved" with Retry.
 
 - [x] **UI-024 | Low | Size | Toast action button differs from every other small button**
   - **Page:** any page after saving a tender (measured on /tenders/ocds-9t57fa-182761)
@@ -2129,6 +2134,10 @@ D = 1440px with a mouse. T = 768px with touch emulation. M = 390px with touch em
   - Extra: due dates, notification dates, service dates and customer emails used further date formats; all share the one format now. Calendar day headings keep their weekday.
   - Extra: the 404 page had 40px around its content and a 14px section heading; both match now.
   - Extra: links inside alerts, form notes, empty states and dialogs use the shared link style. Buttons in alerts are no longer underlined.
+Batch 3b, PR [#358](https://github.com/Unilogic-SA/bids/pull/358): UI-012, 016, 017, 018, 023.
+  - Decision (UI-012, no clear standard): full lists use the pattern used most, left-aligned text with a small button and no card; sections use one grey line. The next step in an empty list is a primary button, "Clear filters" stays outline.
+  - Decision (UI-023, no clear standard): actions show an error toast; forms and confirmation dialogs show a 14px message beside their button.
+  - Extra: wrong values in Settings > Quotes show under the exact field instead of in the footer; "Couldn’t" messages for to-dos and files became "could not be"; quotes, to-dos and files that fail to load in a bid use the shared load error with Retry; "Retry account setup" is "Retry"; the "Logo" and "Your role" labels are 14px like other labels.
 
 ### Unrelated bugs noticed, not changed
 - `service-space-database.test.ts` ("long conversations come in pages") fails now and then: older messages are paged by a millisecond timestamp, so a message sent in the same millisecond as the page edge can be skipped.

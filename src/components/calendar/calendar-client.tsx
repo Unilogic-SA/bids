@@ -8,10 +8,9 @@ import { toast } from "sonner"
 import { useAccount } from "@/components/account/account-provider"
 import { PageBody, PageHeader } from "@/components/page-header"
 import { BidQuotesProvider } from "@/components/quotes/bid-quote-chip"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { ListEmpty } from "@/components/empty-state"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useBidPanel } from "@/components/workspace/use-bid-panel"
 import { useRoster } from "@/components/workspace/use-roster"
@@ -53,14 +52,14 @@ export function CalendarClient() {
   if (account.status === "signed-out")
     return (
       <Page>
-        <Notice title="See your closing dates in one place" description="Create a free account and every tender you save shows here with its closing and briefing dates.">
+        <ListEmpty title="See your closing dates in one place" description="Create a free account and every tender you save shows here with its closing and briefing dates.">
           <Button asChild>
             <Link href="/sign-up?next=%2Fworkspace%2Fcalendar">Create account</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/sign-in?next=%2Fworkspace%2Fcalendar">Sign in</Link>
           </Button>
-        </Notice>
+        </ListEmpty>
       </Page>
     )
   return <SignedInCalendar />
@@ -71,16 +70,6 @@ const Page = ({ children }: { children: ReactNode }) => (
     <PageHeader title="Calendar" />
     <PageBody>{children}</PageBody>
   </main>
-)
-
-const Notice = ({ title, description, children }: { title: string; description?: string; children: ReactNode }) => (
-  <Empty className="items-start justify-start gap-3 px-0 py-4 text-left">
-    <EmptyHeader className="max-w-md items-start">
-      <EmptyTitle>{title}</EmptyTitle>
-      {description ? <EmptyDescription>{description}</EmptyDescription> : null}
-    </EmptyHeader>
-    <EmptyContent className="flex-row flex-wrap items-start">{children}</EmptyContent>
-  </Empty>
 )
 
 /**
@@ -168,11 +157,11 @@ function SignedInCalendar() {
               <div className={CALENDAR_LAYOUT}>
                 <CalendarMonth day={day} today={today} items={data?.items ?? NONE} onDay={goTo} onOpen={open} />
                 {data && !data.hasBids ? (
-                  <Notice title="Nothing here yet" description="Save a tender and its closing and briefing dates show here.">
-                    <Button asChild>
+                  <ListEmpty title="Nothing here yet" description="Save a tender and its closing and briefing dates show here.">
+                    <Button asChild size="sm">
                       <Link href="/">Discover tenders</Link>
                     </Button>
-                  </Notice>
+                  </ListEmpty>
                 ) : data ? (
                   <CalendarList key={day} day={day} today={today} now={now} items={data.items} onOpen={open} onDone={(item, done) => void calendar.setDone(item, done)} onAdd={() => setAdding(true)} />
                 ) : calendar.failed ? null : (

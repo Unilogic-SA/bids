@@ -179,12 +179,19 @@ text stays in "About this tender".
   `primary` tint. It scrolls away with the page and can be closed.
 - Loading: `Skeleton` shaped like the content, never a blank screen. Route
   segments have `loading.tsx`.
-- Empty: shadcn `Empty` with an icon, one sentence and the next step as a
-  button.
+- Empty: `ListEmpty` for a whole list or page (left-aligned title, one line and
+  the next step as a small button, no card) and `SectionEmpty` for a section
+  inside a card or dialog (one 14px grey line).
 - Errors: plain-language message with a retry or a way back; never a raw error.
-  Not-found pages offer search and the main destinations.
-- Transient results: Sonner toasts (bottom right on desktop, top centre on
-  phones).
+  Not-found pages offer search and the main destinations. A list, card or page
+  that could not load uses `LoadFailure`.
+- Wrong or missing answers in a form: red label, red border and a 14px
+  `FieldError` under the field, never the browser's pop-up and never a disabled
+  button. `useFieldErrors` does this for the browser's own rules.
+- Success: a Sonner toast (bottom right on desktop, top centre on phones).
+- Failed saves: an action that takes effect at once shows an error toast. A form
+  or confirmation with its own button shows a 14px `FieldError` beside it. The
+  quote editor, which saves by itself, says "Not saved" with Retry.
 
 ## Dark mode
 

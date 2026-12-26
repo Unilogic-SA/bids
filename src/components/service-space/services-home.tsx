@@ -7,7 +7,6 @@ import { useAccount } from "@/components/account/account-provider"
 import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
 import { ServiceCard } from "@/components/services/service-card"
 import { ServiceIcon } from "@/components/services/service-icon"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
@@ -202,16 +201,9 @@ export function ServicesHomeSkeleton() {
         <span role="status" className="sr-only">
           Loading your services…
         </span>
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="flex flex-col gap-3">
-            <Skeleton className="h-5 w-32" />
-            <Skeleton className="h-24 rounded-xl" />
-            <Skeleton className="h-24 rounded-xl" />
-          </div>
-          <div className="flex flex-col gap-3">
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-24 rounded-xl" />
-          </div>
+        <div className="flex max-w-xl flex-col gap-3" aria-hidden="true">
+          <Skeleton className="h-6 w-60" />
+          <Skeleton className="h-70 rounded-xl max-md:h-82" />
         </div>
       </PageBody>
     </main>
