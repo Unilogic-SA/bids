@@ -1,5 +1,5 @@
 "use client"
-import { createContext, useContext, useEffect, useMemo, useRef, type ComponentProps, type TouchEvent } from "react"
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentProps, type TouchEvent } from "react"
 import type { DayButton } from "react-day-picker"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
@@ -50,6 +50,10 @@ const FORMATTERS = { formatWeekdayName: (date: Date) => weekday.format(date) }
 export function CalendarMonth({ day, today, items, onDay, onOpen }: { day: string; today: string; items: CalendarItem[]; onDay: (day: string) => void; onOpen: (item: CalendarItem) => void }) {
   const month = useMemo(() => ({ days: byDay(items), today, onOpen }), [items, today, onOpen])
   const first = monthStart(day)
+  // The address follows a moment after an arrow key leaves the month. Until it
+  // does, the new month is shown from here, or the key's day would lose focus.
+  const [ahead, setAhead] = useState<{ from: string; to: string } | null>(null)
+  if (ahead && ahead.from !== first) setAhead(null)
   const root = useRef<HTMLDivElement>(null)
   // The new month comes in from the side it is on.
   const shown = useRef(first)
@@ -79,8 +83,12 @@ export function CalendarMonth({ day, today, items, onDay, onOpen }: { day: strin
           required
           hideNavigation
           weekStartsOn={1}
-          month={parseDay(first)!}
-          onMonthChange={(next) => onDay(monthStart(today) === dayString(next) ? today : dayString(next))}
+          month={parseDay(ahead?.from === first ? ahead.to : first)!}
+          onMonthChange={(next) => {
+            const to = dayString(next)
+            setAhead({ from: first, to })
+            onDay(monthStart(today) === to ? today : to)
+          }}
           selected={parseDay(day)!}
           today={parseDay(today)!}
           onSelect={(date) => onDay(dayString(date))}
