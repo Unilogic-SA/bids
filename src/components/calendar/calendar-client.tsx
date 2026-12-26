@@ -1,14 +1,11 @@
 "use client"
-import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
-import { toast } from "sonner"
 import { useAccount } from "@/components/account/account-provider"
 import { PageBody, PageHeader } from "@/components/page-header"
 import { BidQuotesProvider } from "@/components/quotes/bid-quote-chip"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
@@ -18,16 +15,15 @@ import { useRoster } from "@/components/workspace/use-roster"
 import { WorkspaceBoard } from "@/components/workspace/workspace-board"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
 import type { CalendarItem } from "@/lib/calendar/items"
-import { monthTitle, readRange, stepMonth } from "@/lib/calendar/range"
+import { monthTitle, stepMonth } from "@/lib/calendar/range"
 import { parseDay } from "@/lib/dates"
 import { DEFAULT_STATUSES } from "@/lib/workspace/statuses"
 import { sastToday } from "@/lib/workspace/todo-dates"
-import { CalendarList } from "./calendar-list"
+import { CalendarDay } from "./calendar-day"
 import { CalendarMonth } from "./calendar-month"
-import { CALENDAR_LAYOUT, CalendarListSkeleton, CalendarSkeleton } from "./calendar-skeleton"
+import { CALENDAR_LAYOUT, CalendarDaySkeleton, CalendarSkeleton } from "./calendar-skeleton"
 import { useCalendar } from "./use-calendar"
 
-const NewTodoDialog = dynamic(() => import("@/components/workspace/new-todo-dialog").then((module) => module.NewTodoDialog), { ssr: false })
 const isDay = (value: string | null): value is string => parseDay(value) !== null
 
 /** Changes the address without asking the server for anything; `useSearchParams` follows. */
@@ -84,8 +80,8 @@ const Notice = ({ title, description, children }: { title: string; description?:
 )
 
 /**
- * One month and, beside or under it, what is due from the chosen day on. The
- * chosen day is the page's only setting and lives in the address (`?date=`).
+ * One month and, beside or under it, the tenders with a date on the chosen day.
+ * That day is the page's only setting and lives in the address (`?date=`).
  */
 function SignedInCalendar() {
   const workspace = useWorkspace()
@@ -104,7 +100,7 @@ function SignedInCalendar() {
   const [refresh, setRefresh] = useState(0)
   const [changes, setChanges] = useState(0)
   const selectedId = search.get("bid")
-  const calendar = useCalendar(readRange(day, today), today, refresh + changes)
+  const calendar = useCalendar(day, today, refresh + changes)
   const { data } = calendar
   const statuses = data?.statuses ?? DEFAULT_STATUSES
   const bids = useBidPanel({
@@ -120,8 +116,7 @@ function SignedInCalendar() {
     onItems: () => setChanges((value) => value + 1)
   })
   const roster = useRoster(refresh)
-  const open = (item: CalendarItem) => bids.openBidById(item.bidId, item.todo ? "todos" : undefined)
-  const [adding, setAdding] = useState(false)
+  const open = (item: CalendarItem) => bids.openBidById(item.bidId)
   // Today goes away once it is pressed, so the keyboard moves on to the next button.
   const later = useRef<HTMLButtonElement>(null)
 
@@ -174,23 +169,12 @@ function SignedInCalendar() {
                     </Button>
                   </Notice>
                 ) : data ? (
-                  <CalendarList key={day} day={day} today={today} now={now} items={data.items} onOpen={open} onDone={(item, done) => void calendar.setDone(item, done)} onAdd={() => setAdding(true)} />
+                  <CalendarDay day={day} today={today} now={now} items={data.items} onOpen={open} onDay={goTo} />
                 ) : calendar.failed ? null : (
-                  <CalendarListSkeleton />
+                  <CalendarDaySkeleton />
                 )}
               </div>
               {bids.panel}
-              {adding ? (
-                <NewTodoDialog
-                  // A to-do can't be planned for a day that has passed.
-                  due={day < today ? today : day}
-                  onClose={() => setAdding(false)}
-                  onDone={() => {
-                    toast.success("To-do added")
-                    setChanges((value) => value + 1)
-                  }}
-                />
-              ) : null}
             </PageBody>
           </main>
         </BidQuotesProvider>

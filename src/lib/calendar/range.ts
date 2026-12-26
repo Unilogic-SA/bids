@@ -12,18 +12,23 @@ export function weekStart(day: string) {
 export function monthStart(day: string, months = 0) {
   return key(date(day).getUTCFullYear(), date(day).getUTCMonth() + months)
 }
-/** What the list covers: the chosen day, up to the end of the month after it. */
-export const listRange = (day: string): DayRange => ({ from: day, to: monthStart(day, 2) })
-/** Every day the month and its list show. The month has whole weeks, Monday to Sunday. */
-export const shownRange = (day: string): DayRange => ({ from: weekStart(monthStart(day)), to: monthStart(day, 2) })
+/** The days the month shows: whole weeks, Monday to Sunday. */
+export function shownRange(day: string) {
+  const last = weekStart(addDays(monthStart(day, 1), -1))
+  return { from: weekStart(monthStart(day)), to: addDays(last, 7) }
+}
 
-/** Months read together around today, so moving between them waits for nothing. */
-const NEAR = { before: -2, after: 7 }
-/** The days to read for what is shown: everything near today at once, and any other month by itself. */
-export function readRange(day: string, today: string): DayRange {
+/** Months before today's read with everything after it, so moving between them waits for nothing. */
+const BEFORE = -2
+/**
+ * The days to read: from shortly before today with no end, since tenders close
+ * within months, and what comes next must always be known. An older month is
+ * read as well when it is shown.
+ */
+export function readRanges(day: string, today: string): DayRange[] {
   const shown = shownRange(day)
-  const near = { from: weekStart(monthStart(today, NEAR.before)), to: monthStart(today, NEAR.after) }
-  return shown.from >= near.from && shown.to <= near.to ? near : shown
+  const near = { from: weekStart(monthStart(today, BEFORE)), to: null }
+  return shown.from >= near.from ? [near] : [shown, near]
 }
 /** The day to choose in the month before or after: today when it is there, or else the first. */
 export function stepMonth(day: string, step: number, today: string) {
@@ -35,7 +40,6 @@ const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(
 const month = format({ month: "long", year: "numeric" })
 const weekday = format({ weekday: "long" })
 const dayMonth = format({ day: "numeric", month: "long" })
-const short = format({ day: "numeric", month: "short" })
 
 /** "December 2026". */
 export const monthTitle = (day: string) => month.format(date(day))
@@ -44,5 +48,3 @@ export function dayHeading(day: string, today: string) {
   const name = day === today ? "Today" : day === addDays(today, 1) ? "Tomorrow" : weekday.format(date(day))
   return { name, date: `${dayMonth.format(date(day))}${day.slice(0, 4) === today.slice(0, 4) ? "" : ` ${day.slice(0, 4)}`}` }
 }
-/** "22 Dec". */
-export const shortDate = (day: string) => short.format(date(day))
