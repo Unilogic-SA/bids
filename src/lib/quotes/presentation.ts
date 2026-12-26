@@ -1,14 +1,12 @@
+import { formatSastDate } from "@/lib/sast-date"
 import { formatQuantity, formatRands, isLowMargin, lineAmount } from "./pricing"
 import { normalizeTenderTitle } from "@/lib/tenders/presentation"
 import type { Quote, QuoteBidLink, QuoteLine } from "./types"
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-
 /** "2026-11-13" → "13 Nov 2026", read as a calendar date (no time zone shift). */
 export function formatQuoteDate(value: string | null) {
   if (!value || !/^\d{4}-\d{2}-\d{2}/.test(value)) return ""
-  const [year, month, day] = value.slice(0, 10).split("-").map(Number)
-  return `${day} ${MONTHS[month - 1]} ${year}`
+  return formatSastDate(value.slice(0, 10))
 }
 
 /** Today's calendar date in South Africa, as YYYY-MM-DD. */

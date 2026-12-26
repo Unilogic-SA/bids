@@ -79,7 +79,7 @@ export function parseServiceRequest(
   const service = findService(input?.slug)
   // A page left open from before a service was dropped can still send its form.
   if (!service)
-    return { ok: false, message: Object.hasOwn(RETIRED_SERVICES, input?.slug ?? "") ? "We don't offer this service any more. You can still ask us to draft a tender." : "Choose a service.", fields: {} }
+    return { ok: false, message: Object.hasOwn(RETIRED_SERVICES, input?.slug ?? "") ? "We don’t offer this service any more. You can still ask us to draft a tender." : "Choose a service.", fields: {} }
   const tenderOcid = typeof input.tenderOcid === "string" && OCID.test(input.tenderOcid) ? input.tenderOcid : null
 
   const person = about.safeParse(input)

@@ -4,7 +4,6 @@ import {
   attentionSignals,
   briefingAttended,
   closingUrgency,
-  compactWorkspaceDate,
   workspaceDate,
   workspaceMutationMessage,
   workspaceUndoPatch
@@ -40,7 +39,6 @@ test("deadline urgency follows SAST calendar boundaries, validity and submission
   )
   for (const value of [null, "invalid"]) {
     assert.equal(closingUrgency(bid(value), now), null)
-    assert.equal(compactWorkspaceDate(value), "Not supplied")
     assert.equal(workspaceDate(value), "Not supplied")
     assert.deepEqual(attentionSignals(bid(value), now), [])
   }

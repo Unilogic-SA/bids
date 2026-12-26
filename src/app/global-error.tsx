@@ -38,7 +38,7 @@ export default function GlobalError({
                 The app hit an unexpected error. Try again to reload the page.
               </p>
             </div>
-            <Button onClick={() => unstable_retry()}>Try again</Button>
+            <Button onClick={() => unstable_retry()}>Retry</Button>
           </section>
         </main>
       </body>

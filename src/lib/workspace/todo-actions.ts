@@ -27,7 +27,7 @@ function result(
     return { ok: false, code: "limit", message: "A bid can hold 50 to-dos. Remove one to add another." }
   if (error.code === "22023") return invalid(invalidMessage)
   if (error.code === "P0002") return { ok: false, code: "gone", message: "This to-do is no longer available." }
-  return { ok: false, code: "unavailable", message: "Your change couldn’t be saved. Try again." }
+  return { ok: false, code: "unavailable", message: "Your change could not be saved. Try again." }
 }
 async function call(
   companyId: string,

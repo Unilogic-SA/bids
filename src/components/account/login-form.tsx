@@ -46,7 +46,7 @@ export function LoginForm({ next, configured, error = "", reason = "" }: { next:
                   <Field data-invalid={state.status === "error"}>
                     <div className="flex flex-wrap items-center gap-2">
                       <FieldLabel htmlFor="login-password">Password</FieldLabel>
-                      <Link href={authPageHref("/forgot-password", next)} className="ml-auto inline-block text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Forgot your password?</Link>
+                      <Link href={authPageHref("/forgot-password", next)} className="ml-auto inline-block text-xs link-alone">Forgot your password?</Link>
                     </div>
                     <PasswordControl id="login-password" autoComplete="current-password" disabled={busy || !configured} invalid={state.status === "error"} describedBy={state.message ? "auth-message" : undefined} />
                   </Field>

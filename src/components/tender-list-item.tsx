@@ -10,7 +10,7 @@ import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { trackUmamiEvent } from "@/lib/analytics"
 import { parseTenderTimestamp } from "@/lib/tenders/timestamp"
 import { formatClosingUrgency, normalizeTenderTitle } from "@/lib/tenders/presentation"
-import { SAST_TIME_ZONE } from "@/lib/sast-date"
+import { formatSastDateTime } from "@/lib/sast-date"
 import { cn } from "@/lib/utils"
 
 const NEW_BADGE_WINDOW_MS = 48 * 60 * 60 * 1_000
@@ -31,16 +31,6 @@ function useRenderTime(renderedAt: number) {
     () => renderedAt
   )
 }
-
-const closingDateFormatter = new Intl.DateTimeFormat("en-ZA", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-  timeZone: SAST_TIME_ZONE,
-})
 
 // A bordered, divided list. Rows share one surface so a page of results reads
 // as a single table rather than a stack of separate cards.
@@ -196,7 +186,7 @@ export function TenderListItem({
         </p>
         {showDate ? (
           <p className="text-xs tabular-nums text-muted-foreground">
-            {closingDateFormatter.format(closingAt)}
+            {formatSastDateTime(closingAt)}
           </p>
         ) : null}
       </div>

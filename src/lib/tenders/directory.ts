@@ -38,7 +38,7 @@ const provinceCopy: Record<string, ProvinceCopy> = {
   },
   "Western Cape": {
     intro:
-      "Tenders and RFQs listed for the Western Cape, from the City of Cape Town, the province's district and local municipalities, and national bodies with offices in Cape Town.",
+      "Tenders and RFQs listed for the Western Cape, from the City of Cape Town, the province’s district and local municipalities, and national bodies with offices in Cape Town.",
     mainBuyers: [
       "City of Cape Town",
       "Cape Winelands District Municipality",
@@ -50,7 +50,7 @@ const provinceCopy: Record<string, ProvinceCopy> = {
   "KwaZulu-Natal": {
     title: "KZN tenders: KwaZulu-Natal government tenders and RFQs",
     intro:
-      "Tenders and RFQs listed for KwaZulu-Natal, from eThekwini, Transnet, the provincial departments and the province's local municipalities.",
+      "Tenders and RFQs listed for KwaZulu-Natal, from eThekwini, Transnet, the provincial departments and the province’s local municipalities.",
     mainBuyers: [
       "Ethekwini Metropolitan Municipality",
       "Transnet SOC Ltd",
@@ -94,7 +94,7 @@ const provinceCopy: Record<string, ProvinceCopy> = {
   },
   Mpumalanga: {
     intro:
-      "Tenders and RFQs listed for Mpumalanga. Many come from Eskom's power stations in the province, and the rest from municipalities and provincial departments.",
+      "Tenders and RFQs listed for Mpumalanga. Many come from Eskom’s power stations in the province, and the rest from municipalities and provincial departments.",
     mainBuyers: [
       "ESKOM",
       "Mbombela Local Municipality",
@@ -105,7 +105,7 @@ const provinceCopy: Record<string, ProvinceCopy> = {
   },
   "North West": {
     intro:
-      "Tenders and RFQs listed for North West, from Necsa, Magalies Water and the province's district and local municipalities.",
+      "Tenders and RFQs listed for North West, from Necsa, Magalies Water and the province’s district and local municipalities.",
     mainBuyers: [
       "South African Nuclear Energy Corporation Limited",
       "Madibeng Local Municipality",

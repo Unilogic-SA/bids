@@ -33,7 +33,7 @@ test("the team's email carries the answers, escapes what was typed and opens the
 
 test("the customer's confirmation opens their space and says nothing was paid", () => {
   const email = customerRequestEmail(request)
-  assert.equal(email.subject, "We've got your tender drafting request")
+  assert.equal(email.subject, "We’ve got your tender drafting request")
   for (const part of ["No payment has been taken.", "one working day", request.spaceUrl]) assert.ok(email.text.includes(part), part)
 })
 

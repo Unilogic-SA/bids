@@ -284,7 +284,7 @@ function ScopedWorkspaceProvider({
             ({
               ok: false,
               code: "unavailable",
-              message: "Your change could not be saved. Please retry."
+              message: "Your change could not be saved. Try again."
             }) as MutationResult
         )
         .finally(() => {

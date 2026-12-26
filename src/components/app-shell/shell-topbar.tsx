@@ -134,7 +134,7 @@ export function ShellTopbar({ onFeedback }: { onFeedback: (opener: HTMLElement |
   );
 }
 
-/** Tender search from anywhere; Discover has its own search, so it steps aside there. */
+/** Tender search from anywhere, in the same place on every page. */
 function TenderSearch() {
   const pathname = usePathname();
   const params = useSearchParams();
@@ -144,7 +144,6 @@ function TenderSearch() {
   const [openOn, setOpenOn] = useState<string | null>(null);
   const expanded = openOn === pathname;
   const setExpanded = (next: boolean) => setOpenOn(next ? pathname : null);
-  const onDiscover = pathname === "/" || pathname === "/tenders";
 
   useEffect(() => {
     if (expanded) input.current?.focus();
@@ -162,8 +161,6 @@ function TenderSearch() {
     window.addEventListener("keydown", focus);
     return () => window.removeEventListener("keydown", focus);
   }, []);
-
-  if (onDiscover) return <div className="min-w-0 flex-1" />;
 
   return (
     <>

@@ -63,7 +63,7 @@ export function PeoplePicker({
       >
         {members === null ? (
           <div role="status" className="flex flex-col items-start gap-1 px-2 py-1.5 text-xs text-muted-foreground">
-            {failed ? "Your team couldn’t be loaded." : "Loading your team…"}
+            {failed ? "Your team could not be loaded." : "Loading your team…"}
             {failed ? (
               <Button variant="link" size="sm" className="h-auto px-0 text-sm" onClick={retry}>
                 Try again

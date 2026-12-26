@@ -13,7 +13,7 @@ import type {
 const unavailable = (): MutationResult => ({
   ok: false,
   code: "unavailable",
-  message: "Your bid could not be saved. Please retry."
+  message: "Your bid could not be saved. Try again."
 })
 export async function saveBid(companyId: string, ocid: string): Promise<MutationResult> {
   if (!ocidSchema.safeParse(ocid).success)
@@ -73,7 +73,7 @@ export async function updateBid(
         ok: false,
         code: "conflict",
         message:
-          "Someone else updated this bid. Your draft is kept; review the latest version and retry.",
+          "Someone else updated this bid. Your draft is kept; review the latest version and try again.",
         bid: current as WorkspaceBid | undefined
       }
     }

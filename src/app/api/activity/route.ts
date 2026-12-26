@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
       ])
       if (error) {
         console.warn("Activity count could not be loaded", { code: error.code })
-        return reply({ message: "Activity is temporarily unavailable. Please retry." }, 503)
+        return reply({ message: "Activity is temporarily unavailable. Try again." }, 503)
       }
       return reply({ unread: Number(data) || 0, services: Number(services.data) || 0 })
     }
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
         .eq("company_id", companyId).eq("user_id", client.user.id).maybeSingle()
       if (error) {
         console.warn("Notification preferences could not be loaded", { code: error.code })
-        return reply({ message: "Notification settings are temporarily unavailable. Please retry." }, 503)
+        return reply({ message: "Notification settings are temporarily unavailable. Try again." }, 503)
       }
       return reply(data ? {
         changes: data.changes, cancellations: data.cancellations, reminders: data.reminders,
@@ -59,11 +59,11 @@ export async function GET(request: NextRequest) {
     const { data, error } = await client.supabase.rpc("list_workspace_activity", { p_company_id: companyId, p_page: page.data, p_view: "inbox" })
     if (error) {
       console.warn("Activity could not be loaded", { code: error.code })
-      return reply({ message: "Activity is temporarily unavailable. Please retry." }, 503)
+      return reply({ message: "Activity is temporarily unavailable. Try again." }, 503)
     }
     return reply(data)
   } catch {
-    return reply({ message: "Activity is temporarily unavailable. Please retry." }, 503)
+    return reply({ message: "Activity is temporarily unavailable. Try again." }, 503)
   }
 }
 export async function POST(request: NextRequest) {
@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
       : input.type === "all"
       ? await client.supabase.rpc("read_all_workspace_activity", { p_company_id: input.companyId, p_seen_at: input.seenAt })
       : await client.supabase.rpc("update_workspace_activity", { p_company_id: input.companyId, p_bid_id: input.bidId, p_keys: input.keys, p_action: input.action })
-    if (result.error) return reply({ message: "Activity could not be updated. Please retry." }, result.error.code === "42501" ? 403 : 503)
+    if (result.error) return reply({ message: "Activity could not be updated. Try again." }, result.error.code === "42501" ? 403 : 503)
     return reply({ ok: true })
-  } catch { return reply({ message: "Activity could not be updated. Please retry." }, 503) }
+  } catch { return reply({ message: "Activity could not be updated. Try again." }, 503) }
 }

@@ -150,9 +150,9 @@ export function formatRands(cents: number) {
   return `${negative ? "-" : ""}R ${rands},${fraction}`
 }
 
-/** Whole rands for labels: "R10 000". */
+/** Whole rands for price bands, which have no cents: "R 10 000". */
 export function formatWholeRands(cents: number) {
-  return `R${groupThousands(String(Math.round(cents / 100)))}`
+  return `R ${groupThousands(String(Math.round(cents / 100)))}`
 }
 
 export function formatPercent(value: number | null, digits = 1) {

@@ -1,3 +1,4 @@
+import { formatSastDate } from "@/lib/sast-date"
 export type { Guide } from "@/lib/content/guide-schema"
 import type { Guide } from "@/lib/content/guide-schema"
 
@@ -29,13 +30,6 @@ export function guideReadingMinutes(guide: Guide) {
   return Math.max(1, Math.ceil(text.split(/\s+/).filter(Boolean).length / 200))
 }
 
-const guideDateFormat = new Intl.DateTimeFormat("en-ZA", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "Africa/Johannesburg",
-})
-
 export function formatGuideDate(isoDate: string) {
-  return guideDateFormat.format(new Date(`${isoDate}T12:00:00+02:00`))
+  return formatSastDate(`${isoDate}T12:00:00+02:00`)
 }

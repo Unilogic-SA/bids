@@ -11,8 +11,8 @@ type Context = { params: Promise<{ id: string }> }
 const MAX_BODY = 32768
 const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: ACCOUNT_CACHE_HEADERS })
 
-const LOAD_FAILED = { message: "This conversation could not be loaded. Please retry." }
-const NOT_FOUND = { message: "This request isn't available on your account." }
+const LOAD_FAILED = { message: "This conversation could not be loaded. Try again." }
+const NOT_FOUND = { message: "This request isn’t available on your account." }
 const SIGNED_OUT = { message: "Your session has ended. Sign in again." }
 
 /** The customer's space: the whole thing, what's new (`after`), or older messages (`before`). */
@@ -43,7 +43,7 @@ const change = z.discriminatedUnion("type", [
   z.object({ type: z.literal("nudge") }),
 ])
 
-const SEND_FAILED = "Your message could not be sent. Please try again."
+const SEND_FAILED = "Your message could not be sent. Try again."
 
 export async function POST(request: NextRequest, { params }: Context) {
   if (request.headers.get("origin") !== request.nextUrl.origin) return reply({ message: "Request not permitted." }, 403)
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest, { params }: Context) {
         p_files: messageFiles(input.files),
       })
       if (error) {
-        if (error.message.includes("service_message_rate_limited")) return reply({ message: "That's a lot of messages at once. Wait a minute and try again." }, 429)
+        if (error.message.includes("service_message_rate_limited")) return reply({ message: "That’s a lot of messages at once. Wait a minute and try again." }, 429)
         if (error.message.includes("row-level security")) return reply({ message: "Messages are closed for this request." }, 403)
         if (error.code === "42501") return reply(SIGNED_OUT, 401)
         console.warn("service_message_failed", { code: error.code })
@@ -99,7 +99,7 @@ export async function POST(request: NextRequest, { params }: Context) {
         .select("id")
       if (error) {
         console.warn("service_quote_answer_failed", { code: error.code })
-        return reply({ message: "Your answer could not be saved. Please try again." }, 503)
+        return reply({ message: "Your answer could not be saved. Try again." }, 503)
       }
       if (!data.length) return reply({ message: "This quote has already been answered or replaced." }, 409)
       emailOtherSide("team", requestId, { id: `${input.quoteId}/answer`, kind: "quote" })

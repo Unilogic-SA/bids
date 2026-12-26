@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     })
   } catch {
     return NextResponse.json(
-      { message: "Your workspace could not be loaded. Please retry." },
+      { message: "Your workspace could not be loaded. Try again." },
       { status: 503, headers: ACCOUNT_CACHE_HEADERS }
     )
   }

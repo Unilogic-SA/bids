@@ -1,6 +1,8 @@
+import { cn } from "@/lib/utils"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { LISTING_PAGE_SIZE } from "@/lib/tenders/navigation"
+import { PAGE_CONTAINER, PAGE_MAIN } from "@/components/page-header"
 
 export function DiscoverResultsSkeleton() {
   return (
@@ -28,7 +30,7 @@ export function DiscoverResultsSkeleton() {
 
 export function DiscoverSkeleton() {
   return (
-    <main className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-5 md:px-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-8 lg:py-6">
+    <main className={cn(PAGE_CONTAINER, PAGE_MAIN, "grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-8")}>
       <Skeleton className="h-8 w-full lg:hidden" />
       <Card size="sm" className="hidden lg:block" aria-hidden="true">
         <CardContent className="flex flex-col gap-5">

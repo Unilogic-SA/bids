@@ -13,7 +13,7 @@ import type { OutgoingFile, SpaceTransport } from "./use-service-thread"
 
 const MAX_LENGTH = 4000
 const TOO_LONG = "That was too long for one message, so the end was left out. Send it in parts, or attach it as a file."
-const UPLOAD_FAILED = "Didn't upload. Remove it and try again."
+const UPLOAD_FAILED = "Didn’t upload. Remove it and try again."
 
 /** What was typed, kept for this tab so leaving the page doesn't lose it. */
 const draftKey = (requestId: string) => `openbids:service-message:${requestId}`

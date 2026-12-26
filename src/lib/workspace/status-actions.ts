@@ -8,7 +8,7 @@ export type SaveStatusesResult =
   | { ok: true; list: StatusList }
   | { ok: false; message: string; /** The list someone else saved first. */ latest?: StatusList }
 
-const failed = { ok: false as const, message: "Your statuses couldn’t be saved. Try again." }
+const failed = { ok: false as const, message: "Your statuses could not be saved. Try again." }
 
 /** Saves the workspace's own list. Bids or to-dos on a removed status move to the next one in its part of the list. */
 export async function saveStatuses(companyId: string, kind: StatusKind, statuses: Status[], version: number): Promise<SaveStatusesResult> {
@@ -39,7 +39,7 @@ export type AssignResult = { ok: true } | { ok: false; message: string }
 /** Puts people on bids, or takes them off. The database checks they are in the workspace. */
 export async function assignBids(companyId: string, bidIds: string[], add: string[], remove: string[]): Promise<AssignResult> {
   const parsed = z.object({ bidIds: people.min(1), add: people, remove: people }).safeParse({ bidIds, add, remove })
-  const refused: AssignResult = { ok: false, message: "That couldn’t be saved. Try again." }
+  const refused: AssignResult = { ok: false, message: "That could not be saved. Try again." }
   if (!parsed.success) return refused
   try {
     const client = await workspaceClient(companyId)

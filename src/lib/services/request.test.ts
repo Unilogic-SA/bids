@@ -28,7 +28,7 @@ test("a chosen tender stands in for the description", () => {
 test("a compliance request can't be sent any more, even from a page left open", () => {
   const old = parseServiceRequest({ slug: "compliance-house", name: "T", tender: "x", help: ["all"] })
   assert.ok(!old.ok)
-  assert.match(old.message, /don't offer this service any more/)
+  assert.match(old.message, /don’t offer this service any more/)
 })
 
 test("retired and unknown services can't be requested, and long notes are refused", () => {
@@ -40,7 +40,7 @@ test("retired and unknown services can't be requested, and long notes are refuse
 test("answers read back with the form's own labels", () => {
   assert.deepEqual(describeAnswers("tender-drafting", { tender: "RFQ 12", closing: "2027-01-15", help: ["all"] }), [
     { label: "Tender", values: ["RFQ 12"] },
-    { label: "Closing date", values: ["15 January 2027"] },
+    { label: "Closing date", values: ["15 Jan 2027"] },
     { label: "Help needed with", values: ["The whole response"] },
   ])
   assert.deepEqual(describeAnswers("compliance-house", { stage: "sole", checks: ["tax", "cidb"], deadline: 5 }).map((row) => row.label), ["Business", "To check"])

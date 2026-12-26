@@ -15,15 +15,15 @@ export default function Page() {
       <section>
         <h2>Official source information</h2>
         <p>
-          Our catalog uses National Treasury’s{" "}
+          Our catalogue uses National Treasury’s{" "}
           <a href="https://ocds-api.etenders.gov.za/api/OCDSReleases">eTenders OCDS releases API</a>{" "}
           and available eTenders notice information. The{" "}
           <a href="https://www.etenders.gov.za/Home/About">official eTenders portal</a> publishes
-          notices, documents and amendments. OpenBids organizes this source information; it does not
+          notices, documents and amendments. OpenBids organises this source information; it does not
           issue the tenders.
         </p>
         <p>
-          Coverage depends on what the source publishes and what has synchronized successfully.
+          Coverage depends on what the source publishes and what has synchronised successfully.
           OpenBids does not claim to include every procurement opportunity or every amendment
           immediately. Check the official notice and document pack before responding.
         </p>

@@ -39,7 +39,7 @@ test("files are checked by name and size, and stored under a random name", () =>
   assert.equal(fileType("Certificate.PDF"), "application/pdf")
   assert.equal(fileType("page.html"), null)
   assert.equal(fileProblem({ name: "a.pdf", size: 10 }), null)
-  assert.match(fileProblem({ name: "a.exe", size: 10 }) ?? "", /can't be sent/)
+  assert.match(fileProblem({ name: "a.exe", size: 10 }) ?? "", /can’t be sent/)
   assert.match(fileProblem({ name: "a.pdf", size: 11 * 1024 * 1024 }) ?? "", /larger than 10 MB/)
   assert.match(fileProblem({ name: "a.pdf", size: 0 }) ?? "", /empty/)
   assert.equal(newFilePath("req", "My photo.JPEG", "id"), "req/id.jpg")

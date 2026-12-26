@@ -56,7 +56,7 @@ export function QuotesCheckDialog({ check, busy, onConfirm, onClose }: { check: 
                     <IconCircleX className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
                     <span className="min-w-0 wrap-anywhere">
                       {one ? null : (
-                        <Link href={`/workspace/quotes/${quote.id}`} className="rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                        <Link href={`/workspace/quotes/${quote.id}`} className="rounded-sm link-text outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                           Quote {quoteLabel(quote)}
                         </Link>
                       )}{" "}

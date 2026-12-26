@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { IconChevronRight } from "@tabler/icons-react";
 
-import { PageHeader, PAGE_CONTAINER } from "@/components/page-header";
+import { PageHeader, PAGE_CONTAINER, PAGE_MAIN } from "@/components/page-header";
 import { PublicFooter } from "@/components/public-footer";
 import { TenderSearchInput } from "@/components/tender-search-input";
 import { Button } from "@/components/ui/button";
@@ -37,7 +37,7 @@ export function NotFoundPanel({
           )}
         </div>
       </PageHeader>
-      <main className={cn(PAGE_CONTAINER, "flex flex-col gap-8 py-8 md:py-10")}>
+      <main className={cn(PAGE_CONTAINER, PAGE_MAIN, "flex flex-col gap-8")}>
         <form action="/" role="search" className="flex max-w-md flex-col gap-2">
           <label htmlFor="not-found-search" className="text-sm font-medium">
             Search open tenders
@@ -45,7 +45,7 @@ export function NotFoundPanel({
           <TenderSearchInput id="not-found-search" />
         </form>
         <nav aria-label="Popular pages" className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium">Popular pages</h2>
+          <h2 className="section-heading">Popular pages</h2>
           {/* Same width as the search above, as rows in one card with a chevron, so they read as destinations. */}
           <ul className="flex max-w-md flex-col divide-y overflow-hidden rounded-xl bg-card text-sm ring-1 ring-border">
             {TOP_LINKS.map((link) => (

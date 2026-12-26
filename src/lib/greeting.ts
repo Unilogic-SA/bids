@@ -20,7 +20,7 @@ export const GREETING_AWAY_MS = 30 * 60 * 1000
 
 const LINES: Record<GreetingSlot | "weekend", GreetingLine[]> = {
   early: [
-    { id: "early-molo", hello: "Molo", rest: "You're up early", emoji: "☕" },
+    { id: "early-molo", hello: "Molo", rest: "You’re up early", emoji: "☕" },
     { id: "early-avuxeni", hello: "Avuxeni", rest: "Early start today", emoji: "🌅" },
     { id: "early-dumela", hello: "Dumela", rest: "Up before the sun", emoji: "🌄" },
     { id: "early-goeie-more", hello: "Goeie môre", rest: "Early one, hey", emoji: "☕" },

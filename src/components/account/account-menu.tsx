@@ -32,7 +32,7 @@ export function useCustomerSignOut() {
     setError("")
     startTransition(async () => {
       try {
-        if (!await workspace.prepareToLeave()) { setError("A to-do couldn’t be saved. Review your to-dos before signing out."); return }
+        if (!await workspace.prepareToLeave()) { setError("A to-do could not be saved. Review your to-dos before signing out."); return }
         const form = new FormData()
         form.set("next", next)
         const result = await signOutCustomer(initialCustomerActionState, form)

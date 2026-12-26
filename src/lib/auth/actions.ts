@@ -57,13 +57,13 @@ export async function updateRecoveryPassword(_state: CustomerActionState, form: 
     const updated = await supabase.auth.updateUser({ password: password.data })
     if (updated.error?.code === "weak_password") return failure(PASSWORD_RULE)
     if (updated.error?.code === "same_password") return failure("Choose a password you have not used for this account.")
-    if (updated.error) return failure("Your password could not be updated. Please try again.")
+    if (updated.error) return failure("Your password could not be updated. Try again.")
     // Keep the bounded proof until navigation/expiry: deleting it here would
     // make Next's action rerender redirect before success feedback is shown.
     // Workspace failures do not undo password recovery or invalidate the session.
     await ensureCustomerWorkspace(user).catch(() => false)
     return { status: "success", message: "Your password has been updated. You can continue browsing.", email: "" }
-  } catch { return failure("Your password could not be updated. Please try again.") }
+  } catch { return failure("Your password could not be updated. Try again.") }
 }
 
 const emailAccessUnavailable: CustomerActionState = { status: "unavailable", message: "Account access is temporarily unavailable. You can continue browsing.", email: "" }

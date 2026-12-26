@@ -35,7 +35,7 @@ export async function saveSentCopy(quote: Quote, render: (quote: Quote) => Promi
   try {
     pdf = await render(quote)
   } catch {
-    return failed("The PDF couldn’t be created. Check your connection and try again.")
+    return failed("The PDF could not be created. Check your connection and try again.")
   }
   try {
     const id = await sentCopyId(quote)

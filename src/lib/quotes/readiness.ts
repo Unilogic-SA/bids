@@ -23,7 +23,7 @@ export function quoteReadiness(
 ): Readiness {
   const blockers: ReadinessIssue[] = []
   const warnings: ReadinessIssue[] = []
-  if (!quote.client_name.trim()) blockers.push({ id: "client", message: "Add the client's name." })
+  if (!quote.client_name.trim()) blockers.push({ id: "client", message: "Add the client’s name." })
   const priced = quote.lines.filter((line) => line.item.trim() && line.unit_price_cents > 0)
   if (!priced.length) blockers.push({ id: "lines", message: "Add at least one line with an item and a price." })
   const unnamed = quote.lines.filter((line) => !line.item.trim()).length
@@ -48,6 +48,6 @@ export function quoteReadiness(
   if (closing && quote.issue_date > closing)
     warnings.push({ id: "after-closing", message: `This quote is dated after the bid closed on ${formatQuoteDate(closing)}.` })
   else if (closing && quote.valid_until && quote.valid_until < closing)
-    warnings.push({ id: "valid-before-closing", message: "Valid until is before the bid closes, so the quote may lapse before it's evaluated." })
+    warnings.push({ id: "valid-before-closing", message: "Valid until is before the bid closes, so the quote may lapse before it’s evaluated." })
   return { blockers, warnings }
 }

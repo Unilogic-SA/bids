@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     )
   } catch {
     return NextResponse.json(
-      { message: "Saved tenders could not be loaded. Please retry." },
+      { message: "Saved tenders could not be loaded. Try again." },
       { status: 503, headers: ACCOUNT_CACHE_HEADERS }
     )
   }

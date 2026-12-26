@@ -187,7 +187,7 @@ function useQuoteSettingsData(companyId: string) {
 function LoadState({ error, what, onRetry }: { error: boolean; what: string; onRetry: () => void }) {
   if (error)
     return (
-      <LoadFailure onRetry={onRetry}>{what} could not be loaded. Check your connection and retry.</LoadFailure>
+      <LoadFailure onRetry={onRetry}>{what} could not be loaded. Check your connection and try again.</LoadFailure>
     )
   return (
     <div className="space-y-6" aria-busy="true">
@@ -244,7 +244,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
       return
     }
     setSaving(true)
-    const result = await saveQuoteProfile(companyId, input).catch(() => ({ ok: false as const, message: "Quote settings could not be saved. Retry." }))
+    const result = await saveQuoteProfile(companyId, input).catch(() => ({ ok: false as const, message: "Quote settings could not be saved. Try again." }))
     setSaving(false)
     if (!result.ok) {
       setStatus({ kind: "error", message: result.message })
@@ -447,7 +447,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                     Add your VAT number under{" "}
                     <a
                       href="#vat-number"
-                      className="font-medium underline underline-offset-4"
+                      className="link-text"
                       onClick={(event) => {
                         event.preventDefault()
                         document.getElementById("vat-number")?.focus()
@@ -503,7 +503,7 @@ export function ClientsSettings({ companyId }: { companyId: string }) {
     if (!clients || !draft.name.trim() || busy) return
     setBusy("add")
     setStatus(null)
-    const result = await saveQuoteClient(companyId, draft).catch(() => ({ ok: false as const, message: "The client could not be saved. Retry." }))
+    const result = await saveQuoteClient(companyId, draft).catch(() => ({ ok: false as const, message: "The client could not be saved. Try again." }))
     setBusy(null)
     if (!result.ok) return setStatus({ kind: "error", message: result.message })
     update(sortClients([...clients.filter((item) => item.id !== result.client.id), result.client]))
@@ -515,9 +515,9 @@ export function ClientsSettings({ companyId }: { companyId: string }) {
     if (!clients) return
     setBusy(client.id)
     setConfirmError("")
-    const result = await deleteQuoteClient(companyId, client.id).catch(() => ({ ok: false, message: "The client could not be removed. Retry." }))
+    const result = await deleteQuoteClient(companyId, client.id).catch(() => ({ ok: false, message: "The client could not be removed. Try again." }))
     setBusy(null)
-    if (!result.ok) return setConfirmError(result.message || "The client could not be removed. Retry.")
+    if (!result.ok) return setConfirmError(result.message || "The client could not be removed. Try again.")
     update(clients.filter((item) => item.id !== client.id))
     setConfirm(null)
     setStatus({ kind: "saved", message: `${client.name} removed` })

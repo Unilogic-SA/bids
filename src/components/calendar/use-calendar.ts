@@ -63,7 +63,7 @@ export function useCalendar({ from, to }: DayRange, today: string, refresh: numb
     // A read that began before this was saved would put the old value back.
     latest.current++
     show(result?.ok ? done : !done)
-    if (!result?.ok) toast.error(result?.message ?? "Your change couldn’t be saved. Try again.")
+    if (!result?.ok) toast.error(result?.message ?? "Your change could not be saved. Try again.")
     retry()
   }
   return { setDone, data: seen[key] ?? null, failed: failed === key, retry }

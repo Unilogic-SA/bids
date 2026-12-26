@@ -25,7 +25,7 @@ const CHANGED_ACCOUNT = "Your account changed. Sign in and try again."
 const BID_GONE = "This bid is no longer available."
 const FILE_GONE = "Someone else deleted this file."
 const UPLOAD_FAILED = "Didn’t upload. Try again."
-const UNSAVED = "Your change couldn’t be saved. Try again."
+const UNSAVED = "Your change could not be saved. Try again."
 /** Answers of check_bid_file_room, in the words people see. */
 const ROOM: Record<string, string> = {
   gone: BID_GONE,

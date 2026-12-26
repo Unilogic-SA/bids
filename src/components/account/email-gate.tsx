@@ -254,7 +254,7 @@ function FinishingStep({ label, failed, onRetry }: { label: string; failed: bool
     return (
       <div className="flex flex-col gap-3" role="alert">
         <p className="text-sm text-muted-foreground">You’re signed in, but your workspace isn’t ready yet.</p>
-        <Button type="button" onClick={onRetry}>Try again</Button>
+        <Button type="button" onClick={onRetry}>Retry</Button>
       </div>
     )
   return (
@@ -298,7 +298,7 @@ export function EmailGateRunner() {
       }
       if (intent.kind === "save") {
         const result = await workspace.save(intent.ocid)
-        if (!result.ok) toast.error(result.message, { action: { label: "Try again", onClick: () => void workspace.save(intent.ocid) } })
+        if (!result.ok) toast.error(result.message, { action: { label: "Retry", onClick: () => void workspace.save(intent.ocid) } })
         else {
           track("action_done", { surface: "save" })
           toast.success(`Saved to ${label}`, {

@@ -49,6 +49,7 @@ import type { TenderDetail, TenderDocument } from "@/lib/tenders/types"
 import { formatClosingUrgency, getMeaningfulText, normalizeTenderTitle } from "@/lib/tenders/presentation"
 import { formatTenderLocation } from "@/lib/tenders/location"
 import { isElapsedTenderTimestamp } from "@/lib/tenders/timestamp"
+import { PAGE_CONTAINER, PAGE_MAIN, PAGE_HEADER } from "@/components/page-header"
 
 // Each block of a tender page matches the shadcn Card: a hairline ring, the
 // title on top and no divider, so spacing rather than borders separates parts.
@@ -137,7 +138,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
           <IconDatabaseOff />
           <AlertTitle>Tender data unavailable</AlertTitle>
           <AlertDescription>
-            We couldn’t load this tender. Please try again shortly.
+            We could not load this tender. Try again shortly.
           </AlertDescription>
         </Alert>
       </main>
@@ -181,8 +182,8 @@ export default async function TenderPage({ params }: TenderPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
-      <header className="border-b">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:py-6 md:px-6">
+      <header>
+        <div className={cn(PAGE_CONTAINER, PAGE_HEADER)}>
           <SeoBreadcrumbs
             listingRoot
             items={[
@@ -217,7 +218,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-5 md:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10">
+      <main className={cn(PAGE_CONTAINER, PAGE_MAIN, "grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10")}>
         <Button asChild size="sm" variant="outline" className="w-fit lg:hidden">
           <a href="#tender-documents">Go to Documents</a>
         </Button>
@@ -236,7 +237,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
                     <span key={guide.href}>
                       {index > 0 ? (index === responseGuides.length - 1 ? " and " : ", ") : null}
                       <Link
-                        className="underline underline-offset-4 hover:text-primary dark:hover:text-chart-1"
+                        className="link-text"
                         href={guide.href}
                       >
                         {guide.label}
@@ -296,9 +297,9 @@ export default async function TenderPage({ params }: TenderPageProps) {
       {related.length ? (
         <section
           aria-label="Related open tenders"
-          className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 pb-6 md:px-6"
+          className={cn(PAGE_CONTAINER, "flex flex-col gap-3 pb-6 md:pb-8")}
         >
-          <h2 className="font-heading text-base font-medium">More from {buyerEntry?.name ?? tender.buyer_name}</h2>
+          <h2 className="section-heading">More from {buyerEntry?.name ?? tender.buyer_name}</h2>
           <TenderResultList>
           {related.map((item) => (
             <TenderListItem
@@ -318,7 +319,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
           {buyerCollection ? (
             <p className="text-sm">
               <Link
-                className="font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"
+                className="link-alone"
                 href={buyerCollection.path}
               >
                 All {buyerCollection.name} tenders
@@ -327,9 +328,9 @@ export default async function TenderPage({ params }: TenderPageProps) {
           ) : null}
         </section>
       ) : buyerCollection ? (
-        <p className="mx-auto w-full max-w-7xl px-4 pb-6 text-sm md:px-6">
+        <p className={cn(PAGE_CONTAINER, "pb-6 text-sm md:pb-8")}>
           <Link
-            className="font-medium text-primary underline-offset-4 hover:underline dark:text-chart-1"
+            className="link-alone"
             href={buyerCollection.path}
           >
             All {buyerCollection.name} tenders
@@ -531,7 +532,7 @@ function TenderBriefing({ tender }: { tender: TenderDetail }) {
           label: "Venue",
           value: venueUrl ? (
             <a
-              className="underline underline-offset-4"
+              className="link-text"
               href={venueUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -628,7 +629,7 @@ function TenderContact({ tender }: { tender: TenderDetail }) {
             label="Email"
             value={
               <a
-                className="break-all underline underline-offset-4"
+                className="break-all link-text"
                 data-umami-event="tender_contact_email_click"
                 data-umami-event-context="contact"
                 data-umami-event-ocid={tender.ocid}
@@ -644,7 +645,7 @@ function TenderContact({ tender }: { tender: TenderDetail }) {
             label="Telephone"
             value={
               <a
-                className="underline underline-offset-4"
+                className="link-text"
                 data-umami-event="tender_contact_tel_click"
                 data-umami-event-context="contact"
                 data-umami-event-ocid={tender.ocid}

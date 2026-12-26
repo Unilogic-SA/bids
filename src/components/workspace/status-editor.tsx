@@ -91,7 +91,7 @@ export function StatusEditor({ kind, list, onClose, onSaved }: { kind: StatusKin
       toast.success("Statuses saved")
       return onClose()
     }
-    setError(result?.message ?? "Your statuses couldn’t be saved. Try again.")
+    setError(result?.message ?? "Your statuses could not be saved. Try again.")
     if (result?.latest) setLatest(result.latest)
   }
   function showLatest(theirs: StatusList) {

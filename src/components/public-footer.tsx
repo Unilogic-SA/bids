@@ -17,7 +17,7 @@ const LINKS = [
   ["/tenders", "Browse tenders"],
   ["/services", "Services"],
   ["/guides", "Guides"],
-  ["/about", "About & sources"],
+  ["/about", "About"],
   ["/privacy", "Privacy"],
   ["/terms", "Terms"],
 ] as const

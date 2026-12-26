@@ -15,10 +15,10 @@ export function workspaceInvitationEmail(input: {
   const detail =
     "Join to work together on all existing and future saved bids, checklists and submission records in this workspace. Your other workspaces stay private. This invitation expires in seven days.";
   return {
-    subject: "You're invited to an OpenBids workspace",
+    subject: "You’re invited to an OpenBids workspace",
     text: `${title}\n\n${detail}\n\nReview invitation: ${input.url}\n\nSign in with the email address this invitation was sent to. Joining requires your explicit acceptance.`,
     html: transactionalEmail({
-      title: "You're invited to a workspace",
+      title: "You’re invited to a workspace",
       body: emailParagraph(`${inviter ? `${escapeHtml(inviter)} invited you to` : "A teammate has invited you to join"} <strong style="font-weight:600;color:#171717;">${escapeHtml(input.workspaceName)}</strong>.`)
         + emailParagraph(detail),
       action: "Review invitation",

@@ -285,7 +285,7 @@ function PreviewBody({
           <EmptyTitle>Preview unavailable</EmptyTitle>
           <EmptyDescription>
             {failed
-              ? "We couldn’t load this preview. Download the document above to view it."
+              ? "We could not load this preview. Download the document above to view it."
               : "Download the document above to view this file type."}
           </EmptyDescription>
         </EmptyHeader>
