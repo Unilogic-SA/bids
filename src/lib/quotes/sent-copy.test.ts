@@ -91,6 +91,6 @@ test("a full bid says so, and a PDF that can't be made says that; neither throws
   assert.equal((await saveSentCopy(sent(), render, full.api)).problem, "A bid can hold 50 files. Delete one to add another.")
   const { api, rows } = bid()
   const copy = await saveSentCopy(sent(), () => Promise.reject(new Error("no font")), api)
-  assert.match(copy.problem!, /^The PDF couldn’t be created/)
+  assert.match(copy.problem!, /^The PDF could not be created/)
   assert.equal(rows.size, 0)
 })

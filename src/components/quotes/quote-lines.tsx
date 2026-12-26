@@ -122,7 +122,7 @@ export function QuoteLines({
   if (openLine && (shown?.line !== openLine || shown.index !== openIndex)) setShown({ line: openLine, index: openIndex })
   const editorLine = openLine ?? shown?.line ?? null
   const editorIndex = openLine ? openIndex : (shown?.index ?? 0)
-  const empty = <p className="px-3 py-6 text-sm text-muted-foreground">Add the first line: what you are quoting, the supplier&rsquo;s unit cost and the quantity.</p>
+  const empty = <p className="px-3 py-6 text-sm text-muted-foreground">Add the first line: what you are quoting, the supplier’s unit cost and the quantity.</p>
 
   const onEditorOpenChange = (open: boolean) => {
     if (!open) setOpenId(null)
@@ -292,7 +292,7 @@ export function LineEditorBody({
 }) {
   const label = line.item.trim() || `line ${index + 1}`
   const title = `Line ${index + 1}`
-  const description = readOnly ? "This quote is locked, so its lines can't change." : "Changes save automatically."
+  const description = readOnly ? "This quote is locked, so its lines can’t change." : "Changes save automatically."
   const fields = (
     <LineFields layout="stack" line={line} label={label} rules={rules} lowMarginPercent={lowMarginPercent} readOnly={readOnly} update={update} />
   )
@@ -420,7 +420,7 @@ function LineFields({
                 <Button
                   type="button"
                   variant="link"
-                  className="h-auto p-0 text-sm dark:text-chart-1 max-md:h-auto"
+                  className="h-auto p-0 text-sm max-md:h-auto"
                   onClick={() => update({ pricing: "tier" })}
                 >
                   Reset<span className="sr-only"> {label} to the tier markup</span>

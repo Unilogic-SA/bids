@@ -237,7 +237,7 @@ function Conversation({ state, thread, transport, other, onAnswerQuote, tenderHr
             }}
           />
         ) : (
-          <p className="rounded-xl bg-muted px-3 py-2.5 text-center text-sm text-muted-foreground">Messages aren&apos;t open for this request yet.</p>
+          <p className="rounded-xl bg-muted px-3 py-2.5 text-center text-sm text-muted-foreground">Messages aren’t open for this request yet.</p>
         )}
       </div>
 
@@ -288,7 +288,7 @@ const RequestMessage = memo(function RequestMessage({ thread, side, other, tende
         </MessageContent>
       </Message>
       {mine && messages.length === 0 && request.chatOpen ? (
-        <p className="mx-auto max-w-sm text-center text-sm leading-6 text-balance text-muted-foreground">We&apos;ll reply here within one working day. Add anything that could help in the meantime, such as documents.</p>
+        <p className="mx-auto max-w-sm text-center text-sm leading-6 text-balance text-muted-foreground">We’ll reply here within one working day. Add anything that could help in the meantime, such as documents.</p>
       ) : null}
     </>
   )

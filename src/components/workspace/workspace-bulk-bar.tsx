@@ -79,7 +79,7 @@ export function WorkspaceBulkBar({
         })
       }
       if (failed.size) {
-        setFailure(`${bids(failed.size)} couldn’t be updated. ${message || "Please retry."}`)
+        setFailure(`${bids(failed.size)} could not be updated. ${message || "Try again."}`)
         // Only the bids that didn't change stay ticked, to try again.
         selection.only(failed)
       }
@@ -96,7 +96,7 @@ export function WorkspaceBulkBar({
     const current = workspace.accountGuard()
     const result = await workspace.trackOperation(updateBids(back.map((entry) => entry.bid), (bid) => back.find((entry) => entry.bid.id === bid.id)!.undo, current, workspace.update))
     if (!result || !current()) return
-    if (result.failed.size) toast.error(`${bids(result.failed.size)} couldn’t be put back. ${result.message}`)
+    if (result.failed.size) toast.error(`${bids(result.failed.size)} could not be put back. ${result.message}`)
     onChanged()
   }
   async function remove() {
@@ -117,8 +117,8 @@ export function WorkspaceBulkBar({
       }
       if (!current()) return
       setAsk(null)
-      if (failed.size < items.length) toast.success(`${bids(items.length - failed.size)} permanently deleted`)
-      if (failed.size) setFailure(`${bids(failed.size)} couldn’t be deleted. ${message}`)
+      if (failed.size < items.length) toast.success(`${bids(items.length - failed.size)} deleted`)
+      if (failed.size) setFailure(`${bids(failed.size)} could not be deleted. ${message}`)
       selection.only(failed)
       onChanged()
     } finally {
@@ -171,9 +171,9 @@ export function WorkspaceBulkBar({
           }
         : ask?.kind === "delete"
           ? {
-              title: `Permanently delete ${bids(items.length)}?`,
-              text: "This deletes the saved bids with their to-dos and files, for everyone in this workspace. It cannot be undone.",
-              action: "Delete permanently"
+              title: `Delete ${bids(items.length)}?`,
+              text: "This deletes the saved bids with their to-dos and files, for everyone in this workspace. This cannot be undone.",
+              action: items.length === 1 ? "Delete bid" : `Delete ${bids(items.length)}`
             }
           : null
 

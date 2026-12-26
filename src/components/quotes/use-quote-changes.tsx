@@ -85,7 +85,7 @@ export function useQuoteChanges({
     onChanged()
     if (result.failed.size) {
       const failed = quotes.filter((quote) => result.failed.has(quote.id))
-      fail(`${named(failed)} couldn’t be ${verb}. ${result.message}`, bar)
+      fail(`${named(failed)} could not be ${verb}. ${result.message}`, bar)
       if (bar) selection.only(result.failed)
     }
     return result
@@ -141,7 +141,7 @@ export function useQuoteChanges({
   /** Reads the quotes whole and runs the editor's check on each. */
   async function check(intent: "send" | "pdf", picked: QuoteRow[], settledQuotes: QuoteRow[], bar: boolean) {
     const whole = await exclusive("Checking…", picked, () => readWhole(picked.map((quote) => quote.id))).catch(() => "failed" as const)
-    if (whole === "failed") return fail(`${named(picked)} couldn’t be checked. Check your connection and try again.`, bar)
+    if (whole === "failed") return fail(`${named(picked)} could not be checked. Check your connection and try again.`, bar)
     if (!whole || !shown.current) return
     // In the list's order, and only what is still as the list showed it.
     const found = picked.flatMap((row) => whole.quotes.filter((quote) => quote.id === row.id && (intent === "pdf" || quote.status === row.status)))

@@ -68,7 +68,7 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
       setStatus({ kind: "saved", message: "Notification settings saved" })
       window.dispatchEvent(new Event(ACTIVITY_CHANGED_EVENT))
     } catch {
-      if (current()) setStatus({ kind: "error", message: "Notification settings could not be saved. Retry." })
+      if (current()) setStatus({ kind: "error", message: "Notification settings could not be saved. Try again." })
     } finally {
       setSaving(false)
     }
@@ -112,7 +112,7 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
     >
       {!draft ? (
         failed ? (
-          <LoadFailure onRetry={() => void load()}>Notification settings could not be loaded. Check your connection and retry.</LoadFailure>
+          <LoadFailure onRetry={() => void load()}>Notification settings could not be loaded. Check your connection and try again.</LoadFailure>
         ) : (
           <div className="max-w-xl space-y-6" aria-busy="true">
             <span className="sr-only" role="status">

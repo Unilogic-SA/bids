@@ -40,8 +40,8 @@ test("the dialog shows one ticked checkbox for a sent quote, and nothing otherwi
 
 test("the dialog says so when the bid's quote isn't known yet or couldn't load", () => {
   const note = (state: "off" | "loading" | "ready" | "error") => renderToStaticMarkup(createElement(OutcomeQuoteNote, { state }))
-  assert.match(note("loading"), /Checking this bid(&#x27;|')s quote/)
-  assert.match(note("error"), /couldn(&#x27;|')t be checked, so it won(&#x27;|')t change/)
+  assert.match(note("loading"), /Checking this bid’s quote/)
+  assert.match(note("error"), /could not be checked, so it won’t change/)
   assert.equal(note("ready"), "")
   assert.equal(note("off"), "")
 })
@@ -55,7 +55,7 @@ test("the quote follows at its version, and a failure keeps the outcome with a t
   }
   assert.equal(await followOutcome(offer, ok), null)
   assert.deepEqual(calls, [["11111111-1111-4111-8111-111111111111", 4, "accepted"]])
-  const message = "The bid was updated, but Quote 110958 wasn't. Open the quote to change it."
+  const message = "The bid was updated, but Quote 110958 wasn’t. Open the quote to change it."
   assert.equal(await followOutcome(offer, async () => ({ ok: false, code: "conflict", message: "Someone else changed this quote." })), message)
   assert.equal(await followOutcome(offer, async () => { throw new Error("offline") }), message)
 })

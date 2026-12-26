@@ -121,7 +121,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
     async (query: string, signal: AbortSignal) => {
       const response = await fetchAgain(`/api/activity?company=${companyId}&${query}`, { cache: "no-store", credentials: "same-origin", signal })
       if (response.status === 403) refreshAccount()
-      if (!response.ok) throw new Error("Notifications are temporarily unavailable. Please retry.")
+      if (!response.ok) throw new Error("Notifications are temporarily unavailable. Try again.")
       return response.json()
     },
     [companyId, refreshAccount]
@@ -260,7 +260,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
       await loadList()
       return true
     } catch {
-      if (alive.current && !controller.signal.aborted) setFailure({ page, message: "Notifications could not be updated. Please retry." })
+      if (alive.current && !controller.signal.aborted) setFailure({ page, message: "Notifications could not be updated. Try again." })
       return false
     } finally {
       writes.current.delete(controller)
@@ -275,14 +275,14 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
     const current = workspace.accountGuard()
     try {
       if (!(await workspace.prepareToLeave())) {
-        setFailure({ page, message: "Your to-dos could not be saved. Retry saving them before opening another bid." })
+        setFailure({ page, message: "Your to-dos could not be saved. Try saving them again before opening another bid." })
         return
       }
       if (!alive.current || !current()) return
       onOpenChange(false)
       router.push(href)
     } catch {
-      if (alive.current) setFailure({ page, message: "This bid could not be opened. Please retry." })
+      if (alive.current) setFailure({ page, message: "This bid could not be opened. Try again." })
     } finally {
       workspace.releaseSwitch()
     }
@@ -291,7 +291,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
     const current = workspace.accountGuard()
     try {
       if (!(await workspace.prepareToLeave())) {
-        setFailure({ page, message: "Your to-dos could not be saved. Retry saving them before opening another bid." })
+        setFailure({ page, message: "Your to-dos could not be saved. Try saving them again before opening another bid." })
         return
       }
       if (item.unread) await update(item, "read")
@@ -299,7 +299,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
       onOpenChange(false)
       router.push(activityHref(item))
     } catch {
-      if (alive.current) setFailure({ page, message: "This bid could not be opened. Please retry." })
+      if (alive.current) setFailure({ page, message: "This bid could not be opened. Try again." })
     } finally {
       workspace.releaseSwitch()
     }
@@ -354,7 +354,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
         <Button
           size="sm"
           variant="ghost"
-          className="-mr-2 shrink-0 text-primary hover:text-primary dark:text-chart-1 dark:hover:text-chart-1"
+          className="-mr-2 shrink-0 text-primary hover:text-primary"
           disabled={Boolean(busy)}
           onClick={() => void mutate({ type: "all", seenAt: data.asOf }, "all")}
         >
@@ -402,9 +402,9 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
           </span>
           <span className="grid min-w-0 flex-1 gap-0.5">
             <span className="text-[13px] leading-snug font-semibold">
-              {services === 1 ? "There's something new in a service you requested" : `${services} of your services have something new`}
+              {services === 1 ? "There’s something new in a service you requested" : `${services} of your services have something new`}
             </span>
-            <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary dark:text-chart-1">
+            <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary">
               Open your services
               <IconArrowRight className="size-3" aria-hidden="true" />
             </span>
@@ -434,7 +434,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
                     <span className="truncate text-xs text-foreground/80">
                       {bid.reference ? `${bid.reference} · ${bid.title}` : bid.title}
                     </span>
-                    <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary dark:text-chart-1">
+                    <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary">
                       Confirm submission or archive
                       <IconArrowRight className="size-3" aria-hidden="true" />
                     </span>
@@ -622,7 +622,7 @@ function Row({
               {rest.length - ALSO_LIMIT === 1 ? "1 more on this bid" : `${rest.length - ALSO_LIMIT} more on this bid`}
             </span>
           ) : null}
-          <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary dark:text-chart-1">
+          <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary">
             {pending ? <Spinner className="size-3" /> : null}
             {message.action}
             <IconArrowRight className="size-3" aria-hidden="true" />

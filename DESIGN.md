@@ -42,10 +42,28 @@ Inter for everything, Geist Mono only for tender numbers and codes.
 | Role | Class |
 | --- | --- |
 | Page title (h1) | `text-xl md:text-2xl font-semibold tracking-tight` (in `PageHeader`) |
-| Section or card title (h2, h3, CardTitle, DialogTitle) | `font-heading text-base font-medium` |
+| Card or dialog title (h2, h3, CardTitle, DialogTitle) | `font-heading text-base font-medium` |
+| Section title on the page itself (h2) | `section-heading` (16px, 600) |
+| Guides, About, Privacy, Terms | `article-heading` (20px, 600) and `article-text` (16px, 28px lines) |
 | Body | `text-sm leading-6` |
 | Secondary text, descriptions | `text-sm text-muted-foreground` |
 | Meta, captions, eyebrows | `text-xs text-muted-foreground` |
+
+Links have two styles. `link-text` is for links in or beside text: underlined,
+primary on hover. `link-alone` is for a link that stands by itself: primary,
+underlined on hover. Links in lists, cards and navigation follow the list, card
+or navigation.
+
+### Wording
+
+- Dates are "28 Dec 2026", and "28 Dec 2026, 12:00 SAST" with a time. Use
+  `formatSastDate` and `formatSastDateTime` from `src/lib/sast-date.ts`. Only
+  calendar days and "Today", "Tomorrow" or weekday labels differ.
+- Amounts are "R 45 000,00" (`formatRands`). Price bands have no cents.
+- Failures say "… could not be saved. Try again." Buttons that try again say
+  "Retry".
+- Deletions ask "Delete this bid?" and the button names the thing: "Delete bid".
+- Search fields start with "Search". British spelling, and curly apostrophes.
 
 Very long tender titles are clamped to four lines in the page header; the full
 text stays in "About this tender".
@@ -57,6 +75,10 @@ text stays in "About this tender".
   `max-w-4xl`); they never centre a narrower container.
 - One page header: `PageHeader` (trail, title, description, actions on the
   right from `sm` up). Do not hand-build page titles.
+- The space above and below a page's content is `PAGE_MAIN` (24px on phones,
+  32px from `md` up). Page headers have no line under them.
+- Every page ends with `PublicFooter`, except a service conversation, which
+  fills the screen.
 - Gaps on the 4px scale: `gap-2` inside controls, `gap-3`/`gap-4` inside cards,
   `gap-4` between cards, `gap-6`/`gap-10` between page columns.
 - Card padding is the Card's own `--card-spacing` (16px). Do not override it per

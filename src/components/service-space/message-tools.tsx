@@ -52,7 +52,7 @@ export function MessageMenu({ canEdit, onEdit, onDelete, mine }: { canEdit: bool
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>Delete this message?</DialogTitle>
-            <DialogDescription>It goes from the conversation for you and the customer, with any files on it. This can&apos;t be undone.</DialogDescription>
+            <DialogDescription>It goes from the conversation for you and the customer, with any files on it. This cannot be undone.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <DialogClose asChild>
@@ -73,7 +73,7 @@ export function MessageMenu({ canEdit, onEdit, onDelete, mine }: { canEdit: bool
               }}
             >
               {deleting ? <Spinner data-icon="inline-start" /> : null}
-              Delete
+              Delete message
             </Button>
           </DialogFooter>
         </DialogContent>

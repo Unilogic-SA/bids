@@ -76,7 +76,7 @@ export function BidTodos({
         </div>
       ) : status === "error" ? (
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs text-destructive">To-dos couldn’t be loaded.</p>
+          <p className="text-xs text-destructive">To-dos could not be loaded.</p>
           <Button size="sm" onClick={onRetry}>
             Retry
           </Button>

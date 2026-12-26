@@ -367,3 +367,30 @@ html[data-keyboard] [data-chat-space] {
     transition-duration: 1ms !important;
   }
 }
+
+/*
+ * The two link styles. `link-text` is for links inside or beside body text,
+ * `link-alone` for a link that stands by itself. Links in lists, cards and
+ * navigation follow the list, card or navigation they are in.
+ */
+@utility link-text {
+  @apply font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary;
+}
+
+@utility link-alone {
+  @apply font-medium text-primary underline-offset-4 hover:underline;
+}
+
+/* A heading that sits on the page itself. Card titles are `text-base font-medium`. */
+@utility section-heading {
+  @apply font-heading text-base font-semibold;
+}
+
+/* Long-form reading: guides, About, Privacy and Terms. */
+@utility article-text {
+  @apply text-base leading-7;
+}
+
+@utility article-heading {
+  @apply font-heading text-xl font-semibold tracking-tight;
+}

@@ -1,39 +1,12 @@
 import type { TenderDetail, TenderListingItem } from "@/lib/tenders/types"
-import { isSameSastDay, SAST_TIME_ZONE } from "@/lib/sast-date"
-
-const dateFormatter = new Intl.DateTimeFormat("en-ZA", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  timeZone: SAST_TIME_ZONE,
-})
-
-const dateTimeFormatter = new Intl.DateTimeFormat("en-ZA", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-  timeZone: SAST_TIME_ZONE,
-})
+import { formatSastDate, formatSastDateTime, isSameSastDay } from "@/lib/sast-date"
 
 export function formatDate(value?: string | null) {
-  if (!value) return "Not supplied"
-
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return "Not supplied"
-
-  return dateFormatter.format(date)
+  return formatSastDate(value) || "Not supplied"
 }
 
 export function formatDateTime(value?: string | null) {
-  if (!value) return "Not supplied"
-
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return "Not supplied"
-
-  return `${dateTimeFormatter.format(date)} SAST`
+  return formatSastDateTime(value) || "Not supplied"
 }
 
 export function formatTenderStatus(

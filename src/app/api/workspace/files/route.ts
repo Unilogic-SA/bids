@@ -18,6 +18,6 @@ export async function GET(request: NextRequest) {
     if (!client) return json({ message: "Files are not available in this workspace." }, 403)
     return json({ files: await readBidFiles(client.supabase, client.companyId, ids.data.bid) })
   } catch {
-    return json({ message: "Files could not be loaded. Please retry." }, 503)
+    return json({ message: "Files could not be loaded. Try again." }, 503)
   }
 }

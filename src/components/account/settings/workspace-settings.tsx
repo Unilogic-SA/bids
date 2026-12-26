@@ -54,7 +54,7 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
           refreshAccount()
         }
       } catch {
-        if (current()) setStatus({ kind: "error", message: "Workspace could not be renamed. Retry." })
+        if (current()) setStatus({ kind: "error", message: "Workspace could not be renamed. Try again." })
       }
     })
   }
@@ -63,7 +63,7 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
     startLeave(async () => {
       setLeaveError("")
       if (!(await workspace.prepareToLeave())) {
-        setLeaveError("A to-do couldn’t be saved. Review your to-dos before leaving.")
+        setLeaveError("A to-do could not be saved. Review your to-dos before leaving.")
         return
       }
       try {
@@ -77,7 +77,7 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
         router.replace("/workspace")
         router.refresh()
       } catch {
-        setLeaveError("You could not leave this workspace. Retry.")
+        setLeaveError("You could not leave this workspace. Try again.")
       } finally {
         workspace.releaseSwitch()
       }

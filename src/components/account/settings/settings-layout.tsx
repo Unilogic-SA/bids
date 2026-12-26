@@ -33,7 +33,7 @@ export function SettingsLink({ to, children }: { to: SettingsTab; children: Reac
         event.preventDefault()
         navigate(to)
       }}
-      className="font-medium text-primary underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+      className="link-alone focus-visible:underline focus-visible:outline-none"
     >
       {children}
     </a>

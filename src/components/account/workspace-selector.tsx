@@ -18,7 +18,7 @@ export function useWorkspaceSwitch(onSwitched?: (id: string) => void) {
     startTransition(async () => {
       if (!(await workspace.prepareToLeave())) {
         setError(
-          "A to-do couldn’t be saved. Review your to-dos before switching workspace.",
+          "A to-do could not be saved. Review your to-dos before switching workspace.",
         );
         return;
       }
@@ -36,7 +36,7 @@ export function useWorkspaceSwitch(onSwitched?: (id: string) => void) {
         router.refresh();
         onSwitched?.(id);
       } catch {
-        setError("Workspace could not be switched. Retry.");
+        setError("Workspace could not be switched. Try again.");
       } finally {
         workspace.releaseSwitch();
       }

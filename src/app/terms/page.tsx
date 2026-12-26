@@ -10,7 +10,7 @@ export default function Page() {
       <section>
         <h2>Purpose of the service</h2>
         <p>
-          OpenBids, operated by Unilogic (Pty) Ltd, organizes public tender information and provides
+          OpenBids, operated by Unilogic (Pty) Ltd, organises public tender information and provides
           tools for preparation and tracking. It is independent of the issuing buyers and the
           official eTenders portal.
         </p>

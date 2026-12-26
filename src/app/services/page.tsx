@@ -1,4 +1,4 @@
-import { PageHeader, PAGE_CONTAINER } from "@/components/page-header"
+import { PageHeader, PAGE_CONTAINER, PAGE_MAIN } from "@/components/page-header"
 import { cn } from "@/lib/utils"
 import { PublicFooter } from "@/components/public-footer"
 import { ServiceCard } from "@/components/services/service-card"
@@ -39,7 +39,7 @@ export default function Page() {
   return (
     <>
       <PageHeader title={title} description={lead} />
-      <main className={cn(PAGE_CONTAINER, "flex flex-col gap-10 pt-6 pb-10 lg:pb-14")}>
+      <main className={cn(PAGE_CONTAINER, "flex flex-col gap-10", PAGE_MAIN)}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }} />
         <script
           type="application/ld+json"
@@ -60,7 +60,7 @@ export default function Page() {
           ))}
         </ul>
         <section aria-labelledby="how-we-work" className="flex flex-col gap-4">
-          <h2 id="how-we-work" className="text-base font-semibold tracking-tight">
+          <h2 id="how-we-work" className="section-heading">
             How we work
           </h2>
           <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-3">

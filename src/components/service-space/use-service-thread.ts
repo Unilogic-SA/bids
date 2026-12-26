@@ -38,7 +38,7 @@ export type ChangeResult = { ok: true } | { ok: false; message: string }
 const NUDGE_AFTER_MS = 150_000
 const NO_ANSWER = "Your message could not be sent. Check your connection and try again."
 
-const NOT_CONFIRMED = "This didn't finish sending."
+const NOT_CONFIRMED = "This didn’t finish sending."
 
 /** What hasn't arrived yet, kept for this tab so leaving the page doesn't lose it. */
 const outboxKey = (side: ServiceSide, requestId: string) => `openbids:service-outbox:${side}:${requestId}`
@@ -142,7 +142,7 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
       const response = await inTime(fetchAgain(`${threadUrl}${query}`, { cache: "no-store", credentials: "same-origin", signal }))
       if (response.ok) return (await response.json()) as ServiceThread
       const body = (await response.json().catch(() => null)) as { message?: string } | null
-      throw Object.assign(new Error(body?.message || "This conversation could not be loaded. Please retry."), { status: response.status })
+      throw Object.assign(new Error(body?.message || "This conversation could not be loaded. Try again."), { status: response.status })
     },
     [threadUrl]
   )
@@ -161,7 +161,7 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
         // A missed check while the conversation is open is not worth a message; the next one catches up.
         if (current.current && status !== 401 && status !== 404) return
         setError({
-          message: cause instanceof Error && status ? cause.message : "You seem to be offline. Check your connection and retry.",
+          message: cause instanceof Error && status ? cause.message : "You seem to be offline. Check your connection and try again.",
           signedOut: status === 401,
           missing: status === 404,
         })
@@ -309,7 +309,7 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
   const editMessage = useCallback(
     async (messageId: string, body: string): Promise<ChangeResult> => {
       const edit = transportRef.current.editMessage
-      if (!edit) return { ok: false, message: "Messages can't be edited here." }
+      if (!edit) return { ok: false, message: "Messages can’t be edited here." }
       const result = await inTime(edit({ messageId, body })).catch(() => ({ ok: false as const, message: NO_ANSWER }))
       if (result.ok) change(messageId, (message) => ({ ...message, body: result.body }))
       return result.ok ? { ok: true } : result
@@ -319,7 +319,7 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
   const deleteMessage = useCallback(
     async (messageId: string): Promise<ChangeResult> => {
       const remove = transportRef.current.deleteMessage
-      if (!remove) return { ok: false, message: "Messages can't be deleted here." }
+      if (!remove) return { ok: false, message: "Messages can’t be deleted here." }
       const result = await inTime(remove({ messageId })).catch(() => ({ ok: false as const, message: NO_ANSWER }))
       if (result.ok) change(messageId, () => null)
       return result

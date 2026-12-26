@@ -1,4 +1,4 @@
-import { PageBody, PAGE_CONTAINER } from "@/components/page-header"
+import { PageBody, PAGE_CONTAINER, PAGE_HEADER } from "@/components/page-header"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 
@@ -24,8 +24,8 @@ export function WorkspaceSkeleton() {
   return (
     <main className="w-full min-w-0">
       <span className="sr-only" role="status">Loading bids…</span>
-      <div className="border-b" aria-hidden="true">
-        <div className={cn(PAGE_CONTAINER, "flex flex-col gap-3 py-6 sm:flex-row sm:items-start sm:justify-between sm:gap-6 md:py-8")}>
+      <div aria-hidden="true">
+        <div className={cn(PAGE_CONTAINER, PAGE_HEADER, "gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6")}>
           <Skeleton className="h-8 w-28 md:h-9" />
           <Skeleton className="h-9 w-32 max-md:h-10" />
         </div>

@@ -118,7 +118,7 @@ export function QuoteCard({
                 <DialogTitle>{last === "accept" ? `Accept ${formatRands(quote.amountCents)}?` : "Decline this quote?"}</DialogTitle>
                 <DialogDescription>
                   {last === "accept"
-                    ? "We'll start work on it. Nothing is charged in the app; we'll arrange payment with you in the chat."
+                    ? "We’ll start work on it. Nothing is charged in the app; we’ll arrange payment with you in the chat."
                     : "Nothing is charged. Tell us in the chat what would work for you and we can quote again."}
                 </DialogDescription>
               </DialogHeader>

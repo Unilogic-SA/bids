@@ -1,14 +1,14 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { buildTenderAbout, formatLongSastDate } from "./tender-about"
+import { buildTenderAbout, formatNoticeDate } from "./tender-about"
 
 const now = new Date("2026-12-11T10:00:00Z")
 
-test("formats dates in plain South African English", () => {
-  assert.equal(formatLongSastDate("2026-12-19T09:00:00Z"), "Saturday 19 December 2026 at 11:00")
-  assert.equal(formatLongSastDate("2026-12-18T22:00:00Z"), "Saturday 19 December 2026")
-  assert.equal(formatLongSastDate("not a date"), null)
-  assert.equal(formatLongSastDate(null), null)
+test("formats dates like the rest of the app", () => {
+  assert.equal(formatNoticeDate("2026-12-19T09:00:00Z"), "19 Dec 2026, 11:00 SAST")
+  assert.equal(formatNoticeDate("2026-12-18T22:00:00Z"), "19 Dec 2026")
+  assert.equal(formatNoticeDate("not a date"), null)
+  assert.equal(formatNoticeDate(null), null)
 })
 
 test("builds the summary from real fields only", () => {
@@ -25,7 +25,7 @@ test("builds the summary from real fields only", () => {
     }),
     [
       "City of Cape Town is asking for bids for supply and delivery of laptops in Western Cape.",
-      "Bids close on Saturday 19 December 2026 at 11:00, and there is a compulsory briefing on Tuesday 15 December 2026 at 10:00.",
+      "Bids close on 19 Dec 2026, 11:00 SAST, and there is a compulsory briefing on 15 Dec 2026, 10:00 SAST.",
       "The notice comes with 3 documents to download.",
     ]
   )
@@ -57,7 +57,7 @@ test("speaks in the past tense once a tender has closed", () => {
       briefingAt: "2026-11-20T08:00:00Z",
       now,
     }),
-    ["Transnet asked for bids for fencing.", "Bids closed on Tuesday 1 December 2026 at 11:00."]
+    ["Transnet asked for bids for fencing.", "Bids closed on 1 Dec 2026, 11:00 SAST."]
   )
 })
 

@@ -30,7 +30,7 @@ import {
 } from "./invitations";
 export type InvitationActionResult = { ok: boolean; message: string };
 function failure(
-  message = "This change could not be completed. Refresh and retry.",
+  message = "This change could not be completed. Refresh and try again.",
 ): InvitationActionResult {
   return { ok: false, message };
 }
@@ -71,7 +71,7 @@ export async function inviteWorkspaceMember(
     );
   } catch {
     return failure(
-      "Invitation could not be sent. Refresh invitations before retrying.",
+      "Invitation could not be sent. Refresh invitations before trying again.",
     );
   }
 }
@@ -115,7 +115,7 @@ export async function removeWorkspaceMember(
       userId,
     );
     if (!removed)
-      return failure("This member could not be removed. Refresh and retry.");
+      return failure("This member could not be removed. Refresh and try again.");
     if (user.id === userId)
       (await cookies()).set(SELECTED_WORKSPACE_COOKIE, "", {
         ...workspaceCookieOptions,
@@ -167,7 +167,7 @@ export async function acceptWorkspaceInvitation(
     });
   } catch {
     return failure(
-      "Invitation could not be accepted. Retry or reopen the email.",
+      "Invitation could not be accepted. Try again or reopen the email.",
     );
   }
   // Let the invitation surface acknowledge confirmed membership before navigation.

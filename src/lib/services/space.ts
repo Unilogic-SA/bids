@@ -57,7 +57,7 @@ export const messageFiles = (files: z.infer<typeof messageInput>["files"]) =>
 export const uploadInput = z.object({ name: z.string().trim().min(1).max(200), size: z.number().int().min(0) })
 export type UploadTicket = { ok: true; path: string; url: string; type: string } | { ok: false; message: string }
 
-const UPLOAD_FAILED = "The file could not be uploaded. Please try again."
+const UPLOAD_FAILED = "The file could not be uploaded. Try again."
 
 /**
  * A one-time address the browser uploads straight to, so files never pass

@@ -23,7 +23,7 @@ export function TenderSearchInput({ id, defaultValue, label, inputRef, shortcut 
       type="search"
       aria-label={label}
       defaultValue={defaultValue || ""}
-      placeholder="Number, buyer, keyword"
+      placeholder="Search tenders"
       maxLength={100}
       autoComplete="off"
       enterKeyHint="search"

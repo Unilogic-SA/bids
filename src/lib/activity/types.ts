@@ -1,3 +1,4 @@
+import { formatSastDate, formatSastDateTime } from "@/lib/sast-date"
 export type ActivityKind = "deadline" | "cancelled" | "closing" | "briefing" | "todo_assigned" | "todo_due" | "bid_assigned"
 export type ActivityReason = {
   key: string
@@ -54,13 +55,8 @@ export const ACTIVITY_CHANGED_EVENT = "openbids:activity-changed"
 export type ActivityTone = "destructive" | "warning" | "muted"
 export type ActivityMessage = { title: string; detail: string; action: string; tone: ActivityTone }
 
-const DATE = new Intl.DateTimeFormat("en-ZA", {
-  timeZone: "Africa/Johannesburg", weekday: "short", day: "numeric", month: "short",
-  hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-})
 function date(value?: string) {
-  if (!value || !Number.isFinite(Date.parse(value))) return "a date not supplied"
-  return DATE.format(new Date(value)) + " SAST"
+  return formatSastDateTime(value) || "a date not supplied"
 }
 
 /** "in 5 hours", "in 3 days"; coarse on purpose so the list does not tick. */
@@ -84,11 +80,10 @@ export function ago(value: string, now = Date.now()) {
   return `${Math.floor(minutes / 1440)}d`
 }
 
-const DAY = new Intl.DateTimeFormat("en-ZA", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
-/** "Mon 14 Dec" for a YYYY-MM-DD due date. */
+/** "14 Dec 2026" for a YYYY-MM-DD due date. */
 function day(value?: string | null) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "a date not supplied"
-  return DAY.format(new Date(value + "T00:00:00Z"))
+  return formatSastDate(value)
 }
 
 export function activityMessage(reason: ActivityReason, now = Date.now()): ActivityMessage {

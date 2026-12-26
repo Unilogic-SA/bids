@@ -1,4 +1,4 @@
-import { getSastDateKey } from "@/lib/sast-date"
+import { formatSastDate, getSastDateKey } from "@/lib/sast-date"
 
 /** To-do due dates are calendar days (YYYY-MM-DD) in Africa/Johannesburg. */
 const DAY = 86_400_000
@@ -25,9 +25,7 @@ export function isOverdue(dueOn: string | null, now: number | Date = Date.now())
   return Boolean(dueOn && dueOn < sastToday(now))
 }
 const weekday = new Intl.DateTimeFormat("en-ZA", { weekday: "short", timeZone: "UTC" })
-const shortDate = new Intl.DateTimeFormat("en-ZA", { day: "numeric", month: "short", timeZone: "UTC" })
-const longDate = new Intl.DateTimeFormat("en-ZA", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
-/** "Today", "Tomorrow", a weekday within the week ahead, or a short date. */
+/** "Today", "Tomorrow", a weekday within the week ahead, or the date. */
 export function dueLabel(dueOn: string, now: number | Date = Date.now()) {
   const today = sastToday(now)
   const days = Math.round((toTime(dueOn) - toTime(today)) / DAY)
@@ -35,7 +33,7 @@ export function dueLabel(dueOn: string, now: number | Date = Date.now()) {
   if (days === 1) return "Tomorrow"
   const date = new Date(toTime(dueOn))
   if (days > 1 && days < 7) return weekday.format(date)
-  return dueOn.slice(0, 4) === today.slice(0, 4) ? shortDate.format(date) : longDate.format(date)
+  return formatSastDate(date)
 }
 /** Up to two letters for an avatar (kept here for existing imports). */
 export { avatarInitials as initials } from "@/lib/profile/avatar"

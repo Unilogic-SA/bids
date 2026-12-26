@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { cn } from "@/lib/utils"
 import { PublicFooter } from "@/components/public-footer"
 import { Suspense } from "react"
 import { DiscoverResultsSkeleton } from "@/components/discover-skeleton"
@@ -33,6 +34,7 @@ import { TENDER_TYPE_FILTERS } from "@/lib/tenders/filters"
 import { buildTenderPath } from "@/lib/tenders/format"
 import type { TenderListingItem } from "@/lib/tenders/types"
 import { copy } from "@/lib/content/copy"
+import { PAGE_CONTAINER, PAGE_HEADER, PAGE_MAIN } from "@/components/page-header"
 
 export const dynamic = "force-dynamic"
 
@@ -87,8 +89,8 @@ export default async function Home({ searchParams }: HomeProps) {
           shared by everyone (edge cache), so the intro is hidden with the
           `data-shell` hint set before first paint, not on the server. The
           heading stays for screen readers. */}
-      <header className="border-b [html[data-shell=app]_&]:sr-only">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-6 md:px-6 md:py-8">
+      <header className="[html[data-shell=app]_&]:sr-only">
+        <div className={cn(PAGE_CONTAINER, PAGE_HEADER, "gap-2")}>
           <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
             {copy("home.hero.heading")}
           </h1>
@@ -101,7 +103,7 @@ export default async function Home({ searchParams }: HomeProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(websiteJsonLd) }}
       />
-      <main className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-5 md:px-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-8 lg:py-6">
+      <main className={cn(PAGE_CONTAINER, PAGE_MAIN, "grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-8")}>
         <div className="sticky top-14 z-20 bg-background/95 py-1.5 backdrop-blur lg:hidden">
           <MobileListingControls key={buildListingHref(filters)} filters={filters} search />
         </div>

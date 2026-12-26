@@ -1,12 +1,5 @@
-import { differenceInSastCalendarDays, SAST_TIME_ZONE } from "../sast-date"
+import { differenceInSastCalendarDays, formatSastDate } from "../sast-date"
 import { parseTenderTimestamp } from "./timestamp"
-
-const dayFormatter = new Intl.DateTimeFormat("en-ZA", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: SAST_TIME_ZONE,
-})
 
 export function normalizeTenderTitle(value?: string | null) {
   if (!value) return null
@@ -92,5 +85,5 @@ export function formatClosingUrgency(value?: string | null, now = Date.now()) {
     return closing("soon", `Closes in ${calendarDaysLeft} days`)
   }
 
-  return closing("open", `Closes ${dayFormatter.format(date)}`)
+  return closing("open", `Closes ${formatSastDate(date)}`)
 }

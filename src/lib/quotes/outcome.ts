@@ -24,5 +24,5 @@ export async function followOutcome(
   } catch {
     result = { ok: false, code: "unavailable", message: "" }
   }
-  return result.ok ? null : `The bid was updated, but Quote ${quoteLabel(offer.quote)} wasn't. Open the quote to change it.`
+  return result.ok ? null : `The bid was updated, but Quote ${quoteLabel(offer.quote)} wasn’t. Open the quote to change it.`
 }

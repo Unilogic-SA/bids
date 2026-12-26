@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import { PageTrail } from "@/components/navigation/page-trail"
-import { PageBody, PageHeader, PAGE_CONTAINER } from "@/components/page-header"
+import { PageBody, PageHeader, PAGE_CONTAINER, PAGE_HEADER } from "@/components/page-header"
 import { unstable_isUnrecognizedActionError, useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
@@ -144,8 +144,8 @@ function QuoteLoader({ id, companyId }: { id: string; companyId: string; workspa
     return (
       <div aria-busy="true">
         <span className="sr-only" role="status">Loading quote…</span>
-        <div className="border-b">
-          <div className={cn(PAGE_CONTAINER, "space-y-4 py-6 md:py-8")}>
+        <div>
+          <div className={cn(PAGE_CONTAINER, PAGE_HEADER)}>
             <Skeleton className="h-5 w-40" />
             <Skeleton className="h-8 w-64 md:h-9" />
           </div>
@@ -830,7 +830,7 @@ function QuoteEditor({
       </div>
 
       {/* Sticky inside the content column, so it never covers the sidebar. */}
-      <div data-bottom-bar className="sticky bottom-0 short:static z-20 -mx-4 -mb-6 flex items-center justify-between gap-3 border-t bg-card/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:hidden">
+      <div data-bottom-bar className="sticky bottom-0 short:static z-20 -mx-4 -mb-6 md:-mb-8 flex items-center justify-between gap-3 border-t bg-card/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:hidden">
         <div className="min-w-0 text-xs">
           <p className="font-semibold tabular-nums text-sm">{formatRands(totals.totalCents)}</p>
           <p className="text-muted-foreground">{preview ? "Customer view" : `Margin ${formatPercent(totals.marginPercent)}`}</p>

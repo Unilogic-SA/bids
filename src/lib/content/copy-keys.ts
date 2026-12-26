@@ -39,7 +39,7 @@ export const COPY_KEYS = {
   "about.description": {
     page: "About",
     label: "Summary (also the search result description)",
-    default: "How OpenBids collects and organizes South African public tender notices, and what to check before preparing a bid.",
+    default: "How OpenBids collects and organises South African public tender notices, and what to check before preparing a bid.",
     max: 200,
     multiline: true,
   },
@@ -77,7 +77,7 @@ export const COPY_KEYS = {
     page: "About",
     label: "Dates section, second paragraph",
     default:
-      "A notice’s last-updated date refers to recorded source information. Source changes, missing fields and synchronization delays can affect what you see. A newly imported record is not necessarily a newly published tender.",
+      "A notice’s last-updated date refers to recorded source information. Source changes, missing fields and synchronisation delays can affect what you see. A newly imported record is not necessarily a newly published tender.",
     max: 600,
     multiline: true,
   },
@@ -130,7 +130,7 @@ export const COPY_KEYS = {
   "services.intro": {
     page: "Services",
     label: "Intro",
-    default: "Get help with the part that takes the longest: writing the tender. Tell us which one and we'll send you a quote.",
+    default: "Get help with the part that takes the longest: writing the tender. Tell us which one and we’ll send you a quote.",
     max: 240,
     multiline: true,
   },

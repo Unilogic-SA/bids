@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic"
 /** The signed-in person's own service requests, latest activity first (RLS keeps it to theirs). */
 export async function GET() {
   const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: ACCOUNT_CACHE_HEADERS })
-  const unavailable = { message: "Your services could not be loaded. Please retry." }
+  const unavailable = { message: "Your services could not be loaded. Try again." }
   if (!hasSupabasePublicConfig()) return reply(unavailable, 503)
   try {
     const { data, error } = await (await createServerAuthClient()).rpc("list_my_service_requests")

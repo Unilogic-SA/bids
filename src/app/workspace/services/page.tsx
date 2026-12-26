@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { PublicFooter } from "@/components/public-footer"
 
 import { ServicesHome } from "@/components/service-space/services-home"
 
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 }
 
 export default function ServicesHomePage() {
-  return <ServicesHome />
+  return (
+    <>
+      <ServicesHome />
+      <PublicFooter />
+    </>
+  )
 }

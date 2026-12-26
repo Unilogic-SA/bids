@@ -21,9 +21,9 @@ export function OutcomeQuoteOption({ offer, checked, disabled, onCheckedChange }
 
 /** Said instead of the option while the bid's quote isn't known, so its absence is never silent. */
 export function OutcomeQuoteNote({ state }: { state: BidQuotesState }) {
-  if (state === "loading") return <p className="text-sm text-muted-foreground">{"Checking this bid's quote…"}</p>
+  if (state === "loading") return <p className="text-sm text-muted-foreground">{"Checking this bid’s quote…"}</p>
   if (state === "error") {
-    return <p className="text-sm text-muted-foreground">{"This bid's quote couldn't be checked, so it won't change. You can update it from the quote afterwards."}</p>
+    return <p className="text-sm text-muted-foreground">{"This bid’s quote could not be checked, so it won’t change. You can update it from the quote afterwards."}</p>
   }
   return null
 }

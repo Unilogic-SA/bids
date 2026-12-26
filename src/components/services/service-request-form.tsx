@@ -153,7 +153,7 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
     setReadyNote(false)
     startTransition(async () => {
       const response = await submitServiceRequest({ slug, ...current, website: honeypot.current?.value ?? "", companyId: workspaceId }).catch(
-        (): ServiceRequestResult => ({ ok: false, code: "unavailable", message: "Your request could not be sent. Please try again." })
+        (): ServiceRequestResult => ({ ok: false, code: "unavailable", message: "Your request could not be sent. Try again." })
       )
       refuse(response)
       if (!response.ok) return
@@ -196,7 +196,7 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
       <Alert role="status">
         <IconCircleCheck />
         <AlertTitle>Request sent</AlertTitle>
-        <AlertDescription>Opening your request. We&rsquo;ll reply there within one working day.</AlertDescription>
+        <AlertDescription>Opening your request. We’ll reply there within one working day.</AlertDescription>
       </Alert>
     )
 
@@ -235,7 +235,7 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
         {values.tenderOcid ? null : (
           <>
             <TextRow field="tender" label={tenders.length ? "Tell us about the tender" : "Which tender?"} error={errors.tender}>
-              <Textarea {...text("tender")} onChange={typed} rows={2} maxLength={500} placeholder="The tender number, who it's from, or a link" className="min-h-16" />
+              <Textarea {...text("tender")} onChange={typed} rows={2} maxLength={500} placeholder="The tender number, who it’s from, or a link" className="min-h-16" />
             </TextRow>
             <TextRow field="closing" label="Closing date" optional error={errors.closing}>
               <DateInput {...text("closing")} min={today} onValueChange={(closing) => set({ closing })} />
@@ -256,7 +256,7 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
         </TextRow>
         {readyNote ? (
           <p role="status" className="text-sm text-muted-foreground">
-            You&rsquo;re signed in. Check your answers and send your request.
+            You’re signed in. Check your answers and send your request.
           </p>
         ) : null}
         {formError ? (
@@ -265,7 +265,7 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
             {result && !result.ok && result.code === "unauthorized" ? (
               <>
                 {" "}
-                <a className="font-medium underline underline-offset-4" href={authPageHref("/sign-in", servicePath(slug))}>
+                <a className="link-text" href={authPageHref("/sign-in", servicePath(slug))}>
                   Sign in
                 </a>
               </>

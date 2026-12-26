@@ -39,7 +39,7 @@ export function PageHeader({
 }) {
   return (
     <header className={cn(className)}>
-      <div className={cn(PAGE_CONTAINER, "flex flex-col gap-4 pt-6 pb-2 md:pt-8")}>
+      <div className={cn(PAGE_CONTAINER, PAGE_HEADER)}>
         {trail}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div className="flex min-w-0 flex-col gap-2">
@@ -65,7 +65,13 @@ export function PageHeader({
 /** The content edge every page shares: centred `max-w-7xl` with the page padding. */
 export const PAGE_CONTAINER = "mx-auto w-full max-w-7xl px-4 md:px-6"
 
+/** The spacing of the header band, for headers that lay out their own content. */
+export const PAGE_HEADER = "flex flex-col gap-4 pt-6 pb-2 md:pt-8"
+
+/** The space above and below the content of every public page. */
+export const PAGE_MAIN = "py-6 md:py-8"
+
 /** The content under a PageHeader on app pages, on the same edge as the header. */
 export function PageBody({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn(PAGE_CONTAINER, "min-w-0 space-y-5 py-6", className)}>{children}</div>
+  return <div className={cn(PAGE_CONTAINER, PAGE_MAIN, "min-w-0 space-y-5", className)}>{children}</div>
 }

@@ -44,7 +44,7 @@ export async function updateBids(
     if (!current()) return null
     const patch = patchFor(bid)
     if (!patch) continue
-    const saved = await update(bid.id, bid.version, patch).catch((): MutationResult => ({ ok: false, code: "unavailable", message: "Please retry." }))
+    const saved = await update(bid.id, bid.version, patch).catch((): MutationResult => ({ ok: false, code: "unavailable", message: "Try again." }))
     if (!current()) return null
     if (saved.ok) result.done.push({ before: bid, after: saved.bid })
     else {

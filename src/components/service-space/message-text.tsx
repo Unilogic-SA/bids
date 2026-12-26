@@ -12,7 +12,7 @@ export function MessageText({ text }: { text: string }) {
         const href = part.replace(TRAILING, "")
         return (
           <Fragment key={index}>
-            <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="break-all underline underline-offset-3">
+            <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="break-all underline underline-offset-4">
               {href}
             </a>
             {part.slice(href.length)}
