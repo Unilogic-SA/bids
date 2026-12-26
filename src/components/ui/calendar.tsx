@@ -41,6 +41,9 @@ function Calendar({
       formatters={{
         formatMonthDropdown: (date) =>
           date.toLocaleString(locale?.code, { month: "short" }),
+        // Three letters, the same as on the calendar page.
+        formatWeekdayName: (date) =>
+          date.toLocaleDateString(locale?.code ?? "en-GB", { weekday: "short" }),
         ...formatters,
       }}
       classNames={{

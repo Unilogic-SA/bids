@@ -6,6 +6,7 @@ import { ListingFilterIsland, MobileListingControls } from "@/components/listing
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { CollectionMark } from "@/components/tender-collection-mark"
 import { PublicFooter } from "@/components/public-footer"
+import { openTendersSentence } from "@/lib/tenders/presentation"
 import { TenderListItem, TenderResultList } from "@/components/tender-list-item"
 import { renderTime } from "@/lib/render-time"
 import { ListEmpty } from "@/components/empty-state"
@@ -114,7 +115,7 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
             <div className="flex min-w-0 flex-col gap-2">
               <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{collection.heading}</h1>
               <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{collection.intro}</p>
-              <p className="text-sm text-muted-foreground">{openSentence(listing.totalCount)}</p>
+              <p className="text-sm leading-6 text-muted-foreground">{openTendersSentence(listing.totalCount)}</p>
               {mainBuyers.length ? (
                 <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
                   Main buyers:{" "}
@@ -266,11 +267,6 @@ export async function TenderCollectionPage({ kind, ...props }: CollectionProps &
 const TOPIC_FILTERS: Partial<Record<SeoTopic, { industry?: string; q?: string }>> = {
   "information-technology": { industry: "ict" },
   marketing: { q: "marketing" },
-}
-
-function openSentence(count: number) {
-  if (!count) return "No open tenders right now."
-  return `${count.toLocaleString("en-ZA")} open ${count === 1 ? "tender" : "tenders"}, closing soonest first.`
 }
 
 /**

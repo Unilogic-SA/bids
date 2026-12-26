@@ -56,12 +56,12 @@ export function TableSearch({ label, placeholder = label, ...props }: { label: s
   )
 }
 
-/** "Filter" on the toolbar, with how many filters are on. Goes in a DropdownMenuTrigger. */
+/** "Filters" on the toolbar, with how many filters are on. Goes in a DropdownMenuTrigger. */
 export function FilterButton({ active, ...props }: { active: number } & Omit<ComponentProps<typeof Button>, "children">) {
   return (
-    <Button type="button" variant="outline" className="shrink-0" aria-label={active ? `Filter, ${active} on` : "Filter"} {...props}>
+    <Button type="button" variant="outline" className="shrink-0" aria-label={active ? `Filters, ${active} on` : "Filters"} {...props}>
       <IconFilter data-icon="inline-start" />
-      Filter
+      Filters
       {active ? <Badge className="h-5 min-w-5 px-1.5 tabular-nums">{active}</Badge> : null}
     </Button>
   )
@@ -103,7 +103,8 @@ export function ViewMenu({ columns, onColumn, children }: { columns: { id: strin
 export function ListTable({ head, children }: { head: ReactNode; children: ReactNode }) {
   return (
     <div className="overflow-hidden rounded-xl bg-card ring-1 ring-border">
-      <Table>
+      {/* Set widths where there is room, so columns stay put whatever the rows hold. */}
+      <Table className="xl:table-fixed">
         <TableHeader className="hidden md:table-header-group [&_th]:px-3">
           <TableRow className="hover:bg-transparent">{head}</TableRow>
         </TableHeader>

@@ -1,7 +1,7 @@
 "use client"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { IconCalendarEvent, IconPlus, IconTrash, IconUser } from "@tabler/icons-react"
+import { IconArrowRight, IconCalendarEvent, IconPencil, IconPlus, IconTrash, IconUserPlus } from "@tabler/icons-react"
 import { preloadCalendar } from "@/components/date-input"
 import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
@@ -262,7 +262,7 @@ export function MyTodosView({ todos, ready, now, onOpenBid, onNew }: { todos: My
   }
 
   return (
-    <div className={cn("flex flex-col gap-4", selected.length && "pb-24")}>
+    <div className={cn("flex flex-col gap-5", selected.length && "pb-24")}>
       {/* The search filters as it is typed, so there is nothing to submit. */}
       <TableToolbar onSubmit={(event) => event.preventDefault()}>
         <TableSearch label="Search your to-dos" value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -366,10 +366,10 @@ export function MyTodosView({ todos, ready, now, onOpenBid, onNew }: { todos: My
           head={
             <>
               <SelectAllHead selection={selection} label="Select all to-dos shown" />
-              <ListHead className="min-w-56 md:w-2/5">To-do</ListHead>
-              <ListHead>Status</ListHead>
-              <ListHead>Due</ListHead>
-              {view.assignee ? <ListHead>Assignee</ListHead> : null}
+              <ListHead className="min-w-56 md:w-2/5 xl:w-auto">To-do</ListHead>
+              <ListHead className="xl:w-52">Status</ListHead>
+              <ListHead className="xl:w-44">Due</ListHead>
+              {view.assignee ? <ListHead className="xl:w-44">Assignee</ListHead> : null}
               <ListHead className="w-12">
                 <span className="sr-only">Actions</span>
               </ListHead>
@@ -463,7 +463,7 @@ function TodoRow({
             data-workspace-open
             variant="link"
             className={cn(
-              "h-auto w-full cursor-pointer justify-start p-0 text-left text-sm leading-snug font-medium whitespace-normal text-foreground underline-offset-4 group-hover/row:underline",
+              "h-auto w-full cursor-pointer justify-start border-0 p-0 text-left text-sm leading-snug font-medium whitespace-normal text-foreground underline-offset-4 group-hover/row:underline",
               done && "text-muted-foreground line-through"
             )}
             onClick={(event) => {
@@ -501,9 +501,16 @@ function TodoRow({
               if (renaming) event.preventDefault()
             }}
           >
-            <DropdownMenuItem onSelect={onOpen}>Open bid</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => onRenaming(true)}>Rename</DropdownMenuItem>
+            <DropdownMenuItem onSelect={onOpen}>
+              <IconArrowRight />
+              Open bid
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onRenaming(true)}>
+              <IconPencil />
+              Rename
+            </DropdownMenuItem>
             <DropdownMenuItem variant="destructive" onSelect={onRemove}>
+              <IconTrash />
               Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -608,7 +615,7 @@ function TodoBulkBar({ items, now, todos, selection, onRemove }: { items: MyTodo
         selected={person ? [person] : []}
         some={person === undefined ? [...new Set(items.flatMap((item) => item.assignee_id ?? []))] : []}
         onPick={(assignee_id) => void change({ assignee_id }, assignee_id ? `given to ${assignee_id === roster.me ? "you" : personOf(roster.members, assignee_id).name}` : "unassigned")}
-        trigger={<BarButton icon={<IconUser data-icon="inline-start" />}>Assign</BarButton>}
+        trigger={<BarButton icon={<IconUserPlus data-icon="inline-start" />}>Assign</BarButton>}
       />
       <BarButton icon={<IconTrash data-icon="inline-start" />} onClick={onRemove}>
         Delete

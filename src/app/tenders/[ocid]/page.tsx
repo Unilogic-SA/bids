@@ -46,7 +46,8 @@ import {
 import { PageTrail } from "@/components/navigation/page-trail"
 import { getRelatedTenders } from "@/lib/tenders/query"
 import type { TenderDetail, TenderDocument } from "@/lib/tenders/types"
-import { formatClosingUrgency, getMeaningfulText, normalizeTenderTitle } from "@/lib/tenders/presentation"
+import { buyerDisplayName, capitalise, formatClosingUrgency, getMeaningfulText, normalizeTenderTitle } from "@/lib/tenders/presentation"
+import { tenderTypeLabel } from "@/lib/tenders/filters"
 import { formatTenderLocation } from "@/lib/tenders/location"
 import { isElapsedTenderTimestamp } from "@/lib/tenders/timestamp"
 import { PAGE_CONTAINER, PAGE_MAIN, PAGE_HEADER } from "@/components/page-header"
@@ -55,7 +56,7 @@ import { PAGE_CONTAINER, PAGE_MAIN, PAGE_HEADER } from "@/components/page-header
 // title on top and no divider, so spacing rather than borders separates parts.
 const DETAIL_CARD =
   "flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl bg-card py-4 text-card-foreground ring-1 ring-border *:px-4"
-const DETAIL_CARD_HEADER = "font-heading text-base font-medium leading-snug"
+const DETAIL_CARD_HEADER = "font-heading text-base font-medium"
 
 // Cached and refreshed in the background every 15 minutes (ISR), instead of
 // rendering on every request. Pages are generated on first request, not at build.
@@ -146,7 +147,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
   }
 
   const description = normalizeTenderTitle(getPrimaryDescription(tender)) || "Tender notice"
-  const buyer = getPrimaryBuyer(tender)
+  const buyer = buyerDisplayName(getPrimaryBuyer(tender))
   const canonicalPath = tender.detail_path || `/tenders/${encodeURIComponent(tender.ocid)}`
   const location = formatTenderLocation(tender)
   const hasBriefing = hasMeaningfulBriefing(tender)
@@ -203,8 +204,8 @@ export default async function TenderPage({ params }: TenderPageProps) {
                   lines here; About this tender below carries the full text. */}
               <h1
                 className={cn(
-                  "break-words font-semibold leading-snug tracking-tight",
-                  description.length > 160 ? "line-clamp-4 text-lg sm:text-xl" : "text-xl sm:text-2xl",
+                  "break-words font-semibold tracking-tight text-xl md:text-2xl",
+                  description.length > 160 && "line-clamp-4",
                 )}
               >
                 {description}
@@ -220,7 +221,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
 
       <main className={cn(PAGE_CONTAINER, PAGE_MAIN, "grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10")}>
         <Button asChild size="sm" variant="outline" className="w-fit lg:hidden">
-          <a href="#tender-documents">Go to Documents</a>
+          <a href="#tender-documents">Go to documents</a>
         </Button>
 
         <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
@@ -299,7 +300,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
           aria-label="Related open tenders"
           className={cn(PAGE_CONTAINER, "flex flex-col gap-3 pb-6")}
         >
-          <h2 className="section-heading">More from {buyerEntry?.name ?? tender.buyer_name}</h2>
+          <h2 className="section-heading">More from {buyerEntry?.name ?? buyerDisplayName(tender.buyer_name)}</h2>
           <TenderResultList>
           {related.map((item) => (
             <TenderListItem
@@ -349,7 +350,7 @@ function buildTenderJsonLd(tender: TenderDetail, documents: TenderDocument[]) {
   const title = getTenderTitle(tender)
   const description = getTenderDescription(tender)
   const lastModified = getTenderLastModified(tender, documents)
-  const buyer = cleanText(tender.buyer_name || tender.department)
+  const buyer = buyerDisplayName(tender.buyer_name || tender.department)
 
   return {
     "@context": "https://schema.org",
@@ -461,10 +462,10 @@ function TenderCriticalFacts({ tender }: { tender: TenderDetail }) {
   return (
     <section aria-label="Tender dates" className="flex flex-col gap-3">
       <dl className="grid grid-cols-2 items-start gap-x-6 gap-y-3 sm:grid-cols-3">
-        <div className="col-span-2 flex min-w-0 flex-col gap-1 sm:col-span-1">
+        <div className="col-span-2 flex min-w-0 flex-col gap-0.5 sm:col-span-1">
           <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <IconClock aria-hidden="true" className="size-3.5" />
-            {isClosed ? "Closing date" : "Closing deadline"}
+            Closing date
           </dt>
           <dd className="break-words text-sm font-semibold leading-6">
             {closing || "Not supplied"}
@@ -489,15 +490,15 @@ function TenderOverview({ tender }: { tender: TenderDetail }) {
   const category = getMeaningfulText(tender.procurement_category)
   const method = getMeaningfulText(tender.procurement_method_details)
   const facts = [
-    type ? { label: "Tender type", value: type } : null,
+    type ? { label: "Tender type", value: tenderTypeLabel(type) } : null,
     getMeaningfulText(tender.province)
       ? { label: "Province", value: getMeaningfulText(tender.province) }
       : null,
-    industry ? { label: "Industry", value: industry } : null,
+    industry ? { label: "Industry", value: capitalise(industry) } : null,
     category && !areEquivalent(category, industry)
-      ? { label: "Procurement category", value: category }
+      ? { label: "Procurement category", value: capitalise(category) }
       : null,
-    method && !areEquivalent(method, type) ? { label: "Procurement method", value: method } : null,
+    method && !areEquivalent(method, type) ? { label: "Procurement method", value: tenderTypeLabel(method) } : null,
   ].filter((fact) => fact !== null)
 
   return (
@@ -546,7 +547,7 @@ function TenderBriefing({ tender }: { tender: TenderDetail }) {
       : null,
   ].filter((fact) => fact !== null)
   const content = facts.length ? (
-    <dl className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+    <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
       {facts.map((fact) => (
         <DetailItem key={fact.label} label={fact.label} value={fact.value} />
       ))}
@@ -557,25 +558,16 @@ function TenderBriefing({ tender }: { tender: TenderDetail }) {
     </p>
   )
 
-  if (tender.compulsory_briefing) {
-    return (
-      <Alert>
-        <IconAlertTriangle />
-        <AlertTitle>
-          <h2 className="font-heading text-base font-medium">
-            {ended ? "Compulsory briefing — ended" : "Compulsory briefing"}
-          </h2>
-        </AlertTitle>
-        <AlertDescription>{content}</AlertDescription>
-      </Alert>
-    )
-  }
-
   return (
     <section className={DETAIL_CARD}>
       <div className={cn(DETAIL_CARD_HEADER, "flex flex-wrap items-center gap-2")}>
-        <h2 className="font-heading text-base font-medium">{ended ? "Briefing — ended" : "Briefing"}</h2>
-        {tender.compulsory_briefing === false ? (
+        <h2 className="font-heading text-base font-medium">{ended ? "Briefing (ended)" : "Briefing"}</h2>
+        {tender.compulsory_briefing ? (
+          <Badge variant="outline">
+            <IconAlertTriangle aria-hidden="true" data-icon="inline-start" />
+            Compulsory
+          </Badge>
+        ) : tender.compulsory_briefing === false ? (
           <Badge variant="outline">Non-compulsory</Badge>
         ) : null}
       </div>
@@ -602,7 +594,7 @@ function ConditionItems({ items }: { items: TenderConditionItem[] }) {
     <dl className="flex flex-col gap-3">
       {items.map((item) => (
         <div className="flex min-w-0 flex-col gap-0.5" key={item.label}>
-          <dt className="text-xs font-medium text-muted-foreground">{item.label}</dt>
+          <dt className="text-xs text-muted-foreground">{item.label}</dt>
           <dd className="whitespace-pre-line break-words text-sm leading-6">{item.value}</dd>
         </div>
       ))}
@@ -621,7 +613,7 @@ function TenderContact({ tender }: { tender: TenderDetail }) {
   return (
     <section className={DETAIL_CARD}>
       <h2 className={DETAIL_CARD_HEADER}>Contact</h2>
-      <dl className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+      <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
         {person ? <DetailItem label="Contact person" value={person} /> : null}
         {role && !areEquivalent(role, person) ? <DetailItem label="Role" value={role} /> : null}
         {emailTarget ? (

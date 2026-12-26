@@ -5,7 +5,7 @@ import { ListingSubmitButton } from "@/components/listing-submit-button"
 
 import { useRef, useState } from "react"
 import Link from "next/link"
-import { IconAdjustmentsHorizontal, IconChevronDown, IconRotate } from "@tabler/icons-react"
+import { IconFilter, IconChevronDown, IconRotate } from "@tabler/icons-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -44,13 +44,13 @@ import type { ListingSearchParams } from "@/lib/tenders/types"
 import { buildListingHref, getDefaultListingSort } from "@/lib/tenders/navigation"
 import { trackUmamiEvent } from "@/lib/analytics"
 
-const REGION_CHOICES = [{ value: "", label: "All regions" }, ...REGION_OPTIONS]
+const PROVINCE_CHOICES = [{ value: "", label: "All provinces" }, ...REGION_OPTIONS]
 const INDUSTRY_CHOICES = [{ value: "", label: "All industries" }, ...INDUSTRY_FILTERS]
 const TYPE_CHOICES = [{ value: "", label: "All types" }, ...TENDER_TYPE_FILTERS]
 
 type ListingFilterIslandProps = {
   filters: ListingSearchParams
-  /** Where Reset goes: Discover, or the hub the filters belong to. */
+  /** Where Clear filters goes: Discover, or the hub the filters belong to. */
   resetHref?: string
 }
 
@@ -77,7 +77,7 @@ export function ListingFilterIsland({ filters, resetHref = "/" }: ListingFilterI
               }
             >
               <IconRotate data-icon="inline-start" />
-              Reset
+              Clear filters
             </Link>
           </Button>
           <ListingSubmitButton size="sm" />
@@ -114,14 +114,14 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
       <Drawer open={open === "search"} onOpenChange={openChange("search")}>
         <DrawerTrigger asChild>
           <Button
-            className="justify-center rounded-none font-normal text-muted-foreground"
+            className="justify-center rounded-none px-1.5 font-normal text-muted-foreground"
             size="sm"
             onClick={() =>
               trackUmamiEvent("tender_filter_panel_open", { panel: "search" })
             }
             variant="ghost"
           >
-            <IconAdjustmentsHorizontal data-icon="inline-start" />
+            <IconFilter data-icon="inline-start" />
             Filters
             {activeFilterCount > 0 ? (
               <Badge
@@ -144,10 +144,10 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
         >
           <DrawerHeader className="shrink-0">
             <DrawerTitle ref={searchTitleRef} tabIndex={-1}>
-              Search and filters
+              {search ? "Filters" : "Search and filters"}
             </DrawerTitle>
             <DrawerDescription className="sr-only">
-              Choose search terms and filters, then apply them.
+              {search ? "Choose filters, then apply them." : "Choose search terms and filters, then apply them."}
             </DrawerDescription>
           </DrawerHeader>
           <Form
@@ -180,7 +180,7 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
                   }
                 >
                   <IconRotate data-icon="inline-start" />
-                  Reset
+                  Clear filters
                 </Link>
               </Button>
             </DrawerFooter>
@@ -193,7 +193,7 @@ export function MobileListingControls({ filters, resetHref = "/", search = false
       <Drawer open={open === "sort"} onOpenChange={openChange("sort")}>
         <DrawerTrigger asChild>
           <Button
-            className="justify-center rounded-none font-normal text-muted-foreground"
+            className="justify-center rounded-none px-1.5 font-normal text-muted-foreground"
             size="sm"
             onClick={() =>
               trackUmamiEvent("tender_filter_panel_open", { panel: "sort" })
@@ -300,8 +300,8 @@ function SearchFilterFields({
         ) : null}
 
         <Field>
-          <FieldLabel htmlFor={`${idPrefix}-region`}>Region</FieldLabel>
-          <OptionSelect id={`${idPrefix}-region`} name="region" defaultValue={filters.region || ""} options={REGION_CHOICES} />
+          <FieldLabel htmlFor={`${idPrefix}-region`}>Province</FieldLabel>
+          <OptionSelect id={`${idPrefix}-region`} name="region" defaultValue={filters.region || ""} options={PROVINCE_CHOICES} />
         </Field>
 
         <Field>
@@ -311,7 +311,7 @@ function SearchFilterFields({
               defaultValue={filters.buyer || ""}
               id={`${idPrefix}-buyer`}
               name="buyer"
-              placeholder="Buyer contains…"
+              placeholder="Buyer name"
             />
           </InputGroup>
         </Field>

@@ -133,14 +133,14 @@ export function PeopleSummary({ people }: { people: TodoMember[] }) {
     return (
       <>
         <IconUserPlus />
-        <span className="max-md:sr-only">Assign</span>
+        <span className="max-lg:sr-only">Assign</span>
       </>
     )
   if (people.length === 1)
     return (
       <>
         <UserAvatar size="sm" name={people[0].name} src={people[0].avatarUrl ?? null} />
-        <span className="min-w-0 truncate max-md:sr-only">{people[0].name}</span>
+        <span className="min-w-0 truncate max-lg:sr-only">{people[0].name}</span>
       </>
     )
   const shown = people.length > SHOWN + 1 ? SHOWN : SHOWN + 1

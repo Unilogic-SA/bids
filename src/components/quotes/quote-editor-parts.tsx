@@ -1,4 +1,5 @@
 "use client"
+import { buyerDisplayName } from "@/lib/tenders/presentation"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { IconBriefcase, IconCheck, IconLink, IconUnlink, IconUserPlus } from "@tabler/icons-react"
@@ -160,7 +161,7 @@ export function BidLink({
                   }}
                 >
                   <span className="line-clamp-2 font-medium">{item.title}</span>
-                  <span className="block truncate text-muted-foreground">{[item.tender_no, item.buyer_name].filter(Boolean).join(" · ")}</span>
+                  <span className="block truncate text-muted-foreground">{[item.tender_no, buyerDisplayName(item.buyer_name)].filter(Boolean).join(" · ")}</span>
                 </Button>
               ))
             ) : (

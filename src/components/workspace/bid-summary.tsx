@@ -31,7 +31,7 @@ export function signalClass(kind: string) {
       ? "text-warning"
       : "text-muted-foreground"
 }
-export function SignalIcon({ kind }: { kind: string }) {
+export function SignalIcon({ kind, className }: { kind: string; className?: string }) {
   const Icon =
     kind === "close"
       ? IconClock
@@ -40,7 +40,7 @@ export function SignalIcon({ kind }: { kind: string }) {
         : kind === "deadline"
           ? IconAlertTriangle
           : IconInfoCircle
-  return <Icon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+  return <Icon aria-hidden="true" className={cn("mt-0.5 size-3.5 shrink-0", className)} />
 }
 function Signal({ signal }: { signal: AttentionSignal }) {
   return (
@@ -130,7 +130,7 @@ export function BidSignals({
               data-workspace-control
               size="sm"
               variant="ghost"
-              className="shrink-0 px-1.5 text-sm"
+              className="shrink-0 px-1.5"
               aria-label={`Show all ${signals.length} alerts`}
             >
               +{signals.length - 1} alert{signals.length > 2 ? "s" : ""}
@@ -157,18 +157,20 @@ export function BidSignals({
 }
 export function BidDeadline({
   bid,
-  mobile
+  now
 }: {
   bid: WorkspaceEntry
-  mobile?: boolean
+  now: number
 }) {
+  const closing = bid.tender.closing_at
+  const closed = closing !== null && Date.parse(closing) < now
   // The attention signal says how urgent the deadline is, so the date stays
   // plain: urgency is shown once per row.
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-xs leading-relaxed tabular-nums">
       <span>
-        <span className="md:hidden">Closes </span>
-        {workspaceDate(bid.tender.closing_at)}
+        {closing ? <span className="md:hidden">{closed ? "Closed" : "Closes"} </span> : null}
+        {workspaceDate(closing)}
       </span>
     </div>
   )

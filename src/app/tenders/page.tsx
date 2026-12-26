@@ -24,7 +24,7 @@ export const metadata = pageMetadata(
 )
 
 const GROUPS = [
-  { id: "province", label: "By province", icon: IconMap2, items: PROVINCE_COLLECTIONS, compact: true },
+  { id: "province", label: "By province", icon: IconMap2, items: PROVINCE_COLLECTIONS },
   { id: "industry", label: "By industry", icon: IconTools, items: INDUSTRY_COLLECTIONS },
   { id: "buyer", label: "By buyer", icon: IconBuildingCommunity, items: FEATURED_BUYERS },
 ]
@@ -40,7 +40,7 @@ export default function BrowseTenders() {
               { name: "Browse tenders", path: "/tenders" },
             ]}
           />
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div className="flex max-w-2xl flex-col gap-2">
               <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Browse tenders</h1>
               <p className="text-sm leading-6 text-muted-foreground">
@@ -69,7 +69,7 @@ export default function BrowseTenders() {
                 {group.label}
               </h2>
             </div>
-            <ul className={cn("grid gap-1 p-2 sm:grid-cols-2 lg:grid-cols-3", group.compact && "grid-cols-2")}>
+            <ul className="grid gap-1 p-2 sm:grid-cols-2 lg:grid-cols-3">
               {group.items.map((item) => (
                 <li key={collectionPath(item)}>
                   <Item
@@ -86,7 +86,7 @@ export default function BrowseTenders() {
                       <ItemContent>
                         <ItemTitle className="text-sm">{item.name}</ItemTitle>
                       </ItemContent>
-                      <ItemActions className={cn(group.compact && "max-sm:hidden")}>
+                      <ItemActions>
                         <IconArrowRight
                           aria-hidden="true"
                           className="size-4 text-muted-foreground transition-colors group-hover:text-primary"
