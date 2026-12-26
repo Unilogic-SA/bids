@@ -85,7 +85,7 @@ export function BidQuotes({
       ) : quotes === "error" ? (
         <LoadFailure onRetry={retry}>Quotes for this bid could not be loaded.</LoadFailure>
       ) : quotes.length ? (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y rounded-lg border">
           {quotes.map((quote) => (
             <li key={quote.id}>
               <Link

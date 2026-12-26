@@ -3,9 +3,9 @@ import Link from "next/link"
 import type { ComponentProps, ReactNode } from "react"
 import { PageBody, PageHeader, PAGE_CONTAINER, PAGE_HEADER, TWO_COLUMNS } from "@/components/page-header"
 import { cn } from "@/lib/utils"
+import { PageMessage, SignedOutPage } from "@/components/page-message"
 import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useAccount } from "@/components/account/account-provider"
@@ -105,43 +105,25 @@ export function QuotesShell({
   if (account.status === "loading") return skeleton
   if (account.status === "unavailable")
     return (
-      <main className={cn(PAGE_CONTAINER, "py-8")}>
-        <LoadFailure onRetry={() => refreshAccount()}>{account.message}</LoadFailure>
+      <main className="w-full min-w-0">
+        <PageHeader title="Quotes" />
+        <PageBody>
+          <LoadFailure onRetry={() => refreshAccount()}>{account.message}</LoadFailure>
+        </PageBody>
       </main>
     )
   if (account.status === "signed-out")
-    return (
-      <main className={cn(PAGE_CONTAINER, "py-8")}>
-        <Empty className="items-start justify-start gap-3 px-0 text-left">
-          <EmptyHeader className="max-w-xl items-start gap-2">
-            <EmptyTitle className="text-2xl font-semibold">Quotes</EmptyTitle>
-            <EmptyDescription className="text-sm leading-6">Sign in to prepare and download quotes for your workspace.</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent className="flex-row flex-wrap items-start">
-            <Button asChild>
-              <Link href={`/sign-in?next=${encodeURIComponent(next)}`}>Sign in</Link>
-            </Button>
-          </EmptyContent>
-        </Empty>
-      </main>
-    )
+    return <SignedOutPage title="Quotes" description="Sign in to prepare and download quotes for your workspace." next={next} />
   if (!account.workspace.quotesEnabled)
     return (
-      <main className={cn(PAGE_CONTAINER, "py-8")}>
-        <Empty className="items-start justify-start gap-3 px-0 text-left">
-          <EmptyHeader className="max-w-xl items-start gap-2">
-            <EmptyTitle className="text-2xl font-semibold">Quotes are not available here</EmptyTitle>
-            <EmptyDescription className="text-sm leading-6">
-              Quotes are not turned on for {workspaceLabel(account.workspace.name)}. Switch workspace from the account menu, or go back to your bids.
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent className="flex-row flex-wrap items-start">
-            <Button asChild>
-              <Link href="/workspace">Go to bids</Link>
-            </Button>
-          </EmptyContent>
-        </Empty>
-      </main>
+      <PageMessage
+        title="Quotes are not available here"
+        description={`Quotes are not turned on for ${workspaceLabel(account.workspace.name)}. Switch workspace from the account menu, or go back to your bids.`}
+      >
+        <Button asChild>
+          <Link href="/workspace">Go to Bids</Link>
+        </Button>
+      </PageMessage>
     )
   return (
     <TooltipProvider delayDuration={250}>

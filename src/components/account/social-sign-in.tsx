@@ -27,8 +27,7 @@ export function useSocialSignIn() {
   return { google, googleAction, googlePending, pending: googlePending }
 }
 
-export function SocialSignIn({ social, next, mode, disabled }: { social: ReturnType<typeof useSocialSignIn>; next: string; mode: "sign-in" | "sign-up"; disabled: boolean }) {
-  const verb = mode === "sign-in" ? "Sign in" : "Continue"
+export function SocialSignIn({ social, next, disabled }: { social: ReturnType<typeof useSocialSignIn>; next: string; disabled: boolean }) {
   const message = social.google
   return (
     <div className="flex flex-col gap-2">
@@ -37,7 +36,7 @@ export function SocialSignIn({ social, next, mode, disabled }: { social: ReturnT
         <input type="hidden" name="next" value={next} />
         <Button type="submit" variant="outline" className="w-full" disabled={disabled} aria-busy={social.googlePending} aria-describedby={message.message ? "social-message" : undefined}>
           {social.googlePending ? <Spinner aria-hidden="true" /> : <GoogleLogo />}
-          {verb} with Google
+          Continue with Google
         </Button>
       </form>
     </div>

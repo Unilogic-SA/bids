@@ -30,10 +30,10 @@ export function ConfirmDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !pending && onCancel()}>
-      <DialogContent showCloseButton={false} className="sm:max-w-sm">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="font-heading text-base font-medium wrap-anywhere">{title}</DialogTitle>
-          <DialogDescription className="text-sm leading-6 wrap-anywhere">{description}</DialogDescription>
+          <DialogTitle className="wrap-anywhere">{title}</DialogTitle>
+          <DialogDescription className="wrap-anywhere">{description}</DialogDescription>
         </DialogHeader>
         {error ? <FieldError>{error}</FieldError> : null}
         <DialogFooter>

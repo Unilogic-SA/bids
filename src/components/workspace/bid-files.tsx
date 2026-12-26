@@ -223,7 +223,7 @@ export function BidFiles({ companyId, bidId, now, disabled }: { companyId: strin
       ) : !ready ? (
         <Skeleton className="h-(--control) w-full" />
       ) : files.length || sending.length ? (
-        <ul className="divide-y rounded-md border bg-popover">
+        <ul className="divide-y rounded-lg border bg-popover">
           {sending.map((upload) => (
             <li key={upload.id} className={ROW}>
               <div className="min-w-0 flex-1 space-y-1.5">

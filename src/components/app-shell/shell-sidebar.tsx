@@ -287,7 +287,7 @@ function WorkspaceSwitcher({ loading }: { loading: boolean }) {
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => openSettings("team", trigger.current)} className="gap-2 px-2.5">
               <IconUsers />
-              Manage team
+              Team
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

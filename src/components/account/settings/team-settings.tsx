@@ -207,7 +207,7 @@ export function TeamSettings() {
                 const you = member.userId === account.user.id
                 return (
                   <li key={member.userId} className="flex items-center gap-3 px-3 py-2.5">
-                    <UserAvatar name={label} src={member.avatarUrl} className="size-8 shrink-0" fallbackClassName="bg-primary/10 text-[11px] text-primary" />
+                    <UserAvatar name={label} src={member.avatarUrl} className="size-8 shrink-0" fallbackClassName="bg-primary/10 text-xs text-primary" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">
                         {label}

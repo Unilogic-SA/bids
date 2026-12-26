@@ -177,8 +177,8 @@ function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: 
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
         <FieldGroup>
           <Field data-invalid={invalid}>
-            <FieldLabel htmlFor="email-gate-email" className="sr-only">Email</FieldLabel>
-            <Input id="email-gate-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@company.co.za" defaultValue={state.email} required ref={focusOnOpen} disabled={busy} aria-invalid={invalid} aria-describedby={invalid ? "email-gate-message" : undefined} />
+            <FieldLabel htmlFor="email-gate-email">Email</FieldLabel>
+            <Input id="email-gate-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" defaultValue={state.email} required ref={focusOnOpen} disabled={busy} aria-invalid={invalid} aria-describedby={invalid ? "email-gate-message" : undefined} />
             {invalid ? <FieldError id="email-gate-message">{problem}</FieldError> : null}
           </Field>
           <Button type="submit" disabled={busy}>
@@ -191,7 +191,7 @@ function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: 
         storeEmailGateIntent(storage(), intent)
         track("social", { surface: intent.kind, provider: "google" })
       }}>
-        <SocialSignIn social={social} next={intentNext(intent)} mode="sign-up" disabled={busy} />
+        <SocialSignIn social={social} next={intentNext(intent)} disabled={busy} />
       </div>
       <FieldDescription className="text-center text-xs">
         We’ll use your email for your account and sign-in only. By continuing you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy policy</Link>.
