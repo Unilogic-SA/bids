@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import { IconLogout, IconMail, IconPhoto, IconTrash } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,7 +18,7 @@ import { useCustomerSignOut } from "@/components/account/account-menu"
 import { initialCustomerActionState } from "@/lib/auth/account-state"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { useAccount } from "../account-provider"
-import { InlineStatus, SaveBar, SettingsLink, SettingsPanel, SettingsSection, useReportDirty, useSavedValue, useSettingsNavigate, type SaveStatus } from "./settings-layout"
+import { SaveBar, SettingsLink, SettingsPanel, SettingsSection, useReportDirty, useSavedValue, useSettingsNavigate } from "./settings-layout"
 
 const FORM = "settings-profile-form"
 
@@ -27,11 +28,10 @@ export function ProfileSettings() {
   const router = useRouter()
   const [savedName, setSavedName] = useSavedValue(account.status === "signed-in" ? account.profile.displayName || "" : "")
   const [name, setName] = useState(savedName)
-  const [status, setStatus] = useState<SaveStatus>(null)
+  const [error, setError] = useState("")
   const [saving, startSaving] = useTransition()
-  const [reset, setReset] = useState<SaveStatus>(null)
   const [sending, startSending] = useTransition()
-  const { signOut, pending: signingOut, error: signOutError } = useCustomerSignOut()
+  const { signOut, pending: signingOut } = useCustomerSignOut()
   const dirty = name.trim() !== savedName.trim()
   useReportDirty("profile", dirty)
   if (account.status !== "signed-in") return null
@@ -42,15 +42,14 @@ export function ProfileSettings() {
       try {
         const result = await updateCustomerName(account.user.id, name)
         if (!current()) return
-        setStatus({ kind: result.ok ? "saved" : "error", message: result.ok ? "Profile saved" : result.message })
-        if (result.ok) {
-          setName(name.trim())
-          setSavedName(name.trim())
-          refreshAccount()
-          router.refresh()
-        }
+        if (!result.ok) return setError(result.message)
+        toast.success("Profile saved")
+        setName(name.trim())
+        setSavedName(name.trim())
+        refreshAccount()
+        router.refresh()
       } catch {
-        if (current()) setStatus({ kind: "error", message: "Your name could not be saved. Try again." })
+        if (current()) setError("Your name could not be saved. Try again.")
       }
     })
   }
@@ -62,13 +61,10 @@ export function ProfileSettings() {
         form.set("email", account.user.email)
         form.set("next", "/workspace")
         const result = await requestCustomerRecovery(initialCustomerActionState, form)
-        setReset(
-          result.status === "sent"
-            ? { kind: "saved", message: `Reset link sent to ${account.user.email}.` }
-            : { kind: "error", message: result.message || "The reset email could not be sent. Try again." },
-        )
+        if (result.status === "sent") toast.success(`Reset link sent to ${account.user.email}`)
+        else toast.error(result.message || "The reset email could not be sent. Try again.")
       } catch {
-        setReset({ kind: "error", message: "The reset email could not be sent. Try again." })
+        toast.error("The reset email could not be sent. Try again.")
       }
     })
 
@@ -81,10 +77,10 @@ export function ProfileSettings() {
           form={FORM}
           dirty={dirty}
           saving={saving}
-          status={status}
+          error={error}
           onDiscard={() => {
             setName(savedName)
-            setStatus(null)
+            setError("")
           }}
         />
       }
@@ -111,7 +107,7 @@ export function ProfileSettings() {
               disabled={saving}
               onChange={(event) => {
                 setName(event.target.value)
-                setStatus(null)
+                setError("")
               }}
             />
             <p className="text-xs text-muted-foreground">Shown to teammates on bids, quotes and activity.</p>
@@ -129,23 +125,17 @@ export function ProfileSettings() {
         description="We’ll email you a secure link to choose a new password. Your current password keeps working until you do."
         labelledBy="settings-profile-password"
       >
-        <div className="space-y-3">
-          <Button type="button" disabled={sending} onClick={sendReset}>
-            {sending ? <Spinner /> : <IconMail />}
-            {sending ? "Sending…" : "Email me a reset link"}
-          </Button>
-          <InlineStatus status={reset} />
-        </div>
+        <Button type="button" disabled={sending} onClick={sendReset}>
+          {sending ? <Spinner /> : <IconMail />}
+          {sending ? "Sending…" : "Email me a reset link"}
+        </Button>
       </SettingsSection>
 
       <SettingsSection title="Session" description="Signs you out of OpenBids in this browser only." labelledBy="settings-profile-session">
-        <div className="space-y-3">
-          <Button type="button" variant="outline" disabled={signingOut} onClick={signOut}>
-            {signingOut ? <Spinner /> : <IconLogout />}
-            {signingOut ? "Signing out…" : "Sign out"}
-          </Button>
-          {signOutError ? <InlineStatus status={{ kind: "error", message: signOutError }} /> : null}
-        </div>
+        <Button type="button" variant="outline" disabled={signingOut} onClick={signOut}>
+          {signingOut ? <Spinner /> : <IconLogout />}
+          {signingOut ? "Signing out…" : "Sign out"}
+        </Button>
       </SettingsSection>
     </SettingsPanel>
   )
@@ -163,7 +153,7 @@ function ProfilePhoto() {
   const navigate = useSettingsNavigate()
   const input = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
-  const [status, setStatus] = useState<SaveStatus>(null)
+  const [removeError, setRemoveError] = useState("")
   const [confirmRemove, setConfirmRemove] = useState(false)
   const [removing, startRemoving] = useTransition()
   // Shown at once after a change, before the account reloads.
@@ -179,9 +169,8 @@ function ProfilePhoto() {
   const pick = (picked: File | undefined) => {
     if (input.current) input.current.value = ""
     if (!picked) return
-    setStatus(null)
-    if (!(AVATAR_SOURCE_TYPES as readonly string[]).includes(picked.type)) return setStatus({ kind: "error", message: "Use a JPEG, PNG or WebP photo." })
-    if (picked.size > AVATAR_SOURCE_MAX_BYTES) return setStatus({ kind: "error", message: "Use a photo smaller than 15 MB." })
+    if (!(AVATAR_SOURCE_TYPES as readonly string[]).includes(picked.type)) return void toast.error("Use a JPEG, PNG or WebP photo.")
+    if (picked.size > AVATAR_SOURCE_MAX_BYTES) return void toast.error("Use a photo smaller than 15 MB.")
     setFile(picked)
   }
 
@@ -195,7 +184,7 @@ function ProfilePhoto() {
       if (!result.ok) return result.message
       setShown({ url: result.avatarUrl })
       setFile(null)
-      setStatus({ kind: "saved", message: result.message })
+      toast.success(result.message)
       refreshAccount()
       router.refresh()
       return null
@@ -210,15 +199,14 @@ function ProfilePhoto() {
       try {
         const result = await removeProfilePhoto(userId)
         if (!current()) return
-        if (result.ok) {
-          setShown({ url: null })
-          setConfirmRemove(false)
-          refreshAccount()
-          router.refresh()
-        }
-        setStatus({ kind: result.ok ? "saved" : "error", message: result.message })
+        if (!result.ok) return setRemoveError(result.message)
+        setShown({ url: null })
+        setConfirmRemove(false)
+        refreshAccount()
+        router.refresh()
+        toast.success(result.message)
       } catch {
-        if (current()) setStatus({ kind: "error", message: "Your photo could not be removed. Try again." })
+        if (current()) setRemoveError("Your photo could not be removed. Try again.")
       }
     })
   }
@@ -230,7 +218,7 @@ function ProfilePhoto() {
         quotes && navigate ? (
           <>
             Shown to your team instead of your initials. Your business logo for quotes is set in{" "}
-            <SettingsLink to="quotes">Quotes settings</SettingsLink>.
+            <SettingsLink to="quotes">Quote settings</SettingsLink>.
           </>
         ) : (
           "Shown to your team instead of your initials."
@@ -255,14 +243,17 @@ function ProfilePhoto() {
             {photo ? "Change photo" : "Upload photo"}
           </Button>
           {photo ? (
-            <Button type="button" variant="ghost" className="text-muted-foreground" disabled={removing} onClick={() => setConfirmRemove(true)}>
+            <Button type="button" variant="ghost" className="text-muted-foreground" disabled={removing} onClick={() => {
+                setRemoveError("")
+                setConfirmRemove(true)
+              }}>
               <IconTrash />
               Remove
             </Button>
           ) : null}
         </div>
       </div>
-      {status ? <InlineStatus status={status} /> : <p className="text-xs text-muted-foreground">JPEG, PNG or WebP. You can centre and zoom it before saving.</p>}
+      <p className="text-xs text-muted-foreground">JPEG, PNG or WebP. You can centre and zoom it before saving.</p>
       <AvatarCropDialog file={file} onCancel={() => setFile(null)} onSave={upload} />
       <ConfirmDialog
         open={confirmRemove}
@@ -270,7 +261,7 @@ function ProfilePhoto() {
         description="Your initials show again everywhere your photo appears."
         confirm="Remove photo"
         pending={removing}
-        error={status?.kind === "error" && confirmRemove ? status.message : undefined}
+        error={removeError}
         onConfirm={remove}
         onCancel={() => setConfirmRemove(false)}
       />

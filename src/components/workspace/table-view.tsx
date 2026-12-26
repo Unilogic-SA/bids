@@ -56,12 +56,12 @@ export function TableSearch({ label, placeholder = label, ...props }: { label: s
   )
 }
 
-/** "Filter" on the toolbar, with how many filters are on. Goes in a DropdownMenuTrigger. */
+/** "Filters" on the toolbar, with how many filters are on. Goes in a DropdownMenuTrigger. */
 export function FilterButton({ active, ...props }: { active: number } & Omit<ComponentProps<typeof Button>, "children">) {
   return (
-    <Button type="button" variant="outline" className="shrink-0" aria-label={active ? `Filter, ${active} on` : "Filter"} {...props}>
+    <Button type="button" variant="outline" className="shrink-0" aria-label={active ? `Filters, ${active} on` : "Filters"} {...props}>
       <IconFilter data-icon="inline-start" />
-      Filter
+      Filters
       {active ? <Badge className="h-5 min-w-5 px-1.5 tabular-nums">{active}</Badge> : null}
     </Button>
   )
@@ -103,7 +103,8 @@ export function ViewMenu({ columns, onColumn, children }: { columns: { id: strin
 export function ListTable({ head, children }: { head: ReactNode; children: ReactNode }) {
   return (
     <div className="overflow-hidden rounded-xl bg-card ring-1 ring-border">
-      <Table>
+      {/* Set widths where there is room, so columns stay put whatever the rows hold. */}
+      <Table className="xl:table-fixed">
         <TableHeader className="hidden md:table-header-group [&_th]:px-3">
           <TableRow className="hover:bg-transparent">{head}</TableRow>
         </TableHeader>
@@ -132,7 +133,7 @@ export function ListRow({ selected, onOpen, className, ...props }: { selected: b
     <TableRow
       data-state={selected ? "selected" : undefined}
       className={cn(
-        "group/row grid cursor-pointer px-4 py-3.5 data-[state=selected]:bg-primary/5 data-[state=selected]:hover:bg-primary/5 data-[state=selected]:has-aria-expanded:bg-primary/5 md:table-row md:p-0",
+        "group/row grid cursor-pointer px-4 py-3 data-[state=selected]:bg-primary/5 data-[state=selected]:hover:bg-primary/5 data-[state=selected]:has-aria-expanded:bg-primary/5 md:table-row md:p-0",
         className
       )}
       onClick={(event) => {
@@ -314,7 +315,7 @@ export function SelectionBar({
         </Button>
       </div>
       {failure ? (
-        <p className="max-w-lg px-2 pt-1 pb-0.5 text-xs text-destructive" role="alert">
+        <p className="max-w-lg px-2 pt-1 pb-0.5 text-sm text-destructive" role="alert">
           {failure} {count === 1 ? "It’s" : "They’re"} still selected.
         </p>
       ) : null}

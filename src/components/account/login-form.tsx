@@ -4,8 +4,9 @@
 import Link from "next/link"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { EMAIL_RULE, useFieldErrors } from "@/hooks/use-field-errors"
 import { signInCustomer } from "@/lib/auth/actions"
 import { initialCustomerActionState, unansweredCustomerAction } from "@/lib/auth/account-state"
 import { useAccountAction } from "@/lib/auth/use-account-action"
@@ -20,6 +21,10 @@ export function LoginForm({ next, configured, error = "", reason = "" }: { next:
   const social = useSocialSignIn()
   const { requestAccount } = useEmailGate()
   const [editing, setEditing] = useState(false)
+  const { errors, check, form } = useFieldErrors({ email: EMAIL_RULE, password: "Enter your password." })
+  const wrong = Object.keys(errors).length > 0
+  // The answer from the last try gives way to a problem on the page itself.
+  const refused = state.status === "error" && !wrong
   const busy = pending || social.pending
   const notice = callbackNotice(error, reason)
   return (
@@ -35,20 +40,22 @@ export function LoginForm({ next, configured, error = "", reason = "" }: { next:
                 : notice && !state.message && !social.pending ? <AuthNotice state={notice} id="callback-message" /> : null}
               <SocialSignIn social={social} next={next} mode="sign-in" disabled={busy || !configured} />
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card max-sm:*:data-[slot=field-separator-content]:bg-background">or with email</FieldSeparator>
-              <form action={action} aria-busy={busy} onSubmit={() => setEditing(false)}>
+              <form {...form} action={action} aria-busy={busy} onSubmit={(event) => { if (check(event)) setEditing(false) }}>
                 <input type="hidden" name="next" value={next} />
                 <FieldGroup>
-                  {configured ? <AuthNotice state={state} /> : null}
-                  <Field data-invalid={state.status === "error"}>
+                  {configured && !wrong ? <AuthNotice state={state} /> : null}
+                  <Field data-invalid={refused || Boolean(errors.email)}>
                     <FieldLabel htmlFor="login-email">Email</FieldLabel>
-                    <Input id="login-email" className="bg-card" name="email" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={state.email} required disabled={busy || !configured} aria-invalid={state.status === "error"} aria-describedby={state.message ? "auth-message" : undefined} />
+                    <Input id="login-email" className="bg-card" name="email" type="email" autoComplete="email" placeholder="you@example.com" defaultValue={state.email} required disabled={busy || !configured} aria-invalid={refused || Boolean(errors.email)} aria-describedby={errors.email ? "login-email-error" : state.message ? "auth-message" : undefined} />
+                    {errors.email ? <FieldError id="login-email-error">{errors.email}</FieldError> : null}
                   </Field>
-                  <Field data-invalid={state.status === "error"}>
+                  <Field data-invalid={refused || Boolean(errors.password)}>
                     <div className="flex flex-wrap items-center gap-2">
                       <FieldLabel htmlFor="login-password">Password</FieldLabel>
                       <Link href={authPageHref("/forgot-password", next)} className="ml-auto inline-block text-xs link-alone">Forgot your password?</Link>
                     </div>
-                    <PasswordControl id="login-password" autoComplete="current-password" disabled={busy || !configured} invalid={state.status === "error"} describedBy={state.message ? "auth-message" : undefined} />
+                    <PasswordControl id="login-password" autoComplete="current-password" disabled={busy || !configured} invalid={refused || Boolean(errors.password)} describedBy={errors.password ? "login-password-error" : state.message ? "auth-message" : undefined} />
+                    {errors.password ? <FieldError id="login-password-error">{errors.password}</FieldError> : null}
                   </Field>
                   <Field className="gap-2">
                     <Button type="submit" disabled={busy || !configured}>{pending ? "Signing in…" : "Sign in"}</Button>

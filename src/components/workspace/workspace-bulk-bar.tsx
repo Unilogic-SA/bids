@@ -156,7 +156,7 @@ export function WorkspaceBulkBar({
         ? {
             title: `Record ${ask.count === 1 ? "this submission" : `${ask.count} submissions`}?`,
             text: "Only confirm bids you have already submitted outside OpenBids. This time is recorded for each of them. Unfinished to-dos are kept.",
-            action: "Mark submitted"
+            action: ask.count === 1 ? "Record submission" : "Record submissions"
           }
         : {
             title: `Move ${bids(ask.count)} back?`,

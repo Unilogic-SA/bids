@@ -3,7 +3,8 @@ import type { BidOutcome, BidStage } from "@/lib/workspace/types"
 import { descriptiveWorkspaceTitle, type WorkspaceTitleSource } from "@/lib/workspace/titles"
 import { DEFAULT_MARKUP_TIERS } from "./pricing"
 import { canonicalLine } from "./lines"
-import type { BidQuote, MarkupTier, Quote, QuoteBidLink, QuoteClient, QuoteLine, QuoteListPage, QuoteProfile, QuoteRevision } from "./types"
+import { QUOTE_LIST_FILTERS } from "./types"
+import type { BidQuote, MarkupTier, Quote, QuoteBidLink, QuoteClient, QuoteCounts, QuoteLine, QuoteListPage, QuoteProfile, QuoteRevision } from "./types"
 
 /**
  * A verified member of a workspace that has quotes switched on. The database
@@ -131,6 +132,19 @@ export async function readQuotes(
       total_cents: Number(item.total_cents)
     }))
   }
+}
+
+/** How many quotes each status filter would list, for the current search. */
+export async function readQuoteCounts(client: QuotesClient, q: string): Promise<QuoteCounts> {
+  const totals = await Promise.all(
+    QUOTE_LIST_FILTERS.map(async (status) => {
+      // The function's last page is past the end, so this returns the total without rows.
+      const { data, error } = await client.supabase.rpc("list_workspace_quotes", { p_company_id: client.companyId, p_q: q, p_status: status, p_page: 2000 })
+      if (error) throw new Error("Quotes could not be counted")
+      return [status, Number((data as QuoteListPage).total)] as const
+    })
+  )
+  return Object.fromEntries(totals) as QuoteCounts
 }
 
 export async function readQuote(client: QuotesClient, id: string): Promise<Quote | null> {

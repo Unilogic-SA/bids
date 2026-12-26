@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { IconArrowDown, IconArrowUp, IconCopy, IconDots, IconLock, IconPlus, IconTrash } from "@tabler/icons-react"
+import { SectionEmpty } from "@/components/empty-state"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -32,7 +33,8 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 import { NumberInput } from "./number-input"
 
-const amountText = (cents: number | null) => (cents === null ? "" : (cents / 100).toFixed(2).replace(".", ","))
+/** "15 000,00": as in the totals, without the R the field already shows. */
+const amountText = (cents: number | null) => (cents === null ? "" : formatRands(cents).replace("R ", ""))
 const percentText = (value: number | null) => (value === null ? "" : String(Math.round(value * 100) / 100).replace(".", ","))
 const quantityText = (value: number | null) => (value === null ? "" : formatQuantity(value))
 
@@ -60,7 +62,7 @@ export const READ_ONLY =
  * The lines switch on the card's own width, not the screen's: below 50rem the
  * table's fixed columns (41rem with gaps) leave the item too little room (a
  * tablet, or a laptop with the sidebar open), so lines show as rows that open
- * in a dialog, or a drawer on phones. The widest editor gives the card 55.5rem, so desktops with room
+ * in a dialog, or a drawer on phones. The widest editor gives the card 53.5rem, so desktops with room
  * get the table.
  */
 const TABLE_MIN_WIDTH = 50 * 16
@@ -122,7 +124,7 @@ export function QuoteLines({
   if (openLine && (shown?.line !== openLine || shown.index !== openIndex)) setShown({ line: openLine, index: openIndex })
   const editorLine = openLine ?? shown?.line ?? null
   const editorIndex = openLine ? openIndex : (shown?.index ?? 0)
-  const empty = <p className="px-3 py-6 text-sm text-muted-foreground">Add the first line: what you are quoting, the supplier’s unit cost and the quantity.</p>
+  const empty = <SectionEmpty className="px-3 py-3">No lines yet. Add what you are quoting, the supplier’s unit cost and the quantity.</SectionEmpty>
 
   const onEditorOpenChange = (open: boolean) => {
     if (!open) setOpenId(null)
@@ -323,7 +325,7 @@ export function LineEditorBody({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <fieldset disabled={readOnly} className={cn(READ_ONLY, "flex flex-col gap-3")}>
+        <fieldset disabled={readOnly} className={cn(READ_ONLY, "flex flex-col gap-4")}>
           {fields}
         </fieldset>
         {actions ? <div className="grid grid-cols-2 gap-2">{actions}</div> : null}
@@ -342,7 +344,7 @@ export function LineEditorBody({
       </DrawerHeader>
       {/* A fieldset doesn't scroll itself, so this does. The actions scroll along, which leaves the fields more room above the keyboard. */}
       <div className="min-h-0 overflow-y-auto overscroll-contain short:shrink-0 short:overflow-visible">
-        <fieldset disabled={readOnly} className={cn(READ_ONLY, "flex flex-col gap-3 px-4 pb-3")}>
+        <fieldset disabled={readOnly} className={cn(READ_ONLY, "flex flex-col gap-4 px-4 pb-4")}>
           {fields}
         </fieldset>
         {actions ? <div className="grid grid-cols-2 gap-2 border-t px-4 pt-3">{actions}</div> : null}
@@ -420,7 +422,7 @@ function LineFields({
                 <Button
                   type="button"
                   variant="link"
-                  className="h-auto p-0 text-sm max-md:h-auto"
+                  className="h-auto p-0 text-xs max-md:h-auto"
                   onClick={() => update({ pricing: "tier" })}
                 >
                   Reset<span className="sr-only"> {label} to the tier markup</span>
@@ -443,7 +445,7 @@ function LineFields({
         {!readOnly && line.unit_cost_cents === 0 && line.unit_price_cents > 0 ? <p className="text-right text-xs text-muted-foreground">No cost entered</p> : null}
       </LineField>
       <LineField hiddenLabel={row} label="Amount">
-        <p className="flex h-9 items-center justify-end whitespace-nowrap text-sm font-medium tabular-nums max-md:h-10">{formatRands(lineAmount(line.quantity, line.unit_price_cents))}</p>
+        <p className="flex h-(--control) items-center justify-end whitespace-nowrap text-sm font-medium tabular-nums">{formatRands(lineAmount(line.quantity, line.unit_price_cents))}</p>
       </LineField>
     </>
   )
@@ -468,7 +470,7 @@ function ItemCell({ line, label, readOnly, onChange }: { line: QuoteLine; label:
         onChange={(event) => onChange({ item: event.target.value })}
         className="font-medium"
       />
-      {unnamed ? <p className="text-xs text-destructive">Name this line. It prints on the quote.</p> : null}
+      {unnamed ? <p className="text-sm text-destructive">Name this line. It prints on the quote.</p> : null}
       {description ? (
         <Textarea
           aria-label={`Description for ${label}`}
@@ -478,7 +480,7 @@ function ItemCell({ line, label, readOnly, onChange }: { line: QuoteLine; label:
           rows={1}
           autoFocus={showDescription && !line.description}
           onChange={(event) => onChange({ description: event.target.value })}
-          className="min-h-8 text-xs"
+          className="min-h-(--control) text-xs"
         />
       ) : null}
       {supplier ? (
@@ -496,16 +498,16 @@ function ItemCell({ line, label, readOnly, onChange }: { line: QuoteLine; label:
         </div>
       ) : null}
       {readOnly || (description && supplier) ? null : (
-        <div className="flex flex-wrap gap-x-3">
+        <div className="flex flex-wrap gap-1">
           {description ? null : (
-            <Button type="button" variant="link" size="sm" className="px-0 text-sm text-muted-foreground hover:text-foreground" onClick={() => setShowDescription(true)}>
-              <IconPlus />
+            <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setShowDescription(true)}>
+              <IconPlus data-icon="inline-start" />
               Description
             </Button>
           )}
           {supplier ? null : (
-            <Button type="button" variant="link" size="sm" className="px-0 text-sm text-muted-foreground hover:text-foreground" onClick={() => setShowSupplier(true)}>
-              <IconPlus />
+            <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setShowSupplier(true)}>
+              <IconPlus data-icon="inline-start" />
               Supplier note
             </Button>
           )}
@@ -517,9 +519,9 @@ function ItemCell({ line, label, readOnly, onChange }: { line: QuoteLine; label:
 
 function LineField({ label, internal = false, hiddenLabel, children }: { label: string; internal?: boolean; hiddenLabel: boolean; children: React.ReactNode }) {
   return (
-    <div className="grid min-w-0 gap-1">
-      <span className={cn("flex items-center gap-1 text-xs text-muted-foreground", hiddenLabel && "sr-only")}>
-        {internal ? <IconLock aria-hidden="true" className="size-3" /> : null}
+    <div className={cn("grid min-w-0 content-start", hiddenLabel ? "gap-1" : "gap-1.5")}>
+      <span className={cn("flex items-center gap-1 text-sm leading-none font-medium", hiddenLabel && "sr-only")}>
+        {internal ? <IconLock aria-hidden="true" className="size-3 text-muted-foreground" /> : null}
         {label}
         {internal ? <span className="sr-only"> (internal, not printed)</span> : null}
       </span>

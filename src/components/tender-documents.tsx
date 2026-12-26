@@ -5,7 +5,6 @@ import {
   IconChevronRight,
   IconExternalLink,
   IconFileText,
-  IconFileOff,
 } from "@tabler/icons-react"
 
 import { DocumentPreview, type PreviewFile, type PreviewMode } from "@/components/document-preview"
@@ -13,13 +12,7 @@ import { FillInButton, useFillIn } from "@/components/fill-in/fill-in-button"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
+import { SectionEmpty } from "@/components/empty-state"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { canFillIn } from "@/lib/fill-in/copies"
 import { formatDate } from "@/lib/tenders/format"
@@ -134,35 +127,29 @@ export function TenderDocuments({
               />
             </>
           ) : (
-            <Empty className="gap-3 border-0 px-3 py-5">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <IconFileOff />
-                </EmptyMedia>
-                <EmptyTitle>No documents listed</EmptyTitle>
-                <EmptyDescription>
-                  Document links weren’t supplied with this notice.
-                  {sourceUrl
-                    ? " Check eTenders for the bid pack."
-                    : " Check with the buyer for the bid pack."}
-                </EmptyDescription>
-              </EmptyHeader>
-              {sourceUrl ? (
-                <Button asChild size="sm">
-                  <a
-                    href={sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-umami-event="tender_source_open"
-                    data-umami-event-location="documents_empty"
-                    data-umami-event-ocid={tender.ocid}
-                  >
-                    <IconExternalLink data-icon="inline-start" />
-                    View on eTenders
-                  </a>
-                </Button>
-              ) : null}
-            </Empty>
+            <SectionEmpty
+              className="px-2 pb-1"
+              action={
+                sourceUrl ? (
+                  <Button asChild size="sm">
+                    <a
+                      href={sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-umami-event="tender_source_open"
+                      data-umami-event-location="documents_empty"
+                      data-umami-event-ocid={tender.ocid}
+                    >
+                      <IconExternalLink data-icon="inline-start" />
+                      View on eTenders
+                    </a>
+                  </Button>
+                ) : null
+              }
+            >
+              Document links weren’t supplied with this notice.
+              {sourceUrl ? " Check eTenders for the bid pack." : " Check with the buyer for the bid pack."}
+            </SectionEmpty>
           )}
         </CardContent>
       </Card>
@@ -181,7 +168,7 @@ function DocumentSummary({
   return (
     <Button
       aria-label={`Preview ${getDocumentTitle(document)}`}
-      className="group h-auto max-md:h-auto w-full min-w-0 cursor-pointer justify-start gap-2.5 px-2 py-3 text-left whitespace-normal"
+      className="group h-auto max-md:h-auto w-full min-w-0 cursor-pointer justify-start gap-2.5 border-0 px-2 py-3 text-left whitespace-normal"
       onClick={onOpen}
       type="button"
       variant="ghost"

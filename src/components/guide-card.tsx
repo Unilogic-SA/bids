@@ -36,7 +36,7 @@ export function GuideCover({ slug, className }: { slug: string; className?: stri
       aria-hidden="true"
       className={cn("flex shrink-0 items-center justify-center rounded-lg border bg-card", className)}
     >
-      <GuideIcon stroke={1.5} className="size-5 text-muted-foreground" />
+      <GuideIcon className="size-5 text-muted-foreground" />
     </div>
   )
 }
@@ -67,14 +67,13 @@ export function GuideCard({
       href={guidePath(guide.slug)}
       className={cn(
         "group block rounded-lg outline-none transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50",
-        compact ? "-mx-2 px-2 py-1" : "rounded-none px-4 py-3.5 focus-visible:ring-inset"
+        compact ? "-mx-2 px-2 py-1" : "rounded-none px-4 py-3 focus-visible:ring-inset"
       )}
     >
       <article className="min-w-0">
         <Heading
           className={cn(
-            "font-semibold tracking-tight text-foreground underline-offset-4 group-hover:underline",
-            compact ? "text-sm leading-6" : "text-base leading-6"
+            "text-sm leading-6 font-medium text-foreground underline-offset-4 group-hover:underline"
           )}
         >
           {guide.title}

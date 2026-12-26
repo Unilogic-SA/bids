@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { IconCopy, IconDownload, IconExternalLink, IconTrash, IconVersions } from "@tabler/icons-react"
+import { IconArrowRight, IconCopy, IconDownload, IconTrash, IconVersions } from "@tabler/icons-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -44,13 +44,13 @@ export function QuotesTable({
         head={
           <>
             <SelectAllHead selection={selection} label="Select all quotes on this page" disabled={changes.working !== null} />
-            <ListHead>Quote</ListHead>
-            <ListHead className="min-w-40 lg:w-2/5 lg:min-w-56">Client and subject</ListHead>
-            <ListHead>Status</ListHead>
+            <ListHead className="xl:w-29">Quote</ListHead>
+            <ListHead className="min-w-40 lg:w-2/5 lg:min-w-56 xl:w-auto">Client and subject</ListHead>
+            <ListHead className="xl:w-36">Status</ListHead>
             {/* The issue date waits for desktop width so tablets keep the total in view. */}
-            {columns.date ? <ListHead className="hidden lg:table-cell">Date</ListHead> : null}
-            {columns.valid ? <ListHead>Valid until</ListHead> : null}
-            <ListHead className="text-right">Total</ListHead>
+            {columns.date ? <ListHead className="hidden lg:table-cell xl:w-32">Date</ListHead> : null}
+            {columns.valid ? <ListHead className="xl:w-36">Valid until</ListHead> : null}
+            <ListHead className="text-right xl:w-40">Total</ListHead>
             <ListHead className="w-12">
               <span className="sr-only">Actions</span>
             </ListHead>
@@ -84,7 +84,7 @@ function QuoteRow({
   changes: QuoteChangesState
   onOpen: () => void
 }) {
-  const name = `quote ${quoteLabel(quote)}`
+  const name = `Quote ${quoteLabel(quote)}`
   const busy = changes.working !== null
   const profit = quote.subtotal_cents - quote.cost_cents
   const margin = quote.subtotal_cents > 0 ? (profit / quote.subtotal_cents) * 100 : null
@@ -106,7 +106,7 @@ function QuoteRow({
         <p className="text-sm font-medium leading-snug wrap-anywhere">
           <span className="underline-offset-4 group-hover/row:underline">{quote.client_name || "No client yet"}</span>
           {quote.workspace_bid_id ? (
-            <Badge variant="outline" className="ml-2 align-middle text-[10px] font-normal">Bid</Badge>
+            <Badge variant="outline" className="ml-2 align-middle">Bid</Badge>
           ) : null}
         </p>
         {quote.subject ? <p className="line-clamp-1 text-xs text-muted-foreground wrap-anywhere">{quote.subject}</p> : null}
@@ -119,7 +119,7 @@ function QuoteRow({
         />
       </TableCell>
       {columns.date ? (
-        <TableCell className="hidden px-3 py-2.5 text-xs text-muted-foreground tabular-nums lg:table-cell">{formatQuoteDate(quote.issue_date)}</TableCell>
+        <TableCell className="hidden px-3 py-2.5 text-xs tabular-nums lg:table-cell">{formatQuoteDate(quote.issue_date)}</TableCell>
       ) : null}
       {columns.valid ? (
         <TableCell className="col-start-3 row-start-3 self-center px-0 py-0 text-right text-xs tabular-nums md:px-3 md:py-2.5 md:text-left">
@@ -127,7 +127,7 @@ function QuoteRow({
             <span className="font-medium text-warning">{expiry.text}</span>
           ) : quote.valid_until ? (
             // The status pill already says Expired; here the date shows when.
-            <span className={expiry?.tone === "destructive" ? "text-destructive" : "text-muted-foreground"}>
+            <span className={expiry?.tone === "destructive" ? "text-destructive" : undefined}>
               <span className="md:hidden">Valid until </span>
               {formatQuoteDate(quote.valid_until)}
             </span>
@@ -145,9 +145,9 @@ function QuoteRow({
           <DropdownMenuTrigger asChild>
             <RowMenuButton name={name} disabled={busy} busy={changes.working?.ids.has(quote.id) && !selection.has(quote.id)} />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52">
+          <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuItem className={STATUS_ITEM} onSelect={onOpen}>
-              <IconExternalLink />
+              <IconArrowRight />
               Open quote
             </DropdownMenuItem>
             <DropdownMenuItem className={STATUS_ITEM} onSelect={() => changes.download([quote], false)}>

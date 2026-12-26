@@ -1,8 +1,10 @@
 "use client"
+import { buyerDisplayName } from "@/lib/tenders/presentation"
 import { TableCell } from "@/components/ui/table"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useState } from "react"
 import { WorkspaceBulkBar } from "./workspace-bulk-bar"
+import { IconArchive, IconArrowRight, IconCheck, IconRefresh } from "@tabler/icons-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -38,6 +40,7 @@ type Props = {
   onStage: (bid: WorkspaceEntry, status: BidStatus) => void
   onOutcome: (bid: WorkspaceEntry, outcome: BidOutcome | null) => void
   onRecordSubmission: (bid: WorkspaceEntry) => void
+  /** Archives the bid, or restores an archived one. */
   onArchive: (bid: WorkspaceEntry) => void
   onAssign: (bids: WorkspaceEntry[], add: string[], remove: string[]) => void
   /** Shows the Assignee column. */
@@ -55,10 +58,10 @@ export function WorkspaceList(props: Props) {
         head={
           <>
             <SelectAllHead selection={selection} label="Select all tenders on this page" disabled={busy || props.selectionDisabled || !eligible.length} />
-            <ListHead className="min-w-56 md:w-2/5">Tender</ListHead>
-            <ListHead>Status</ListHead>
-            <ListHead>Closing</ListHead>
-            {props.assignees ? <ListHead>Assignee</ListHead> : null}
+            <ListHead className="min-w-40 md:w-2/5 xl:w-auto">Tender</ListHead>
+            <ListHead className="xl:w-52">Status</ListHead>
+            <ListHead className="xl:w-44">Closing date</ListHead>
+            {props.assignees ? <ListHead className="xl:w-44">Assignee</ListHead> : null}
             <ListHead className="w-12">
               <span className="sr-only">Actions</span>
             </ListHead>
@@ -88,7 +91,7 @@ export function WorkspaceList(props: Props) {
                         type="button"
                         data-workspace-open
                         variant="link"
-                        className="h-auto max-md:h-auto w-full cursor-pointer justify-start whitespace-normal break-words p-0 text-left text-sm font-medium leading-snug text-foreground underline-offset-4 group-hover/row:underline"
+                        className="h-auto max-md:h-auto w-full cursor-pointer justify-start border-0 whitespace-normal break-words p-0 text-left text-sm font-medium leading-snug text-foreground underline-offset-4 group-hover/row:underline"
                         onClick={(event) => {
                           event.stopPropagation()
                           props.onOpen(bid)
@@ -118,13 +121,13 @@ export function WorkspaceList(props: Props) {
                     </TooltipContent>
                   </Tooltip>
                   <p className="mt-1 break-words text-xs leading-relaxed text-muted-foreground">
-                    {bid.tender.buyer_name || "Buyer not supplied"}
+                    {buyerDisplayName(bid.tender.buyer_name) || "Buyer not supplied"}
                     {bid.tender.tender_no ? (
-                      <span className="hidden md:inline"> · {bid.tender.tender_no}</span>
+                      <span className="hidden md:inline">{"\u00a0"}· {bid.tender.tender_no}</span>
                     ) : null}
                   </p>
                   <div className="mt-1 flex flex-wrap items-center gap-2 empty:hidden">
-                    <TodoSummaryLine bid={bid} now={props.now} mobile={mobile} />
+                    <TodoSummaryLine bid={bid} now={props.now} />
                     <BidQuoteChip bidId={bid.id} />
                   </div>
                   <div className="mt-1">
@@ -132,6 +135,7 @@ export function WorkspaceList(props: Props) {
                   </div>
                 </TableCell>
                 <TableCell className="col-start-2 row-start-3 px-0 py-1 md:px-3 md:py-2.5">
+                  <div className="flex items-center gap-2 md:max-xl:flex-col md:max-xl:items-start md:max-xl:gap-1">
                   <BidStageMenu
                     bid={bid}
                     disabled={busy || props.pending.has(bid.id)}
@@ -139,13 +143,12 @@ export function WorkspaceList(props: Props) {
                     onOutcome={props.onOutcome}
                   />
                   {bid.archived_at ? (
-                    <Badge variant="secondary" className="ml-2">
-                      Archived
-                    </Badge>
+                    <Badge variant="secondary">Archived</Badge>
                   ) : null}
+                  </div>
                 </TableCell>
-                <TableCell className="col-span-3 col-start-2 row-start-2 flex min-w-0 items-center whitespace-normal px-0 py-0 text-xs md:table-cell md:px-3 md:py-2.5">
-                  <BidDeadline bid={bid} mobile={mobile} />
+                <TableCell className="col-span-3 col-start-2 row-start-2 flex min-w-0 items-center whitespace-normal px-0 py-0 text-xs md:table-cell md:px-3 md:whitespace-nowrap md:py-2.5">
+                  <BidDeadline bid={bid} now={props.now} />
                 </TableCell>
                 {props.assignees ? (
                   <TableCell className="col-start-3 row-start-3 flex items-center px-0 py-0 md:table-cell md:max-w-44 md:px-1.5 md:py-2.5">
@@ -214,32 +217,35 @@ function BidRowActions({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="w-48"
+        className="w-52"
         onClick={(event) => event.stopPropagation()}
       >
-        <DropdownMenuItem onSelect={onOpen}>Open bid</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onOpen}>
+          <IconArrowRight />
+          Open bid
+        </DropdownMenuItem>
         {ready && !bid.archived_at && !bid.outcome ? (
           <DropdownMenuItem onSelect={onRecordSubmission}>
+            <IconCheck />
             Record submission
           </DropdownMenuItem>
         ) : null}
-        {!bid.archived_at ? (
-          <DropdownMenuItem onSelect={onArchive}>Archive</DropdownMenuItem>
-        ) : null}
+        <DropdownMenuItem onSelect={onArchive}>
+          {bid.archived_at ? <IconRefresh /> : <IconArchive />}
+          {bid.archived_at ? "Restore to workspace" : "Archive bid"}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
 }
 
-/** Open to-dos and the next due date. Phones show only the date. */
+/** Open to-dos and the next due date. */
 function TodoSummaryLine({
   bid,
-  now,
-  mobile
+  now
 }: {
   bid: WorkspaceEntry
   now: number
-  mobile: boolean
 }) {
   if (!bid.todo_total) return null
   const next = bid.todo_next_due
@@ -248,15 +254,14 @@ function TodoSummaryLine({
       Next: {dueLabel(next, now)}
     </span>
   ) : null
-  if (mobile) return due ? <span className="text-xs text-muted-foreground">{due}</span> : null
   return (
-    <span className="flex items-center gap-2 text-xs text-muted-foreground">
+    <span className="text-xs text-muted-foreground">
       <span className="tabular-nums">
         {bid.todo_open
           ? `${bid.todo_open} open to-do${bid.todo_open === 1 ? "" : "s"}`
           : "All to-dos done"}
       </span>
-      {due ? <span aria-hidden="true">·</span> : null}
+      {due ? " · " : null}
       {due}
     </span>
   )

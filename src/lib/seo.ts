@@ -1,4 +1,4 @@
-import { normalizeTenderTitle } from "@/lib/tenders/presentation"
+import { buyerDisplayName, normalizeTenderTitle } from "@/lib/tenders/presentation"
 import type { TenderDetail, TenderDocument, TenderListingItem } from "@/lib/tenders/types"
 
 export const SITE_NAME = "OpenBids"
@@ -52,7 +52,7 @@ export function getTenderTitle(
     normalizeTenderTitle(
       cleanText(tender.bid_description || tender.title_snippet || tender.title)
     ) || ""
-  const buyer = cleanText(tender.buyer_name || tender.department)
+  const buyer = buyerDisplayName(tender.buyer_name || tender.department)
   if (subject && subject.toLowerCase() !== reference.toLowerCase()) {
     const shortReference = truncateText(reference, 28)
     const concise = truncateText(subject, Math.max(35, 72 - shortReference.length - 3))
@@ -79,7 +79,7 @@ export function getTenderDescription(
     cleanText(tender.title) ||
     "View tender details, documents, buyer information, and closing dates."
   const context = [
-    cleanText(tender.buyer_name || tender.department),
+    buyerDisplayName(tender.buyer_name || tender.department),
     cleanText(tender.province),
     tender.closing_at
       ? `${new Date(tender.closing_at).getTime() <= Date.now() ? "closed" : "closes"} ${formatIsoDate(tender.closing_at)}`

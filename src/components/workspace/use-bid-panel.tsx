@@ -404,7 +404,7 @@ export function useBidPanel({
           <DialogHeader>
             <DialogTitle>
               {confirmation?.kind === "submit"
-                ? "Already submitted this bid?"
+                ? "Record this submission?"
                 : confirmation?.kind === "backward"
                   ? "Move this bid back?"
                   : confirmation?.kind === "delete"
@@ -470,7 +470,7 @@ export function useBidPanel({
               onClick={() => void confirm()}
             >
               {confirmation?.kind === "submit"
-                ? "Mark submitted"
+                ? "Record submission"
                 : confirmation?.kind === "delete"
                   ? "Delete bid"
                   : "Confirm"}

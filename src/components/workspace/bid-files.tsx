@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Fo
 import { toast } from "sonner"
 import { IconDots, IconDownload, IconForms, IconPencil, IconPlus, IconRefresh, IconTrash, IconX } from "@tabler/icons-react"
 import { ConfirmDialog } from "@/components/account/settings/confirm-dialog"
+import { SectionEmpty } from "@/components/empty-state"
+import { LoadFailure } from "@/components/load-failure"
 import { DocumentPreview, type PreviewFile, type PreviewMode } from "@/components/document-preview"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -73,7 +75,7 @@ export function BidFiles({
           add: (id, name) => addBidFile(companyId, bidId, id, name)
         },
         // The bid was closed before the upload ended.
-        (name, problem) => void (problem ? toast.error(`${name} wasn’t added`, { description: "Open the bid to try again." }) : toast.success(`${name} added to the bid`))
+        (name, problem) => void (problem ? toast.error(`${name} could not be added`, { description: "Open the bid to try again." }) : toast.success(`${name} added to the bid`))
       )
     )
   )
@@ -89,6 +91,7 @@ export function BidFiles({
   const section = useRef<HTMLElement>(null)
   // A read that started before a change here would undo it on screen.
   const revision = useRef(0)
+  const arrived = useRef(0)
   const change = useCallback((update: (files: BidFile[]) => BidFile[]) => {
     revision.current++
     setFiles((current) => current && update(current))
@@ -131,9 +134,12 @@ export function BidFiles({
         added: (file) => {
           posthog.capture("bid_file_added", { kind: file.extension })
           change((current) => [file, ...current.filter((entry) => entry.id !== file.id)])
+          // One toast that counts up, however many files were picked.
+          const added = ++arrived.current
+          toast.success(added === 1 ? `${file.name} added to the bid` : `${added} files added to the bid`, { id: `bid-files-${bidId}`, onAutoClose: () => { arrived.current = 0 }, onDismiss: () => { arrived.current = 0 } })
         }
       }),
-    [uploads, change]
+    [uploads, change, bidId]
   )
 
   const ready = files !== null
@@ -249,20 +255,16 @@ export function BidFiles({
         />
       </div>
       {!ready && failed ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs text-destructive">Files could not be loaded.</p>
-          <Button
-            size="sm"
-            onClick={() => {
-              setFailed(false)
-              setAttempt((value) => value + 1)
-            }}
-          >
-            Retry
-          </Button>
-        </div>
+        <LoadFailure
+          onRetry={() => {
+            setFailed(false)
+            setAttempt((value) => value + 1)
+          }}
+        >
+          Files could not be loaded.
+        </LoadFailure>
       ) : !ready ? (
-        <Skeleton className="h-8 w-full" />
+        <Skeleton className="h-(--control) w-full" />
       ) : files.length || sending.length ? (
         <ul className="divide-y rounded-md border bg-popover">
           {sending.map((upload) => (
@@ -333,12 +335,10 @@ export function BidFiles({
           ))}
         </ul>
       ) : (
-        <p className="flex min-h-8 items-center text-xs text-muted-foreground">
-          <span>
-            No files yet. Keep signed forms, the submitted pack and proof of submission here for your team.
-            <span className="hidden pointer-fine:inline"> You can also drop or paste them.</span>
-          </span>
-        </p>
+        <SectionEmpty>
+          No files yet. Keep signed forms, the submitted pack and proof of submission here for your team.
+          <span className="hidden pointer-fine:inline"> You can also drop or paste them.</span>
+        </SectionEmpty>
       )}
       <DocumentPreview
         files={previews}
@@ -357,6 +357,7 @@ export function BidFiles({
           onRenamed={(file) => {
             change((current) => current.map((entry) => (entry.id === file.id ? file : entry)))
             setRenaming(null)
+            toast.success("File renamed")
           }}
         />
       ) : null}
@@ -369,6 +370,7 @@ export function BidFiles({
           onDeleted={() => {
             change((current) => current.filter((entry) => entry.id !== deleting.id))
             setDeleting(null)
+            toast.success("File deleted")
           }}
         />
       ) : null}
@@ -455,7 +457,7 @@ function DeleteDialog({ file, companyId, onClose, onDeleted }: { file: BidFile; 
       onConfirm={async () => {
         setPending(true)
         setError("")
-        const result = await removeBidFile(companyId, file.id).catch(() => ({ ok: false as const, message: "Couldn’t delete the file. Try again." }))
+        const result = await removeBidFile(companyId, file.id).catch(() => ({ ok: false as const, message: "The file could not be deleted. Try again." }))
         setPending(false)
         if (result.ok) onDeleted()
         else setError(result.message)

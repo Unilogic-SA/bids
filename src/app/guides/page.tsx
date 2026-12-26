@@ -68,7 +68,7 @@ export default function Page() {
             ),
           }}
         />
-        <ul className="grid max-w-4xl divide-y overflow-hidden rounded-xl bg-card ring-1 ring-border">
+        <ul className="grid max-w-2xl divide-y overflow-hidden rounded-xl bg-card ring-1 ring-border">
           {guides.map((guide) => (
             <li key={guide.slug}>
               <GuideCard guide={guide} />

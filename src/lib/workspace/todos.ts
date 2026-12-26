@@ -56,7 +56,6 @@ export type TodoSnapshot = {
   /** Set by the last failed save; that change is already undone. */
   error: string | null
   /** This person changed a to-do here, so "Saved" means something. */
-  edited: boolean
 }
 /** Someone in the workspace who can be given a to-do. */
 export type TodoMember = { id: string; name: string; avatarUrl?: string | null }
@@ -102,10 +101,10 @@ const failure = (op: Op, result: Extract<TodoResult, { ok: false }>) => {
       ? "This bid is no longer available."
       : "Someone else removed this to-do."
   return op.kind === "add"
-    ? `Couldn’t add “${op.label}”. Try again.`
+    ? `“${op.label}” could not be added. Try again.`
     : op.kind === "remove"
-      ? "Couldn’t remove the to-do. It’s back in the list."
-      : "Couldn’t save that change. The to-do is back as it was."
+      ? "The to-do could not be deleted. It’s back in the list."
+      : "Your change could not be saved. The to-do is back as it was."
 }
 
 /**
@@ -124,7 +123,6 @@ export class TodoList {
   /** Added to-dos the server didn't take. */
   private refused = new Set<string>()
   private error: string | null = null
-  private edited = false
   private disposed = false
   private revision = 0
   private snapshot: TodoSnapshot
@@ -155,14 +153,16 @@ export class TodoList {
     this.emit()
     return true
   }
-  /** `onFailed` gets the name back when it couldn't be saved, so nothing typed is lost. */
-  add(label: string, onFailed?: (label: string) => void) {
+  /** `onFailed` gets the name back when it couldn't be saved, so nothing typed is lost; `onAdded` runs once it is saved. */
+  add(label: string, onFailed?: (label: string) => void, onAdded?: () => void) {
     const parsed = todoLabelSchema.safeParse(label)
     if (!parsed.success || this.snapshot.items.length >= TODO_LIMIT) return false
     const id = this.makeId()
     this.run({ kind: "add", id, label: parsed.data })
     void this.queues.get(id)?.then(() => {
-      if (!this.disposed && this.refused.delete(id)) onFailed?.(parsed.data)
+      if (this.disposed) return
+      if (this.refused.delete(id)) onFailed?.(parsed.data)
+      else onAdded?.()
     })
     return true
   }
@@ -253,7 +253,6 @@ export class TodoList {
     this.pending.push(op)
     this.revision++
     this.error = null
-    this.edited = true
     this.emit()
     const queue = (this.queues.get(op.id) ?? Promise.resolve()).then(() => this.execute(op))
     this.queues.set(op.id, queue)
@@ -337,8 +336,7 @@ export class TodoList {
       items,
       saving: this.pending.length > 0,
       dirty: this.pending.length > 0 || this.drafts.size > 0,
-      error: this.error,
-      edited: this.edited
+      error: this.error
     }
   }
   private emit() {

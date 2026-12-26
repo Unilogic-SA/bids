@@ -24,9 +24,9 @@ export function StatusButton({ look, className, ...props }: { look: Look } & Com
       type="button"
       // Its colours come from the status; outline would paint over them in dark mode.
       variant="default"
-      size="sm"
+      size="xs"
       {...props}
-      className={cn("max-w-44 min-w-0 cursor-pointer gap-2 disabled:cursor-not-allowed", statusTriggerClass(look.color), className)}
+      className={cn("max-w-44 min-w-0 cursor-pointer gap-1.5 disabled:cursor-not-allowed", statusTriggerClass(look.color), className)}
     >
       <StatusLabel look={look} />
       <IconChevronDown data-icon="inline-end" />

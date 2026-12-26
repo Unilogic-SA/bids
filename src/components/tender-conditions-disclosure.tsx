@@ -51,10 +51,10 @@ export function TenderConditionsDisclosure({
 
 function ConditionItems({ items }: { items: TenderConditionItem[] }) {
   return (
-    <dl className="flex flex-col gap-4">
+    <dl className="flex flex-col gap-3">
       {items.map((item) => (
-        <div className="flex min-w-0 flex-col gap-1" key={item.label}>
-          <dt className="text-xs font-medium text-muted-foreground">
+        <div className="flex min-w-0 flex-col gap-0.5" key={item.label}>
+          <dt className="text-xs text-muted-foreground">
             {item.label}
           </dt>
           <dd className="whitespace-pre-line break-words text-sm leading-6">

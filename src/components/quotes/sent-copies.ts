@@ -102,6 +102,6 @@ export async function withdrawSentCopies(companyId: string, copies: Promise<Sent
   for (const { quote, file } of await copies) {
     if (!file || !drafts.has(quote.id)) continue
     const removed = await removeBidFile(companyId, file.id).catch(() => ({ ok: false }))
-    if (!removed.ok) toast.error(`The PDF of quote ${quoteLabel(quote)} is still in its bid’s files`, { description: "Delete it there if you don’t need it." })
+    if (!removed.ok) toast.error(`The PDF of Quote ${quoteLabel(quote)} is still in its bid’s files`, { description: "Delete it there if you don’t need it." })
   }
 }

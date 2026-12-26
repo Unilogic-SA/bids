@@ -61,7 +61,9 @@ export function CalendarDay({ day, today, now, items, onOpen, onDay }: { day: st
 
 /** The time, then what it is. Anywhere on it opens the bid. */
 function Row({ item, now, onOpen }: { item: CalendarItem; now: number; onOpen: () => void }) {
-  const style = KIND_STYLES[item.kind]
+  // A closing time that has passed is red, as on Bids and in notifications.
+  const closed = item.kind === "closing" && Date.parse(item.at) < now
+  const style = closed ? { dot: "bg-destructive", text: "text-destructive" } : KIND_STYLES[item.kind]
   return (
     <div className="relative -mx-2 flex items-start gap-3 rounded-lg px-2 py-2 hover:bg-muted">
       <span className="w-10 shrink-0 text-sm/5 tabular-nums">{item.time}</span>
@@ -69,7 +71,7 @@ function Row({ item, now, onOpen }: { item: CalendarItem; now: number; onOpen: (
         <button
           type="button"
           onClick={onOpen}
-          className="line-clamp-2 cursor-pointer text-left text-sm/5 wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+          className="line-clamp-2 cursor-pointer text-left text-sm/5 font-medium wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
         >
           {item.title}
         </button>
@@ -91,7 +93,7 @@ function Next({ item, today, onDay }: { item: CalendarItem; today: string; onDay
     <button type="button" onClick={onDay} className="-mx-2 mt-3 flex w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-left outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50">
       <span className="min-w-0 flex-1">
         <span className="line-clamp-2 text-sm/5 wrap-anywhere">
-          <span className="text-muted-foreground">Next:</span> {shortTitle(item.title)}
+          <span className="text-muted-foreground">Next:</span> <span className="font-medium">{shortTitle(item.title)}</span>
         </span>
         <span className="flex items-center gap-1.5 text-xs/5">
           <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", KIND_STYLES[item.kind].dot)} />

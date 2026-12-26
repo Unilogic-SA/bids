@@ -109,7 +109,7 @@ function PreviewWindow({
     <DialogContent phoneSheet={false} className="bottom-2 left-2 right-2 top-2 flex h-auto w-auto max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden p-0 data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 sm:bottom-auto sm:left-1/2 sm:right-auto sm:top-1/2 sm:h-[min(48rem,calc(100dvh-2rem))] sm:w-full sm:max-w-[min(72rem,calc(100vw-2rem))] sm:-translate-x-1/2 sm:-translate-y-1/2">
       <DialogHeader className="border-b px-4 py-3 pr-12">
         <DialogTitle className="truncate leading-snug">{selected.title}</DialogTitle>
-        <DialogDescription className="truncate">
+        <DialogDescription className="truncate text-xs">
           {selected.meta}
         </DialogDescription>
       </DialogHeader>

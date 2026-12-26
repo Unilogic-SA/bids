@@ -1,15 +1,15 @@
 "use client"
 
 import { useEffect, useState, useTransition } from "react"
-import { IconRefresh, IconSend } from "@tabler/icons-react"
+import { IconSend } from "@tabler/icons-react"
+import { toast } from "sonner"
 import { posthog } from "@/lib/posthog"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { UserAvatar } from "../user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import {
@@ -20,11 +20,12 @@ import {
   type InvitationActionResult,
 } from "@/lib/workspace/invitation-actions"
 import type { WorkspaceMembers as Members } from "@/lib/workspace/membership-service"
+import { EMAIL_RULE, useFieldErrors } from "@/hooks/use-field-errors"
 import { readAgain } from "@/lib/read-again"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { useAccount } from "../account-provider"
 import { ConfirmDialog } from "./confirm-dialog"
-import { InlineStatus, SettingsPanel, SettingsSection, type SaveStatus } from "./settings-layout"
+import { SettingsPanel, SettingsSection } from "./settings-layout"
 
 
 function inviteState(sendStatus: string, expired: boolean) {
@@ -43,8 +44,8 @@ export function TeamSettings() {
   const [offset, setOffset] = useState(0)
   const [revision, setRevision] = useState(0)
   const [email, setEmail] = useState("")
-  const [inviteStatus, setInviteStatus] = useState<SaveStatus>(null)
-  const [listStatus, setListStatus] = useState<SaveStatus>(null)
+  const [inviteError, setInviteError] = useState("")
+  const invite = useFieldErrors({ "settings-invite-email": EMAIL_RULE })
   const [busy, setBusy] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<{ id: string; name: string } | null>(null)
   const [confirmError, setConfirmError] = useState("")
@@ -84,27 +85,29 @@ export function TeamSettings() {
   if (account.status !== "signed-in" || !companyId) return null
   const owner = account.workspace.role === "owner"
 
-  /** Runs one change, reports it beside the control that started it, then reloads the list. */
-  function run(key: string, operation: () => Promise<InvitationActionResult>, report: (status: SaveStatus) => void, after?: () => void) {
+  /** Runs one change, then reloads the list. A toast says it worked; `fail` says why it didn’t. */
+  function run(key: string, operation: () => Promise<InvitationActionResult>, fail: (message: string) => void, after?: () => void) {
     const current = workspace.accountGuard()
     setBusy(key)
-    report(null)
     startTransition(async () => {
       try {
         const result = await operation()
         if (!current()) return
-        report({ kind: result.ok ? "saved" : "error", message: result.message })
-        if (result.ok) after?.()
+        if (result.ok) {
+          toast.success(result.message)
+          after?.()
+        } else fail(result.message)
         setOffset(0)
         setRevision((value) => value + 1)
       } catch {
-        if (current()) report({ kind: "error", message: "This change could not be completed. Refresh and try again." })
+        if (current()) fail("This change could not be completed. Refresh and try again.")
       } finally {
         setBusy(null)
       }
     })
   }
 
+  const problem = invite.errors["settings-invite-email"] ?? inviteError
   const seats = members ? `${members.members.length} of ${members.capacity} seats used` : null
 
   return (
@@ -116,45 +119,53 @@ export function TeamSettings() {
           labelledBy="settings-team-invite"
         >
           <form
-            className="grid max-w-lg gap-2"
+            className="max-w-lg"
+            {...invite.form}
             onSubmit={(event) => {
+              setInviteError("")
+              if (!invite.check(event)) return
               event.preventDefault()
-              if (!email.trim() || pending) return
+              if (pending) return
               run("invite", async () => {
                 const result = await inviteWorkspaceMember(companyId, email)
                 if (result.ok) posthog.capture("workspace_member_invited", { resend: false })
                 return result
-              }, setInviteStatus, () => setEmail(""))
+              }, setInviteError, () => setEmail(""))
             }}
           >
-            <Label htmlFor="settings-invite-email" className="sr-only">
-              Email address
-            </Label>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Input
-                id="settings-invite-email"
-                type="email"
-                autoComplete="off"
-                maxLength={254}
-                placeholder="colleague@company.co.za"
-                // Read-only, not disabled, while sending: the cursor stays for the next address.
-                readOnly={pending}
-                disabled={!account.invitationsEnabled}
-                value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value)
-                  setInviteStatus(null)
-                }}
-              />
-              <Button type="submit" className="shrink-0" disabled={pending || !account.invitationsEnabled || !email.trim()}>
-                {busy === "invite" ? <Spinner /> : <IconSend />}
-                {busy === "invite" ? "Sending…" : "Send invite"}
-              </Button>
-            </div>
-            {!account.invitationsEnabled ? (
-              <p className="text-xs text-muted-foreground">Invitations are temporarily unavailable. Existing access is unchanged.</p>
-            ) : null}
-            <InlineStatus status={inviteStatus} />
+            <Field data-invalid={Boolean(problem) || undefined}>
+              <FieldLabel htmlFor="settings-invite-email" className="sr-only">
+                Email address
+              </FieldLabel>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input
+                  id="settings-invite-email"
+                  type="email"
+                  required
+                  aria-invalid={Boolean(problem) || undefined}
+                  aria-describedby={problem ? "settings-invite-error" : undefined}
+                  autoComplete="off"
+                  maxLength={254}
+                  placeholder="colleague@company.co.za"
+                  // Read-only, not disabled, while sending: the cursor stays for the next address.
+                  readOnly={pending}
+                  disabled={!account.invitationsEnabled}
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value)
+                    setInviteError("")
+                  }}
+                />
+                <Button type="submit" className="shrink-0" disabled={pending || !account.invitationsEnabled}>
+                  {busy === "invite" ? <Spinner /> : <IconSend />}
+                  {busy === "invite" ? "Sending…" : "Send invite"}
+                </Button>
+              </div>
+              {!account.invitationsEnabled ? (
+                <p className="text-xs text-muted-foreground">Invitations are temporarily unavailable. Existing access is unchanged.</p>
+              ) : null}
+              {problem ? <FieldError id="settings-invite-error">{problem}</FieldError> : null}
+            </Field>
           </form>
         </SettingsSection>
       ) : null}
@@ -230,7 +241,6 @@ export function TeamSettings() {
             {owner && members.members.length === 1 && !members.invitations.length ? (
               <p className="text-xs text-muted-foreground">It’s just you for now. Invite a teammate above to prepare bids together.</p>
             ) : null}
-            <InlineStatus status={listStatus} />
           </>
         )}
       </SettingsSection>
@@ -255,7 +265,7 @@ export function TeamSettings() {
                         const result = await inviteWorkspaceMember(companyId, invite.email, invite.id)
                         if (result.ok) posthog.capture("workspace_member_invited", { resend: true })
                         return result
-                      }, setListStatus)}
+                      }, toast.error)}
                     >
                       {busy === `resend:${invite.id}` ? <Spinner /> : null}
                       Resend
@@ -266,7 +276,7 @@ export function TeamSettings() {
                       className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       disabled={pending}
                       aria-label={`Revoke invitation to ${invite.email}`}
-                      onClick={() => run(`revoke:${invite.id}`, () => cancelWorkspaceInvitation(companyId, invite.id), setListStatus)}
+                      onClick={() => run(`revoke:${invite.id}`, () => cancelWorkspaceInvitation(companyId, invite.id), toast.error)}
                     >
                       {busy === `revoke:${invite.id}` ? <Spinner /> : null}
                       Revoke
@@ -293,13 +303,11 @@ export function TeamSettings() {
         error={confirmError}
         onConfirm={() => {
           if (!confirm) return
+          setConfirmError("")
           run(
             "remove",
             () => removeWorkspaceMember(companyId, confirm.id),
-            (status) => {
-              if (status?.kind === "error") setConfirmError(status.message)
-              else if (status) setListStatus(status)
-            },
+            setConfirmError,
             () => setConfirm(null),
           )
         }}

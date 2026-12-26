@@ -1,4 +1,5 @@
 "use client"
+import { buyerDisplayName } from "@/lib/tenders/presentation"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { IconBriefcase, IconCheck, IconLink, IconUnlink, IconUserPlus } from "@tabler/icons-react"
@@ -120,7 +121,9 @@ export function BidLink({
     ? bids.filter((item) => `${item.title} ${item.tender_no ?? ""} ${item.buyer_name ?? ""}`.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 30)
     : []
   return (
-    <div className="flex min-w-0 items-center gap-2 text-sm">
+    <div className="flex min-w-0 items-center gap-x-2 text-sm max-md:w-full max-md:flex-wrap">
+      {/* On a phone the bid takes a line of its own, so its name can be read. */}
+      <span className={cn("flex min-w-0 items-center gap-2", bid && "max-md:basis-full")}>
       <IconBriefcase className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       {bid ? (
         <Link href={`/workspace?bid=${bid.id}`} className="min-w-0 truncate underline-offset-4 hover:underline" title={bid.title}>
@@ -128,8 +131,9 @@ export function BidLink({
           {bid.title}
         </Link>
       ) : null}
-      {closes ? <span className="shrink-0 whitespace-nowrap text-muted-foreground">Closes {closes}</span> : null}
       {bid ? null : <span className="text-muted-foreground">Not linked to a bid</span>}
+      </span>
+      {closes ? <span className="shrink-0 whitespace-nowrap text-muted-foreground">Closes {closes}</span> : null}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button type="button" size="sm" variant="ghost" className="shrink-0">
@@ -144,7 +148,7 @@ export function BidLink({
             {bids === null ? (
               <p className="flex items-center gap-2 px-2 py-3 text-xs text-muted-foreground"><Spinner /> Loading bids…</p>
             ) : bids === "error" ? (
-              <p className="px-2 py-3 text-xs text-destructive">Bids could not be loaded.</p>
+              <p role="alert" className="px-2 py-3 text-sm text-destructive">Bids could not be loaded.</p>
             ) : shown.length ? (
               shown.map((item) => (
                 <Button
@@ -160,7 +164,7 @@ export function BidLink({
                   }}
                 >
                   <span className="line-clamp-2 font-medium">{item.title}</span>
-                  <span className="block truncate text-muted-foreground">{[item.tender_no, item.buyer_name].filter(Boolean).join(" · ")}</span>
+                  <span className="block truncate text-muted-foreground">{[item.tender_no, buyerDisplayName(item.buyer_name)].filter(Boolean).join(" · ")}</span>
                 </Button>
               ))
             ) : (

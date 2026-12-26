@@ -153,7 +153,7 @@ function Conversation({ state, thread, transport, other, onAnswerQuote, tenderHr
                   Show earlier messages
                 </Button>
                 {state.earlierFailed ? (
-                  <p role="alert" className="text-xs text-destructive">
+                  <p role="alert" className="text-sm text-destructive">
                     Earlier messages could not be loaded. Try again.
                   </p>
                 ) : null}

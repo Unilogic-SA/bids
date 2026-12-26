@@ -1,7 +1,7 @@
 "use client"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { IconCalendarEvent, IconPlus, IconTrash, IconUser } from "@tabler/icons-react"
+import { IconArrowRight, IconCalendarEvent, IconPencil, IconPlus, IconTrash, IconUserPlus } from "@tabler/icons-react"
 import { preloadCalendar } from "@/components/date-input"
 import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { ListEmpty } from "@/components/empty-state"
 import { Input } from "@/components/ui/input"
 import { TableCell, TableRow } from "@/components/ui/table"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -262,7 +262,7 @@ export function MyTodosView({ todos, ready, now, onOpenBid, onNew }: { todos: My
   }
 
   return (
-    <div className={cn("flex flex-col gap-4", selected.length && "pb-24")}>
+    <div className={cn("flex flex-col gap-5", selected.length && "pb-24")}>
       {/* The search filters as it is typed, so there is nothing to submit. */}
       <TableToolbar onSubmit={(event) => event.preventDefault()}>
         <TableSearch label="Search your to-dos" value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -277,13 +277,13 @@ export function MyTodosView({ todos, ready, now, onOpenBid, onNew }: { todos: My
             todos.show({ state: value })
           }}
           aria-label="Show to-dos"
-          className="w-full rounded-lg bg-muted p-1 sm:w-auto"
+          className="h-(--control) w-full rounded-lg bg-muted p-0.5 sm:w-auto"
         >
           {(["open", "done"] as const).map((value) => (
             <ToggleGroupItem
               key={value}
               value={value}
-              className="h-8 flex-1 rounded-md! px-3 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-2xs max-md:h-9 sm:flex-none"
+              className="h-full flex-1 rounded-md! px-2.5 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-2xs sm:flex-none"
             >
               {value === "open" ? "Open" : "Done"}
             </ToggleGroupItem>
@@ -338,41 +338,38 @@ export function MyTodosView({ todos, ready, now, onOpenBid, onNew }: { todos: My
       ) : todos.status === "loading" || !ready ? (
         <WorkspaceRowsSkeleton label="Loading to-dos" />
       ) : !rows.length ? (
-        <Empty className="items-start justify-start gap-3 px-0 py-8 text-left">
-          <EmptyHeader className="max-w-md items-start">
-            <EmptyTitle>{narrowed ? "No matching to-dos" : state === "done" ? "Nothing finished yet" : todos.solo || scope === "all" ? "No open to-dos" : "Nothing on your plate"}</EmptyTitle>
-            <EmptyDescription>
-              {narrowed
-                ? "Adjust your search or clear the filters."
-                : state === "done"
-                  ? "Finished to-dos are kept here."
-                  : todos.solo || scope === "all"
-                    ? "Add what needs doing for a bid and track it here."
-                    : "To-dos given to you, and unassigned ones on your bids, show up here."}
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent className="flex-row items-start">
-            {narrowed ? (
-              <Button size="sm" variant="outline" onClick={clear}>
-                Clear filters
-              </Button>
-            ) : state === "open" ? (
-              <Button size="sm" variant="outline" onClick={onNew}>
-                <IconPlus data-icon="inline-start" />
-                New to-do
-              </Button>
-            ) : null}
-          </EmptyContent>
-        </Empty>
+        <ListEmpty
+          title={narrowed ? "No matching to-dos" : state === "done" ? "Nothing finished yet" : todos.solo || scope === "all" ? "No open to-dos" : "Nothing on your plate"}
+          description={
+            narrowed
+              ? "Adjust your search or clear the filters."
+              : state === "done"
+                ? "Finished to-dos are kept here."
+                : todos.solo || scope === "all"
+                  ? "Add what needs doing for a bid and track it here."
+                  : "To-dos given to you, and unassigned ones on your bids, show up here."
+          }
+        >
+          {narrowed ? (
+            <Button size="sm" variant="outline" onClick={clear}>
+              Clear filters
+            </Button>
+          ) : state === "open" ? (
+            <Button size="sm" onClick={onNew}>
+              <IconPlus data-icon="inline-start" />
+              New to-do
+            </Button>
+          ) : null}
+        </ListEmpty>
       ) : (
         <ListTable
           head={
             <>
               <SelectAllHead selection={selection} label="Select all to-dos shown" />
-              <ListHead className="min-w-56 md:w-2/5">To-do</ListHead>
-              <ListHead>Status</ListHead>
-              <ListHead>Due</ListHead>
-              {view.assignee ? <ListHead>Assignee</ListHead> : null}
+              <ListHead className="min-w-56 md:w-2/5 xl:w-auto">To-do</ListHead>
+              <ListHead className="xl:w-52">Status</ListHead>
+              <ListHead className="xl:w-44">Due</ListHead>
+              {view.assignee ? <ListHead className="xl:w-44">Assignee</ListHead> : null}
               <ListHead className="w-12">
                 <span className="sr-only">Actions</span>
               </ListHead>
@@ -466,7 +463,7 @@ function TodoRow({
             data-workspace-open
             variant="link"
             className={cn(
-              "h-auto w-full cursor-pointer justify-start p-0 text-left text-sm leading-snug font-medium whitespace-normal text-foreground underline-offset-4 group-hover/row:underline",
+              "h-auto w-full cursor-pointer justify-start border-0 p-0 text-left text-sm leading-snug font-medium whitespace-normal text-foreground underline-offset-4 group-hover/row:underline",
               done && "text-muted-foreground line-through"
             )}
             onClick={(event) => {
@@ -504,9 +501,16 @@ function TodoRow({
               if (renaming) event.preventDefault()
             }}
           >
-            <DropdownMenuItem onSelect={onOpen}>Open bid</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => onRenaming(true)}>Rename</DropdownMenuItem>
+            <DropdownMenuItem onSelect={onOpen}>
+              <IconArrowRight />
+              Open bid
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onRenaming(true)}>
+              <IconPencil />
+              Rename
+            </DropdownMenuItem>
             <DropdownMenuItem variant="destructive" onSelect={onRemove}>
+              <IconTrash />
               Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -611,7 +615,7 @@ function TodoBulkBar({ items, now, todos, selection, onRemove }: { items: MyTodo
         selected={person ? [person] : []}
         some={person === undefined ? [...new Set(items.flatMap((item) => item.assignee_id ?? []))] : []}
         onPick={(assignee_id) => void change({ assignee_id }, assignee_id ? `given to ${assignee_id === roster.me ? "you" : personOf(roster.members, assignee_id).name}` : "unassigned")}
-        trigger={<BarButton icon={<IconUser data-icon="inline-start" />}>Assign</BarButton>}
+        trigger={<BarButton icon={<IconUserPlus data-icon="inline-start" />}>Assign</BarButton>}
       />
       <BarButton icon={<IconTrash data-icon="inline-start" />} onClick={onRemove}>
         Delete

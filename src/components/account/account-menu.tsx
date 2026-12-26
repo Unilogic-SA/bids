@@ -3,6 +3,7 @@
 import Link from "next/link"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import { useRef, useState, useTransition } from "react"
 import { IconLogin, IconLogout, IconRefresh, IconUser, IconUserPlus, IconSettings } from "@tabler/icons-react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -25,31 +26,29 @@ export function useCustomerSignOut() {
   const workspace = useWorkspace()
   const router = useRouter()
   const [next, setNext] = useState("/")
-  const [error, setError] = useState("")
   const [pending, startTransition] = useTransition()
   function captureNext() { setNext(getSafePublicNextPath(`${window.location.pathname}${window.location.search}${window.location.hash}`)) }
   function signOut() {
-    setError("")
     startTransition(async () => {
       try {
-        if (!await workspace.prepareToLeave()) { setError("A to-do could not be saved. Review your to-dos before signing out."); return }
+        if (!await workspace.prepareToLeave()) { toast.error("A to-do could not be saved. Review your to-dos before signing out."); return }
         const form = new FormData()
         form.set("next", next)
         const result = await signOutCustomer(initialCustomerActionState, form)
-        if (result.status !== "success") { setError(result.message); return }
+        if (result.status !== "success") { toast.error(result.message); return }
         refreshAccount({ foreground: true })
         router.refresh()
-      } catch { setError("Sign out failed. Try again.") } finally { workspace.releaseSwitch() }
+      } catch { toast.error("You could not be signed out. Try again.") } finally { workspace.releaseSwitch() }
     })
   }
-  return { signOut, pending, error, next, captureNext }
+  return { signOut, pending, next, captureNext }
 }
 
 export function AccountMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { account, refreshAccount } = useAccount()
   const trigger = useRef<HTMLButtonElement>(null)
   const [settings, setSettings] = useState<HTMLElement | null>(null)
-  const { signOut, pending, error, next, captureNext } = useCustomerSignOut()
+  const { signOut, pending, next, captureNext } = useCustomerSignOut()
   const user = account.status === "signed-in" || account.status === "unavailable" ? account.user : undefined
   const displayName = account.status === "signed-in" ? account.profile.displayName : null
 
@@ -60,7 +59,7 @@ export function AccountMenu({ open, onOpenChange }: { open: boolean; onOpenChang
     <Tooltip>
       <TooltipTrigger asChild>
         <DropdownMenuTrigger asChild>
-          <Button ref={trigger} aria-label="Account menu" variant="ghost" size="icon" className="rounded-full data-[state=open]:bg-muted">
+          <Button ref={trigger} aria-label="Account menu" variant="ghost" size="icon" className="rounded-md data-[state=open]:bg-muted">
             {account.status === "loading" ? <Skeleton className="size-7 rounded-full" aria-label="Loading account" /> : account.status === "signed-in" && (displayName || account.profile.avatarUrl) ? <UserAvatar name={displayName || account.user.email} src={account.profile.avatarUrl} className="size-7" fallbackClassName="bg-primary/10 text-primary font-normal" /> : <Avatar className="size-7"><AvatarFallback className="bg-primary/10 text-primary">{displayName ? displayName.slice(0, 2).toUpperCase() : <IconUser className="size-4" aria-hidden="true" />}</AvatarFallback></Avatar>}
           </Button>
         </DropdownMenuTrigger>
@@ -73,7 +72,7 @@ export function AccountMenu({ open, onOpenChange }: { open: boolean; onOpenChang
         <p className="mt-1 wrap-anywhere text-xs font-normal text-muted-foreground">{user?.email || (account.status === "loading" ? "Loading account…" : "Sign in or create an account.")}</p>
         {account.status === "signed-in" ? <p className="mt-1 wrap-anywhere text-xs font-normal text-muted-foreground">{workspaceLabel(account.workspace.name)}</p> : null}
       </DropdownMenuLabel>
-      {account.status === "unavailable" || error ? <p role="alert" className="px-2.5 py-2 text-xs text-destructive">{error || (account.status === "unavailable" ? account.message : "")}</p> : null}
+      {account.status === "unavailable" ? <p role="alert" className="px-2.5 py-2 text-xs text-destructive">{account.message}</p> : null}
       <DropdownMenuSeparator />
       <DropdownMenuGroup className="[&_[data-slot=dropdown-menu-item]]:gap-2 [&_[data-slot=dropdown-menu-item]]:px-2.5">
         {account.status === "loading" ? <DropdownMenuItem disabled>Loading account…</DropdownMenuItem> : user ? <>

@@ -189,7 +189,7 @@ test("a thrown request counts as a failed save", async () => {
   list.add("Offline")
   assert.equal(await list.settle(), false)
   assert.deepEqual(labels(list), [])
-  assert.match(list.getSnapshot().error!, /Couldn’t add/)
+  assert.match(list.getSnapshot().error!, /could not be added/)
 })
 
 test("undo puts a removed to-do back with its date, person and tick", async () => {

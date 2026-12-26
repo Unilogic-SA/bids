@@ -47,7 +47,7 @@ import {
 import { workspaceDate } from "@/lib/workspace/presentation"
 import type { WorkspacePage } from "@/lib/workspace/types"
 import { fetchAgain } from "@/lib/read-again"
-import { MY_SERVICES_PATH } from "@/lib/services/catalogue"
+import { SERVICES_PATH } from "@/lib/services/catalogue"
 import { setServiceUpdates, useServiceUpdates } from "@/components/service-space/updates"
 
 /** The bell only asks for a number; the list loads when it is opened. */
@@ -321,13 +321,13 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
       aria-label={total ? `Notifications, ${total} unread` : "Notifications"}
       variant="ghost"
       size="icon"
-      className="relative rounded-full data-[state=open]:bg-muted"
+      className="relative rounded-md data-[state=open]:bg-muted"
     >
       <IconBell aria-hidden="true" />
       {total > 0 ? (
         <span
           aria-hidden="true"
-          className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-semibold text-primary-foreground tabular-nums ring-2 ring-sidebar md:-top-0.5 md:-right-1"
+          className="absolute -top-0.5 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-semibold text-primary-foreground tabular-nums ring-2 ring-sidebar"
         >
           {badge}
         </span>
@@ -346,7 +346,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
         </div>
       ) : (
         <div className="grid min-w-0">
-          <h2 className="font-heading text-sm font-semibold">Notifications</h2>
+          <h2 className="font-heading text-base font-medium">Notifications</h2>
           <p className="truncate text-xs text-muted-foreground">{workspaceName}</p>
         </div>
       )}
@@ -368,7 +368,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
   const body = (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-busy={Boolean(busy) || (!data && !error)}>
       {error ? (
-        <div role="alert" className="flex items-center justify-between gap-3 border-b bg-destructive/5 px-4 py-2.5 text-xs text-destructive">
+        <div role="alert" className="flex items-center justify-between gap-3 border-b bg-destructive/5 px-4 py-2.5 text-sm text-destructive">
           <p>{error}</p>
           <Button size="sm" className="shrink-0" onClick={() => void loadList()}>
             Retry
@@ -378,7 +378,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
       {!data && !error ? (
         <div role="status" aria-label="Loading notifications" className="divide-y">
           {[1, 2, 3].map((value) => (
-            <div key={value} className="flex gap-3 px-4 py-3.5">
+            <div key={value} className="flex gap-3 px-4 py-3">
               <Skeleton className="size-8 shrink-0 rounded-md" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-3.5 w-2/3" />
@@ -394,14 +394,14 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
           type="button"
           variant="ghost"
           disabled={Boolean(busy) || workspace.switching}
-          onClick={() => void openBid(MY_SERVICES_PATH)}
-          className="h-auto w-full items-start justify-start gap-3 rounded-none border-b px-4 py-3.5 text-left font-normal whitespace-normal hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-inset max-md:h-auto"
+          onClick={() => void openBid(SERVICES_PATH)}
+          className="h-auto w-full items-start justify-start gap-3 rounded-none border-b px-4 py-3 text-left font-normal whitespace-normal hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-inset max-md:h-auto"
         >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
             <IconMessage aria-hidden="true" className="size-4" />
           </span>
           <span className="grid min-w-0 flex-1 gap-0.5">
-            <span className="text-[13px] leading-snug font-semibold">
+            <span className="text-sm font-semibold">
               {services === 1 ? "There’s something new in a service you requested" : `${services} of your services have something new`}
             </span>
             <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary">
@@ -430,7 +430,7 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
                     <IconClock aria-hidden="true" />
                   </span>
                   <span className="grid min-w-0 flex-1 gap-0.5">
-                    <span className="text-[13px] leading-snug font-semibold">Closed {workspaceDate(bid.closingAt)}</span>
+                    <span className="text-sm font-semibold">Closed {workspaceDate(bid.closingAt)}</span>
                     <span className="truncate text-xs text-foreground/80">
                       {bid.reference ? `${bid.reference} · ${bid.title}` : bid.title}
                     </span>
@@ -592,14 +592,14 @@ function Row({
         variant="ghost"
         disabled={disabled}
         onClick={onOpen}
-        className="h-auto w-full items-start justify-start gap-3 rounded-none px-4 py-3.5 text-left font-normal whitespace-normal hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-inset disabled:cursor-default disabled:opacity-100 max-md:h-auto"
+        className="h-auto w-full items-start justify-start gap-3 rounded-none px-4 py-3 text-left font-normal whitespace-normal hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-inset disabled:cursor-default disabled:opacity-100 max-md:h-auto"
       >
         <span className={cn("relative flex size-8 shrink-0 items-center justify-center rounded-md", TONE[message.tone])}>
           <KindIcon reason={lead} tone={message.tone} />
         </span>
         <span className="grid min-w-0 flex-1 gap-0.5">
           <span className="flex items-baseline gap-2">
-            <span className={cn("min-w-0 flex-1 text-[13px] leading-snug", item.unread ? "font-semibold" : "font-medium text-muted-foreground")}>
+            <span className={cn("min-w-0 flex-1 text-sm", item.unread ? "font-semibold" : "font-medium text-muted-foreground")}>
               {item.unread ? <span className="sr-only">Unread: </span> : null}
               {message.title}
             </span>

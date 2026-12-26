@@ -47,3 +47,5 @@ export function resolveWorkspace(workspaces: AccountWorkspace[], selected?: stri
 
 /** Shown on signup and password recovery; enforced by passwordSchema and hosted Auth. */
 export const PASSWORD_RULE = "Use at least 8 characters, with uppercase and lowercase letters and a number."
+/** The same rule for a password input, so the page can say it before anything is sent. */
+export const PASSWORD_PATTERN = "(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,}"

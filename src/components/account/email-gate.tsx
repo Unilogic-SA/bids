@@ -16,6 +16,7 @@ import { useAccount } from "@/components/account/account-provider"
 import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { initialCustomerActionState, unansweredCustomerAction, workspaceLabel, type CustomerActionState } from "@/lib/auth/account-state"
 import { useAccountAction } from "@/lib/auth/use-account-action"
+import { EMAIL_RULE, useFieldErrors } from "@/hooks/use-field-errors"
 import { sendEmailSignInCode, verifyEmailSignInCode } from "@/lib/auth/actions"
 import { claimEmailGateIntent, clearEmailGateIntent, intentNext, storeEmailGateIntent, type EmailGateIntent } from "@/lib/auth/email-gate-intent"
 import { trackUmamiEvent } from "@/lib/analytics"
@@ -168,10 +169,12 @@ function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: 
     onSent(state.email, state.resendAfter || 0)
   }, [state, onSent])
   const busy = pending || social.pending
-  const invalid = state.status === "error" || state.status === "unavailable"
+  const { errors, check, form } = useFieldErrors({ email: EMAIL_RULE })
+  const problem = errors.email ?? (state.status === "error" || state.status === "unavailable" ? state.message : "")
+  const invalid = Boolean(problem)
   return (
     <FieldGroup className="gap-4">
-      <form action={action} aria-busy={pending}>
+      <form {...form} action={action} onSubmit={check} aria-busy={pending}>
         <input type="hidden" name="next" value={intentNext(intent)} />
         {/* Honeypot for simple bots; people never see or fill it. */}
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
@@ -179,7 +182,7 @@ function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: 
           <Field data-invalid={invalid}>
             <FieldLabel htmlFor="email-gate-email" className="sr-only">Email</FieldLabel>
             <Input id="email-gate-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@company.co.za" defaultValue={state.email} required ref={focusOnOpen} disabled={busy} aria-invalid={invalid} aria-describedby={invalid ? "email-gate-message" : undefined} />
-            {invalid ? <FieldError id="email-gate-message">{state.message}</FieldError> : null}
+            {invalid ? <FieldError id="email-gate-message">{problem}</FieldError> : null}
           </Field>
           <Button type="submit" disabled={busy}>
             {pending ? <><Spinner aria-hidden="true" />Sending code…</> : "Continue with email"}
@@ -194,7 +197,7 @@ function EmailStep({ intent, email, onSent }: { intent: EmailGateIntent; email: 
         <SocialSignIn social={social} next={intentNext(intent)} mode="sign-up" disabled={busy} />
       </div>
       <FieldDescription className="text-center text-xs">
-        We’ll use your email for your account and sign-in only. By continuing you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.
+        We’ll use your email for your account and sign-in only. By continuing you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy policy</Link>.
       </FieldDescription>
     </FieldGroup>
   )
@@ -218,18 +221,20 @@ function CodeStep({ intent, email, resendAfter, onVerified, onChangeEmail }: { i
   }, [deadline])
   useEffect(() => { if (resend.status === "sent" && resend !== initialCustomerActionState) track("code_resent", { surface: intent.kind }) }, [resend, intent.kind])
   const seconds = Math.max(0, Math.ceil((deadline - now) / 1000))
-  const invalid = state.status === "error" || state.status === "unavailable"
+  const { errors, check, form } = useFieldErrors({ code: { missing: "Enter the code from the email.", wrong: "Enter the code as it is in the email, numbers only." } })
+  const problem = errors.code ?? (state.status === "error" || state.status === "unavailable" ? state.message : "")
+  const invalid = Boolean(problem)
   const resendError = resend.status === "error" || resend.status === "unavailable" ? resend.message : ""
   return (
     <FieldGroup className="gap-4">
-      <form action={action} aria-busy={pending}>
+      <form {...form} action={action} onSubmit={check} aria-busy={pending}>
         <input type="hidden" name="email" value={email} />
         <input type="hidden" name="next" value={intentNext(intent)} />
         <FieldGroup>
           <Field data-invalid={invalid}>
             <FieldLabel htmlFor="email-gate-code">Code</FieldLabel>
             <Input id="email-gate-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,12}" maxLength={12} placeholder="123456" required autoFocus disabled={pending} aria-invalid={invalid} aria-describedby={invalid ? "email-gate-code-message" : "email-gate-code-note"} className="font-mono tracking-[0.3em] tabular-nums" />
-            {invalid ? <FieldError id="email-gate-code-message">{state.message}</FieldError>
+            {invalid ? <FieldError id="email-gate-code-message">{problem}</FieldError>
               : <FieldDescription id="email-gate-code-note" className="text-xs">Or tap the link in the email. This page will carry on by itself.</FieldDescription>}
           </Field>
           <Button type="submit" disabled={pending}>

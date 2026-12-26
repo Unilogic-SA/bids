@@ -38,6 +38,25 @@ export function getMeaningfulText(value?: string | null) {
     : candidate
 }
 
+/** Feed spellings the app writes its own way, so a buyer reads the same in lists, titles and links. */
+const BUYER_SPELLING: Record<string, string> = { ESKOM: "Eskom" }
+
+export function buyerDisplayName(value?: string | null) {
+  const name = value?.replace(/\s+/g, " ").trim() || ""
+  return BUYER_SPELLING[name] ?? name
+}
+
+/** Feed labels such as "services" start with a capital like every other label. */
+export function capitalise(value: string) {
+  return value.charAt(0).toLocaleUpperCase("en-ZA") + value.slice(1)
+}
+
+/** How many tenders a province, industry or buyer page lists. */
+export function openTendersSentence(count: number) {
+  if (!count) return "No open tenders right now."
+  return `${count.toLocaleString("en-ZA")} open ${count === 1 ? "tender" : "tenders"}, closing soonest first.`
+}
+
 // Deadline tone: red inside 24 hours, amber up to five days, otherwise quiet.
 // Primary (brand) colour is reserved for actions and never signals urgency.
 const URGENCY_CLASS = {
@@ -69,12 +88,12 @@ export function formatClosingUrgency(value?: string | null, now = Date.now()) {
 
   if (diffMs < hourMs) {
     const minutesLeft = Math.max(1, Math.ceil(diffMs / minuteMs))
-    return closing("urgent", `Closing in ${minutesLeft} ${minutesLeft === 1 ? "minute" : "minutes"}`)
+    return closing("urgent", `Closes in ${minutesLeft} ${minutesLeft === 1 ? "minute" : "minutes"}`)
   }
 
   if (diffMs < dayMs) {
     const hoursLeft = Math.max(1, Math.ceil(diffMs / hourMs))
-    return closing("urgent", `Closing in ${hoursLeft} ${hoursLeft === 1 ? "hour" : "hours"}`)
+    return closing("urgent", `Closes in ${hoursLeft} ${hoursLeft === 1 ? "hour" : "hours"}`)
   }
 
   const calendarDaysLeft = differenceInSastCalendarDays(date, now)

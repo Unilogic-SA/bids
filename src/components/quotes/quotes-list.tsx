@@ -4,28 +4,18 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { IconPlus, IconSettings } from "@tabler/icons-react"
 import { posthog } from "@/lib/posthog"
 import { toast } from "sonner"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { BusinessDetailsPrompt } from "@/components/quotes/business-details-prompt"
+import { ListEmpty } from "@/components/empty-state"
 import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger
-} from "@/components/ui/dropdown-menu"
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Spinner } from "@/components/ui/spinner"
 import { createQuote } from "@/lib/quotes/actions"
-import { QUOTE_LIST_FILTERS } from "@/lib/quotes/types"
 import { isSettingsTab, useOpenSettings } from "@/components/app-shell/settings-context"
-import { QuoteStatusLabel } from "./quote-status"
 import { useQuoteSettingsEvent } from "./quote-settings-events"
 import { PageBody } from "@/components/page-header"
-import { ActionPrompt } from "@/components/action-prompt"
-import { FilterButton, ListFooter, TableSearch, TableToolbar, useTableView, ViewMenu } from "@/components/workspace/table-view"
+import { ListFooter, TableSearch, TableToolbar, useTableView, ViewMenu } from "@/components/workspace/table-view"
 import { WorkspaceRowsSkeleton } from "@/components/workspace/workspace-skeleton"
+import { QuotesFilterMenu } from "./quotes-filter-menu"
 import { QuotesHeading, QuotesShell } from "./quotes-shell"
 import { QuotesTable, type QuoteColumns } from "./quotes-table"
 import { useQuoteList } from "./use-quote-list"
@@ -114,23 +104,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
         }
       />
       <PageBody>
-      {data && !data.configured ? (
-        <ActionPrompt
-          title="Add your business details"
-          description={
-            owner
-              ? "Add your details and logo once, so every quote shows them."
-              : "The workspace owner has not added the business details that appear on quotes yet."
-          }
-          action={
-            owner ? (
-              <Button size="sm" onClick={(event) => openSettings("quotes", event.currentTarget)}>
-                Add details
-              </Button>
-            ) : null
-          }
-        />
-      ) : null}
+      {data && !data.configured ? <BusinessDetailsPrompt companyId={companyId} owner={owner} /> : null}
       {!data || data.total > 0 || filtered ? (
         <TableToolbar
           onSubmit={(event) => {
@@ -145,22 +119,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
             value={searchValue}
             onChange={(event) => setDraft({ q, value: event.target.value })}
           />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <FilterButton active={status === "all" ? 0 : 1} />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-48">
-              <DropdownMenuLabel>Status</DropdownMenuLabel>
-              <DropdownMenuRadioGroup value={status} onValueChange={(value) => navigate({ status: value === "all" ? "" : value })}>
-                <DropdownMenuRadioItem value="all" className="pointer-coarse:min-h-10">All statuses</DropdownMenuRadioItem>
-                {QUOTE_LIST_FILTERS.map((value) => (
-                  <DropdownMenuRadioItem key={value} value={value} className="pointer-coarse:min-h-10">
-                    {value === "expired" ? <QuoteStatusLabel status="sent" expired /> : <QuoteStatusLabel status={value} />}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <QuotesFilterMenu companyId={companyId} q={q} status={status} onSelect={(value) => navigate({ status: value === "all" ? "" : value })} />
           <ViewMenu
             columns={[
               // Narrower screens have no room for the issue date.
@@ -182,13 +141,10 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
       {!data || page > lastPage || (!data.items.length && loading) ? (
         failed ? null : <WorkspaceRowsSkeleton label="Loading quotes" />
       ) : !data.items.length ? (
-        <Empty className="items-start justify-start gap-3 px-0 py-8 text-left">
-          <EmptyHeader className="max-w-md items-start">
-            <EmptyTitle>{filtered ? "No matching quotes" : "No quotes yet"}</EmptyTitle>
-            <EmptyDescription>
-              {filtered ? "Adjust your search or clear the filters." : "Price your first job here, or start a quote from any bid."}
-            </EmptyDescription>
-          </EmptyHeader>
+        <ListEmpty
+          title={filtered ? "No matching quotes" : "No quotes yet"}
+          description={filtered ? "Adjust your search or clear the filters." : "Price your first job here, or start a quote from any bid."}
+        >
           {filtered ? (
             <Button size="sm" variant="outline" onClick={clearFilters}>
               Clear filters
@@ -199,7 +155,7 @@ function QuotesList({ companyId, owner }: { companyId: string; owner: boolean })
               New quote
             </Button>
           )}
-        </Empty>
+        </ListEmpty>
       ) : (
         <QuotesTable key={`${q}|${status}|${page}`} companyId={companyId} data={data} columns={view} onSaved={apply} onChanged={refresh} />
       )}

@@ -51,7 +51,7 @@ import { ActivityMenu } from "@/components/activity/activity-menu";
 import { useWorkspaceSwitch } from "@/components/account/workspace-selector";
 import { useServiceUpdates } from "@/components/service-space/updates";
 import { workspaceLabel } from "@/lib/auth/account-state";
-import { MY_SERVICES_PATH } from "@/lib/services/catalogue";
+import { SERVICES_PATH } from "@/lib/services/catalogue";
 import { toast } from "sonner";
 import { useOpenSettings } from "./settings-context";
 import { useShellMemory } from "./shell-memory";
@@ -68,12 +68,12 @@ export function ShellTopbar({ onFeedback }: { onFeedback: (opener: HTMLElement |
   return (
     <header
       aria-label="OpenBids app header"
-      className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card pr-2 pl-4 md:gap-3 md:px-4"
+      className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card pr-[11px] pl-4 md:gap-3 md:px-4"
     >
       {/* Phones navigate with the bottom tab bar, so the sidebar and its button are desktop only. */}
       <Tooltip>
         <TooltipTrigger asChild>
-          <SidebarTrigger className="hidden md:inline-flex md:size-9" />
+          <SidebarTrigger className="hidden md:inline-flex md:size-(--control)" />
         </TooltipTrigger>
         <TooltipContent className="flex items-center gap-2">
           Toggle sidebar <Shortcut letter="B" />
@@ -99,7 +99,7 @@ export function ShellTopbar({ onFeedback }: { onFeedback: (opener: HTMLElement |
         ) : memory ? (
           // After a full page load, the last shell in this browser stands in until the account loads.
           <div aria-busy="true" className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" disabled aria-label="Notifications" className="rounded-full disabled:opacity-100">
+            <Button variant="ghost" size="icon" disabled aria-label="Notifications" className="rounded-md disabled:opacity-100">
               <IconBell aria-hidden="true" />
             </Button>
             <Separator
@@ -110,7 +110,7 @@ export function ShellTopbar({ onFeedback }: { onFeedback: (opener: HTMLElement |
               variant="ghost"
               disabled
               aria-label="Account menu"
-              className="gap-2 rounded-full px-1 disabled:opacity-100 md:rounded-md md:pr-2 md:pl-1"
+              className="gap-2 rounded-md px-1 disabled:opacity-100 md:pr-2 md:pl-1"
             >
               <UserAvatar name={memory.name} src={memory.avatar} className="size-7" fallbackClassName="bg-primary/10 text-xs text-primary" />
               <span className="hidden max-w-40 truncate text-sm font-medium md:inline">
@@ -175,7 +175,7 @@ function TenderSearch() {
         size="icon"
         aria-label="Search tenders"
         aria-expanded={expanded}
-        className="rounded-full md:hidden"
+        className="rounded-md md:hidden"
         onClick={() => setExpanded(true)}
       >
         <IconSearch aria-hidden="true" />
@@ -191,7 +191,7 @@ function TenderSearch() {
         className={cn(
           "min-w-0 flex-1 md:flex md:max-w-md",
           expanded
-            ? "absolute inset-0 z-10 flex items-center gap-2 bg-card px-2"
+            ? "absolute inset-0 z-10 flex items-center gap-2 bg-card px-4"
             : "hidden"
         )}
       >
@@ -242,7 +242,7 @@ function UserMenu({
   const openSettings = useOpenSettings();
   const serviceUpdates = useServiceUpdates();
   const trigger = useRef<HTMLButtonElement>(null);
-  const { signOut, pending, error, captureNext } = useCustomerSignOut();
+  const { signOut, pending, captureNext } = useCustomerSignOut();
   // Phones have no sidebar, so its workspace switcher moves into this menu there.
   const workspaceSwitch = useWorkspaceSwitch((id) => {
     const next =
@@ -251,11 +251,6 @@ function UserMenu({
         : null;
     if (next) toast.success(`Switched to ${workspaceLabel(next.name)}`);
   });
-  // The menu closes on select, so a failed switch is reported in a toast.
-  const switchError = workspaceSwitch.error;
-  useEffect(() => {
-    if (switchError) toast.error(switchError);
-  }, [switchError]);
   if (account.status !== "signed-in") return null;
   const name = account.profile.displayName?.trim() || account.user.email;
   const quotes = Boolean(account.workspace.quotesEnabled);
@@ -275,7 +270,7 @@ function UserMenu({
           ref={trigger}
           variant="ghost"
           aria-label="Account menu"
-          className="gap-2 rounded-full px-1 data-[state=open]:bg-muted md:rounded-md md:pr-2 md:pl-1"
+          className="gap-2 rounded-md px-1 data-[state=open]:bg-muted md:pr-2 md:pl-1"
         >
           <UserAvatar name={name} src={account.profile.avatarUrl} className="size-7" fallbackClassName="bg-primary/10 text-xs text-primary" />
           <span className="hidden max-w-40 truncate text-sm font-medium md:inline">
@@ -361,7 +356,7 @@ function UserMenu({
           ) : null}
           {/* On larger screens these three are in the sidebar. */}
           <DropdownMenuItem asChild className={cn(item, "md:hidden")}>
-            <Link href={MY_SERVICES_PATH}>
+            <Link href={SERVICES_PATH}>
               <IconBuildingStore />
               Services
               {serviceUpdates > 0 ? (
@@ -392,11 +387,6 @@ function UserMenu({
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        {error ? (
-          <p role="alert" className="px-2.5 py-1.5 text-xs text-destructive">
-            {error}
-          </p>
-        ) : null}
         <DropdownMenuItem
           className={item}
           disabled={pending}

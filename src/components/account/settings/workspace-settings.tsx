@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import { IconCheck, IconDoorExit } from "@tabler/icons-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { renameWorkspace } from "@/lib/auth/settings-actions"
 import { removeWorkspaceMember } from "@/lib/workspace/invitation-actions"
@@ -15,7 +16,7 @@ import { useWorkspace } from "@/components/workspace/workspace-provider"
 import { useAccount } from "../account-provider"
 import { useWorkspaceSwitch } from "../workspace-selector"
 import { ConfirmDialog } from "./confirm-dialog"
-import { InlineStatus, SaveBar, SettingsLink, SettingsPanel, SettingsSection, useReportDirty, useSavedValue, type SaveStatus } from "./settings-layout"
+import { SaveBar, SettingsLink, SettingsPanel, SettingsSection, useReportDirty, useSavedValue } from "./settings-layout"
 
 const FORM = "settings-workspace-form"
 
@@ -25,12 +26,13 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
   const router = useRouter()
   const [savedName, setSavedName] = useSavedValue(account.status === "signed-in" ? account.workspace.name || "" : "")
   const [name, setName] = useState(savedName)
-  const [status, setStatus] = useState<SaveStatus>(null)
+  const [error, setError] = useState("")
+  const [nameError, setNameError] = useState("")
   const [saving, startSaving] = useTransition()
   const [leaving, setLeaving] = useState(false)
   const [leaveError, setLeaveError] = useState("")
   const [leavePending, startLeave] = useTransition()
-  const { switchTo, pending: switching, error: switchError } = useWorkspaceSwitch()
+  const { switchTo, pending: switching } = useWorkspaceSwitch()
   const owner = account.status === "signed-in" && account.workspace.role === "owner"
   const dirty = owner && name.trim() !== savedName.trim()
   useReportDirty("workspace", dirty)
@@ -39,7 +41,8 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
 
   const save = () => {
     if (!name.trim()) {
-      setStatus({ kind: "error", message: "Enter a workspace name." })
+      setNameError("Enter a workspace name.")
+      document.getElementById("settings-workspace-name")?.focus()
       return
     }
     const current = workspace.accountGuard()
@@ -47,14 +50,13 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
       try {
         const result = await renameWorkspace(companyId, name)
         if (!current()) return
-        setStatus({ kind: result.ok ? "saved" : "error", message: result.ok ? "Workspace saved" : result.message })
-        if (result.ok) {
-          setName(name.trim())
-          setSavedName(name.trim())
-          refreshAccount()
-        }
+        if (!result.ok) return setError(result.message)
+        toast.success("Workspace saved")
+        setName(name.trim())
+        setSavedName(name.trim())
+        refreshAccount()
       } catch {
-        if (current()) setStatus({ kind: "error", message: "Workspace could not be renamed. Try again." })
+        if (current()) setError("Workspace could not be renamed. Try again.")
       }
     })
   }
@@ -93,10 +95,11 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
             form={FORM}
             dirty={dirty}
             saving={saving}
-            status={status}
+            error={error}
             onDiscard={() => {
               setName(savedName)
-              setStatus(null)
+              setError("")
+              setNameError("")
             }}
           />
         ) : undefined
@@ -111,8 +114,8 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
             if (dirty && !saving) save()
           }}
         >
-          <div className="grid gap-1.5">
-            <Label htmlFor="settings-workspace-name">Workspace name</Label>
+          <Field data-invalid={Boolean(nameError) || undefined}>
+            <FieldLabel htmlFor="settings-workspace-name">Workspace name</FieldLabel>
             {owner ? (
               <Input
                 id="settings-workspace-name"
@@ -120,26 +123,29 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
                 value={name}
                 placeholder="Your workspace"
                 disabled={saving}
-                aria-invalid={dirty && !name.trim() ? true : undefined}
+                aria-invalid={Boolean(nameError) || undefined}
+                aria-describedby={nameError ? "settings-workspace-name-error" : undefined}
                 onChange={(event) => {
                   setName(event.target.value)
-                  setStatus(null)
+                  setError("")
+                  setNameError("")
                 }}
               />
             ) : (
               <Input id="settings-workspace-name" readOnly value={workspaceLabel(account.workspace.name)} className="bg-muted/50 text-muted-foreground" />
             )}
+            {nameError ? <FieldError id="settings-workspace-name-error">{nameError}</FieldError> : null}
             <p className="text-xs text-muted-foreground">
               {owner ? "Everyone in the workspace sees this name." : "Only the workspace owner can rename it."}
               {account.workspace.quotesEnabled ? (
                 <>
-                  {" "}The business name and logo on quotes are set in <SettingsLink to="quotes">Quotes settings</SettingsLink>.
+                  {" "}The business name and logo on quotes are set in <SettingsLink to="quotes">Quote settings</SettingsLink>.
                 </>
               ) : null}
             </p>
-          </div>
+          </Field>
           <div className="grid gap-1.5">
-            <span className="text-xs font-medium">Your role</span>
+            <span className="text-sm leading-none font-medium">Your role</span>
             <div className="flex items-center gap-2">
               <Badge variant="secondary">{owner ? "Owner" : "Member"}</Badge>
               <span className="text-xs text-muted-foreground">
@@ -189,8 +195,6 @@ export function WorkspaceSettings({ otherChanges }: { otherChanges: boolean }) {
               <Spinner className="size-3.5" />
               Switching workspace…
             </p>
-          ) : switchError ? (
-            <InlineStatus status={{ kind: "error", message: switchError }} />
           ) : otherChanges || dirty ? (
             <p className="text-xs text-muted-foreground">Save or discard your changes before switching.</p>
           ) : null}

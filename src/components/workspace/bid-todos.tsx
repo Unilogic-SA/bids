@@ -1,7 +1,9 @@
 "use client"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { IconPlus, IconTrash } from "@tabler/icons-react"
+import { SectionEmpty } from "@/components/empty-state"
+import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -14,7 +16,7 @@ import { useBoard } from "./workspace-board"
 
 /**
  * A bid's to-dos. Each change saves on its own; a failed save is undone and
- * explained inline. Names save when the field loses focus or on Enter.
+ * explained in a toast. Names save when the field loses focus or on Enter.
  */
 export function BidTodos({
   list,
@@ -43,7 +45,7 @@ export function BidTodos({
     // Keep the typed text if it can't be added yet.
     if (disabled || !ready) return
     // If it can't be saved it comes back, unless the next one is being typed.
-    if (list.add(draft, (label) => setDraft((current) => current || label))) setDraft("")
+    if (list.add(draft, (label) => setDraft((current) => current || label), () => toast.success("To-do added"))) setDraft("")
   }
   // Deleting is immediate; Undo puts the to-do back with its date, person and status.
   const remove = (item: Todo) => {
@@ -53,13 +55,9 @@ export function BidTodos({
       action: { label: "Undo", onClick: () => void list.restore(item, todoStatus(item, statuses)) }
     })
   }
-  // "Saved" only makes sense next to to-dos; after the last one is removed
-  // the section says nothing.
-  const statusText = state.saving
-    ? "Saving…"
-    : state.edited && !state.error && items.length
-      ? "Saved"
-      : ""
+  useEffect(() => {
+    if (state.error) toast.error(state.error)
+  }, [state.error])
   return (
     <section className="space-y-3 border-t pt-5" aria-labelledby="bid-todos-heading">
       <div className="flex items-center justify-between">
@@ -75,17 +73,10 @@ export function BidTodos({
           <Skeleton className="h-9 w-full max-md:h-10" />
         </div>
       ) : status === "error" ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs text-destructive">To-dos could not be loaded.</p>
-          <Button size="sm" onClick={onRetry}>
-            Retry
-          </Button>
-        </div>
+        <LoadFailure onRetry={onRetry}>To-dos could not be loaded.</LoadFailure>
       ) : !items.length ? (
         // Same height as one to-do, so the section doesn't jump when the list arrives.
-        <p className="flex h-9 items-center text-xs text-muted-foreground max-md:h-10">
-          No to-dos yet. Add the first one below.
-        </p>
+        <SectionEmpty className="h-9 justify-center max-md:h-10">No to-dos yet. Add the first one below.</SectionEmpty>
       ) : (
         <div className="space-y-2">
           {items.map((item, index) => (
@@ -104,7 +95,7 @@ export function BidTodos({
                 maxLength={200}
                 enterKeyHint="done"
                 className={cn(
-                  "min-w-0 flex-1 basis-0 border-transparent bg-transparent px-2 shadow-none hover:border-input hover:bg-muted/40 focus-visible:border-ring focus-visible:bg-card focus-visible:text-foreground focus-visible:no-underline dark:bg-transparent",
+                  "min-w-0 flex-1 basis-0 text-ellipsis border-transparent bg-transparent px-2 shadow-none hover:border-input hover:bg-muted/40 focus-visible:border-ring focus-visible:bg-card focus-visible:text-foreground focus-visible:no-underline dark:bg-transparent",
                   item.completed_at && "text-muted-foreground line-through"
                 )}
                 disabled={disabled}
@@ -180,14 +171,9 @@ export function BidTodos({
         </Button>
       </div>
       {/* The live region stays mounted so screen readers hear each change. */}
-      <p role="status" className={cn("text-xs text-muted-foreground", !statusText && "sr-only")}>
-        {statusText}
+      <p role="status" className={cn("text-xs text-muted-foreground", !state.saving && "sr-only")}>
+        {state.saving ? "Saving…" : ""}
       </p>
-      {state.error ? (
-        <p role="alert" className="break-words text-xs text-destructive">
-          {state.error}
-        </p>
-      ) : null}
     </section>
   )
 }

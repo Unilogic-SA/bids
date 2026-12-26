@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { IconPlus } from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
 
 import { BrandLogo } from "@/components/brand-logo"
@@ -18,7 +19,7 @@ const LINKS = [
   ["/services", "Services"],
   ["/guides", "Guides"],
   ["/about", "About"],
-  ["/privacy", "Privacy"],
+  ["/privacy", "Privacy policy"],
   ["/terms", "Terms"],
 ] as const
 
@@ -49,7 +50,7 @@ const DIRECTORY = [
 const linkClass = "text-sm text-muted-foreground transition-colors hover:text-foreground"
 const SIGNED_IN_LINKS = [
   ["/about", "About"],
-  ["/privacy", "Privacy"],
+  ["/privacy", "Privacy policy"],
   ["/terms", "Terms"],
 ] as const
 
@@ -114,7 +115,7 @@ export function PublicFooter() {
             <details key={group.id} className="group py-2">
               <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
                 <span id={`footer-phone-${group.id}`}>{group.label}</span>
-                <span aria-hidden="true" className="text-muted-foreground group-open:rotate-45">+</span>
+                <IconPlus aria-hidden="true" className="size-4 text-muted-foreground group-open:rotate-45" />
               </summary>
               <div className="pt-1 pb-2">
                 <DirectoryLinks id={`footer-phone-${group.id}`} links={group.links} />

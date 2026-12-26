@@ -186,7 +186,7 @@ export function StatusEditor({ kind, list, onClose, onSaved }: { kind: StatusKin
                           </DropdownMenu>
                         </div>
                         {problem ? (
-                          <p id={`status-${status.id}`} className="mt-1 pl-10.5 text-xs text-destructive">
+                          <p id={`status-${status.id}`} className="mt-1 pl-10.5 text-sm text-destructive">
                             {problem}
                           </p>
                         ) : null}

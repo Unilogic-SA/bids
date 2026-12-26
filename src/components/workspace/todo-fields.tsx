@@ -1,6 +1,6 @@
 "use client"
 import { useState, type ReactNode } from "react"
-import { IconCalendarEvent, IconUser } from "@tabler/icons-react"
+import { IconCalendarEvent, IconUserPlus } from "@tabler/icons-react"
 import { DateCalendar, preloadCalendar } from "@/components/date-input"
 import { UserAvatar } from "@/components/account/user-avatar"
 import { Button } from "@/components/ui/button"
@@ -49,12 +49,12 @@ export function TodoAssigneeField({ item, named = false, disabled, onChange, ali
           variant="ghost"
           disabled={disabled}
           data-workspace-control
-          className={cn("shrink-0 font-normal", named ? "max-w-full min-w-0 gap-2 px-1.5" : "rounded-full", !(named && person) && "text-muted-foreground")}
+          className={cn("shrink-0 font-normal", named && "max-w-full min-w-0 gap-2 px-1.5", !(named && person) && "text-muted-foreground")}
           aria-label={person ? `Assigned to ${person.name}. Change` : `Assign ${item.label || "this to-do"}`}
           title={person?.name ?? "Assign"}
         >
-          {person ? <UserAvatar size="sm" name={person.name} src={person.avatarUrl ?? null} /> : <IconUser />}
-          {named ? <span className="min-w-0 truncate max-md:sr-only">{person?.name ?? "No one"}</span> : null}
+          {person ? <UserAvatar size="sm" name={person.name} src={person.avatarUrl ?? null} /> : <IconUserPlus />}
+          {named ? <span className="min-w-0 truncate max-md:sr-only">{person?.name ?? "Assign"}</span> : null}
         </Button>
       }
     />
@@ -102,7 +102,7 @@ export function TodoDueField({
           {...preloadCalendar}
           className={cn(
             "shrink-0 gap-1 px-2 text-xs font-normal text-muted-foreground",
-            named ? "px-1.5 text-[0.8rem]" : !due && "w-9 px-0 md:w-7",
+            named ? "px-1.5 text-[0.8rem]" : !due && "w-(--control-sm) px-0",
             named && due && "text-foreground",
             late && "text-warning",
             overdue && "text-destructive"
@@ -113,7 +113,7 @@ export function TodoDueField({
               : `Set a due date for ${item.label || "this to-do"}`
           }
         >
-          <IconCalendarEvent />
+          <IconCalendarEvent className={named ? undefined : "size-4"} />
           {label ? <span className="tabular-nums">{label}</span> : named ? <span className="max-md:sr-only">Set date</span> : null}
         </Button>
       }

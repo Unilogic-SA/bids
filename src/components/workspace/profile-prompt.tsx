@@ -2,33 +2,19 @@
 
 // The gentle "later" half of email-only sign-up: accounts start with just an
 // email, so ask for a name once the visitor is already in their workspace.
-import { useState, useSyncExternalStore } from "react"
 import { ActionPrompt } from "@/components/action-prompt"
 import { Button } from "@/components/ui/button"
 import { useAccount } from "@/components/account/account-provider"
 import { useOpenSettings } from "@/components/app-shell/settings-context"
-
-const key = (userId: string) => `openbids:profile-prompt-dismissed:${userId}`
-const subscribe = (notify: () => void) => {
-  window.addEventListener("storage", notify)
-  return () => window.removeEventListener("storage", notify)
-}
-function readDismissed(userId: string | null) {
-  if (!userId) return true
-  try { return window.localStorage.getItem(key(userId)) === "1" } catch { return false }
-}
+import { useDismissed } from "@/hooks/use-dismissed"
 
 export function ProfilePrompt() {
   const { account } = useAccount()
   const openSettings = useOpenSettings()
-  const userId = account.status === "signed-in" ? account.user.id : null
-  const stored = useSyncExternalStore(subscribe, () => readDismissed(userId), () => true)
-  const [dismissed, setDismissed] = useState(false)
-  if (account.status !== "signed-in" || account.profile.displayName || stored || dismissed) return null
-  function dismiss() {
-    setDismissed(true)
-    try { window.localStorage.setItem(key(account.status === "signed-in" ? account.user.id : ""), "1") } catch { /* Hidden for this visit only. */ }
-  }
+  const { dismissed, dismiss } = useDismissed(
+    account.status === "signed-in" ? `openbids:profile-prompt-dismissed:${account.user.id}` : null
+  )
+  if (account.status !== "signed-in" || account.profile.displayName || dismissed) return null
   return (
     <ActionPrompt
       title="Add your name"

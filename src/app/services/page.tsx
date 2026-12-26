@@ -1,6 +1,7 @@
 import { PageHeader, PAGE_CONTAINER, PAGE_MAIN } from "@/components/page-header"
 import { cn } from "@/lib/utils"
 import { PublicFooter } from "@/components/public-footer"
+import { MyServiceRequests } from "@/components/service-space/my-requests"
 import { ServiceCard } from "@/components/services/service-card"
 import { servicePath, SERVICES } from "@/lib/services/catalogue"
 import { absoluteUrl, breadcrumbJsonLd, pageMetadata, stringifyJsonLd, SITE_NAME } from "@/lib/seo"
@@ -10,7 +11,7 @@ const title = "Services"
 const lead = copy("services.intro")
 const description =
   "Get your tender response drafted with you, ready to sign and submit. For South African suppliers, quoted before any work starts."
-export const metadata = pageMetadata("Tender drafting service", description, "/services")
+export const metadata = pageMetadata(title, description, "/services")
 
 const PROMISES = [
   { title: "A quote before any work", text: "Asking is free. You see the price and decide." },
@@ -22,7 +23,7 @@ export default function Page() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "Tender drafting service",
+    name: title,
     description,
     url: absoluteUrl("/services"),
     isPartOf: { "@type": "WebSite", name: SITE_NAME, url: absoluteUrl("/") },
@@ -52,6 +53,7 @@ export default function Page() {
             ),
           }}
         />
+        <MyServiceRequests />
         <ul aria-label="Services" className="grid max-w-2xl grid-cols-1 gap-4">
           {SERVICES.map((service) => (
             <li key={service.slug}>

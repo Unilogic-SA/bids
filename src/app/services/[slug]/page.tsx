@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { PublicFooter } from "@/components/public-footer"
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs"
 import { ServiceRequestForm } from "@/components/services/service-request-form"
-import { PageHeader, PAGE_CONTAINER, PAGE_MAIN } from "@/components/page-header"
+import { PageHeader, PAGE_CONTAINER, PAGE_MAIN, TWO_COLUMNS } from "@/components/page-header"
 import { cn } from "@/lib/utils"
 import { findService, servicePath, SERVICES } from "@/lib/services/catalogue"
 import { absoluteUrl, pageMetadata, stringifyJsonLd, SITE_NAME } from "@/lib/seo"
@@ -59,7 +59,7 @@ export default async function Page({ params }: Props) {
           <a href="#request">{service.action}</a>
         </Button>
       </PageHeader>
-      <main className={cn(PAGE_CONTAINER, PAGE_MAIN, "grid gap-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start lg:gap-12")}>
+      <main className={cn(PAGE_CONTAINER, PAGE_MAIN, TWO_COLUMNS, "max-lg:gap-6")}>
         <article className="flex max-w-3xl flex-col gap-10">
           <section aria-labelledby="how-it-works" className="flex flex-col gap-4">
             <h2 id="how-it-works" className="section-heading">

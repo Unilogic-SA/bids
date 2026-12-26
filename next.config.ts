@@ -33,6 +33,8 @@ const nextConfig: NextConfig = {
         destination: "https://www.openbid.co.za/:path*",
         permanent: true,
       },
+      // Services had a second page in the workspace. Each request keeps its address under it.
+      { source: "/workspace/services", destination: "/services", permanent: true },
       // Pages of services we no longer offer.
       ...Object.keys(RETIRED_SERVICES).map((slug) => ({ source: `/services/${slug}`, destination: retiredServicePath(slug), permanent: true })),
     ]
