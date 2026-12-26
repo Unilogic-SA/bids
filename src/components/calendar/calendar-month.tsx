@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, type ComponentPr
 import type { DayButton } from "react-day-picker"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
-import { byDay, daySummary, isLate, KIND_NAMES, type CalendarItem } from "@/lib/calendar/items"
+import { byDay, daySummary, KIND_NAMES, type CalendarItem } from "@/lib/calendar/items"
 import { monthStart, stepMonth } from "@/lib/calendar/range"
 import { shortTitle } from "@/lib/calendar/short-title"
 import { dayString, parseDay } from "@/lib/dates"
@@ -94,7 +94,7 @@ export function CalendarMonth({ day, today, items, onDay, onOpen }: { day: strin
   )
 }
 
-/** The whole day is one button that picks it. Names sit on top and open their bid, for a mouse; the list has the same items for everyone. */
+/** The whole day is one button that picks it. Names sit on top and open their bid, for a mouse; the chosen day lists the same items for everyone. */
 function MonthDay({ day, modifiers, className, children, ...props }: ComponentProps<typeof DayButton>) {
   const { days, today, onOpen } = useContext(MonthContext)
   const ref = useRef<HTMLButtonElement>(null)
@@ -104,9 +104,8 @@ function MonthDay({ day, modifiers, className, children, ...props }: ComponentPr
   const key = dayString(day.date)
   const items = days.get(key) ?? []
   const holiday = publicHoliday(key)
-  const styleOf = (item: CalendarItem) => KIND_STYLES[isLate(item, today) ? "late" : item.kind]
-  // What has passed steps back, so the eye lands on today and after. An overdue to-do doesn't.
-  const faded = (item: CalendarItem) => !modifiers.outside && key < today && !isLate(item, today) && "opacity-60"
+  // What has passed steps back, so the eye lands on today and after.
+  const faded = !modifiers.outside && key < today && "opacity-60"
   // One left over is shown rather than counted.
   const names = items.length > NAMES ? NAMES - 1 : NAMES
   const dots = items.length > DOTS ? DOTS - 1 : DOTS
@@ -142,20 +141,17 @@ function MonthDay({ day, modifiers, className, children, ...props }: ComponentPr
         {items.length ? (
           <span aria-hidden="true" className={cn("flex h-2 items-center gap-0.5 @xl/month:hidden", modifiers.outside && "opacity-50")}>
             {items.slice(0, dots).map((item) => (
-              <span key={item.id} className={cn("size-1.5 rounded-full", styleOf(item).dot, faded(item))} />
+              <span key={item.id} className={cn("size-1.5 rounded-full", KIND_STYLES[item.kind].dot, faded)} />
             ))}
             {items.length > dots ? <span className="text-[0.625rem] leading-none font-medium text-muted-foreground tabular-nums">+{items.length - dots}</span> : null}
           </span>
         ) : null}
         <span className={cn("hidden min-w-0 flex-col gap-0.5 text-left text-xs/4 @xl/month:flex", modifiers.outside && "opacity-60")}>
-          {items.slice(0, names).map((item) => {
-            const style = styleOf(item)
-            return (
-              <button key={item.id} type="button" tabIndex={-1} title={`${KIND_NAMES[item.kind]}: ${item.title}`} onClick={() => onOpen(item)} className={cn("pointer-events-auto cursor-pointer rounded-sm px-1.5 py-0.5 text-left hover:ring-1 hover:ring-border", items.length > 2 ? "truncate" : "line-clamp-2 wrap-anywhere", style.fill, isLate(item, today) && style.text, faded(item))}>
-                {item.todo ? item.title : shortTitle(item.title)}
-              </button>
-            )
-          })}
+          {items.slice(0, names).map((item) => (
+            <button key={item.id} type="button" tabIndex={-1} title={`${KIND_NAMES[item.kind]}: ${item.title}`} onClick={() => onOpen(item)} className={cn("pointer-events-auto cursor-pointer rounded-sm px-1.5 py-0.5 text-left hover:ring-1 hover:ring-border", items.length > 2 ? "truncate" : "line-clamp-2 wrap-anywhere", KIND_STYLES[item.kind].fill, faded)}>
+              {shortTitle(item.title)}
+            </button>
+          ))}
           {items.length > names ? <span aria-hidden="true" className="px-1.5 text-muted-foreground">+{items.length - names} more</span> : null}
         </span>
       </span>
