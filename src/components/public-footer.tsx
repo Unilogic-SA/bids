@@ -19,7 +19,7 @@ const LINKS = [
   ["/services", "Services"],
   ["/guides", "Guides"],
   ["/about", "About"],
-  ["/privacy", "Privacy"],
+  ["/privacy", "Privacy policy"],
   ["/terms", "Terms"],
 ] as const
 
@@ -50,7 +50,7 @@ const DIRECTORY = [
 const linkClass = "text-sm text-muted-foreground transition-colors hover:text-foreground"
 const SIGNED_IN_LINKS = [
   ["/about", "About"],
-  ["/privacy", "Privacy"],
+  ["/privacy", "Privacy policy"],
   ["/terms", "Terms"],
 ] as const
 

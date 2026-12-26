@@ -218,7 +218,7 @@ function ProfilePhoto() {
         quotes && navigate ? (
           <>
             Shown to your team instead of your initials. Your business logo for quotes is set in{" "}
-            <SettingsLink to="quotes">Quotes settings</SettingsLink>.
+            <SettingsLink to="quotes">Quote settings</SettingsLink>.
           </>
         ) : (
           "Shown to your team instead of your initials."

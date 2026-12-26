@@ -43,7 +43,7 @@ export function ReadinessDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {blocked ? `Quote ${label} is not ready yet` : send ? `Mark quote ${label} as sent?` : `Download quote ${label}?`}
+            {blocked ? `Quote ${label} is not ready yet` : send ? `Mark Quote ${label} as sent?` : `Download Quote ${label}?`}
           </DialogTitle>
           <DialogDescription>
             {blocked

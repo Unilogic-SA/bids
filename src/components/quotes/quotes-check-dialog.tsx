@@ -30,7 +30,7 @@ export function QuotesCheckDialog({ check, busy, onConfirm, onClose }: { check: 
   const warnings = sharedWarnings(ready)
   const going = ready.length + settled
   const one = checked.length + settled === 1
-  const name = one && checked.length ? `quote ${quoteLabel(checked[0].quote)}` : quotes(going)
+  const name = one && checked.length ? `Quote ${quoteLabel(checked[0].quote)}` : quotes(going)
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent className="sm:max-w-md" showCloseButton={!busy}>

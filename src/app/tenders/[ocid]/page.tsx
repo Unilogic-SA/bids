@@ -50,7 +50,7 @@ import { buyerDisplayName, capitalise, formatClosingUrgency, getMeaningfulText, 
 import { tenderTypeLabel } from "@/lib/tenders/filters"
 import { formatTenderLocation } from "@/lib/tenders/location"
 import { isElapsedTenderTimestamp } from "@/lib/tenders/timestamp"
-import { PAGE_CONTAINER, PAGE_MAIN, PAGE_HEADER } from "@/components/page-header"
+import { PAGE_CONTAINER, PAGE_MAIN, PAGE_HEADER, TWO_COLUMNS } from "@/components/page-header"
 
 // Each block of a tender page matches the shadcn Card: a hairline ring, the
 // title on top and no divider, so spacing rather than borders separates parts.
@@ -219,7 +219,7 @@ export default async function TenderPage({ params }: TenderPageProps) {
         </div>
       </header>
 
-      <main className={cn(PAGE_CONTAINER, PAGE_MAIN, "grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10")}>
+      <main className={cn(PAGE_CONTAINER, PAGE_MAIN, TWO_COLUMNS)}>
         <Button asChild size="sm" variant="outline" className="w-fit lg:hidden">
           <a href="#tender-documents">Go to documents</a>
         </Button>

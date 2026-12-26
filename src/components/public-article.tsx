@@ -34,7 +34,7 @@ export function PublicArticle({
       />
       {/* Reading width, but starting at the same left edge as every other page. */}
       <main className={cn(PAGE_CONTAINER, PAGE_MAIN)}>
-        <div className="max-w-3xl space-y-8 article-text [&_h2]:mb-3 [&_h2]:article-heading [&_p+p]:mt-3 [&_a]:link-text [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5">
+        <div className="max-w-2xl space-y-8 article-text [&_h2]:mb-3 [&_h2]:article-heading [&_p+p]:mt-3 [&_a]:link-text [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5">
           {children}
         </div>
       </main>

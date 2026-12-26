@@ -68,6 +68,9 @@ export const PAGE_HEADER = "flex flex-col gap-4 pt-6"
 /** The space above and below the content of every public page. */
 export const PAGE_MAIN = "py-6"
 
+/** Main content with a side column on desktop, the same width and gap on every page that has one. */
+export const TWO_COLUMNS = "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6"
+
 /** The content under a PageHeader on app pages, on the same edge as the header. */
 export function PageBody({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn(PAGE_CONTAINER, PAGE_MAIN, "min-w-0 space-y-5", className)}>{children}</div>

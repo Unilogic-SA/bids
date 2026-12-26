@@ -273,7 +273,7 @@ export function ServiceRequestForm({ service }: { service: Pick<Service, "slug" 
           </p>
         ) : null}
         <Field className="gap-2.5">
-          <Button type="submit" size="lg" disabled={busy}>
+          <Button type="submit" disabled={busy}>
             {pending ? <Spinner data-icon="inline-start" /> : null}
             {pending ? "Sending…" : service.action}
           </Button>
@@ -290,7 +290,7 @@ function TextRow({ field, label, optional = false, error, children }: { field: T
   return (
     <Field data-invalid={Boolean(error)}>
       <FieldLabel htmlFor={fieldId(field)} className="gap-1">
-        {label} {optional ? <span className="font-normal text-muted-foreground">(optional)</span> : null}
+        {label} {optional ? "(optional)" : null}
       </FieldLabel>
       {children}
       {error ? <FieldError id={`${fieldId(field)}-error`}>{error}</FieldError> : null}

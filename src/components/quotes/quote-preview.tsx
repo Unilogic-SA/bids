@@ -1,15 +1,15 @@
 import type { CustomerQuote } from "@/lib/quotes/pdf"
 
-/** What the customer will see: the same fields the PDF is drawn from. */
+/** What the client will see: the same fields the PDF is drawn from. */
 export function QuotePreview({ data }: { data: CustomerQuote }) {
   return (
     <div className="overflow-x-auto rounded-lg border bg-muted/30 p-3 sm:p-6">
-      <article aria-label={`Customer view of quote ${data.number}`} className="mx-auto min-w-[34rem] max-w-[48rem] bg-white px-10 py-10 text-[13px] text-neutral-800 shadow-sm ring-1 ring-black/5">
+      <article aria-label={`Client view of Quote ${data.number}`} className="mx-auto min-w-[34rem] max-w-[48rem] bg-white px-10 py-10 text-[13px] text-neutral-800 shadow-sm ring-1 ring-black/5">
         <div className="flex items-start justify-between gap-6">
           <div className="space-y-4">
             <div>
               <h2 className="text-2xl font-semibold text-neutral-900">Quote</h2>
-              <p className="mt-2">Quote Number {data.number}</p>
+              <p className="mt-2">Quote {data.number}</p>
             </div>
             {data.subject ? (
               <div className="max-w-md">
@@ -23,7 +23,7 @@ export function QuotePreview({ data }: { data: CustomerQuote }) {
             </div>
             {data.validUntil ? (
               <div>
-                <p className="text-xs text-neutral-500">Valid Until</p>
+                <p className="text-xs text-neutral-500">Valid until</p>
                 <p>{data.validUntil}</p>
               </div>
             ) : null}
@@ -42,8 +42,8 @@ export function QuotePreview({ data }: { data: CustomerQuote }) {
             <tr className="border-b border-neutral-200 text-xs text-neutral-500">
               <th className="w-6 py-2 font-normal">#</th>
               <th className="py-2 font-normal">Item</th>
-              <th className="w-20 py-2 text-center font-normal">Quantity</th>
-              <th className="w-28 py-2 text-right font-normal">Price</th>
+              <th className="w-20 py-2 text-center font-normal">Qty</th>
+              <th className="w-28 py-2 text-right font-normal">Unit price</th>
               <th className="w-28 py-2 text-right font-normal">Amount</th>
             </tr>
           </thead>

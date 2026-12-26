@@ -19,8 +19,6 @@ export type Service = {
   icon: ServiceIcon
   /** The button that sends the request. */
   action: string
-  /** The same, said where the service hasn't been introduced, such as under a guide. */
-  invitation: string
   included: string[]
   youNeed: string[]
   steps: string[]
@@ -35,7 +33,6 @@ export const SERVICES: Service[] = [
       "Found a tender but short on time, or not sure how to answer it? Tell us which one. We read the documents, draft your response and fill in the forms, and you check everything before you submit it.",
     icon: "IconFilePencil",
     action: "Request a draft",
-    invitation: "Get your tender drafted",
     included: [
       "A list of everything the tender asks for",
       "Your response drafted against the tender’s own criteria",
@@ -91,10 +88,12 @@ export function servicePath(slug: string) {
   return `/services/${slug}`
 }
 
+/** The one Services page: what we offer, and the signed-in person's own requests above it. */
+export const SERVICES_PATH = "/services"
+
 /** A customer's own space for one request: status, quotes, files and messages. */
-export const MY_SERVICES_PATH = "/workspace/services"
 export function serviceSpacePath(requestId: string) {
-  return `${MY_SERVICES_PATH}/${requestId}`
+  return `/workspace/services/${requestId}`
 }
 
 export function findService(slug: string | null | undefined) {

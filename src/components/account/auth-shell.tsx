@@ -18,7 +18,7 @@ export function AuthShell({ children, terms = true }: { children: ReactNode; ter
         <div className={AUTH_CARD}>{children}</div>
         {terms ? (
           <FieldDescription className="px-6 text-center">
-            By continuing, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.
+            By continuing, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy policy</Link>.
           </FieldDescription>
         ) : null}
       </div>

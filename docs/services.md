@@ -7,7 +7,7 @@ messages, files and quotes.
 | | Customer | Team |
 | --- | --- | --- |
 | Find and ask | `/services`, `/services/<slug>` | |
-| List | `/workspace/services` | `/admin/requests`, and Home for what needs a reply |
+| List | `/services`, above what we offer | `/admin/requests`, and Home for what needs a reply |
 | The space | `/workspace/services/<id>` | `/admin/requests/<id>` |
 
 ## Where things are
