@@ -258,22 +258,25 @@ function Editor({ title, downloadName, signer, back, onSave }: FillInEditorProps
         ) : null}
       </TopBar>
 
-      <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b px-3 py-2">
-        <ToggleGroup type="single" size="sm" value={tool ?? ""} onValueChange={chooseTool} aria-label="What to add">
-          <ToolItem value="text" label="Text" icon={<IconCursorText />} />
-          <ToolItem value="tick" label="Tick" icon={<IconCheck />} />
-          <ToolItem value="circle" label="Circle" icon={<IconCircle />} />
-          <ToolItem value="signature" label="Signature" icon={<IconSignature />} />
-        </ToggleGroup>
-        {tool === "signature" ? (
-          <Button type="button" size="sm" variant="ghost" onClick={() => setDrawing(true)}>
-            Change signature
-          </Button>
-        ) : null}
-        <div className="ml-auto flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-2 border-b px-3 py-2">
+        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
+          <ToggleGroup type="single" size="sm" value={tool ?? ""} onValueChange={chooseTool} aria-label="What to add">
+            <ToolItem value="text" label="Text" icon={<IconCursorText />} />
+            <ToolItem value="tick" label="Tick" icon={<IconCheck />} />
+            <ToolItem value="circle" label="Circle" icon={<IconCircle />} />
+            <ToolItem value="signature" label="Signature" icon={<IconSignature />} />
+          </ToggleGroup>
+          {tool === "signature" ? (
+            <Button type="button" size="sm" variant="ghost" onClick={() => setDrawing(true)}>
+              Change<span className="max-sm:sr-only"> signature</span>
+            </Button>
+          ) : null}
+        </div>
+        {/* Undo stays in view on the narrowest phone. */}
+        <div className="flex shrink-0 items-center gap-1">
           <Button type="button" size="sm" variant="ghost" disabled={!canUndo} onClick={() => history.undo()}>
             <IconArrowBackUp data-icon="inline-start" />
-            Undo
+            <span className="max-sm:sr-only">Undo</span>
           </Button>
           <ZoomButtons />
         </div>
@@ -337,7 +340,7 @@ function Editor({ title, downloadName, signer, back, onSave }: FillInEditorProps
 
 function ToolItem({ value, label, icon }: { value: Tool; label: string; icon: ReactNode }) {
   return (
-    <ToggleGroupItem value={value} className="data-[state=on]:bg-primary/10 data-[state=on]:text-primary">
+    <ToggleGroupItem value={value} className="data-[state=on]:bg-primary/10 data-[state=on]:text-primary max-sm:[&>svg]:hidden">
       {icon}
       {label}
     </ToggleGroupItem>
