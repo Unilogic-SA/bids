@@ -6,7 +6,7 @@ import { ACTIVITY_CHANGED_EVENT } from "@/lib/activity/types"
 import { onReturn } from "@/lib/on-return"
 import { fetchAgain } from "@/lib/read-again"
 import type { ServiceSide } from "@/lib/services/status"
-import { latestAt, mergeMessages, pollDelay, type ServiceMessage, type ServiceThread } from "@/lib/services/thread"
+import { earlierThan, latestAt, mergeMessages, pollDelay, type ServiceMessage, type ServiceThread } from "@/lib/services/thread"
 
 import type { FileHref } from "./files"
 
@@ -128,7 +128,12 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
 
   const accept = useCallback((next: ServiceThread, place: "all" | "new" | "older") => {
     const before = current.current
-    const messages = before ? mergeMessages(before.messages, next.messages) : next.messages
+    // Older messages go first, so ones stored in the same instant stay in order.
+    const messages = !before
+      ? next.messages
+      : place === "older"
+        ? mergeMessages(next.messages, before.messages)
+        : mergeMessages(before.messages, next.messages)
     if (before && messages.at(-1) !== before.messages.at(-1)) activity.current = Date.now()
     const merged = { ...next, messages, earlier: place === "new" && before ? before.earlier : next.earlier }
     current.current = merged
@@ -281,7 +286,7 @@ export function useServiceThread(transport: SpaceTransport, initial: ServiceThre
     setLoadingEarlier(true)
     setEarlierFailed(false)
     try {
-      const next = await read(`?before=${encodeURIComponent(first.at)}`)
+      const next = await read(`?before=${encodeURIComponent(earlierThan(first))}`)
       if (!alive.current) return
       beforeShown?.()
       accept(next, "older")

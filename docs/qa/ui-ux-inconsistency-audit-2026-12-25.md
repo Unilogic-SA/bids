@@ -2319,8 +2319,9 @@ Final pass, PR [#364](https://github.com/Unilogic-SA/bids/pull/364): every page 
   - Extra: the service conversation page now follows UI-075, UI-080, UI-144 and UI-193: 24px title, 16px card titles, 352px side column, and its breadcrumb and title start where they do on other pages.
   - Extra: titles on the invitation pages are 24px from tablet up (UI-193), and the invite field shows "colleague@example.com" (UI-204).
   - Not seen in a browser: customer emails (their dates changed with UI-003) and the invitation page of a valid invitation.
+After the audit, the owner's decision of 27 December: the button beside the "Add a to-do" field in a bid shows only a plus sign, still named "Add to-do" for screen readers and on hover.
 
 ### Unrelated bugs noticed, not changed
-- `service-space-database.test.ts` ("long conversations come in pages") fails now and then: older messages are paged by a millisecond timestamp, so a message sent in the same millisecond as the page edge can be skipped.
-- /privacy says OpenBids is hosted on Vercel. It runs on Cloudflare.
+- Fixed afterwards: `service-space-database.test.ts` ("long conversations come in pages") failed now and then, because messages stored in the same instant as the page edge were left out. The test database counts in milliseconds; the live one counts in microseconds, so this was very unlikely in the app.
+- Fixed afterwards: /privacy said OpenBids is hosted on Vercel. It runs on Cloudflare.
 - The site notice, which is stored in the database, has a straight apostrophe in "We're". It can be retyped in the admin portal.
