@@ -29,10 +29,10 @@ const WORKSPACE_ITEMS: Item[] = [
   { id: "workspace", label: "General", hint: "Name, role and switching", icon: IconBuilding },
   { id: "team", label: "Team", hint: "Members and invitations", icon: IconUsers },
   { id: "notifications", label: "Notifications", hint: "What you’re alerted about here", icon: IconBell },
-  { id: "quotes", label: "Quotes", hint: "Business details, pricing and VAT", icon: IconFileInvoice },
+  { id: "quotes", label: "Quote settings", hint: "Business details, pricing and VAT", icon: IconFileInvoice },
   { id: "clients", label: "Clients", hint: "Saved clients for quotes", icon: IconAddressBook },
 ]
-const NAMES: Record<SettingsTab, string> = { profile: "Profile", appearance: "Appearance", workspace: "General", team: "Team", notifications: "Notifications", quotes: "Quotes", clients: "Clients" }
+const NAMES: Record<SettingsTab, string> = { profile: "Profile", appearance: "Appearance", workspace: "General", team: "Team", notifications: "Notifications", quotes: "Quote settings", clients: "Clients" }
 
 
 /**
@@ -138,7 +138,7 @@ export function AccountWorkspaceDialog({
               ) : (
                 <>
                   <Button variant="ghost" size="icon" className="shrink-0" aria-label="All settings" onClick={() => setShowList(true)}>
-                    <IconChevronLeft className="size-5" />
+                    <IconChevronLeft />
                   </Button>
                   <DialogTitle className="flex-1 truncate font-heading text-base font-medium">{NAMES[current]}</DialogTitle>
                 </>
@@ -167,8 +167,8 @@ export function AccountWorkspaceDialog({
           <DialogDescription className="sr-only">Manage your profile, appearance, your workspace, its team, your notifications and its quote settings.</DialogDescription>
 
           {listScreen ? (
-            <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
-              <div className="mb-5 flex items-center gap-3 px-1">
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+              <div className="mb-5 flex items-center gap-3">
                 <UserAvatar name={name} src={account.profile.avatarUrl} className="size-10" fallbackClassName="bg-primary/10 text-sm text-primary" />
                 <div className="grid min-w-0">
                   <span className="truncate text-sm font-medium">{account.profile.displayName?.trim() || "Your account"}</span>
@@ -185,7 +185,7 @@ export function AccountWorkspaceDialog({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  className="absolute top-2 right-2 z-10"
+                  className="absolute top-4.75 right-2 z-10"
                   aria-label="Close settings"
                   onClick={(event) => {
                     event.preventDefault()
@@ -246,7 +246,7 @@ function NavGroup({
 }) {
   return (
     <div className="space-y-1">
-      <p className="truncate px-2 text-xs font-medium tracking-wide text-muted-foreground uppercase" title={caption ? `${caption}: ${label}` : label}>
+      <p className="truncate px-2 text-xs font-medium text-foreground/70" title={caption ? `${caption}: ${label}` : label}>
         {caption ? <span className="sr-only">{caption}: </span> : null}
         {label}
       </p>
@@ -261,12 +261,12 @@ function NavGroup({
                 aria-current={selected ? "page" : undefined}
                 onClick={() => onSelect(item.id)}
                 className={cn(
-                  "w-full justify-start gap-2.5 text-left font-normal active:translate-y-0",
-                  mobile ? "h-auto min-h-14 rounded-none px-3 text-sm max-md:h-auto" : "rounded-lg px-2.5 text-sm hover:bg-muted",
+                  "w-full justify-start text-left font-normal active:translate-y-0",
+                  mobile ? "h-auto min-h-14 gap-2.5 rounded-none px-3 text-sm max-md:h-auto" : "h-8 gap-2 rounded-md border-0 px-2 text-sm hover:bg-muted",
                   selected && "bg-muted font-medium text-foreground hover:bg-muted"
                 )}
               >
-                <item.icon className={cn("size-4 shrink-0", !selected && "text-muted-foreground")} />
+                <item.icon className="size-4 shrink-0" />
                 <span className="grid min-w-0 flex-1">
                   <span className="truncate">{item.label}</span>
                   {mobile ? <span className="truncate text-xs font-normal text-muted-foreground">{item.hint}</span> : null}

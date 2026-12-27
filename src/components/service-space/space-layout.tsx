@@ -46,10 +46,10 @@ export function SpaceLayout({
 }) {
   return (
     <Tabs value={tab} onValueChange={(value) => onTabChange(value as SpaceTab)} data-chat-space data-bottom-bar className="min-h-0 w-full min-w-0 gap-0 bg-background">
-      <header className={cn(PAGE_CONTAINER, "flex shrink-0 flex-col gap-2 pt-3 pb-3 md:pt-4 short:flex-row short:items-center short:gap-4 short:py-1.5 keyboard:pt-2 keyboard:pb-2 short:keyboard:hidden")}>
+      <header className={cn(PAGE_CONTAINER, "flex shrink-0 flex-col gap-2 pt-3 pb-3 md:pt-4 lg:gap-4 lg:pt-6 lg:pb-4 short:flex-row short:items-center short:gap-4 short:py-1.5 keyboard:pt-2 keyboard:pb-2 short:keyboard:hidden")}>
         <div className="min-w-0 short:flex-1 keyboard:hidden">{trail}</div>
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2.5 short:flex-nowrap">
-          <h1 className="min-w-0 truncate text-lg font-semibold tracking-tight md:text-xl short:sr-only keyboard:text-base">{title}</h1>
+          <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight md:text-2xl short:sr-only keyboard:text-base">{title}</h1>
           {badge}
           {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
           <TabsList className="w-full sm:w-auto lg:hidden short:w-auto sm:not-first:ml-auto keyboard:hidden pointer-coarse:h-10!">
@@ -62,7 +62,7 @@ export function SpaceLayout({
           </TabsList>
         </div>
       </header>
-      <div className="mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-1 grid-rows-1 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-5 lg:px-6 lg:pb-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
+      <div className="mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-1 grid-rows-1 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6 lg:px-6 lg:pb-6">
         <TabsContent
           value="chat"
           forceMount
@@ -92,11 +92,11 @@ export function SpaceSkeleton() {
       <span role="status" className="sr-only">
         Loading your request…
       </span>
-      <div className={cn(PAGE_CONTAINER, "flex flex-col gap-3 py-4")}>
-        <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-(--control-sm) w-56" />
+      <div className={cn(PAGE_CONTAINER, "flex flex-col gap-2 py-3 md:pt-4 lg:gap-4 lg:pt-6 lg:pb-4")}>
+        <Skeleton className="my-0.5 h-4 w-40" />
+        <Skeleton className="h-7 w-56 md:h-8" />
       </div>
-      <div className="mx-auto grid min-h-0 w-full max-w-7xl flex-1 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-5 lg:px-6 lg:pb-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
+      <div className="mx-auto grid min-h-0 w-full max-w-7xl flex-1 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6 lg:px-6 lg:pb-6">
         <div className="flex flex-col justify-end gap-4 border-t bg-card p-4 lg:rounded-xl lg:border-t-0 lg:ring-1 lg:ring-border">
           <Skeleton className="h-24 w-3/5 self-end rounded-xl" />
           <Skeleton className="h-14 w-1/2 rounded-xl" />

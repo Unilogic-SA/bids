@@ -6,6 +6,7 @@ import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
 import { useAccount } from "@/components/account/account-provider"
 import { PageBody, PageHeader } from "@/components/page-header"
 import { BidQuotesProvider } from "@/components/quotes/bid-quote-chip"
+import { SignedOutPage } from "@/components/page-message"
 import { LoadFailure } from "@/components/load-failure"
 import { Button } from "@/components/ui/button"
 import { ListEmpty } from "@/components/empty-state"
@@ -47,18 +48,7 @@ export function CalendarClient() {
       </Page>
     )
   if (account.status === "signed-out")
-    return (
-      <Page>
-        <ListEmpty title="See your closing dates in one place" description="Create a free account and every tender you save shows here with its closing and briefing dates.">
-          <Button asChild>
-            <Link href="/sign-up?next=%2Fworkspace%2Fcalendar">Create account</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/sign-in?next=%2Fworkspace%2Fcalendar">Sign in</Link>
-          </Button>
-        </ListEmpty>
-      </Page>
-    )
+    return <SignedOutPage title="Calendar" description="Sign in to see every tender you save with its closing and briefing dates." next="/workspace/calendar" />
   return <SignedInCalendar />
 }
 

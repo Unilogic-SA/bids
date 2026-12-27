@@ -35,7 +35,7 @@ export function InvitationJoined({ workspaceName }: { workspaceName: string }) {
         </div>
       </div>
       <div className="space-y-3">
-        <h1 ref={heading} tabIndex={-1} className="text-xl font-semibold tracking-tight outline-none">You’re in. Welcome aboard.</h1>
+        <h1 ref={heading} tabIndex={-1} className="text-xl font-semibold tracking-tight outline-none md:text-2xl">You’re in. Welcome aboard.</h1>
         <p className="wrap-anywhere text-base leading-relaxed text-muted-foreground">
           You’ve joined <strong className="font-medium text-foreground">{workspaceName}</strong>.
         </p>
@@ -64,7 +64,7 @@ export function InvitationExperience({ id, invitation, userEmail, wrongEmail }: 
     <InvitationSurface>
       <IconMail className="mx-auto size-10 text-muted-foreground" stroke={1.5} aria-hidden="true" />
       <div className="space-y-3">
-        <h1 className="text-xl font-semibold tracking-tight">Let’s find your invitation</h1>
+        <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Let’s find your invitation</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">Reopen the original invitation from your email. If it has expired or been cancelled, ask the owner for a new invitation.</p>
       </div>
       <Button asChild variant="outline"><Link href="/">Discover tenders</Link></Button>
@@ -77,7 +77,7 @@ export function InvitationExperience({ id, invitation, userEmail, wrongEmail }: 
       </div>
       <div className="space-y-3">
         <p className="wrap-anywhere text-sm text-muted-foreground"><span className="font-medium text-foreground">{invitation.inviterName}</span> invited you to work together.</p>
-        <h1 className="wrap-anywhere text-balance text-xl font-semibold tracking-tight">Join {invitation.workspaceName}</h1>
+        <h1 className="wrap-anywhere text-balance text-xl font-semibold tracking-tight md:text-2xl">Join {invitation.workspaceName}</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">One shared place for your team’s saved bids, checklists and submission records.</p>
       </div>
       <div className="space-y-4">

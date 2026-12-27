@@ -509,7 +509,7 @@ References: [Supabase SSR](https://supabase.com/docs/guides/auth/server-side/nex
 Sign-in and sign-up use the shadcn login-04 layout (`auth-shell.tsx`): one card
 with the form beside a cover image on desktop, the form alone on phones.
 One full-width Google button sits above the email form as an outline
-`Button` ("Sign in with Google" on sign-in, "Continue with Google" elsewhere);
+`Button` ("Continue with Google" everywhere);
 only the unaltered Google logo carries brand colour. The button is its own form
 with its own server action and `useActionState`, posting the same hidden `next` field as the email form so
 invitation links keep working. Sign-up asks for the password once (with a

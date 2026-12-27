@@ -113,7 +113,7 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
         failed ? (
           <LoadFailure onRetry={() => void load()}>Notification settings could not be loaded. Check your connection and try again.</LoadFailure>
         ) : (
-          <div className="max-w-xl space-y-6" aria-busy="true">
+          <div className="space-y-6" aria-busy="true">
             <span className="sr-only" role="status">
               Loading notification settings…
             </span>
@@ -129,7 +129,7 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
       ) : (
         <form
           id={FORM}
-          className="max-w-xl space-y-8"
+          className="space-y-4"
           onSubmit={(event) => {
             event.preventDefault()
             if (dirty) void save()
@@ -148,11 +148,11 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
 
           <SettingsSection
             title="Reminders"
-            description="Only for bids in Reviewing, Preparing or Ready. Tenders that are only saved stay quiet."
+            description="Only for bids in Reviewing, Preparing or Ready to submit. Tenders that are only saved stay quiet."
             labelledBy="settings-notify-reminders"
           >
             <FieldGroup className="gap-5">
-              {row("reminders", "Closing deadlines", "Before submissions close, and once more if the closing time passes before you record a submission.")}
+              {row("reminders", "Closing dates", "Before submissions close, and once more if the closing time passes before you record a submission.")}
               {row("briefings", "Compulsory briefings", "Before a compulsory briefing. Clears when it’s marked attended on the bid.")}
               <Field orientation="horizontal" className="gap-6" data-disabled={!draft.reminders && !draft.briefings}>
                 <FieldContent>
@@ -191,7 +191,7 @@ export function NotificationSettings({ companyId }: { companyId: string }) {
             </FieldGroup>
           </SettingsSection>
 
-          <p className="border-t pt-6 text-xs leading-5 text-muted-foreground">
+          <p className="border-t pt-4 text-xs text-muted-foreground">
             Notifications appear in the bell at the top of OpenBids. They aren’t sent by email.
           </p>
         </form>

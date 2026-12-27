@@ -25,7 +25,7 @@ export function ForgotPasswordForm({ next, configured, expired }: { next: string
           {!configured ? <AuthNotice state={{ status: "unavailable", message: "Password recovery is temporarily unavailable. You can continue browsing.", email: "" }} /> : null}
           {expired && !state.message && !errors.email ? <AuthNotice state={{ status: "error", message: "This recovery link has expired. Request a new one below.", email: "" }} /> : null}
           {errors.email ? null : <AuthNotice state={state} />}
-          <Field data-invalid={Boolean(errors.email)}><FieldLabel htmlFor="recovery-email">Email</FieldLabel><Input id="recovery-email" name="email" type="email" autoComplete="email" required disabled={pending || !configured} defaultValue={state.email} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "recovery-email-error" : undefined} />{errors.email ? <FieldError id="recovery-email-error">{errors.email}</FieldError> : null}</Field>
+          <Field data-invalid={Boolean(errors.email)}><FieldLabel htmlFor="recovery-email">Email</FieldLabel><Input id="recovery-email" className="bg-card" name="email" type="email" autoComplete="email" placeholder="you@example.com" required disabled={pending || !configured} defaultValue={state.email} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "recovery-email-error" : undefined} />{errors.email ? <FieldError id="recovery-email-error">{errors.email}</FieldError> : null}</Field>
           <Button disabled={pending || !configured}>{pending ? "Sending…" : "Send reset link"}</Button>
           <Button asChild variant="ghost"><Link href={authPageHref("/sign-in", next)}>Back to sign in</Link></Button>
           <ContinueBrowsing next={next} />

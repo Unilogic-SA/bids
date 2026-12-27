@@ -1,7 +1,7 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
-import { IconPlus, IconTrash, IconUpload, IconUserPlus } from "@tabler/icons-react"
+import { IconPlus, IconTrash, IconPhoto, IconUserPlus } from "@tabler/icons-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { LoadFailure } from "@/components/load-failure"
 import { SectionEmpty } from "@/components/empty-state"
@@ -234,6 +234,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
   const [error, setError] = useState("")
   const [wrong, setWrong] = useState<Problem | null>(null)
   const [logoError, setLogoError] = useState("")
+  const [confirmLogo, setConfirmLogo] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   useReportDirty("quotes", owner && dirty)
 
@@ -281,7 +282,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
 
   return (
     <SettingsPanel
-      title="Quotes"
+      title="Quote settings"
       description="Your business details, pricing rules and VAT, used on every quote in this workspace."
       footer={
         owner && draft ? (
@@ -313,11 +314,11 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
           }}
         >
           {!owner ? (
-            <Alert className="mb-6">
+            <Alert className="mb-4">
               <AlertDescription>Only the workspace owner can change quote settings. You can see what prints on every quote.</AlertDescription>
             </Alert>
           ) : null}
-          <fieldset disabled={!owner || saving} className="m-0 min-w-0 space-y-8 border-0 p-0">
+          <fieldset disabled={!owner || saving} className="m-0 min-w-0 space-y-4 border-0 p-0">
             <SettingsSection title="Your business" description="Printed in the From block and top-right corner of every quote." labelledBy="settings-quotes-business">
               <div className="grid max-w-xl gap-4">
                 <TextField id="business-name" label="Business name" value={draft.business_name} onChange={(value) => set("business_name", value)} maxLength={200} autoComplete="organization" />
@@ -334,7 +335,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                 <div className="grid gap-2">
                   <span className="text-sm leading-none font-medium">Logo</span>
                   <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex size-16 items-center justify-center overflow-hidden rounded-md border bg-card">
+                    <div className="flex size-16 items-center justify-center overflow-hidden rounded-lg border bg-card">
                       {draft.logo_data_url ? (
                         // eslint-disable-next-line @next/next/no-img-element -- a local data URL preview
                         <img src={draft.logo_data_url} alt="Current logo" className="max-h-full max-w-full object-contain" />
@@ -362,11 +363,12 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                       }}
                     />
                     <Button type="button" onClick={() => fileInput.current?.click()}>
-                      <IconUpload />
-                      {draft.logo_data_url ? "Replace logo" : "Upload logo"}
+                      <IconPhoto />
+                      {draft.logo_data_url ? "Change logo" : "Upload logo"}
                     </Button>
                     {draft.logo_data_url ? (
-                      <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => set("logo_data_url", null)}>
+                      <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => setConfirmLogo(true)}>
+                        <IconTrash />
                         Remove
                       </Button>
                     ) : null}
@@ -389,7 +391,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
             </SettingsSection>
 
             <SettingsSection title="Markup tiers" description="The default markup for a line, chosen by its unit cost. You can override it on any line." labelledBy="settings-quotes-markup">
-              <div className="w-full max-w-md overflow-hidden rounded-md border">
+              <div className="w-full max-w-md overflow-hidden rounded-lg border">
                 <div className="grid grid-cols-[minmax(0,1fr)_6rem_2rem] items-center gap-2 border-b bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
                   <span>Unit cost up to</span>
                   <span>Markup</span>
@@ -438,7 +440,7 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
                 <Checkbox id="tier-floor" checked={draft.tier_floor} onCheckedChange={(checked) => set("tier_floor", checked === true)} className="mt-0.5" />
                 <div className="grid gap-1">
                   <Label htmlFor="tier-floor">No step-down at tier limits</Label>
-                  <p className="text-xs leading-5 text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Just above a limit, an item never sells for less than the dearest item in the tier below. Without this, a R 10 000 item at 20% sells for less than a R 9 999 item at 25%.
                   </p>
                 </div>
@@ -495,6 +497,17 @@ export function QuoteSettingsPanel({ companyId, owner }: { companyId: string; ow
           </fieldset>
         </form>
       )}
+      <ConfirmDialog
+        open={confirmLogo}
+        title="Remove your logo?"
+        description="Quotes print without a logo once you save your changes."
+        confirm="Remove logo"
+        onConfirm={() => {
+          set("logo_data_url", null)
+          setConfirmLogo(false)
+        }}
+        onCancel={() => setConfirmLogo(false)}
+      />
     </SettingsPanel>
   )
 }

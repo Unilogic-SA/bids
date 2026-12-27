@@ -77,6 +77,11 @@ text stays in "About this tender".
   right from `sm` up). Do not hand-build page titles.
 - The space above and below a page's content is `PAGE_MAIN` (24px at
   every width). Page headers have no line under them.
+- A side column beside the main content uses `TWO_COLUMNS` (352px wide, 24px
+  gap).
+- A page that can only say one thing uses `PageMessage`. A page that needs an
+  account uses `SignedOutPage`: the page's own title, one line, a primary
+  "Sign in" and an outline "Create account".
 - Every page ends with `PublicFooter`, except a service conversation, which
   fills the screen.
 - Gaps on the 4px scale: `gap-2` inside controls, `gap-3`/`gap-4` inside cards,

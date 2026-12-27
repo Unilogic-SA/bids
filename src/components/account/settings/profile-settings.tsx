@@ -238,7 +238,7 @@ function ProfilePhoto() {
             aria-hidden="true"
             onChange={(event) => pick(event.target.files?.[0])}
           />
-          <Button type="button" variant="outline" disabled={removing} onClick={() => input.current?.click()}>
+          <Button type="button" disabled={removing} onClick={() => input.current?.click()}>
             <IconPhoto />
             {photo ? "Change photo" : "Upload photo"}
           </Button>
