@@ -324,11 +324,11 @@ function ActivityInbox({ open, onOpenChange, companyId, workspaceName }: Props &
       className="relative rounded-md data-[state=open]:bg-muted"
     >
       <IconBell aria-hidden="true" />
-      {/* Starts at the bell's right shoulder and widens away from it, so "9+" never covers the bell. */}
+      {/* Sits off the bell's top right and widens away from it, so "9+" never covers the bell. */}
       {total > 0 ? (
         <span
           aria-hidden="true"
-          className="absolute -top-0.5 left-4 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-[3px] text-[9px] leading-none font-semibold text-primary-foreground tabular-nums ring-2 ring-card"
+          className="absolute -top-1 left-4.25 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-[3px] text-[9px] leading-none font-semibold text-primary-foreground tabular-nums ring-2 ring-card"
         >
           {badge}
         </span>
