@@ -160,14 +160,15 @@ export function BidTodos({
         />
         <Button
           type="button"
-          className="shrink-0"
+          size="icon"
+          aria-label="Add to-do"
+          title="Add to-do"
           disabled={disabled || !ready || full || !draft.trim()}
           // Keep focus in the field so the next to-do can be typed straight away.
           onMouseDown={(event) => event.preventDefault()}
           onClick={add}
         >
-          <IconPlus data-icon="inline-start" />
-          Add to-do
+          <IconPlus />
         </Button>
       </div>
       {/* The live region stays mounted so screen readers hear each change. */}

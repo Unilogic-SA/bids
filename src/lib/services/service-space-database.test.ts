@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises"
 import { test } from "node:test"
 import { PGlite } from "@electric-sql/pglite"
 
+import { earlierThan, mergeMessages, type ServiceMessage } from "./thread"
+
 const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", T = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
 const FILE = "0f8fad5b-d9cb-469f-a165-70867728950e"
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`
@@ -18,7 +20,7 @@ const STORAGE = `create schema storage;
   grant select,insert,delete on storage.objects to authenticated,service_role;
   grant select on storage.buckets to anon,authenticated,service_role;`
 
-type Message = { id: string; sender: string; kind: string; body: string; quoteId: string | null; status: string | null; files: { id: string; name: string; size: number }[] }
+type Message = ServiceMessage
 type Thread = {
   request: { status: string; lastTeamAt: string | null; tender: { title: string; reference: string } | null; person: { name: string } | null; details: Record<string, unknown> }
   messages: Message[]
@@ -207,15 +209,18 @@ test("the service space: requests, messages, files, quotes and the team's side",
   await t.test("long conversations come in pages and only new messages after the first read", async () => {
     await service()
     for (let n = 100; n < 170; n++) await teamSend(mine, n, `Note ${n}`)
+    // Several stored in the same instant, on both sides of where the page ends.
+    await db.exec("reset role")
+    await db.query("update service_messages set created_at=(select created_at from service_messages where body='Note 105') where body between 'Note 105' and 'Note 114'")
     await login(A)
     const latest = (await thread(mine))!
     assert.equal(latest.messages.length, 60)
     assert.equal(latest.earlier, true)
     assert.equal(latest.messages.at(-1)?.body, "Note 169")
-    const first = (latest.messages[0] as Message & { at: string }).at
-    const older = (await thread(mine, null, first))!
+    const older = (await thread(mine, null, earlierThan(latest.messages[0])))!
     assert.equal(older.earlier, false)
-    assert.equal(older.messages.at(-1)?.body, "Note 109")
+    const all = mergeMessages(older.messages, latest.messages).map((message) => message.body)
+    assert.deepEqual(all.slice(-70), Array.from({ length: 70 }, (_, n) => `Note ${n + 100}`))
     assert.equal((await thread(mine, new Date(Date.now() + 60_000).toISOString()))!.messages.length, 0)
   })
 

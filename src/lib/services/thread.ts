@@ -80,6 +80,12 @@ export function mergeMessages(current: ServiceMessage[], incoming: ServiceMessag
 /** The moment to read from next: the newest message we already have. */
 export const latestAt = (messages: ServiceMessage[]) => messages.at(-1)?.at ?? null
 
+/**
+ * Where the page of older messages ends: just after the first one we have, so
+ * others stored in the same instant come along. mergeMessages drops the repeats.
+ */
+export const earlierThan = (first: ServiceMessage) => new Date(Date.parse(first.at) + 1).toISOString()
+
 const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg" })
 const GROUP_GAP_MS = 5 * 60_000
 

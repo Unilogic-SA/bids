@@ -38,7 +38,7 @@ export default function Page() {
       <section>
         <h2>Service providers</h2>
         <p>
-          OpenBids uses Vercel for hosting, Supabase for data and authentication, and Resend for
+          OpenBids uses Cloudflare for hosting, Supabase for data and authentication, and Resend for
           workspace invitation delivery. Google sign-in is available as an optional authentication
           method. These providers process information needed to deliver the features you use.
         </p>
