@@ -100,10 +100,10 @@ function FillInViewer({ onRetry, ...props }: FillInEditorProps & { onRetry: () =
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-6">{children}</div>
     </>
   )
-  const failed = waiting(<LoadFailure className="max-w-md" onRetry={onRetry}>This document could not be opened. Try again.</LoadFailure>)
+  const failed = waiting(<LoadFailure className="max-w-md" onRetry={onRetry}>This document could not be opened.</LoadFailure>)
   return (
     // Over the whole window, menus included: a form needs the room, and there is one way out.
-    <div className="fixed inset-0 z-40 flex flex-col bg-background">
+    <main className="fixed inset-0 z-40 flex flex-col bg-background">
       <Viewer engine={pdfEngine} plugins={plugins} initialDocuments={documents} accent="var(--primary)" renderError={() => failed}>
         <DocumentGate
           fallback={waiting(
@@ -117,7 +117,7 @@ function FillInViewer({ onRetry, ...props }: FillInEditorProps & { onRetry: () =
           <Editor {...props} />
         </DocumentGate>
       </Viewer>
-    </div>
+    </main>
   )
 }
 
@@ -225,7 +225,7 @@ function Editor({ title, downloadName, signer, back, onSave }: FillInEditorProps
       if (owes) setOwed(true)
       saveFile(new Blob([new Uint8Array(await lockPdf(bytes))], { type: "application/pdf" }), downloadName)
     } catch {
-      toast.error("The PDF could not be made. Try again.")
+      toast.error("The PDF could not be created. Try again.")
     } finally {
       setBusy(null)
     }
@@ -266,7 +266,7 @@ function Editor({ title, downloadName, signer, back, onSave }: FillInEditorProps
           <ToolItem value="signature" label="Signature" icon={<IconSignature />} />
         </ToggleGroup>
         {tool === "signature" ? (
-          <Button type="button" size="sm" variant="link" onClick={() => setDrawing(true)}>
+          <Button type="button" size="sm" variant="ghost" onClick={() => setDrawing(true)}>
             Change signature
           </Button>
         ) : null}
@@ -297,7 +297,7 @@ function Editor({ title, downloadName, signer, back, onSave }: FillInEditorProps
         }}
       />
       <Dialog open={leaving} onOpenChange={setLeaving}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>Leave without saving?</DialogTitle>
             <DialogDescription>What you’ve filled in since the last save will be lost.</DialogDescription>

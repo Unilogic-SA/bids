@@ -1,14 +1,16 @@
 "use client"
 
 import dynamic from "next/dynamic"
+import Link from "next/link"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { useAccount } from "@/components/account/account-provider"
 import { LoadFailure } from "@/components/load-failure"
-import { PAGE_CONTAINER } from "@/components/page-header"
+import { PageBody, PageHeader } from "@/components/page-header"
+import { PageMessage, SignedOutPage } from "@/components/page-message"
 import { Button } from "@/components/ui/button"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { splitFileName } from "@/lib/workspace/files"
 import { fillInHref } from "@/lib/fill-in/copies"
@@ -18,60 +20,61 @@ import { posthog } from "@/lib/posthog"
 import { fetchAgain } from "@/lib/read-again"
 import { addFilledCopy, requestBidFileUpload } from "@/lib/workspace/file-actions"
 import { putFile } from "@/lib/workspace/file-uploads"
-import { cn } from "@/lib/utils"
 
+/** Laid out like the screen it turns into, so nothing jumps when the document is there. */
 const opening = (
-  <Frame>
-    <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+  <main className="fixed inset-0 z-40 flex flex-col bg-background" aria-busy="true">
+    <div className="flex min-h-12 shrink-0 items-center gap-2 border-b px-3 py-2" aria-hidden="true">
+      <Skeleton className="h-(--control-sm) w-14" />
+      <Skeleton className="h-5 w-48" />
+    </div>
+    <p className="flex min-h-0 flex-1 items-center justify-center gap-2 p-6 text-sm text-muted-foreground" role="status">
       <Spinner aria-hidden="true" />Opening the document…
     </p>
-  </Frame>
+  </main>
 )
 // Only the browser reads and writes PDFs. The check keeps the editor out of the Worker, which `ssr: false` alone does not.
 const FillInEditor = dynamic(async () => (typeof window === "undefined" ? () => null : (await import("./fill-in-editor")).FillInEditor), { ssr: false, loading: () => opening })
 
-function Frame({ children }: { children: ReactNode }) {
-  return <main className={cn(PAGE_CONTAINER, "py-8")}>{children}</main>
+function Failed({ children, onRetry }: { children: ReactNode; onRetry: () => void }) {
+  return (
+    <main className="w-full min-w-0">
+      <PageHeader title="Fill in" />
+      <PageBody>
+        <LoadFailure onRetry={onRetry}>{children}</LoadFailure>
+      </PageBody>
+    </main>
+  )
 }
 
 type Asked = { bidId: string; fileId: string | null; documentId: string | null }
 
 /** The Fill in screen for a tender's form, or for the copy of it on the bid. */
-export function FillInPage(asked: Asked) {
+export function FillInPage({ footer, ...asked }: Asked & { footer: ReactNode }) {
   const { account, refreshAccount } = useAccount()
   if (account.status === "loading") return opening
   if (account.status === "unavailable")
     return (
-      <Frame>
-        <LoadFailure onRetry={() => refreshAccount()}>{account.message}</LoadFailure>
-      </Frame>
+      <>
+        <Failed onRetry={() => refreshAccount()}>{account.message}</Failed>
+        {footer}
+      </>
     )
-  if (account.status === "signed-out") {
-    const next = fillInHref(asked.fileId ? { bidId: asked.bidId, fileId: asked.fileId } : { bidId: asked.bidId, documentId: asked.documentId! })
+  if (account.status === "signed-out")
     return (
-      <Message title="Fill in" description="Sign in to open this form from your bid." action={{ href: `/sign-in?next=${encodeURIComponent(next)}`, label: "Sign in" }} />
+      <>
+        <SignedOutPage
+          title="Fill in"
+          description="Sign in to open this form from your bid."
+          next={fillInHref(asked.fileId ? { bidId: asked.bidId, fileId: asked.fileId } : { bidId: asked.bidId, documentId: asked.documentId! })}
+        />
+        {footer}
+      </>
     )
-  }
-  return <FillInLoader key={`${account.workspace.id}:${asked.bidId}:${asked.fileId}:${asked.documentId}`} {...asked} companyId={account.workspace.id} userId={account.user.id} />
+  return <FillInLoader key={`${account.workspace.id}:${asked.bidId}:${asked.fileId}:${asked.documentId}`} {...asked} companyId={account.workspace.id} userId={account.user.id} footer={footer} />
 }
 
-function Message({ title, description, action }: { title: string; description: string; action: { href: string; label: string } }) {
-  return (
-    <Frame>
-      <Empty className="items-start justify-start gap-3 px-0 text-left">
-        <EmptyHeader className="max-w-xl items-start gap-2">
-          <EmptyTitle className="text-2xl font-semibold">{title}</EmptyTitle>
-          <EmptyDescription className="text-sm leading-6">{description}</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent className="flex-row flex-wrap items-start">
-          <Button asChild><a href={action.href}>{action.label}</a></Button>
-        </EmptyContent>
-      </Empty>
-    </Frame>
-  )
-}
-
-function FillInLoader({ bidId, fileId, documentId, companyId, userId }: Asked & { companyId: string; userId: string }) {
+function FillInLoader({ bidId, fileId, documentId, companyId, userId, footer }: Asked & { companyId: string; userId: string; footer: ReactNode }) {
   const [form, setForm] = useState<FillIn | "missing" | "error" | null>(null)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
@@ -92,24 +95,28 @@ function FillInLoader({ bidId, fileId, documentId, companyId, userId }: Asked & 
   if (!form) return opening
   if (form === "error")
     return (
-      <Frame>
-        <LoadFailure
+      <>
+        <Failed
           onRetry={() => {
             setForm(null)
             setAttempt((value) => value + 1)
           }}
         >
-          This document could not be opened. Try again.
-        </LoadFailure>
-      </Frame>
+          This document could not be opened.
+        </Failed>
+        {footer}
+      </>
     )
   if (form === "missing")
     return (
-      <Message
-        title="This document isn’t available"
-        description="It may have been deleted from the bid, or taken off the tender."
-        action={{ href: `/workspace?bid=${bidId}`, label: "Go to the bid" }}
-      />
+      <>
+        <PageMessage title="Document not found" description="It may have been deleted from the bid, or taken off the tender.">
+          <Button asChild>
+            <Link href={`/workspace?bid=${bidId}`}>Back to the bid</Link>
+          </Button>
+        </PageMessage>
+        {footer}
+      </>
     )
   return <FillInForm form={form} bidId={bidId} companyId={companyId} userId={userId} />
 }

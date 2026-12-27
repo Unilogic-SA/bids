@@ -228,7 +228,7 @@ export function BidFiles({
 
   return (
     <>
-    <BidDocuments documents={documents} files={files ?? []} bidId={bidId} ocid={ocid} closed={closed} disabled={disabled} onLeave={onLeave} />
+    <BidDocuments documents={ready || failed ? documents : null} files={files ?? []} bidId={bidId} ocid={ocid} closed={closed} disabled={disabled} onLeave={onLeave} />
     <section
       ref={section}
       className={cn("scroll-my-4 space-y-3 border-t pt-5", dropping && "rounded-b-lg bg-primary/5 ring-8 ring-primary/5")}

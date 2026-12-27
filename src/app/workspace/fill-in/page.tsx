@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { FillInPage } from "@/components/fill-in/fill-in-page"
+import { PublicFooter } from "@/components/public-footer"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
@@ -14,5 +15,5 @@ export default async function FillInRoute({ searchParams }: { searchParams: Prom
   const id = (name: string) => { const value = params[name]; return typeof value === "string" && ID.test(value) ? value : null }
   const bidId = id("bid"), fileId = id("file"), documentId = id("document")
   if (!bidId || !(fileId || documentId)) notFound()
-  return <FillInPage bidId={bidId} fileId={fileId} documentId={documentId} />
+  return <FillInPage bidId={bidId} fileId={fileId} documentId={documentId} footer={<PublicFooter />} />
 }

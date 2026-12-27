@@ -3,8 +3,11 @@
 import dynamic from "next/dynamic"
 import { useState } from "react"
 
+import { BidDocuments } from "@/components/workspace/bid-documents"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import type { ListedDocument } from "@/lib/tenders/types"
 import { FORMS } from "./forms"
 
 const FillInEditor = dynamic(async () => (typeof window === "undefined" ? () => null : (await import("@/components/fill-in/fill-in-editor")).FillInEditor), { ssr: false })
@@ -14,6 +17,8 @@ async function read(url: string) {
   if (!response.ok) throw new Error(`Preview answered ${response.status}`)
   return new Uint8Array(await response.arrayBuffer())
 }
+
+const SAMPLE = FORMS.slice(0, 7).map((form, index) => ({ id: String(index), document_index: index, document_title: `${form.name} tender document with a longer name than most`, document_url: form.url, document_source: "tender", file_name: `${form.name}.pdf`, file_extension: index === 1 ? "docx" : "pdf", file_size_text: null, date_published: "2026-12-18T08:00:00Z" })) as ListedDocument[]
 
 type Row = { name: string; url: string; result: string }
 
@@ -74,6 +79,17 @@ export function ProofPage() {
         {kept ? <Button size="sm" variant="outline" onClick={() => setOpen({ name: "Saved copy", load: async () => kept.slice() })}>Open the saved copy</Button> : null}
         {kept ? <Button size="sm" variant="outline" onClick={() => void openLocked()}>Open the locked copy</Button> : null}
       </div>
+      <Dialog>
+        <DialogTrigger asChild><Button size="sm" className="self-start">Bid sample</Button></DialogTrigger>
+        <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+          <DialogHeader className="gap-1.5 border-b px-6 py-4"><DialogTitle>Sample bid</DialogTitle><DialogDescription>Nothing is saved.</DialogDescription></DialogHeader>
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:px-6">
+            <BidDocuments documents={SAMPLE} files={[]} bidId="x" ocid="ocds-sample" closed={false} disabled={false} onLeave={() => {}} />
+            <BidDocuments documents={null} files={[]} bidId="x" ocid="ocds-sample" closed={false} disabled={false} onLeave={() => {}} />
+            <BidDocuments documents={SAMPLE.slice(0, 2)} files={[]} bidId="x" ocid="ocds-sample" closed disabled={false} onLeave={() => {}} />
+          </div>
+        </DialogContent>
+      </Dialog>
       {open ? null : <Table>
         <TableHeader>
           <TableRow><TableHead>Form</TableHead><TableHead>Result</TableHead></TableRow>

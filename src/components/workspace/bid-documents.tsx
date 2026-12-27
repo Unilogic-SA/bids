@@ -4,6 +4,7 @@ import { IconForms } from "@tabler/icons-react"
 import { DocumentPreview } from "@/components/document-preview"
 import { formatDocumentMeta, getDocumentTitle, previewFile } from "@/components/tender-documents"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { canFillIn, filledCopy, fillInHref } from "@/lib/fill-in/copies"
 import type { ListedDocument } from "@/lib/tenders/types"
 import type { BidFile } from "@/lib/workspace/files"
@@ -21,7 +22,8 @@ export function BidDocuments({
   disabled,
   onLeave
 }: {
-  documents: ListedDocument[]
+  /** Null while they load. */
+  documents: ListedDocument[] | null
   files: BidFile[]
   bidId: string
   ocid: string
@@ -31,12 +33,19 @@ export function BidDocuments({
 }) {
   const [viewing, setViewing] = useState<{ id: string; open: boolean }>({ id: "", open: false })
   const [all, setAll] = useState(false)
+  if (documents === null)
+    return (
+      <section className="space-y-3 border-t pt-5" aria-hidden="true">
+        <h3 className="text-sm font-medium">Tender documents</h3>
+        <Skeleton className="h-13 w-full" />
+      </section>
+    )
   if (!documents.length) return null
   // One more than fits isn't worth a button.
   const listed = all || documents.length <= SHOWN + 1 ? documents : documents.slice(0, SHOWN)
-  const fillIn = (document: ListedDocument, variant: "default" | "outline") =>
+  const fillIn = (document: ListedDocument) =>
     closed || !canFillIn(document) ? undefined : (
-      <Button type="button" size="sm" variant={variant} className="shrink-0" disabled={disabled} onClick={() => onLeave(fillInHref({ bidId, documentId: document.id }))}>
+      <Button type="button" size="sm" className="shrink-0" disabled={disabled} onClick={() => onLeave(fillInHref({ bidId, documentId: document.id }))}>
         <IconForms data-icon="inline-start" />
         {filledCopy(files, document.id) ? "Keep filling in" : "Fill in"}
       </Button>
@@ -44,7 +53,7 @@ export function BidDocuments({
   return (
     <section className="space-y-3 border-t pt-5" aria-labelledby="bid-documents-heading">
       <h3 id="bid-documents-heading" className="text-sm font-medium">Tender documents</h3>
-      <ul className="divide-y rounded-md border bg-popover">
+      <ul className="divide-y rounded-lg border bg-popover">
         {listed.map((document) => (
           <li key={document.id} className="flex min-h-13 items-center gap-2 py-1.5 pr-3 pl-3">
             <div className="min-w-0 flex-1">
@@ -59,7 +68,7 @@ export function BidDocuments({
               </button>
               <p className="truncate text-xs leading-4 text-muted-foreground">{formatDocumentMeta(document)}</p>
             </div>
-            {fillIn(document, "outline")}
+            {fillIn(document)}
           </li>
         ))}
       </ul>
@@ -69,7 +78,7 @@ export function BidDocuments({
         </Button>
       ) : null}
       <DocumentPreview
-        files={documents.map((document) => previewFile(document, ocid, fillIn(document, "default")))}
+        files={documents.map((document) => previewFile(document, ocid, fillIn(document)))}
         label="Tender documents"
         open={viewing.open}
         onOpenChange={(open) => setViewing((current) => ({ ...current, open }))}
