@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type ComponentProps } from "react"
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react"
 import {
   IconDownload,
   IconExternalLink,
@@ -54,6 +54,8 @@ export type PreviewFile = {
   download: ComponentProps<"a"> & { [data: `data-${string}`]: string }
   /** Also offers the file in its own tab. Phones show only a PDF's first page in the window. */
   tabHref?: string
+  /** The one main thing to do with the file, such as Fill in. Download steps back for it. */
+  action?: ReactNode
 }
 
 /**
@@ -171,12 +173,13 @@ function PreviewWindow({
                   </a>
                 </Button>
               ) : null}
-              <Button asChild size="sm">
+              <Button asChild size="sm" variant={selected.action ? "outline" : "default"}>
                 <a {...selected.download}>
                   <IconDownload data-icon="inline-start" />
-                  Download
+                  <span className={selected.action ? "max-sm:sr-only" : undefined}>Download</span>
                 </a>
               </Button>
+              {selected.action}
             </div>
           </div>
 

@@ -2,7 +2,6 @@
 import { z } from "zod"
 import {
   BID_FILE_COLUMNS,
-  BID_FILE_LIMIT,
   BID_FILE_NAME_LIMIT,
   BID_FILES_BUCKET,
   bidFileExtension,
@@ -12,24 +11,21 @@ import {
   cleanFileName,
   type BidFile
 } from "./files"
+import { BID_FULL, BID_GONE, COPY_UNSAVED, insertBidFile, keepFilledCopy, UPLOAD_FAILED, type BidFileResult, type Failure, type FilledCopy, type FilledCopyResult } from "./file-rows"
 import { removeStoredFiles, removeUnusedFiles } from "./file-storage"
 import { workspaceClient } from "./query"
 
 const idSchema = z.uuid()
-type Failure = { ok: false; message: string }
-export type BidFileResult = { ok: true; file: BidFile } | Failure
 export type BidFileTicket = { ok: true; url: string; type: string } | Failure
 
 const fail = (message: string): Failure => ({ ok: false, message })
 const CHANGED_ACCOUNT = "Your account changed. Sign in and try again."
-const BID_GONE = "This bid is no longer available."
 const FILE_GONE = "Someone else deleted this file."
-const UPLOAD_FAILED = "Didn’t upload. Try again."
 const UNSAVED = "Your change could not be saved. Try again."
 /** Answers of check_bid_file_room, in the words people see. */
 const ROOM: Record<string, string> = {
   gone: BID_GONE,
-  bid: `A bid can hold ${BID_FILE_LIMIT} files. Delete one to add another.`,
+  bid: BID_FULL,
   workspace: "Your workspace has used its 250 MB for files. Delete some you no longer need.",
   service: "Files can’t be added right now because OpenBids is short on space. Please tell us through Feedback."
 }
@@ -66,27 +62,25 @@ export async function requestBidFileUpload(companyId: string, bidId: string, fil
 
 /** Puts an uploaded file on the bid. Adding the same one again answers with the first. */
 export async function addBidFile(companyId: string, bidId: string, id: string, name: string): Promise<BidFileResult> {
-  const extension = typeof name === "string" ? bidFileExtension(name) : null
-  if (!extension || !idSchema.safeParse(bidId).success || !idSchema.safeParse(id).success) return fail(UPLOAD_FAILED)
+  if (typeof name !== "string" || !idSchema.safeParse(bidId).success || !idSchema.safeParse(id).success) return fail(UPLOAD_FAILED)
   try {
     const client = await workspaceClient(companyId)
     if (!client) return fail(CHANGED_ACCOUNT)
-    const table = () => client.supabase.from("workspace_bid_files")
-    const { data, error } = await table()
-      .insert({ id, company_id: client.companyId, bid_id: bidId, name: cleanFileName(name) || `File.${extension}`, extension })
-      .select(BID_FILE_COLUMNS)
-      .single()
-    if (!error) return { ok: true, file: data as BidFile }
-    if (error.code === "23505") {
-      const added = await table().select(BID_FILE_COLUMNS).eq("company_id", client.companyId).eq("bid_id", bidId).eq("id", id).maybeSingle()
-      return added.data ? { ok: true, file: added.data as BidFile } : fail(UPLOAD_FAILED)
-    }
-    // The bid filled up, or was deleted, while the file was on its way.
-    const refused = error.code === "PT422" ? ROOM.bid : error.code === "23503" ? BID_GONE : null
-    if (refused) await removeStoredFiles(client.supabase, [bidFilePath(client.companyId, bidId, id, extension)])
-    return fail(refused ?? UPLOAD_FAILED)
+    return await insertBidFile(client, { bidId, id, name })
   } catch {
     return fail(UPLOAD_FAILED)
+  }
+}
+
+/** Puts a filled-in form on the bid in place of the copy it was opened from. See keepFilledCopy. */
+export async function addFilledCopy(companyId: string, bidId: string, copy: FilledCopy): Promise<FilledCopyResult> {
+  const parsed = z.object({ bidId: idSchema, id: idSchema, name: z.string().min(1).max(1000), filledFrom: idSchema, replaces: idSchema.nullable() }).safeParse({ bidId, ...copy })
+  if (!parsed.success) return fail(COPY_UNSAVED)
+  try {
+    const client = await workspaceClient(companyId)
+    return client ? await keepFilledCopy(client, bidId, copy) : fail(CHANGED_ACCOUNT)
+  } catch {
+    return fail(COPY_UNSAVED)
   }
 }
 

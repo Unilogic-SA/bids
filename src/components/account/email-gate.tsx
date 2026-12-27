@@ -20,6 +20,7 @@ import { EMAIL_RULE, useFieldErrors } from "@/hooks/use-field-errors"
 import { sendEmailSignInCode, verifyEmailSignInCode } from "@/lib/auth/actions"
 import { claimEmailGateIntent, clearEmailGateIntent, intentNext, storeEmailGateIntent, type EmailGateIntent } from "@/lib/auth/email-gate-intent"
 import { trackUmamiEvent } from "@/lib/analytics"
+import { fillInHref } from "@/lib/fill-in/copies"
 import { findService } from "@/lib/services/catalogue"
 import type { ServiceDraftValues } from "@/lib/services/request-draft"
 import { readTenderBookmarks } from "@/lib/tenders/bookmarks"
@@ -64,6 +65,8 @@ const copy: Record<Exclude<EmailGateIntent["kind"], "service">, { title: string;
 }
 function gateCopy(intent: EmailGateIntent | null) {
   if (!intent) return copy.save
+  if (intent.kind === "save" && intent.document)
+    return { ...copy.save, title: "Save this tender and fill in the form", description: "Enter your email to get a free workspace that keeps your filled-in form with the tender. No password needed." }
   if (intent.kind !== "service") return copy[intent.kind]
   return {
     title: findService(intent.slug)?.action ?? "Request this service",
@@ -306,6 +309,8 @@ export function EmailGateRunner() {
         if (!result.ok) toast.error(result.message, { action: { label: "Retry", onClick: () => void workspace.save(intent.ocid) } })
         else {
           track("action_done", { surface: "save" })
+          // Straight on to the form they pressed. The bid is saved, so Back leads there.
+          if (intent.document && result.bid) return window.location.assign(fillInHref({ bidId: result.bid.id, documentId: intent.document }))
           toast.success(`Saved to ${label}`, {
             description: newAccount ? "Your workspace is ready. Add your name any time in Settings." : undefined,
             action: { label: "View", onClick: () => router.push(result.bid ? `/workspace?bid=${result.bid.id}` : "/workspace") },

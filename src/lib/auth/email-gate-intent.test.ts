@@ -32,6 +32,13 @@ test("the emailed link returns to the tender the visitor was on", () => {
   assert.equal(intentNext({ kind: "sign-in", next: "/workspace" }), "/workspace")
 })
 
+test("saving to fill in a form keeps which form, and nothing that isn't one", () => {
+  const document = "0f3a1c52-7f1e-4a53-9c39-0d1a5a3f9b10"
+  assert.deepEqual(parseEmailGateIntent({ kind: "save", ocid: "ocds-1", document, at: 5 }, 10), { kind: "save", ocid: "ocds-1", document, at: 5 })
+  assert.deepEqual(parseEmailGateIntent({ kind: "save", ocid: "ocds-1", document: "../../sign-out", at: 5 }, 10), { kind: "save", ocid: "ocds-1", at: 5 })
+  assert.equal(intentNext({ kind: "save", ocid: "ocds-1", document }), "/tenders/ocds-1")
+})
+
 test("a service request keeps only the slug and returns to that service", () => {
   const storage = memory()
   storeEmailGateIntent(storage, { kind: "service", slug: "tender-drafting" }, 1000)

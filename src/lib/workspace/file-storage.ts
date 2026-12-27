@@ -1,5 +1,6 @@
 import "server-only"
 import { BID_FILE_COLUMNS, BID_FILE_LIMIT, BID_FILES_BUCKET, type BidFile } from "./files"
+import type { ListedDocument } from "@/lib/tenders/types"
 import type { workspaceClient } from "./query"
 
 type Client = NonNullable<Awaited<ReturnType<typeof workspaceClient>>>["supabase"]
@@ -20,6 +21,18 @@ export async function readBidFiles(client: Client, companyId: string, bidId: str
     .limit(BID_FILE_LIMIT)
   if (error) throw new Error("Files could not be loaded")
   return (data || []) as BidFile[]
+}
+
+const DOCUMENT_COLUMNS = "id,document_index,document_title,document_url,document_source,file_name,file_extension,file_size_text,date_published"
+
+/** The documents of the bid's tender, in the buyer's order. Public, but read only for a bid this workspace has. */
+export async function readTenderDocuments(client: Client, companyId: string, bidId: string): Promise<ListedDocument[]> {
+  const bid = await client.from("workspace_bids").select("tender_ocid").eq("company_id", companyId).eq("id", bidId).maybeSingle()
+  if (bid.error) throw new Error("Documents could not be loaded")
+  if (!bid.data) return []
+  const { data, error } = await client.from("tender_documents").select(DOCUMENT_COLUMNS).eq("tender_ocid", bid.data.tender_ocid).order("document_index").limit(100)
+  if (error) throw new Error("Documents could not be loaded")
+  return (data || []) as ListedDocument[]
 }
 
 /** A short-lived link to one file: shown in the page, or saved under its name. Null when it isn't there to see. */

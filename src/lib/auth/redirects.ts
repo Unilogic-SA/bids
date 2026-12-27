@@ -51,6 +51,7 @@ export function getSafePublicNextPath(value?: string | null) {
       path === "/" ||
       path === "/workspace" ||
       path === "/workspace/calendar" ||
+      path === "/workspace/fill-in" ||
       /^\/workspace\/services(?:\/[0-9a-f-]{36})?$/.test(path) ||
       path === "/account/settings" ||
       /^\/tenders\/[A-Za-z0-9_-]+$/.test(path)

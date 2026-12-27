@@ -8,6 +8,7 @@ test("public return paths retain only actual public destinations and their query
     "/?q=office&page=2#result-4",
     "/tenders/ocds-123_456?from=%2F%3Fq%3Dchairs#documents",
     "/account/settings?section=profile#company",
+    "/workspace/fill-in?bid=3f1c&document=9a2b",
   ])
     assert.equal(getSafePublicNextPath(path), path)
   assert.equal(authPageHref("/sign-up", "/?q=x#result-1"), "/sign-up?next=%2F%3Fq%3Dx%23result-1")

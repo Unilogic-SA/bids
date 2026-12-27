@@ -32,6 +32,11 @@ It holds whatever a team wants to keep with the bid. Nothing is asked for or req
 Marking a quote that is linked to a bid as Sent puts its PDF here, named with the time it
 was sent. See `workspace-quotes.md`, "The copy on the bid".
 
+## Filled-in forms
+
+A tender form that was filled in here is a file like any other, with `filled_from` set. It can
+be opened again to go on with, and it downloads as a locked PDF. See `fill-in.md`.
+
 ## Deleting
 
 - Deleting a file removes the row, then the stored file. Storage refuses to remove a file

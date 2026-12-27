@@ -27,7 +27,7 @@ test("files on a bid: shared with its workspace and nobody else", async t => {
     insert into public.tenders(ocid,title) values('ocds-1','One'),('ocds-2','Two');
     grant select on public.tenders to authenticated,service_role;
     ${STORAGE}`)
-  for (const file of ["20261008153243_customer_accounts.sql", "20261012112923_bid_workspace.sql", "20261015124223_shared_workspaces.sql", "20261020184000_activity_inbox.sql", "20261201170000_stop_conflict_retry_loop.sql", "20261206090000_notification_preferences.sql", "20261211120000_stop_default_todo_lists.sql", "20261211140000_workspace_bid_todos.sql", "20261225090000_workspace_bid_files.sql"])
+  for (const file of ["20261008153243_customer_accounts.sql", "20261012112923_bid_workspace.sql", "20261015124223_shared_workspaces.sql", "20261020184000_activity_inbox.sql", "20261201170000_stop_conflict_retry_loop.sql", "20261206090000_notification_preferences.sql", "20261211120000_stop_default_todo_lists.sql", "20261211140000_workspace_bid_todos.sql", "20261225090000_workspace_bid_files.sql", "20261226100000_filled_copies.sql"])
     await db.exec(await readFile(`supabase/migrations/${file}`, "utf8"))
 
   const login = (id: string) => db.exec(`reset role;set role authenticated;set request.jwt.claim.sub='${id}'`)
@@ -98,6 +98,24 @@ test("files on a bid: shared with its workspace and nobody else", async t => {
     await assert.rejects(add(4, "x.pdf", bid, other), /foreign key/)
     await root()
     await db.exec(`delete from storage.objects where name='${path(4, bid, other)}';delete from public.company_memberships where company_id='${other}' and user_id='${M}'`)
+  })
+
+  await t.test("a filled-in copy says which form it is of, for good, and only its own workspace sees it", async () => {
+    await login(A)
+    const form = uuid(900)
+    await store(path(6))
+    await db.query("insert into public.workspace_bid_files(id,company_id,bid_id,name,extension,filled_from) values($1,$2,$3,'SBD 4 (filled).pdf','pdf',$4)", [uuid(6), company, bid, form])
+    const copies = async () => (await db.query<{ id: string }>("select id from public.workspace_bid_files where filled_from=$1", [form])).rows.length
+    await login(M)
+    assert.equal(await copies(), 1)
+    await assert.rejects(db.exec("update public.workspace_bid_files set filled_from=null"), /permission denied/)
+    await login(X)
+    assert.equal(await copies(), 0)
+    // Every other file has none.
+    await login(A)
+    assert.equal((await db.query("select 1 from public.workspace_bid_files where id=$1 and filled_from is null", [uuid(1)])).rows.length, 1)
+    await db.query("delete from public.workspace_bid_files where id=$1", [uuid(6)])
+    await db.exec("delete from storage.objects")
   })
 
   await t.test("storage takes only a bid's own path, never replaces, and keeps files that are on a bid", async () => {
