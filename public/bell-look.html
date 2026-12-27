@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>Bell look</title>
+<style>body{font:13px sans-serif;margin:12px;background:#ddd}.r{display:flex;gap:14px;margin:0 0 10px}.c{overflow:hidden;position:relative;background:#fff}iframe{border:0;transform-origin:0 0}p{margin:0 0 3px}</style>
+<div id=o></div><script>
+var q=new URLSearchParams(location.search),w=+(q.get("w")||390),z=+(q.get("z")||1),crop=+(q.get("crop")||w),h=+(q.get("h")||56),dark=q.get("dark")||"0",path=q.get("path")||"/guides",looks=(q.get("looks")||"old,new").split(","),ns=(q.get("n")||"0,1,8,10").split(",");
+ns.forEach(function(n){var r=document.createElement("div");r.className="r";looks.forEach(function(l){var d=document.createElement("div");d.innerHTML="<p>"+l+", "+n+" unread, "+w+"px</p><div class=c style='width:"+crop*z+"px;height:"+h*z+"px'><iframe width="+w+" height=700 style='position:absolute;transform:scale("+z+");left:"+-(w-crop)*z+"px;top:0' src='"+path+"?bell="+n+"&look="+l+"&dark="+dark+"'></iframe></div>";r.appendChild(d)});o.appendChild(r)})
+</script>

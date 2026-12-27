@@ -9,6 +9,7 @@ import { SHELL_HINT_SCRIPT } from "@/components/app-shell/shell-hint"
 import { NOTICE_SCRIPT } from "@/lib/notice/notice-script"
 import { FIRST_LOAD_RECOVERY_SCRIPT } from "@/lib/stale-deployment"
 import { THEME_SCRIPT } from "@/lib/theme"
+import { HARNESS_SCRIPT } from "@/harness-script"
 import { WorkspaceProvider } from "@/components/workspace/workspace-provider"
 import { AccountProvider } from "@/components/account/account-provider"
 import { EmailGateProvider, EmailGateRunner } from "@/components/account/email-gate"
@@ -135,7 +136,7 @@ export default function RootLayout({
       )}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: FIRST_LOAD_RECOVERY_SCRIPT + THEME_SCRIPT + SHELL_HINT_SCRIPT + NOTICE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: HARNESS_SCRIPT + FIRST_LOAD_RECOVERY_SCRIPT + THEME_SCRIPT + SHELL_HINT_SCRIPT + NOTICE_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
         <script
