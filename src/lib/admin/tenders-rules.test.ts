@@ -46,3 +46,18 @@ test("a failed refresh says why in plain words", () => {
   assert.equal(syncProblem("upsert_catalog: <html><title>502 Bad Gateway</title></html>"), "The database answered with an error.")
   assert.equal(syncProblem("something new"), "something new")
 })
+
+test("industry choices are sorted, unique and include the notice's own value", async () => {
+  const { industryOptions } = await import("./tenders-rules")
+  assert.deepEqual(industryOptions(["Supplies", "Services", "Supplies"], "Odd source value"), ["Odd source value", "Services", "Supplies"])
+  assert.deepEqual(industryOptions(["B", "A"], null), ["A", "B"])
+})
+
+test("corrections accept a known province or none, and trim the industry", async () => {
+  const { correctTenderInput, hideTenderInput } = await import("./tender-corrections")
+  assert.deepEqual(correctTenderInput.parse({ ocid: "ocds-1", province: "", industry: "  ", reason: "" }), { ocid: "ocds-1", province: null, industry: null, reason: "" })
+  assert.equal(correctTenderInput.parse({ ocid: "ocds-1", province: "Limpopo", industry: "Services: Civil" }).province, "Limpopo")
+  assert.equal(correctTenderInput.safeParse({ ocid: "ocds-1", province: "Atlantis", industry: "" }).success, false)
+  assert.equal(hideTenderInput.safeParse({ ocid: "bad id", reason: "" }).success, false)
+  assert.equal(hideTenderInput.safeParse({ ocid: "ocds-1", reason: "x".repeat(501) }).success, false)
+})
